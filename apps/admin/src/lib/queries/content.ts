@@ -29,6 +29,8 @@ export const themeQuery = (code: number) =>
   queryOptions({
     queryKey: ["themes", code],
     queryFn: ({ signal }) => $fetchTheme({ data: { code }, signal }),
+    // A theme that was just deleted does not come back by asking again
+    retry: false,
   });
 
 /** The card edges to choose from, which are the ones of the original themes. */
