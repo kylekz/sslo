@@ -1,19 +1,20 @@
 import { Context, Effect, Schema } from "effect";
+import type { Json } from "../json.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { Sessions } from "../players/Sessions.ts";
 import type { GameError } from "./GameError.ts";
 
 /** A message for one of the client's own listeners, delivered alongside a normal reply. */
-export type Invoke = { readonly method: string; readonly params: ReadonlyArray<unknown> };
+export type Invoke = { readonly method: string; readonly params: ReadonlyArray<Json> };
 
 export type Reply = {
   /** Only for the few calls that change something and still have to answer with a special code. */
   readonly code?: number;
-  readonly result: unknown;
+  readonly result: Json;
   readonly invoke: ReadonlyArray<Invoke>;
 };
 
-export const reply = (result: unknown = null, ...invoke: ReadonlyArray<Invoke>): Reply => ({
+export const reply = (result: Json = null, ...invoke: ReadonlyArray<Invoke>): Reply => ({
   result,
   invoke,
 });

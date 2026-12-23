@@ -1,3 +1,4 @@
+import type { Json } from "../json.ts";
 import type { Gift } from "./gifts.ts";
 
 /** The client's numbers for the things a reward can hold. */
@@ -21,7 +22,7 @@ const CURRENCY_ITEMS = {
 } as const;
 
 /** What to show for a gift, before it is opened. */
-export const describeGift = (gift: Gift): { readonly item: number; readonly quantity: number } => {
+export const describeGift = (gift: Gift) => {
   switch (gift.kind) {
     case "currency":
       return { item: CURRENCY_ITEMS[gift.currency], quantity: gift.quantity };
@@ -37,7 +38,7 @@ export type RewardView = {
   readonly tag: string;
   readonly item: number;
   readonly quantity: number;
-  readonly context: ReadonlyArray<unknown>;
+  readonly context: ReadonlyArray<Json>;
   readonly providableItemCode: number;
 };
 
@@ -45,7 +46,7 @@ export const rewardView = (
   tag: string,
   item: number,
   quantity: number,
-  context: ReadonlyArray<unknown> = [],
+  context: ReadonlyArray<Json> = [],
 ): RewardView => ({ tag, item, quantity, context, providableItemCode: 0 });
 
 /** The client only counts one entry of each currency in a reply. */

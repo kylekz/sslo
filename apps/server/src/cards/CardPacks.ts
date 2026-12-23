@@ -1,7 +1,7 @@
 import { Clock, Context, Effect, Layer } from "effect";
 import { type Card, Catalog } from "../catalog/Catalog.ts";
 import { Database } from "../db/Database.ts";
-import { rolls } from "../db/schema.ts";
+import { type RollDetail, rolls } from "../db/schema.ts";
 import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -35,7 +35,7 @@ const make = Effect.gen(function* () {
     return { cardCode: code, grade, level: 1 } satisfies NewCard;
   });
 
-  const remember = (playerId: number, subject: string, detail: unknown) =>
+  const remember = (playerId: number, subject: string, detail: RollDetail) =>
     db.insert(rolls).values({ playerId, subject, detail }).pipe(Effect.orDie);
 
   /** Draws the cards of a pack. If none reaches the grade the pack promises, the last one is raised to it. */

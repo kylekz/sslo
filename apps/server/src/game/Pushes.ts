@@ -1,4 +1,5 @@
 import { Context, Effect, Ref } from "effect";
+import type { Json } from "../json.ts";
 import type { Invoke } from "./GameCall.ts";
 
 /**
@@ -11,6 +12,6 @@ export class Pushes extends Context.Service<Pushes, Ref.Ref<ReadonlyArray<Invoke
 
 export const push = (
   method: string,
-  ...params: ReadonlyArray<unknown>
+  ...params: ReadonlyArray<Json>
 ): Effect.Effect<void, never, Pushes> =>
   Effect.flatMap(Pushes, (pushes) => Ref.update(pushes, (sent) => [...sent, { method, params }]));

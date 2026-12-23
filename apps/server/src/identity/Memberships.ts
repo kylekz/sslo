@@ -1,5 +1,5 @@
 import { and, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
-import { Array, Context, DateTime, Duration, Effect, Layer, Option } from "effect";
+import { Array, Context, DateTime, type Duration, Effect, Layer, Option } from "effect";
 import { Password, SecureRandom } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "../AppConfig.ts";
@@ -20,12 +20,12 @@ import { IdentityError } from "./IdentityError.ts";
 export type Membership = typeof memberships.$inferSelect;
 type TokenKind = (typeof membershipTokens.$inferSelect)["kind"];
 
-const TOKEN_LIFETIME: Record<TokenKind, Duration.Input> = {
+const TOKEN_LIFETIME = {
   /** Longer than a login to the game lasts, because the client cannot renew this one while playing. */
   access: "31 days",
   refresh: "90 days",
   password_reset: "1 hour",
-};
+} satisfies Record<TokenKind, Duration.Input>;
 const EMAIL_CODE_LIFETIME = "15 minutes";
 
 /** How long a used refresh token still works, in case the reply with the new ones got lost. */

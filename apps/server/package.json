@@ -20,7 +20,6 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@effect/eslint-plugin": "catalog:",
     "@effect/vitest": "catalog:",
     "@sslo/lint": "workspace:*",
     "@sslo/typescript": "workspace:*",

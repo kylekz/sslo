@@ -11,6 +11,7 @@ import { players } from "../src/db/schema.ts";
 import { App } from "../src/http/App.ts";
 import { networkOf } from "../src/http/RateLimit.ts";
 import { IdentityCode } from "../src/identity/IdentityError.ts";
+import type { JsonObject } from "../src/json.ts";
 import { GAME_KEY, getPlayer, newPlayer, playSong, TestApp } from "./TestApp.ts";
 
 /** Everything the server writes to its log. */
@@ -49,7 +50,7 @@ const encrypt = Effect.fnUntraced(function* (text: string, iv: string) {
   );
 });
 
-const post = (path: string, body: object) =>
+const post = (path: string, body: JsonObject) =>
   HttpClient.post(path, { body: HttpBody.jsonUnsafe(body) });
 
 layer(HttpTest)("HTTP", (it) => {
@@ -206,7 +207,7 @@ layer(HttpTest)("HTTP", (it) => {
 
   it.effect("limits every route that checks a secret, however its address is written", () =>
     Effect.gen(function* () {
-      const isLimited = Effect.fnUntraced(function* (path: string, body: object) {
+      const isLimited = Effect.fnUntraced(function* (path: string, body: JsonObject) {
         // The account service answers with a code that the game has a message for
         const answer = Effect.flatMap(post(path, body), (response) =>
           response.status === 200

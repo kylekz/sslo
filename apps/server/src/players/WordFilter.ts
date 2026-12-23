@@ -27,7 +27,7 @@ const make = Effect.gen(function* () {
 
   /** The client applies the same lists, so only a modified one gets refused here. */
   const checkNickname = (nickname: string) =>
-    fits(nickname, NICKNAME_LENGTH) && [...nickname].every(isAllowed) && isClean(nickname)
+    fits(nickname, NICKNAME_LENGTH) && Array.from(nickname).every(isAllowed) && isClean(nickname)
       ? Effect.void
       : Effect.fail(
           new GameError({ code: GameCode.NicknameNotAllowed, reason: "nickname is not allowed" }),

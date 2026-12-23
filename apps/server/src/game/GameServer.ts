@@ -1,4 +1,5 @@
 import { Cause, Context, Effect, Layer, Metric, Ref, Schema } from "effect";
+import type { Json } from "../json.ts";
 import type { GameCall, Invoke } from "./GameCall.ts";
 import { GameCode } from "./GameError.ts";
 import { Pushes } from "./Pushes.ts";
@@ -11,10 +12,10 @@ export const GameRequest = Schema.Struct({
 
 export type GameResponse = {
   readonly code: number;
-  readonly result: unknown;
+  readonly result: Json;
   readonly invoke: ReadonlyArray<{
     readonly method: string;
-    readonly params: ReadonlyArray<unknown>;
+    readonly params: ReadonlyArray<Json>;
   }>;
 };
 

@@ -1,6 +1,7 @@
 import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { limitPerMinute } from "../http/RateLimit.ts";
+import type { JsonObject } from "../json.ts";
 import { IdentityCode, IdentityError } from "./IdentityError.ts";
 import { type Membership, Memberships } from "./Memberships.ts";
 
@@ -8,7 +9,7 @@ import { type Membership, Memberships } from "./Memberships.ts";
  * Stands in for Dalcomsoft's account service, which the game calls directly for sign-up and login.
  * The client reads the result from the code in the body, so every reply is an HTTP 200.
  */
-const respond = (code: number, data: object = {}) =>
+const respond = (code: number, data: JsonObject = {}) =>
   HttpServerResponse.jsonUnsafe({ code, message: "", data });
 
 /** The rules the client itself applies, so breaking them means the request did not come from the game. */

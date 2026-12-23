@@ -1,7 +1,7 @@
 import { Effect, Layer, Option, Schema } from "effect";
 import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { HttpRouter, type HttpServerRequest, HttpServerResponse } from "effect/http";
 import { AppConfig } from "../AppConfig.ts";
 import { GameRequest, GameServer } from "../game/GameServer.ts";
 import { Content } from "./Content.ts";

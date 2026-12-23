@@ -187,7 +187,7 @@ layer(TestApp)("Account linking", (it) => {
         const asGuest = login({ userObjectID: player.id, ...guest });
         yield* Effect.all([asGuest, memberLogin(member.token)], { concurrency: "unbounded" });
         const codes = [yield* codeOf(asGuest), yield* codeOf(memberLogin(member.token))];
-        assert.isTrue(codes.includes(GameCode.Ok), `${codes}`);
+        assert.isTrue(codes.includes(GameCode.Ok), codes.join());
       }
     }),
   );
@@ -201,7 +201,7 @@ layer(TestApp)("Account linking", (it) => {
       );
       assert.isTrue(
         codes.every((code) => code === GameCode.Ok),
-        `${codes}`,
+        codes.join(),
       );
     }),
   );

@@ -31,7 +31,7 @@ export const week = (time: DateTime.Zoned): string =>
   );
 
 /** When a league week starts and ends, from the date of its Monday. */
-export const weekBounds = (monday: string): { readonly start: Date; readonly end: Date } => {
+export const weekBounds = (monday: string) => {
   const midnight = DateTime.makeZonedUnsafe(`${monday}T00:00:00`, {
     timeZone: SEOUL,
     adjustForTimeZone: true,

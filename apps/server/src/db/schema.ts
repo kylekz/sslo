@@ -17,7 +17,9 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { NewCard } from "../cards/Cards.ts";
 import type { Grade } from "../cards/grades.ts";
+import type { PackOdds } from "../cards/odds.ts";
 import type { Gift } from "../economy/gifts.ts";
 import type { Deck, Difficulty, Stars } from "../songs/scoring.ts";
 
@@ -296,6 +298,24 @@ export const cardBook = snakeCase.table(
   (table) => [primaryKey({ columns: [table.playerId, table.cardCode] })],
 );
 
+/** A pack, cards of a fixed grade, or the attempts to upgrade a card. */
+export type RollDetail =
+  | {
+      readonly odds: PackOdds;
+      readonly promised: Grade | undefined;
+      readonly contents: ReadonlyArray<NewCard>;
+    }
+  | { readonly prismPercent: number; readonly contents: ReadonlyArray<NewCard> }
+  | {
+      readonly from: typeof cards.$inferSelect;
+      readonly attempts: ReadonlyArray<{
+        readonly id: number;
+        readonly chance: number;
+        readonly price: number;
+        readonly isSuccess: boolean;
+      }>;
+    };
+
 /** Every random result with the odds it was drawn at, to answer complaints and to tune the odds. */
 export const rolls = snakeCase.table(
   "rolls",
@@ -306,7 +326,7 @@ export const rolls = snakeCase.table(
       .references(() => players.id, { onDelete: "cascade" }),
     /** Such as pack:3 or upgrade:120. */
     subject: text().notNull(),
-    detail: jsonb().notNull(),
+    detail: jsonb().$type<RollDetail>().notNull(),
     createdAt,
   },
   (table) => [index().on(table.playerId, table.id)],
