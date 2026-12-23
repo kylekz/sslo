@@ -138,6 +138,13 @@ CREATE TABLE "monthly_scores" (
 	CONSTRAINT "monthly_scores_pkey" PRIMARY KEY("player_id","song_code","month")
 );
 --> statement-breakpoint
+CREATE TABLE "play_time" (
+	"player_id" integer,
+	"day" date,
+	"reached" smallint NOT NULL,
+	CONSTRAINT "play_time_pkey" PRIMARY KEY("player_id","day")
+);
+--> statement-breakpoint
 CREATE TABLE "play_time_rewards" (
 	"player_id" integer,
 	"day" date,
@@ -254,6 +261,7 @@ ALTER TABLE "membership_tokens" ADD CONSTRAINT "membership_tokens_membership_id_
 ALTER TABLE "memberships" ADD CONSTRAINT "memberships_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "mission_progress" ADD CONSTRAINT "mission_progress_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "monthly_scores" ADD CONSTRAINT "monthly_scores_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "play_time" ADD CONSTRAINT "play_time_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "play_time_rewards" ADD CONSTRAINT "play_time_rewards_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "players" ADD CONSTRAINT "players_leader_card_id_cards_id_fkey" FOREIGN KEY ("leader_card_id") REFERENCES "cards"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "players" ADD CONSTRAINT "players_favorite_card_id_cards_id_fkey" FOREIGN KEY ("favorite_card_id") REFERENCES "cards"("id") ON DELETE SET NULL;--> statement-breakpoint

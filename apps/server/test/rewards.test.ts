@@ -139,6 +139,10 @@ layer(TestApp)("Attendance", (it) => {
       assert.strictEqual(yield* claim(3), GameCode.Generic);
 
       // A new login does not reset the time already spent
+      const save = (reward: number) => codeOf(player.call("Account.savePlayTime", reward, 2));
+      assert.strictEqual(yield* save(1), GameCode.Ok);
+      // The second reward needs ten minutes, so this one is not believed
+      assert.strictEqual(yield* save(2), GameCode.Ok);
       yield* TestClock.adjust("5 minutes");
       const { result } = yield* login(player.guest);
       const { playTimeTakeable } = yield* Schema.decodeUnknownEffect(Schema.Struct({ playTimeTakeable: Schema.Int }))(result);

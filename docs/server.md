@@ -37,6 +37,7 @@ The original server's values are lost, so these are ours:
 | Streak bonuses | A missed day starts the streak again. Each bonus pays once a month | `attendance/Attendance.ts` |
 | Group and song of the day | From the date, the same for everyone | `missions/Missions.ts` |
 | Mail | Kept for 30 days | `mail/Mailbox.ts` |
+| Play time rewards | Only if that much time can have passed since the first login of the day | `attendance/Attendance.ts` |
 
 `/odds` shows the pack odds. The "Drop Rate" button in the shop opens it.
 
@@ -46,6 +47,7 @@ The original server's values are lost, so these are ours:
 - The superstar league and the arena, ads and their rewards, and gifts to friends.
 - Jump up tickets, headphone gifts in the league, and rewards for monthly and world records.
 - Statistics on the profile, which show zeros.
+- News. The lobby shows an empty white box in its place. `Promotion.getNewsData` could fill it with a banner.
 
 ## Configuration
 

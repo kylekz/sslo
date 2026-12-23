@@ -41,8 +41,15 @@ export const attendanceCalls = [
       return reply(yield* (yield* Attendance).claimPlayTime(yield* LockedPlayer, number));
     }),
   ),
-  /** The client's own idea of the time played. We work it out ourselves when a reward is claimed. */
-  playerCall("Account.savePlayTime", [], () => Effect.succeed(reply())),
+  /** Sent when the player has kept the game open long enough for a reward. */
+  playerTransaction(
+    "Account.savePlayTime",
+    [Schema.Int],
+    Effect.fnUntraced(function* ([number]) {
+      yield* (yield* Attendance).savePlayTime(yield* LockedPlayer, number);
+      return reply();
+    }),
+  ),
 
   /** Gifts for new and returning players and for events have all ended. */
   playerCall("Attendance.getNewAndComebackAttendanceInfo", [], () => Effect.succeed(reply([]))),

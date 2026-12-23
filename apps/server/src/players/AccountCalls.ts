@@ -22,7 +22,8 @@ const guestView = ({ guestId, secret }: { readonly guestId: string; readonly sec
 
 const noSignUpReward = () => Effect.fail(new GameError({ code: GameCode.NoSignUpReward, reason: "there is no such reward" }));
 
-const CLAIMED = 2;
+/** Makes the client continue counting from the last play time reward instead of from zero. */
+const PLAY_TIME_REACHED = 2;
 
 const loggedIn = Effect.fnUntraced(function* ({ id, nickname, createdAt }: Player, device: number) {
   if (nickname === null) {
@@ -33,16 +34,15 @@ const loggedIn = Effect.fnUntraced(function* ({ id, nickname, createdAt }: Playe
   const player = yield* transaction(Effect.flatMap((yield* Players).lock(id), (yield* Wallet).refillHeadphones));
   const token = yield* (yield* Sessions).open(id);
   const leader = (yield* cards.list(id)).find((card) => card.id === player.leaderCardId);
-  const claimed = Math.max(0, ...(yield* (yield* Attendance).claimedPlayTime(id)));
+  const playTime = yield* (yield* Attendance).reachedPlayTime(id);
   const result = {
     specialUserCode: 0,
     nickname,
     authObjectID: id,
     createdAt: createdAt.getTime(),
     userType: 1,
-    /** Lets a second device catch up with the play time rewards that were claimed today. */
-    playTimeTakeable: claimed,
-    playTimeStatus: claimed > 0 ? CLAIMED : 0,
+    playTimeTakeable: playTime,
+    playTimeStatus: playTime > 0 ? PLAY_TIME_REACHED : 0,
     user: playerView(player, {
       device,
       leaderCard: cards.leaderView(leader ?? null),

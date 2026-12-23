@@ -1,8 +1,8 @@
-import { and, eq, gte, min, or } from "drizzle-orm";
+import { and, eq, gte, min, or, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Database } from "../db/Database.ts";
-import { attendance, attendanceBonuses, playTimeRewards, sessions } from "../db/schema.ts";
+import { attendance, attendanceBonuses, playTime, playTimeRewards, sessions } from "../db/schema.ts";
 import { prizeByIcon } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -14,6 +14,9 @@ const DAY_TAG = "attendanceReward";
 const STREAK_TAG = "attendanceConsecutiveReward";
 
 const MS_PER_MINUTE = 60_000;
+
+/** A phone's clock can run a little ahead of ours. */
+const CLOCK_DIFFERENCE_MS = 10_000;
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
@@ -33,7 +36,7 @@ const make = Effect.gen(function* () {
       prizeByIcon(row.icon, row.quantity),
     ]),
   );
-  const playTime = new Map(
+  const playTimeSteps = new Map(
     Array.from(catalog.playTime.values(), (row) => [row.code, { minutes: row.minutes, prize: prizeByIcon(row.icon, row.quantity) }]),
   );
 
@@ -108,12 +111,41 @@ const make = Effect.gen(function* () {
       .where(and(eq(sessions.playerId, playerId), or(eq(sessions.isReplaced, false), gte(sessions.createdAt, midnight))))
       .pipe(Effect.orDie);
     const since = Math.max(midnight.getTime(), first?.at?.getTime() ?? now.epochMilliseconds);
-    return (now.epochMilliseconds - since) / MS_PER_MINUTE;
+    return (now.epochMilliseconds - since + CLOCK_DIFFERENCE_MS) / MS_PER_MINUTE;
+  });
+
+  const findDueStep = Effect.fnUntraced(function* (playerId: number, number: number) {
+    const step = playTimeSteps.get(number);
+    return step !== undefined && (yield* minutesToday(playerId)) >= step.minutes ? step : undefined;
+  });
+
+  /** Ignores a time that cannot have passed. The game would restart on an error, and nothing is lost yet. */
+  const savePlayTime = Effect.fn("Attendance.savePlayTime")(function* (player: Player, number: number) {
+    if ((yield* findDueStep(player.id, number)) === undefined) return;
+    yield* db
+      .insert(playTime)
+      .values({ playerId: player.id, day: KoreanTime.day(yield* KoreanTime.now), reached: number })
+      .onConflictDoUpdate({
+        target: [playTime.playerId, playTime.day],
+        set: { reached: sql`greatest(${playTime.reached}, excluded.reached)` },
+      })
+      .pipe(Effect.orDie);
+  });
+
+  /** The longest reward reached today, or 0. */
+  const reachedPlayTime = Effect.fn("Attendance.reachedPlayTime")(function* (playerId: number) {
+    const day = KoreanTime.day(yield* KoreanTime.now);
+    const [row] = yield* db
+      .select()
+      .from(playTime)
+      .where(and(eq(playTime.playerId, playerId), eq(playTime.day, day)))
+      .pipe(Effect.orDie);
+    return row?.reached ?? 0;
   });
 
   const claimPlayTime = Effect.fn("Attendance.claimPlayTime")(function* (player: Player, number: number) {
-    const reward = playTime.get(number);
-    if (reward === undefined || (yield* minutesToday(player.id)) < reward.minutes) {
+    const step = yield* findDueStep(player.id, number);
+    if (step === undefined) {
       return yield* new GameError({ code: GameCode.Generic, reason: `play time reward ${number} is not due` });
     }
     const day = KoreanTime.day(yield* KoreanTime.now);
@@ -126,10 +158,10 @@ const make = Effect.gen(function* () {
     if (claimed.length === 0) {
       return yield* new GameError({ code: GameCode.AlreadyAttended, reason: `play time reward ${number} was claimed` });
     }
-    return yield* rewards.give(player, "playtimeReward", [reward.prize], `playtime:${day}:${number}`);
+    return yield* rewards.give(player, "playtimeReward", [step.prize], `playtime:${day}:${number}`);
   });
 
-  return { status, attend, claimedPlayTime, claimPlayTime };
+  return { status, attend, claimedPlayTime, savePlayTime, reachedPlayTime, claimPlayTime };
 });
 
 export class Attendance extends Context.Service<Attendance, Effect.Success<typeof make>>()(

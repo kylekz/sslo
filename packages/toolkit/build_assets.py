@@ -201,15 +201,19 @@ SOCIAL_LOGIN_SETTINGS = {50, 51, 52}
 LANES = {104: range(0, 13, 4), 107: range(0, 13, 2), 113: range(13)}
 CHARTS = {"seqEasy": "easyPatternCount", "seqNormal": "normalPatternCount", "seqHard": "hardPatternCount"}
 
-# The shop hangs when it is opened on a locked tab, which the + next to diamonds and coins does
+THEME_EXCHANGER = 0
+DIAMOND_ICON = 608
+
 CORRECTIONS = {
+    # The shop hangs when it is opened on a locked tab, which the + next to diamonds and coins does
     "smp": {3000: {"unLock": True}, 4000: {"unLock": True}, 10000: {"unLock": False}},
+    # This costs diamonds, but shows the icon of a currency that is not used
+    "dcs": {THEME_EXCHANGER: {"paymentIcon1": DIAMOND_ICON}},
     # The daily missions point at the conditions of an old event, which gives them the wrong text and link
     "mss": {code: {"conditionCode": condition} for code, condition in {0: 108, 1: 106, 2: 107, 3: 102, 4: 103, 5: 105}.items()},
 }
 
 # Diamonds were only sold for real money. The other special items have a daily limit that the table does not set
-THEME_EXCHANGER = 0
 FAR_FUTURE = 4102444800000
 
 MISSING_TEXTS = {

@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "dd3d4dc6-f287-4ad7-9ff5-736afbc9a41f",
+  "id": "616a01a9-37b7-463b-9736-a79786c327bf",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -380,6 +380,25 @@
         "n|rel|public.monthly_scores",
         "n|type|public.monthly_scores",
         "n|rel|public.monthly_scores_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "play_time"
+      ],
+      "writes": [
+        "s|tbl|public.play_time",
+        "n|tbl|public.play_time",
+        "e|tbl|public.play_time",
+        "n|rel|public.play_time",
+        "n|type|public.play_time",
+        "n|rel|public.play_time_pkey"
       ],
       "reads": [
         "n|sch|public"
@@ -1236,6 +1255,29 @@
       "statementTarget": [
         "table",
         "public",
+        "play_time"
+      ],
+      "writes": [
+        "s|fk|public.play_time.play_time_player_id_players_id_fkey",
+        "n|fk|public.play_time.play_time_player_id_players_id_fkey",
+        "e|fk|public.play_time.play_time_player_id_players_id_fkey",
+        "n|con|public.play_time.play_time_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.play_time",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.play_time.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "play_time_rewards"
       ],
       "writes": [
@@ -1487,6 +1529,12 @@
     {
       "schema": "public",
       "name": "monthly_scores",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "play_time",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -2663,6 +2711,45 @@
       "table": "monthly_scores",
       "name": "updated_at",
       "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "play_time",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "play_time",
+      "name": "day",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "play_time",
+      "name": "reached",
+      "type": "smallint",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -4181,6 +4268,23 @@
     },
     {
       "schema": "public",
+      "table": "play_time",
+      "name": "play_time_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "play_time_rewards",
       "name": "play_time_rewards_player_id_players_id_fkey",
       "nameExplicit": false,
@@ -4375,6 +4479,17 @@
         "player_id",
         "song_code",
         "month"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "play_time",
+      "name": "play_time_pkey",
+      "columns": [
+        "player_id",
+        "day"
       ],
       "nameExplicit": false,
       "entityType": "pks"

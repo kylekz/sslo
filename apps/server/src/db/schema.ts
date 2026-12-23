@@ -329,6 +329,17 @@ export const attendanceBonuses = snakeCase.table(
   (table) => [primaryKey({ columns: [table.playerId, table.month, table.streak] })],
 );
 
+/** The longest play time reward a player reached on one Korean date. The client forgets it when the game closes. */
+export const playTime = snakeCase.table(
+  "play_time",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    day: date().notNull(),
+    reached: smallint().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.day] })],
+);
+
 /** Rewards collected for keeping the game open on one Korean date. */
 export const playTimeRewards = snakeCase.table(
   "play_time_rewards",
