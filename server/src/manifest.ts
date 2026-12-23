@@ -6,8 +6,8 @@ export function manifest(version: string) {
     ActiveVersion_Android: version,
     ActiveVersion_IOS: version,
     ServerUrl: `${config.publicUrl}/api`,
-    /** The terms screen appears when this is newer than the last version accepted, so 0 means there are none. */
-    TermsVersion: "0",
+    /** Raising this makes the game show its terms screen again. */
+    TermsVersion: "1",
     MusicRankServerUrl: `${config.publicUrl}/ranking`,
     /** Tells the client our replies are plain JSON. */
     Cryption: "0",

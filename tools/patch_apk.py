@@ -11,31 +11,39 @@ import zipfile
 from pathlib import Path
 
 BASE_APK = "com.dalcomsoft.sslo.apk"
-KEY_VAULT = "assets/bin/Data/b2b985fc229831f4183e8e523e2879de"
-MANIFEST_HEAD = b"https://s3.ap-northeast-2.amazonaws.com/superstar-loona/version/"
+GAME_DATA = "assets/bin/Data/"
+# Original address -> path on the replacement server, and how often the 3.12.4 build uses it
+ADDRESSES = {
+    b"https://s3.ap-northeast-2.amazonaws.com/superstar-loona/version/": (b"/version/", 1),
+    b"https://d3exy8s96shf22.cloudfront.net/": (b"/cdn/", 5),
+    b"http://d3exy8s96shf22.cloudfront.net/": (b"/cdn/", 12),
+}
 KEYSTORE_PASSWORD = "android"
 
 
-def replacement_url(server_url: str) -> bytes:
+def replacement(original: bytes, server_url: str, path: bytes) -> bytes:
     """Unity stores string lengths, so the new address is padded to the old one's length."""
-    url = server_url.rstrip("/").encode() + b"/version/"
-    padding = len(MANIFEST_HEAD) - len(url)
+    url = server_url.rstrip("/").encode() + path
+    padding = len(original) - len(url)
     if padding < 0:
         sys.exit(f"server URL is {-padding} characters too long")
-    return url if padding == 0 else url + b"_" * (padding - 1) + b"/"
+    return url[:-1] + b"_" * padding + b"/"
 
 
 def patch(source: Path, target: Path, server_url: str) -> None:
+    seen = dict.fromkeys(ADDRESSES, 0)
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w") as new:
         for entry in old.infolist():
             if entry.filename.startswith("META-INF/") and entry.filename.endswith((".SF", ".RSA", ".MF")):
                 continue
             data = old.read(entry)
-            if entry.filename == KEY_VAULT:
-                if data.count(MANIFEST_HEAD) != 1:
-                    sys.exit("manifest address not found, is this version 3.12.4?")
-                data = data.replace(MANIFEST_HEAD, replacement_url(server_url))
+            if entry.filename.startswith(GAME_DATA):
+                for original, (path, _) in ADDRESSES.items():
+                    seen[original] += data.count(original)
+                    data = data.replace(original, replacement(original, server_url, path))
             new.writestr(entry, data, compress_type=entry.compress_type)
+    if seen != {original: count for original, (_, count) in ADDRESSES.items()}:
+        sys.exit(f"unexpected addresses in the game, is this version 3.12.4? {seen}")
 
 
 def sign(unsigned: Path, signed: Path, keystore: Path, build_tools: Path) -> None:

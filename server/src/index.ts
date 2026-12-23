@@ -1,3 +1,4 @@
+import { cdnFile } from "./cdn";
 import { decrypt } from "./cipher";
 import { config } from "./config";
 import { handle } from "./handlers";
@@ -24,6 +25,9 @@ const server = Bun.serve({
       return Response.json(manifest(version));
     }
     if (request.method === "POST" && pathname === "/api") return gameCall(request);
+    // The patched address is padded with underscores to keep its original length
+    const asset = pathname.match(/^\/cdn_*(\/.+)$/)?.[1];
+    if (asset !== undefined) return cdnFile(asset);
     console.log("unhandled", request.method, request.url);
     return new Response(null, { status: 404 });
   },
