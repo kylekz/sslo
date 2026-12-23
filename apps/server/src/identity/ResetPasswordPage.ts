@@ -1,5 +1,6 @@
-import { Effect, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { limitPerMinute } from "../http/RateLimit.ts";
 import { NewPassword } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
 import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
@@ -38,9 +39,9 @@ ${PAGE_STYLE}
 </script>
 </html>`;
 
-const Body = Schema.Struct({ token: Schema.String, password: NewPassword });
+const Body = Schema.Struct({ token: Schema.String.check(Schema.isMaxLength(128)), password: NewPassword });
 
-export const ResetPasswordRoutes = [
+export const ResetPasswordRoutes = Layer.mergeAll(
   HttpRouter.add("GET", "/reset", HttpServerResponse.html(page).pipe(HttpServerResponse.setHeaders(PAGE_HEADERS))),
   HttpRouter.add(
     "POST",
@@ -54,4 +55,4 @@ export const ResetPasswordRoutes = [
       Effect.catch(() => Effect.succeed(HttpServerResponse.empty({ status: 400 }))),
     ),
   ),
-] as const;
+).pipe(Layer.provide(limitPerMinute("reset", 20)));

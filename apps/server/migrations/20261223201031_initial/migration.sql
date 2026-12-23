@@ -47,7 +47,6 @@ CREATE TABLE "collectibles" (
 CREATE TABLE "email_codes" (
 	"membership_id" integer PRIMARY KEY,
 	"code_hash" text NOT NULL,
-	"attempts" smallint DEFAULT 0 NOT NULL,
 	"expires_at" timestamp with time zone NOT NULL
 );
 --> statement-breakpoint
@@ -141,7 +140,8 @@ CREATE TABLE "monthly_scores" (
 CREATE TABLE "play_time" (
 	"player_id" integer,
 	"day" date,
-	"reached" smallint NOT NULL,
+	"started_at" timestamp with time zone NOT NULL,
+	"reached" smallint DEFAULT 0 NOT NULL,
 	CONSTRAINT "play_time_pkey" PRIMARY KEY("player_id","day")
 );
 --> statement-breakpoint
@@ -231,7 +231,7 @@ CREATE INDEX "cards_player_id_index" ON "cards" ("player_id");--> statement-brea
 CREATE INDEX "league_groups_week_league_class_index" ON "league_groups" ("week","league_class");--> statement-breakpoint
 CREATE INDEX "league_members_group_id_index" ON "league_members" ("group_id");--> statement-breakpoint
 CREATE INDEX "ledger_player_id_id_index" ON "ledger" ("player_id","id");--> statement-breakpoint
-CREATE INDEX "mail_player_id_index" ON "mail" ("player_id") WHERE "taken_at" is null;--> statement-breakpoint
+CREATE INDEX "mail_player_id_index" ON "mail" ("player_id");--> statement-breakpoint
 CREATE INDEX "mail_expires_at_index" ON "mail" ("expires_at");--> statement-breakpoint
 CREATE INDEX "membership_tokens_membership_id_index" ON "membership_tokens" ("membership_id");--> statement-breakpoint
 CREATE INDEX "membership_tokens_expires_at_index" ON "membership_tokens" ("expires_at");--> statement-breakpoint
@@ -241,9 +241,12 @@ CREATE UNIQUE INDEX "mission_progress_key" ON "mission_progress" ("player_id","p
 CREATE INDEX "monthly_scores_song_code_month_score_index" ON "monthly_scores" ("song_code","month","score" DESC NULLS LAST);--> statement-breakpoint
 CREATE UNIQUE INDEX "players_nickname_key" ON "players" (lower("nickname"));--> statement-breakpoint
 CREATE INDEX "players_nickname_search" ON "players" (lower("nickname") text_pattern_ops);--> statement-breakpoint
+CREATE INDEX "players_leader_card_id_index" ON "players" ("leader_card_id");--> statement-breakpoint
+CREATE INDEX "players_favorite_card_id_index" ON "players" ("favorite_card_id");--> statement-breakpoint
 CREATE INDEX "plays_player_id_completed_at_index" ON "plays" ("player_id","completed_at");--> statement-breakpoint
 CREATE INDEX "rolls_player_id_id_index" ON "rolls" ("player_id","id");--> statement-breakpoint
 CREATE UNIQUE INDEX "sessions_one_active_key" ON "sessions" ("player_id") WHERE not "is_replaced";--> statement-breakpoint
+CREATE INDEX "sessions_player_id_index" ON "sessions" ("player_id");--> statement-breakpoint
 CREATE INDEX "sessions_expires_at_index" ON "sessions" ("expires_at");--> statement-breakpoint
 ALTER TABLE "attendance" ADD CONSTRAINT "attendance_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "attendance_bonuses" ADD CONSTRAINT "attendance_bonuses_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint

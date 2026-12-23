@@ -32,13 +32,23 @@ export class Database extends Context.Service<Database, Effect.Success<typeof ma
   static readonly layerNoDeps = Layer.effect(Database, make);
 
   static readonly layer = Database.layerNoDeps.pipe(
-    Layer.provide(PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })),
+    Layer.provide(
+      PgClient.layerConfig({
+        url: Config.Redacted("DATABASE_URL"),
+        maxConnections: Config.Int("DATABASE_CONNECTIONS").pipe(Config.withDefault(20)),
+        // Something is wrong when a query takes this long, and giving up lets the other players carry on
+        acquireTimeout: Config.succeed("10 seconds"),
+        startupParameters: Config.succeed({ lock_timeout: "10s", statement_timeout: "20s" }),
+      }),
+    ),
   );
 
   static readonly migrate = Effect.gen(function* () {
     const { db, transaction } = yield* Database;
     yield* transaction(
       Effect.gen(function* () {
+        yield* db.execute(sql`set local lock_timeout = 0`);
+        yield* db.execute(sql`set local statement_timeout = 0`);
         yield* db.execute(sql`select pg_advisory_xact_lock(${MIGRATION_LOCK})`);
         yield* migrate(db, { migrationsFolder: MIGRATIONS });
       }),

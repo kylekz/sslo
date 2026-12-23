@@ -19,7 +19,7 @@ const MEMBER_GIFT: Message = {
  * has to keep working until the new one is used. Otherwise a lost reply would lose the whole account.
  */
 const make = Effect.gen(function* () {
-  const { db, transaction } = yield* Database;
+  const { db } = yield* Database;
   const accounts = yield* Players;
   const mailbox = yield* Mailbox;
 
@@ -59,19 +59,25 @@ const make = Effect.gen(function* () {
   /** Gives the player a new guest login. The link itself only ends when that login is used. */
   const disconnect = Effect.fn("AccountLinks.disconnect")((player: Player) => accounts.replaceGuestLogin(player.id, true));
 
-  /** A member logged in, so the device has saved that login and any guest login is out of date. */
-  const memberLoggedIn = (playerId: number) =>
-    db.delete(guestLogins).where(eq(guestLogins.playerId, playerId)).pipe(Effect.asVoid, Effect.orDie);
+  /**
+   * A member logs in, so the device has saved that login and any guest login is out of date. The link is checked again
+   * because it could have ended while this login waited for its turn.
+   */
+  const memberLoggedIn = Effect.fn("AccountLinks.memberLoggedIn")(function* (player: Player, memberId: number) {
+    const [member] = yield* db.select().from(memberships).where(eq(memberships.id, memberId)).pipe(Effect.orDie);
+    if (member?.playerId !== player.id) {
+      return yield* new GameError({ code: GameCode.PlayerNotNamed, reason: "the member was disconnected" });
+    }
+    yield* db.delete(guestLogins).where(eq(guestLogins.playerId, player.id)).pipe(Effect.orDie);
+  });
 
-  const guestLoggedIn = Effect.fn("AccountLinks.guestLoggedIn")((playerId: number) =>
-    transaction(
-      Effect.gen(function* () {
-        if (!(yield* endsMembership(playerId))) return;
-        yield* unlink(playerId);
-        yield* db.update(guestLogins).set({ endsMembership: false }).where(eq(guestLogins.playerId, playerId));
-      }),
-    ).pipe(Effect.orDie),
-  );
+  /** A guest logs in. If they were disconnecting an ID, its link ends now. */
+  const guestLoggedIn = Effect.fn("AccountLinks.guestLoggedIn")(function* (player: Player, guestId: string, secret: string) {
+    yield* accounts.findGuest(guestId, secret);
+    if (!(yield* endsMembership(player.id))) return;
+    yield* unlink(player.id);
+    yield* db.update(guestLogins).set({ endsMembership: false }).where(eq(guestLogins.playerId, player.id)).pipe(Effect.orDie);
+  });
 
   /** Deletes everything the player owns. The client asks for the nickname first, and shows this code if it is wrong. */
   const leave = Effect.fn("AccountLinks.leave")(function* (player: Player, guestId: string, secret: string) {

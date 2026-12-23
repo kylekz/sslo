@@ -1,5 +1,6 @@
-import { Effect, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { limitPerMinute } from "../http/RateLimit.ts";
 import { IdentityCode, IdentityError } from "./IdentityError.ts";
 import { Memberships, type Membership } from "./Memberships.ts";
 
@@ -14,7 +15,11 @@ const Username = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9]{6,20}$/));
 export const NewPassword = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9~`!@#$%^&*()_+=[{\]};:<>|./?,-]{8,20}$/));
 const EmailAddress = Schema.String.check(Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), Schema.isMaxLength(254));
 
-const Credentials = Schema.Struct({ id: Schema.String, pass: Schema.String });
+/** Longer ones cannot belong to a member, and would only fill up memory. */
+export const Credentials = Schema.Struct({
+  id: Schema.String.check(Schema.isMaxLength(64)),
+  pass: Schema.String.check(Schema.isMaxLength(128)),
+});
 
 /** Turns a badly formed field into the message the client has for it. */
 const parse = <A>(schema: Schema.ConstraintDecoder<A>, value: string, name: Parameters<typeof IdentityError.of>[0]) =>
@@ -66,7 +71,7 @@ const guard = <E, R>(handler: Effect.Effect<HttpServerResponse.HttpServerRespons
     ),
   );
 
-const EmailQuery = Schema.Struct({ email: Schema.String });
+const EmailQuery = Schema.Struct({ email: EmailAddress });
 
 export const IdentityRoutes = HttpRouter.addAll(
   Effect.gen(function* () {
@@ -102,7 +107,7 @@ export const IdentityRoutes = HttpRouter.addAll(
           return respond(IdentityCode.Ok, { ...profile(member), step: signUpStep(member) });
         }),
       ),
-      post("/account/verify", Schema.Struct({ email: Schema.String, code: Schema.String }), ({ email, code }) =>
+      post("/account/verify", Schema.Struct({ email: EmailAddress, code: Schema.String.check(Schema.isMaxLength(6)) }), ({ email, code }) =>
         Effect.as(members.verifyEmail(email, code), respond(IdentityCode.Ok)),
       ),
       post(
@@ -165,4 +170,4 @@ export const IdentityRoutes = HttpRouter.addAll(
     ];
   }),
   { prefix: "/id" },
-);
+).pipe(Layer.provide(limitPerMinute("identity", 60)));

@@ -1,6 +1,7 @@
 import { assert, layer } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
+import { CallerNetwork } from "../src/http/RateLimit.ts";
 import { IdentityCode } from "../src/identity/IdentityError.ts";
 import { Memberships } from "../src/identity/Memberships.ts";
 import { Outbox, TestApp } from "./TestApp.ts";
@@ -76,13 +77,17 @@ layer(TestApp)("Memberships", (it) => {
     }),
   );
 
-  it.effect("accepts a refresh token once", () =>
+  it.effect("accepts a used refresh token only for another minute", () =>
     Effect.gen(function* () {
       const members = yield* Memberships;
       const { member } = yield* register("KimLip01");
       const { refresh } = yield* members.issueTokens(member.id);
       yield* members.refresh(refresh);
+      // The client repeats the request if the first reply got lost
+      const again = yield* members.refresh(refresh);
+      yield* TestClock.adjust("1 minute");
       yield* failsWith(members.refresh(refresh), "SessionExpired");
+      yield* members.refresh(again.refresh);
     }),
   );
 
@@ -107,6 +112,49 @@ layer(TestApp)("Memberships", (it) => {
       const members = yield* Memberships;
       for (let sent = 0; sent < 5; sent++) yield* members.sendPasswordReset("choerry@example.com");
       yield* failsWith(members.sendPasswordReset("choerry@example.com"), "TooManyRequests");
+    }),
+  );
+
+  it.effect("does not let strangers lock a member out", () =>
+    Effect.gen(function* () {
+      const members = yield* Memberships;
+      const { email } = yield* register("Yves0001");
+      const stranger = Effect.provideService(CallerNetwork, "203.0.113.7");
+      for (let guess = 0; guess < 20; guess++) yield* failsWith(stranger(members.signIn("Yves0001", "wrong")), "WrongCredentials");
+      yield* failsWith(stranger(members.signIn("Yves0001", PASSWORD)), "TooManyRequests");
+      yield* members.signIn("Yves0001", PASSWORD);
+
+      for (let sent = 0; sent < 5; sent++) yield* stranger(members.sendPasswordReset(email));
+      yield* failsWith(stranger(members.sendPasswordReset(email)), "TooManyRequests");
+      yield* members.sendPasswordReset(email);
+    }),
+  );
+
+  it.effect("checks only five guesses of an email code, even when they arrive together", () =>
+    Effect.gen(function* () {
+      const members = yield* Memberships;
+      yield* members.register("GoWon001", PASSWORD);
+      yield* members.setEmail(yield* members.signIn("GoWon001", PASSWORD), "gowon@example.com");
+      const code = yield* emailedCode;
+      const wrong = Array.from({ length: 40 }, (_, index) => `${100_000 + index}`).filter((guess) => guess !== code);
+      const errors = yield* Effect.all(wrong.map((guess) => Effect.flip(members.verifyEmail("gowon@example.com", guess))), {
+        concurrency: "unbounded",
+      });
+      assert.strictEqual(errors.filter((error) => error.code === IdentityCode.WrongEmailCode).length, 5);
+
+      // Someone else's guesses do not use up the owner's
+      const owner = members.verifyEmail("gowon@example.com", code).pipe(Effect.provideService(CallerNetwork, "198.51.100.1"));
+      yield* owner;
+    }),
+  );
+
+  it.effect("sends emails to the confirmed address, not to one that only looks the same", () =>
+    Effect.gen(function* () {
+      const members = yield* Memberships;
+      const { email } = yield* register("Kakao001");
+      // The Kelvin sign turns into an ordinary k in lower case
+      yield* members.sendPasswordReset(email.replace("K", "\u212A"));
+      assert.strictEqual((yield* Outbox.last).to, email);
     }),
   );
 });

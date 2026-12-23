@@ -39,14 +39,23 @@ const make = Effect.gen(function* () {
       return new GameError({ code, reason: `not enough for ${reason}` });
     });
 
-  const grant = Effect.fn("Wallet.grant")(change);
-
-  /** Adds the headphones that refilled since the last time, and returns the player as they are now. */
-  const refillHeadphones = Effect.fn("Wallet.refillHeadphones")(function* (player: Player) {
+  /**
+   * Adds the headphones that refilled since the last time, and returns the player as they are now. It reads the player
+   * again, because an earlier part of the same call may have changed them.
+   */
+  const refillHeadphones = Effect.fn("Wallet.refillHeadphones")(function* (playerId: number) {
+    const [player] = yield* db.select().from(players).where(eq(players.id, playerId));
+    if (player === undefined) return yield* Effect.die(`player ${playerId} does not exist`);
     const { gained, chargedAt } = refill(player, DateTime.toDateUtc(yield* DateTime.now));
-    yield* grant(player.id, "headphone", gained, "refill");
-    yield* db.update(players).set({ headphoneChargedAt: chargedAt }).where(eq(players.id, player.id)).pipe(Effect.orDie);
+    yield* change(playerId, "headphone", gained, "refill");
+    yield* db.update(players).set({ headphoneChargedAt: chargedAt }).where(eq(players.id, playerId));
     return { ...player, headphones: player.headphones + gained, headphoneChargedAt: chargedAt };
+  }, Effect.orDie);
+
+  const grant = Effect.fn("Wallet.grant")(function* (playerId: number, currency: Currency, amount: number, reason: string) {
+    // More than the limit stops the refill, so headphones that were already earned have to be added first
+    if (currency === "headphone") yield* refillHeadphones(playerId);
+    yield* change(playerId, currency, amount, reason);
   });
 
   return { spend, charge, grant, refillHeadphones };

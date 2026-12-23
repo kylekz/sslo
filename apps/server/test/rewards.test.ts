@@ -1,8 +1,10 @@
 import { assert, layer } from "@effect/vitest";
+import { sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { Cards } from "../src/cards/Cards.ts";
 import { GRADE } from "../src/cards/grades.ts";
+import { Database } from "../src/db/Database.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { codeOf, getPlayer, login, newPlayer, playSong, resultOf, RewardList, TestApp, type TestPlayer } from "./TestApp.ts";
 
@@ -78,6 +80,19 @@ layer(TestApp)("Missions", (it) => {
       assert.strictEqual(yield* codeOf(claimMission(thief, mission?.progressId)), GameCode.MissionUnavailable);
     }),
   );
+
+  it.effect("does not use up IDs by looking at the list", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("YeoJin");
+      yield* missionsOf(player);
+      const { db } = yield* Database;
+      const lastId = Effect.map(db.execute(sql`select last_value from mission_progress_id_seq`), ({ rows }) => rows[0]);
+      const before = yield* lastId;
+      yield* missionsOf(player);
+      yield* playSong(player);
+      assert.deepStrictEqual(yield* lastId, before);
+    }),
+  );
 });
 
 layer(TestApp)("Attendance", (it) => {
@@ -149,6 +164,21 @@ layer(TestApp)("Attendance", (it) => {
       assert.strictEqual(playTimeTakeable, 1);
       const again = yield* player.relogin;
       assert.strictEqual(yield* codeOf(again.call("Attendance.playtimeAttendance", 1, 2)), GameCode.Ok);
+    }),
+  );
+
+  it.effect("counts play time from midnight for someone who was already playing", () =>
+    Effect.gen(function* () {
+      // Midnight in Korea is fifteen hours after the clock starts
+      yield* TestClock.setTime(14.8 * HOUR);
+      const player = yield* newPlayer("HyeJoo");
+      yield* TestClock.setTime(15.1 * HOUR);
+      const session = yield* player.relogin;
+      const claim = (reward: number) => codeOf(session.call("Attendance.playtimeAttendance", 1, reward));
+      assert.strictEqual(yield* claim(1), GameCode.Ok);
+      assert.strictEqual(yield* claim(2), GameCode.Generic);
+      yield* TestClock.adjust("4 minutes");
+      assert.strictEqual(yield* claim(2), GameCode.Ok);
     }),
   );
 });

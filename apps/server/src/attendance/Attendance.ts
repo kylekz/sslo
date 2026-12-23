@@ -1,4 +1,4 @@
-import { and, eq, gte, min, or, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Database } from "../db/Database.ts";
@@ -98,20 +98,32 @@ const make = Effect.gen(function* () {
     return new Set(rows.map(({ reward }) => reward));
   });
 
+  const findDay = Effect.fnUntraced(function* (playerId: number) {
+    const day = KoreanTime.day(yield* KoreanTime.now);
+    const [row] = yield* db
+      .select()
+      .from(playTime)
+      .where(and(eq(playTime.playerId, playerId), eq(playTime.day, day)))
+      .pipe(Effect.orDie);
+    return row;
+  });
+
   /**
-   * The client counts how long the game is open. We only know when the player was first here today, so this is the
-   * longest it can have been.
+   * Remembers the first login of a day. Someone who already has a session may have been playing since midnight, and is
+   * given the benefit of the doubt.
    */
+  const startDay = Effect.fn("Attendance.startDay")(function* (playerId: number) {
+    const now = yield* KoreanTime.now;
+    const isActive = (yield* db.$count(sessions, and(eq(sessions.playerId, playerId), eq(sessions.isReplaced, false)))) > 0;
+    const startedAt = isActive ? KoreanTime.startOfDay(now) : DateTime.toDateUtc(now);
+    yield* db.insert(playTime).values({ playerId, day: KoreanTime.day(now), startedAt }).onConflictDoNothing();
+  }, Effect.orDie);
+
+  /** The longest the game can have been open today. Without a login today, the player has been here since midnight. */
   const minutesToday = Effect.fnUntraced(function* (playerId: number) {
     const now = yield* KoreanTime.now;
-    const midnight = KoreanTime.startOfDay(now);
-    const [first] = yield* db
-      .select({ at: min(sessions.createdAt) })
-      .from(sessions)
-      .where(and(eq(sessions.playerId, playerId), or(eq(sessions.isReplaced, false), gte(sessions.createdAt, midnight))))
-      .pipe(Effect.orDie);
-    const since = Math.max(midnight.getTime(), first?.at?.getTime() ?? now.epochMilliseconds);
-    return (now.epochMilliseconds - since + CLOCK_DIFFERENCE_MS) / MS_PER_MINUTE;
+    const startedAt = (yield* findDay(playerId))?.startedAt ?? KoreanTime.startOfDay(now);
+    return (now.epochMilliseconds - startedAt.getTime() + CLOCK_DIFFERENCE_MS) / MS_PER_MINUTE;
   });
 
   const findDueStep = Effect.fnUntraced(function* (playerId: number, number: number) {
@@ -122,9 +134,10 @@ const make = Effect.gen(function* () {
   /** Ignores a time that cannot have passed. The game would restart on an error, and nothing is lost yet. */
   const savePlayTime = Effect.fn("Attendance.savePlayTime")(function* (player: Player, number: number) {
     if ((yield* findDueStep(player.id, number)) === undefined) return;
+    const now = yield* KoreanTime.now;
     yield* db
       .insert(playTime)
-      .values({ playerId: player.id, day: KoreanTime.day(yield* KoreanTime.now), reached: number })
+      .values({ playerId: player.id, day: KoreanTime.day(now), startedAt: KoreanTime.startOfDay(now), reached: number })
       .onConflictDoUpdate({
         target: [playTime.playerId, playTime.day],
         set: { reached: sql`greatest(${playTime.reached}, excluded.reached)` },
@@ -133,15 +146,9 @@ const make = Effect.gen(function* () {
   });
 
   /** The longest reward reached today, or 0. */
-  const reachedPlayTime = Effect.fn("Attendance.reachedPlayTime")(function* (playerId: number) {
-    const day = KoreanTime.day(yield* KoreanTime.now);
-    const [row] = yield* db
-      .select()
-      .from(playTime)
-      .where(and(eq(playTime.playerId, playerId), eq(playTime.day, day)))
-      .pipe(Effect.orDie);
-    return row?.reached ?? 0;
-  });
+  const reachedPlayTime = Effect.fn("Attendance.reachedPlayTime")((playerId: number) =>
+    Effect.map(findDay(playerId), (row) => row?.reached ?? 0),
+  );
 
   const claimPlayTime = Effect.fn("Attendance.claimPlayTime")(function* (player: Player, number: number) {
     const step = yield* findDueStep(player.id, number);
@@ -161,7 +168,7 @@ const make = Effect.gen(function* () {
     return yield* rewards.give(player, "playtimeReward", [step.prize], `playtime:${day}:${number}`);
   });
 
-  return { status, attend, claimedPlayTime, savePlayTime, reachedPlayTime, claimPlayTime };
+  return { status, attend, claimedPlayTime, startDay, savePlayTime, reachedPlayTime, claimPlayTime };
 });
 
 export class Attendance extends Context.Service<Attendance, Effect.Success<typeof make>>()(

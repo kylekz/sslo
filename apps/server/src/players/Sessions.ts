@@ -8,21 +8,17 @@ import { Tokens } from "../Tokens.ts";
 const LIFETIME = { days: 30 };
 
 const make = Effect.gen(function* () {
-  const { db, transaction } = yield* Database;
+  const { db } = yield* Database;
   const tokens = yield* Tokens;
 
-  /** Logs the player in on this device and out everywhere else. */
+  /** Logs the player in on this device and out everywhere else. Callers must hold the player's row. */
   const open = Effect.fn("Sessions.open")(function* (playerId: number) {
     const { token, hash } = yield* tokens.generate;
     const now = yield* DateTime.now;
     const createdAt = DateTime.toDateUtc(now);
     const expiresAt = DateTime.toDateUtc(DateTime.addDuration(now, LIFETIME));
-    yield* transaction(
-      Effect.gen(function* () {
-        yield* db.update(sessions).set({ isReplaced: true }).where(and(eq(sessions.playerId, playerId), eq(sessions.isReplaced, false)));
-        yield* db.insert(sessions).values({ tokenHash: hash, playerId, createdAt, expiresAt });
-      }),
-    );
+    yield* db.update(sessions).set({ isReplaced: true }).where(and(eq(sessions.playerId, playerId), eq(sessions.isReplaced, false)));
+    yield* db.insert(sessions).values({ tokenHash: hash, playerId, createdAt, expiresAt });
     return token;
   }, Effect.orDie);
 

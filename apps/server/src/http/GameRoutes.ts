@@ -5,6 +5,7 @@ import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { AppConfig } from "../AppConfig.ts";
 import { GameRequest, GameServer } from "../game/GameServer.ts";
 import { Content } from "./Content.ts";
+import { limitPerMinute } from "./RateLimit.ts";
 
 const badRequest = HttpServerResponse.empty({ status: 400 });
 
@@ -71,7 +72,7 @@ const ApiRoute = HttpRouter.use(
       ),
     );
   }),
-).pipe(Layer.provide(HttpRouter.disableLogger));
+).pipe(Layer.provide([HttpRouter.disableLogger, limitPerMinute("api", 600)]));
 
 /** Files never change under the same address, because the game asks for a new version number when they do. */
 const FOREVER = "public, max-age=31536000, immutable";

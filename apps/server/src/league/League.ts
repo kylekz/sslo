@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, inArray, isNull, lt, max, sql } from "drizzle-orm";
-import { Cache, Context, DateTime, Effect, Layer } from "effect";
+import { Cache, Context, DateTime, Effect, Exit, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Database } from "../db/Database.ts";
@@ -123,10 +123,8 @@ const make = Effect.gen(function* () {
   });
 
   /** The average total of each class, which the client shows as a guide. Finished weeks never change. */
-  const averages = yield* Cache.make({
-    capacity: 4,
-    timeToLive: "1 hour",
-    lookup: Effect.fnUntraced(function* (week: string) {
+  const averages = yield* Cache.makeWith(
+    Effect.fnUntraced(function* (week: string) {
       const best = db.$with("best").as(
         db
           .select({
@@ -155,8 +153,18 @@ const make = Effect.gen(function* () {
         .groupBy(totals.leagueClass);
       const byClass = new Map(rows.map((row) => [row.leagueClass, row.average]));
       return Array.from(leagueClasses.keys(), (code) => byClass.get(code) ?? 0);
-    }, Effect.orDie),
-  });
+    }),
+    // A failure must not be remembered, or one bad moment would last for an hour
+    { capacity: 4, timeToLive: (exit) => (Exit.isSuccess(exit) ? "1 hour" : 0) },
+  );
+
+  /** Login needs a league but not its averages, so zeros are better than an error. */
+  const averagesOf = (week: string) =>
+    Cache.get(averages, week).pipe(
+      Effect.catchCause((cause) =>
+        Effect.as(Effect.logError("Could not read the league averages", cause), Array.from(leagueClasses.keys(), () => 0)),
+      ),
+    );
 
   /** An ended league keeps coming back until its reward is claimed, because the client only then asks for it. */
   const current = Effect.fn("League.current")(function* (player: Player) {
@@ -164,7 +172,7 @@ const make = Effect.gen(function* () {
     const membership = (yield* findOpen(player.id)) ?? (yield* join(player, KoreanTime.week(now)));
     return {
       leagueClass: membership.leagueClass,
-      lastWeekAverage: yield* Cache.get(averages, KoreanTime.week(DateTime.subtract(now, { days: 7 }))),
+      lastWeekAverage: yield* averagesOf(KoreanTime.week(DateTime.subtract(now, { days: 7 }))),
       endAt: KoreanTime.weekBounds(membership.week).end.getTime(),
       ranking: (yield* standings(membership)).map(rowView),
     };

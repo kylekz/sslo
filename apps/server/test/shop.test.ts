@@ -1,5 +1,6 @@
 import { assert, layer } from "@effect/vitest";
 import { Effect, Schema } from "effect";
+import { TestClock } from "effect/testing";
 import { Cards } from "../src/cards/Cards.ts";
 import { GRADE } from "../src/cards/grades.ts";
 import { GameCode } from "../src/game/GameError.ts";
@@ -39,6 +40,16 @@ layer(TestApp)("Shop", (it) => {
       assert.strictEqual(yield* codeOf(player.call("Store.buySpecialItem", 1)), GameCode.ProductUnavailable);
       assert.strictEqual(yield* codeOf(player.call("Store.buyHeadphone", 99)), GameCode.ProductUnavailable);
       assert.strictEqual(yield* codeOf(player.call("Store.buyHeadphone", 3, player.id, "gift")), GameCode.Generic);
+    }),
+  );
+
+  it.effect("adds refilled headphones before new ones stop the refill", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("GoWon");
+      yield* setPlayer(player.id, { headphones: 5, headphoneChargedAt: new Date(0) });
+      yield* TestClock.setTime(4 * 60 * 60 * 1000);
+      yield* player.call("Store.buyHeadphone", 3);
+      assert.strictEqual((yield* getPlayer(player.id)).headphones, 5 + 12 + 70);
     }),
   );
 

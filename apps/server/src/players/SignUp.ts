@@ -1,10 +1,9 @@
 import { Context, Effect, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { GRADE } from "../cards/grades.ts";
-import { Database } from "../db/Database.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
-import { Players } from "./Players.ts";
+import { Players, type Player } from "./Players.ts";
 import { WordFilter } from "./WordFilter.ts";
 
 /** One card of each LOONA member from the Hi High theme, enough to play a whole group's songs. */
@@ -18,29 +17,23 @@ const STARTER_FUNDS = [
 ] as const;
 
 const make = Effect.gen(function* () {
-  const { transaction } = yield* Database;
   const accounts = yield* Players;
   const cards = yield* Cards;
   const wallet = yield* Wallet;
   const words = yield* WordFilter;
 
-  /** Names a new account and gives it its first cards. The row lock makes sure it only happens once. */
-  const finish = Effect.fn("SignUp.finish")(function* (playerId: number, nickname: string, language: number) {
+  /** Names a new account and gives it its first cards. Callers must hold the player's row, so it only happens once. */
+  const finish = Effect.fn("SignUp.finish")(function* (player: Player, nickname: string, language: number) {
+    // The client repeats the request if the first reply got lost
+    if (player.nickname === nickname) return;
+    if (player.nickname !== null) {
+      return yield* new GameError({ code: GameCode.Generic, reason: "the account already has a nickname" });
+    }
     yield* words.checkNickname(nickname);
-    yield* transaction(
-      Effect.gen(function* () {
-        const player = yield* accounts.lock(playerId);
-        // The client repeats the request if the first reply got lost
-        if (player.nickname === nickname) return;
-        if (player.nickname !== null) {
-          return yield* new GameError({ code: GameCode.Generic, reason: "the account already has a nickname" });
-        }
-        yield* accounts.setNickname(playerId, nickname);
-        yield* accounts.setLanguage(playerId, language);
-        yield* cards.create(playerId, STARTER_DECK, true);
-        yield* Effect.forEach(STARTER_FUNDS, ({ currency, amount }) => wallet.grant(playerId, currency, amount, "starter"));
-      }),
-    );
+    yield* accounts.setNickname(player.id, nickname);
+    yield* accounts.setLanguage(player.id, language);
+    yield* cards.create(player.id, STARTER_DECK, true);
+    yield* Effect.forEach(STARTER_FUNDS, ({ currency, amount }) => wallet.grant(player.id, currency, amount, "starter"));
   });
 
   return { finish };

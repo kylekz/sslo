@@ -1,5 +1,4 @@
 import { Context, Effect, Schema } from "effect";
-import { Database } from "../db/Database.ts";
 import { Players, type Player } from "../players/Players.ts";
 import { Sessions } from "../players/Sessions.ts";
 import type { GameError } from "./GameError.ts";
@@ -82,14 +81,9 @@ export const playerTransaction = <const P extends Schema.Tuple.Elements, R>(
     name,
     params,
     Effect.fnUntraced(function* (decoded: Schema.Tuple<P>["Type"]) {
-      const { transaction } = yield* Database;
-      const accounts = yield* Players;
       const { id } = yield* CurrentPlayer;
-      return yield* transaction(
-        Effect.gen(function* () {
-          const player = yield* accounts.lock(id);
-          return yield* handle(decoded).pipe(Effect.provideService(LockedPlayer, player));
-        }),
+      return yield* (yield* Players).exclusively(id, (player) =>
+        handle(decoded).pipe(Effect.provideService(LockedPlayer, player)),
       );
     }),
   );

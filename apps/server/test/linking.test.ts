@@ -3,10 +3,10 @@ import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { Database } from "../src/db/Database.ts";
-import { memberships } from "../src/db/schema.ts";
+import { mail, memberships } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Memberships } from "../src/identity/Memberships.ts";
-import { call, codeOf, getPlayer, login, newPlayer, Outbox, playerFrom, resultOf, TestApp, type TestPlayer } from "./TestApp.ts";
+import { call, codeOf, createGuest, getPlayer, login, newPlayer, Outbox, playerFrom, resultOf, TestApp, type TestPlayer } from "./TestApp.ts";
 
 const PASSWORD = "Correct-horse1";
 const DALCOM_ID = 3;
@@ -127,6 +127,62 @@ layer(TestApp)("Account linking", (it) => {
       assert.deepStrictEqual((yield* search("YV")).map(({ nickname }) => nickname), ["Yves", "yvette"]);
       assert.deepStrictEqual(yield* search("%v"), []);
       assert.deepStrictEqual(yield* search("ves"), []);
+    }),
+  );
+
+  it.effect("always leaves a way in when both logins are used at the same moment", () =>
+    Effect.gen(function* () {
+      for (let round = 0; round < 10; round++) {
+        const player = yield* newPlayer(`Round${round}`);
+        const member = yield* newMember(`Round00${round}`);
+        yield* link(player, member.token);
+        const session = yield* playerFrom(memberLogin(member.token), player.id);
+        const guest = yield* resultOf(session.call("Account.disconnectDalcomSSO", member.token), GuestLogin);
+        const asGuest = login({ userObjectID: player.id, ...guest });
+        yield* Effect.all([asGuest, memberLogin(member.token)], { concurrency: "unbounded" });
+        const codes = [yield* codeOf(asGuest), yield* codeOf(memberLogin(member.token))];
+        assert.isTrue(codes.includes(GameCode.Ok), `${codes}`);
+      }
+    }),
+  );
+
+  it.effect("lets two devices log in at the same moment", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("GoWon");
+      const codes = yield* Effect.all(Array.from({ length: 6 }, () => codeOf(login(player.guest))), { concurrency: "unbounded" });
+      assert.isTrue(codes.every((code) => code === GameCode.Ok), `${codes}`);
+    }),
+  );
+
+  it.effect("ends a waiting guest login when the password is reset", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("Olivia");
+      const member = yield* newMember("Olivia01");
+      yield* link(player, member.token);
+      const thief = yield* playerFrom(memberLogin(member.token), player.id);
+      const guest = yield* resultOf(thief.call("Account.disconnectDalcomSSO", member.token), GuestLogin);
+
+      const members = yield* Memberships;
+      yield* members.sendPasswordReset("Olivia01@example.com");
+      yield* members.resetPassword(/reset#(\S+)/.exec((yield* Outbox.last).text)?.[1] ?? "", "New-password9");
+      assert.strictEqual(yield* codeOf(login({ userObjectID: player.id, ...guest })), GameCode.UnknownCredentials);
+      assert.strictEqual(yield* linkedPlayer(member.id), player.id);
+    }),
+  );
+
+  it.effect("signs a member up completely or not at all, and gives the gift once", () =>
+    Effect.gen(function* () {
+      const member = yield* newMember("HyeJoo01");
+      const signUp = (guest: Pick<typeof GuestLogin.Type, "userID" | "localPassword">, nickname: string) =>
+        call("Account.createSNSAccount", 0, guest.userID, guest.localPassword, DALCOM_ID, member.token, nickname, 1, 2);
+      const guest = yield* createGuest;
+      yield* Effect.all(Array.from({ length: 5 }, () => signUp(guest, "HyeJoo")), { concurrency: "unbounded" });
+      const { db } = yield* Database;
+      assert.strictEqual(yield* db.$count(mail, eq(mail.playerId, guest.userObjectID)), 1);
+
+      // The member already has a player, so this fails and must not keep the nickname
+      assert.strictEqual(yield* codeOf(signUp(yield* createGuest, "Unused")), GameCode.AlreadyLinked);
+      yield* newPlayer("Unused");
     }),
   );
 });

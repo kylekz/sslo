@@ -1,5 +1,7 @@
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { limitPerMinute } from "../http/RateLimit.ts";
+import { Credentials } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
 import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
 
@@ -44,8 +46,6 @@ ${PAGE_STYLE}
 </script>
 </html>`;
 
-const Credentials = Schema.Struct({ id: Schema.String, pass: Schema.String });
-
 export const MemberPageRoutes = Layer.mergeAll(
   HttpRouter.add(
     "GET",
@@ -68,4 +68,4 @@ export const MemberPageRoutes = Layer.mergeAll(
       Effect.catch(() => Effect.succeed(HttpServerResponse.empty({ status: 400 }))),
     ),
   ),
-);
+).pipe(Layer.provide(limitPerMinute("member", 20)));

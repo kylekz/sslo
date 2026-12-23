@@ -1,15 +1,16 @@
 import { BunHttpServer } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Fiber, Layer, Logger, Ref, Schedule, Schema } from "effect";
 import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
 import { HttpBody, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { TestClock } from "effect/testing";
 import { Database } from "../src/db/Database.ts";
+import { players } from "../src/db/schema.ts";
 import { App } from "../src/http/App.ts";
+import { networkOf } from "../src/http/RateLimit.ts";
 import { IdentityCode } from "../src/identity/IdentityError.ts";
-import { Players } from "../src/players/Players.ts";
 import { GAME_KEY, getPlayer, newPlayer, playSong, TestApp } from "./TestApp.ts";
 
 /** Everything the server writes to its log. */
@@ -100,7 +101,7 @@ layer(HttpTest)("HTTP", (it) => {
       // Holding the player's row keeps the purchase waiting until its connection is gone
       yield* transaction(
         Effect.gen(function* () {
-          yield* (yield* Players).lock(player.id);
+          yield* db.select().from(players).where(eq(players.id, player.id)).for("update");
           const buy = post("/api", { class: "Store", method: "buyCardPack", params: [player.id, player.token, 5] });
           const request = yield* Effect.forkChild(buy);
           yield* isWaiting.pipe(Effect.repeat({ until: (waiting) => waiting, schedule: Schedule.spaced("10 millis") }));
@@ -128,11 +129,48 @@ layer(HttpTest)("HTTP", (it) => {
     }),
   );
 
-  it.effect("slows down someone who guesses passwords", () =>
+  it.effect("keeps a player's waiting calls from blocking everyone else", () =>
     Effect.gen(function* () {
-      const guess = Effect.map(post("/id/token", { id: "nobody01", pass: "wrong" }), (response) => response.status);
-      const statuses = yield* Effect.all(Array.from({ length: 70 }, () => guess), { concurrency: 10 });
-      assert.isTrue(statuses.includes(429));
+      const busy = yield* newPlayer("KimLip");
+      const other = yield* newPlayer("JinSoul");
+      const { transaction, db } = yield* Database;
+      const calls = yield* transaction(
+        Effect.gen(function* () {
+          yield* db.select().from(players).where(eq(players.id, busy.id)).for("update");
+          // More calls than the pool has connections, all waiting for the row that is held here
+          const call = post("/api", { class: "Mission", method: "getMissionList", params: [busy.id, busy.token] });
+          const waiting = yield* Effect.forkChild(Effect.all(Array.from({ length: 30 }, () => Effect.flatMap(call, readReply)), { concurrency: 30 }));
+          yield* Effect.sleep("300 millis");
+          const read = yield* other.call("CardInventory.getCardList").pipe(Effect.timeout("1 second"));
+          assert.strictEqual(read.code, 1000);
+          return waiting;
+        }),
+      );
+      const codes = (yield* Fiber.join(calls)).map(({ code }) => code);
+      assert.strictEqual(codes.filter((code) => code === 1000).length, 20);
+      assert.strictEqual(codes.filter((code) => code === -1000).length, 10);
+    }).pipe(Effect.timeout("4 seconds"), TestClock.withLive),
+  );
+
+  it.effect("limits every route that checks a secret, however its address is written", () =>
+    Effect.gen(function* () {
+      const isLimited = Effect.fnUntraced(function* (path: string, body: object) {
+        const status = Effect.map(post(path, body), (response) => response.status);
+        const statuses = yield* Effect.all(Array.from({ length: 70 }, () => status), { concurrency: 10 });
+        assert.isTrue(statuses.includes(429), path);
+        yield* TestClock.adjust("1 minute");
+      });
+      const guess = { id: "nobody01", pass: "wrong" };
+      for (const path of ["/id/token", "/ID/token", "/%69d/token", "/id____/token"]) yield* isLimited(path, guess);
+      yield* isLimited("/member/delete", guess);
+      yield* isLimited("/reset", { token: "made-up", password: "Correct-horse1" });
     }),
   );
+
+  it("counts a whole IPv6 network as one caller", () => {
+    assert.strictEqual(networkOf("2001:db8:1:2:aaaa::1"), networkOf("2001:db8:1:2:bbbb::2"));
+    assert.notStrictEqual(networkOf("2001:db8:1:2::1"), networkOf("2001:db8:1:3::1"));
+    assert.strictEqual(networkOf("::ffff:203.0.113.7"), "203.0.113.7");
+    assert.strictEqual(networkOf("203.0.113.7"), "203.0.113.7");
+  });
 });

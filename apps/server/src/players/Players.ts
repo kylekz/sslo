@@ -1,5 +1,5 @@
 import { and, eq, like, ne, sql } from "drizzle-orm";
-import { Array, Context, DateTime, Effect, Layer, Schema } from "effect";
+import { Array, Context, DateTime, Effect, Layer, Schema, Semaphore } from "effect";
 import { SecureRandom } from "effect/crypto";
 import { Database, isUniqueViolation } from "../db/Database.ts";
 import { guestLogins, players } from "../db/schema.ts";
@@ -10,10 +10,40 @@ const SEARCH_RESULTS = 20;
 
 export type Player = typeof players.$inferSelect;
 
+/** The game makes its calls one after another, so only a modified client gets this far. */
+const LONGEST_QUEUE = 20;
+
+/** Lets one effect run at a time for each player, in the order they arrive. */
+const makeQueues = () => {
+  const queues = new Map<number, { readonly turn: Semaphore.Semaphore; length: number }>();
+
+  const run = <A, E, R>(id: number, effect: Effect.Effect<A, E, R>) =>
+    Effect.acquireUseRelease(
+      Effect.suspend(() => {
+        const queue = queues.get(id) ?? { turn: Semaphore.makeUnsafe(1), length: 0 };
+        if (queue.length >= LONGEST_QUEUE) {
+          return Effect.fail(new GameError({ code: GameCode.Generic, reason: `too many calls at once from player ${id}` }));
+        }
+        queue.length += 1;
+        queues.set(id, queue);
+        return Effect.succeed(queue);
+      }),
+      (queue) => queue.turn.withPermits(1)(effect),
+      (queue) =>
+        Effect.sync(() => {
+          queue.length -= 1;
+          if (queue.length === 0) queues.delete(id);
+        }),
+    );
+
+  return { run };
+};
+
 const make = Effect.gen(function* () {
   const { db, transaction } = yield* Database;
   const random = yield* SecureRandom.SecureRandom;
   const tokens = yield* Tokens;
+  const queues = makeQueues();
 
   const replaceGuestLogin = Effect.fn("Players.replaceGuestLogin")(function* (playerId: number, endsMembership: boolean) {
     const guestId = yield* random.uuidV4();
@@ -55,11 +85,23 @@ const make = Effect.gen(function* () {
     return player ?? (yield* Effect.die(`player ${id} does not exist`));
   }, Effect.orDie);
 
-  /** Reads the player and keeps everyone else from changing them until the transaction ends. */
-  const lock = Effect.fn("Players.lock")(function* (id: number) {
-    const [player] = yield* db.select().from(players).where(eq(players.id, id)).for("update");
-    return player ?? (yield* Effect.die(`player ${id} does not exist`));
-  }, Effect.orDie);
+  /**
+   * Runs a transaction that no other change to the same player can overlap. The row lock also holds between several
+   * servers. The queue in front of it makes sure that one player only ever occupies one database connection.
+   */
+  const exclusively = <A, E, R>(id: number, use: (player: Player) => Effect.Effect<A, E, R>) =>
+    queues.run(
+      id,
+      transaction(
+        Effect.gen(function* () {
+          const [player] = yield* db.select().from(players).where(eq(players.id, id)).for("update").pipe(Effect.orDie);
+          if (player === undefined) {
+            return yield* new GameError({ code: GameCode.SessionExpired, reason: `player ${id} was deleted` });
+          }
+          return yield* use(player);
+        }),
+      ),
+    );
 
   const isNicknameTaken = Effect.fn("Players.isNicknameTaken")(function* (nickname: string, by: number) {
     const others = and(eq(sql`lower(${players.nickname})`, nickname.toLowerCase()), ne(players.id, by));
@@ -101,7 +143,7 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orDie),
   );
 
-  return { createGuest, replaceGuestLogin, search, findGuest, get, lock, find, isNicknameTaken, setNickname, setLanguage };
+  return { createGuest, replaceGuestLogin, search, findGuest, get, exclusively, find, isNicknameTaken, setNickname, setLanguage };
 });
 
 const GuestId = Schema.String.check(Schema.isUUID());

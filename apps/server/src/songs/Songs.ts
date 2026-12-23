@@ -45,7 +45,7 @@ const make = Effect.gen(function* () {
   ) {
     const song = catalog.songs.get(songCode);
     if (song === undefined) return yield* refuse(`song ${songCode} does not exist`);
-    const refilled = yield* wallet.refillHeadphones(player);
+    const refilled = yield* wallet.refillHeadphones(player.id);
     const now = DateTime.toDateUtc(yield* DateTime.now);
     const equipped = (yield* cards.list(player.id)).filter(
       (card) => card.isEquipped && catalog.cards.get(card.cardCode)?.groupID === song.groupData,

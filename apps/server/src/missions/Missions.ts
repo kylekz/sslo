@@ -64,20 +64,27 @@ const make = Effect.gen(function* () {
   const periodOf = (mission: Mission, now: { readonly day: string; readonly week: string }) =>
     mission.type === DAILY ? now.day : now.week;
 
-  /** The player's current missions. A new day or week starts them again the first time they are needed. */
+  /**
+   * The player's current missions. A new day or week starts them again the first time they are needed. Inserting only
+   * what is missing matters, because every attempt uses up an ID and the client only has room for 32 bits.
+   */
   const current = Effect.fn("Missions.current")(function* (playerId: number) {
     const now = yield* periods;
-    const createdAt = DateTime.toDateUtc(yield* DateTime.now);
-    yield* db
-      .insert(missionProgress)
-      .values(
-        Array.from(missions.values(), (mission) => ({ playerId, missionCode: mission.code, period: periodOf(mission, now), createdAt })),
-      )
-      .onConflictDoNothing();
-    const rows = yield* db
+    const find = db
       .select()
       .from(missionProgress)
       .where(and(eq(missionProgress.playerId, playerId), inArray(missionProgress.period, [now.day, now.week])));
+    const found = yield* find;
+    const known = new Set(found.map((row) => `${row.period}:${row.missionCode}`));
+    const createdAt = DateTime.toDateUtc(yield* DateTime.now);
+    const missing = Array.from(missions.values(), (mission) => ({
+      playerId,
+      missionCode: mission.code,
+      period: periodOf(mission, now),
+      createdAt,
+    })).filter((row) => !known.has(`${row.period}:${row.missionCode}`));
+    if (missing.length > 0) yield* db.insert(missionProgress).values(missing).onConflictDoNothing();
+    const rows = missing.length > 0 ? yield* find : found;
     return rows.flatMap((row) => {
       const mission = missions.get(row.missionCode);
       // On Mondays the day and the week share a date

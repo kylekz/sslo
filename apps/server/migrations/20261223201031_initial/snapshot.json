@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "7c58c966-8d16-4b43-a408-51bc4cb2c7b7",
+  "id": "08e532e2-36fa-43ae-9b24-599cb0afc6ba",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -805,6 +805,46 @@
       "statementTarget": [
         "index",
         "public",
+        "players",
+        "players_leader_card_id_index"
+      ],
+      "writes": [
+        "s|idx|public.players_leader_card_id_index",
+        "n|idx|public.players_leader_card_id_index",
+        "e|idx|public.players_leader_card_id_index",
+        "n|rel|public.players_leader_card_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.players.leader_card_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "players",
+        "players_favorite_card_id_index"
+      ],
+      "writes": [
+        "s|idx|public.players_favorite_card_id_index",
+        "n|idx|public.players_favorite_card_id_index",
+        "e|idx|public.players_favorite_card_id_index",
+        "n|rel|public.players_favorite_card_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.players.favorite_card_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "plays",
         "plays_player_id_completed_at_index"
       ],
@@ -855,6 +895,26 @@
         "n|idx|public.sessions_one_active_key",
         "e|idx|public.sessions_one_active_key",
         "n|rel|public.sessions_one_active_key"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public",
+        "n|col|public.sessions.player_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sessions",
+        "sessions_player_id_index"
+      ],
+      "writes": [
+        "s|idx|public.sessions_player_id_index",
+        "n|idx|public.sessions_player_id_index",
+        "e|idx|public.sessions_player_id_index",
+        "n|rel|public.sessions_player_id_index"
       ],
       "reads": [
         "n|tbl|public.sessions",
@@ -1949,19 +2009,6 @@
     {
       "schema": "public",
       "table": "email_codes",
-      "name": "attempts",
-      "type": "smallint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "email_codes",
       "name": "expires_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -2748,12 +2795,25 @@
     {
       "schema": "public",
       "table": "play_time",
+      "name": "started_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "play_time",
       "name": "reached",
       "type": "smallint",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
-      "default": null,
+      "default": "0",
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -3687,7 +3747,7 @@
         }
       ],
       "isUnique": false,
-      "where": "\"taken_at\" is null",
+      "where": null,
       "with": "",
       "method": "btree",
       "entityType": "indexes"
@@ -3902,6 +3962,46 @@
     },
     {
       "schema": "public",
+      "table": "players",
+      "name": "players_leader_card_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "leader_card_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "players_favorite_card_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "favorite_card_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "plays",
       "name": "plays_player_id_completed_at_index",
       "nameExplicit": false,
@@ -3970,6 +4070,26 @@
       ],
       "isUnique": true,
       "where": "not \"is_replaced\"",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "sessions",
+      "name": "sessions_player_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "player_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
       "with": "",
       "method": "btree",
       "entityType": "indexes"

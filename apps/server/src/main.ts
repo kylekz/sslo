@@ -18,6 +18,9 @@ import { Tokens } from "./Tokens.ts";
 /** In bytes. The longest request the game makes is a list of all cards a player owns, at a tenth of this. */
 const LARGEST_REQUEST = 256 * 1024;
 
+/** Closes connections that stopped in the middle of a request or a download. The game itself waits up to a minute. */
+const IDLE_SECONDS = 60;
+
 const HttpServerLive = Layer.unwrap(
   Effect.gen(function* () {
     const { host, port, tls } = yield* AppConfig;
@@ -25,7 +28,7 @@ const HttpServerLive = Layer.unwrap(
       onNone: () => ({}),
       onSome: ({ certFile, keyFile }) => ({ tls: { cert: Bun.file(certFile), key: Bun.file(keyFile) } }),
     });
-    return BunHttpServer.layer({ hostname: host, port, maxRequestBodySize: LARGEST_REQUEST, ...encryption });
+    return BunHttpServer.layer({ hostname: host, port, maxRequestBodySize: LARGEST_REQUEST, idleTimeout: IDLE_SECONDS, ...encryption });
   }),
 );
 

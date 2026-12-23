@@ -66,6 +66,9 @@ export const players = snakeCase.table(
     uniqueIndex("players_nickname_key").on(sql`lower(${table.nickname})`),
     // Player search looks for the start of a name, which the index above cannot help with
     index("players_nickname_search").on(sql`lower(${table.nickname}) text_pattern_ops`),
+    // Deleting a card looks for players who show it
+    index().on(table.leaderCardId),
+    index().on(table.favoriteCardId),
     check(
       "players_balances_not_negative",
       sql`least(${table.diamonds}, ${table.rhythmPoints}, ${table.headphones}, ${table.themeChangers}) >= 0`,
@@ -118,7 +121,6 @@ export const membershipTokens = snakeCase.table(
 export const emailCodes = snakeCase.table("email_codes", {
   membershipId: integer().primaryKey().references(() => memberships.id, { onDelete: "cascade" }),
   codeHash: text().notNull(),
-  attempts: smallint().notNull().default(0),
   expiresAt,
 });
 
@@ -134,6 +136,7 @@ export const sessions = snakeCase.table(
   },
   (table) => [
     uniqueIndex("sessions_one_active_key").on(table.playerId).where(sql`not ${table.isReplaced}`),
+    index().on(table.playerId),
     index().on(table.expiresAt),
   ],
 );
@@ -289,7 +292,7 @@ export const mail = snakeCase.table(
     createdAt,
     expiresAt,
   },
-  (table) => [index().on(table.playerId).where(sql`${table.takenAt} is null`), index().on(table.expiresAt)],
+  (table) => [index().on(table.playerId), index().on(table.expiresAt)],
 );
 
 /** Progress in the daily and weekly missions. Each period gets new rows. */
@@ -329,13 +332,16 @@ export const attendanceBonuses = snakeCase.table(
   (table) => [primaryKey({ columns: [table.playerId, table.month, table.streak] })],
 );
 
-/** The longest play time reward a player reached on one Korean date. The client forgets it when the game closes. */
+/** How long a player kept the game open on one Korean date. */
 export const playTime = snakeCase.table(
   "play_time",
   {
     playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
     day: date().notNull(),
-    reached: smallint().notNull(),
+    /** The longest this player can have been here that day counts from this moment. */
+    startedAt: timestamp({ withTimezone: true }).notNull(),
+    /** The longest reward they reached. The client forgets it when the game closes. */
+    reached: smallint().notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.day] })],
 );

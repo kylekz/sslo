@@ -1,7 +1,6 @@
 import { Clock, Effect, Option, Schema } from "effect";
 import { Attendance } from "../attendance/Attendance.ts";
 import { Cards, inventoryLimit } from "../cards/Cards.ts";
-import { Database } from "../db/Database.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { LockedPlayer, playerCall, playerTransaction, publicCall, reply } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -25,16 +24,19 @@ const noSignUpReward = () => Effect.fail(new GameError({ code: GameCode.NoSignUp
 /** Makes the client continue counting from the last play time reward instead of from zero. */
 const PLAY_TIME_REACHED = 2;
 
-const loggedIn = Effect.fnUntraced(function* ({ id, nickname, createdAt }: Player, device: number) {
+/** Opens a session for a player whose login was checked. Callers must hold the player's row. */
+const logIn = Effect.fnUntraced(function* (locked: Player, device: number) {
+  const { id, nickname, createdAt } = locked;
   if (nickname === null) {
     return yield* new GameError({ code: GameCode.PlayerNotNamed, reason: "sign-up is not finished" });
   }
-  const { transaction } = yield* Database;
   const cards = yield* Cards;
-  const player = yield* transaction(Effect.flatMap((yield* Players).lock(id), (yield* Wallet).refillHeadphones));
+  const attendance = yield* Attendance;
+  const player = yield* (yield* Wallet).refillHeadphones(id);
+  yield* attendance.startDay(id);
   const token = yield* (yield* Sessions).open(id);
   const leader = (yield* cards.list(id)).find((card) => card.id === player.leaderCardId);
-  const playTime = yield* (yield* Attendance).reachedPlayTime(id);
+  const playTime = yield* attendance.reachedPlayTime(id);
   const result = {
     specialUserCode: 0,
     nickname,
@@ -79,8 +81,10 @@ export const accountCalls = [
     "Account.createAccount",
     [...guestLogin, Schema.String, Schema.Int],
     Effect.fnUntraced(function* ([, guestId, secret, nickname, language]) {
-      const player = yield* (yield* Players).findGuest(guestId, secret);
-      yield* (yield* SignUp).finish(player.id, nickname, language);
+      const players = yield* Players;
+      const signUp = yield* SignUp;
+      const { id } = yield* players.findGuest(guestId, secret);
+      yield* players.exclusively(id, (player) => signUp.finish(player, nickname, language));
       return reply();
     }),
   ),
@@ -89,9 +93,12 @@ export const accountCalls = [
     "Account.login",
     [...guestLogin, Schema.Int],
     Effect.fnUntraced(function* ([, guestId, secret, device]) {
-      const player = yield* (yield* Players).findGuest(guestId, secret);
-      yield* (yield* AccountLinks).guestLoggedIn(player.id);
-      return yield* loggedIn(player, device);
+      const players = yield* Players;
+      const links = yield* AccountLinks;
+      const { id } = yield* players.findGuest(guestId, secret);
+      return yield* players.exclusively(id, (player) =>
+        Effect.andThen(links.guestLoggedIn(player, guestId, secret), logIn(player, device)),
+      );
     }),
   ),
 
@@ -110,10 +117,14 @@ export const accountCalls = [
     "Account.createSNSAccount",
     [...guestLogin, ...memberLogin, Schema.String, Schema.Int],
     Effect.fnUntraced(function* ([, guestId, secret, , token, nickname, language]) {
+      const players = yield* Players;
+      const signUp = yield* SignUp;
+      const links = yield* AccountLinks;
       const member = yield* findMember(token);
-      const player = yield* (yield* Players).findGuest(guestId, secret);
-      yield* (yield* SignUp).finish(player.id, nickname, language);
-      yield* (yield* Database).transaction((yield* AccountLinks).link(player, member));
+      const { id } = yield* players.findGuest(guestId, secret);
+      yield* players.exclusively(id, (player) =>
+        Effect.andThen(signUp.finish(player, nickname, language), links.link(player, member)),
+      );
       return reply();
     }),
   ),
@@ -122,13 +133,14 @@ export const accountCalls = [
     "Account.loginSNS",
     [...memberLogin, Schema.Int],
     Effect.fnUntraced(function* ([, token, device]) {
-      const { playerId } = yield* findMember(token);
+      const { id: memberId, playerId } = yield* findMember(token);
       if (playerId === null) {
         return yield* new GameError({ code: GameCode.PlayerNotNamed, reason: "no game account yet" });
       }
-      const session = yield* loggedIn(yield* (yield* Players).get(playerId), device);
-      yield* (yield* AccountLinks).memberLoggedIn(playerId);
-      return session;
+      const links = yield* AccountLinks;
+      return yield* (yield* Players).exclusively(playerId, (player) =>
+        Effect.andThen(links.memberLoggedIn(player, memberId), logIn(player, device)),
+      );
     }),
   ),
 
