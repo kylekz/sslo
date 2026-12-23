@@ -39,6 +39,7 @@
         "tw-animate-css": "^1.5.0",
       },
       "devDependencies": {
+        "@effect/vitest": "catalog:",
         "@sslo/lint": "workspace:*",
         "@sslo/typescript": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
@@ -53,6 +54,7 @@
         "tailwindcss": "^4.3.5",
         "typescript": "catalog:",
         "vite": "^8.4.4",
+        "vitest": "catalog:",
       },
     },
     "apps/server": {

@@ -1,3 +1,6 @@
+import { AppSidebar } from "@/components/app-sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { contentQuery, gameQuery } from "@/lib/queries/content";
 import { adminQuery } from "@/lib/queries/session";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
@@ -8,5 +11,19 @@ export const Route = createFileRoute("/_admin")({
     if (admin === null) throw redirect({ to: "/sign-in" });
     return { admin };
   },
-  component: Outlet,
+  loader: ({ context: { queryClient } }) =>
+    Promise.all([queryClient.query(gameQuery), queryClient.query(contentQuery)]),
+  component: Layout,
 });
+
+function Layout() {
+  const { admin } = Route.useRouteContext();
+  return (
+    <SidebarProvider>
+      <AppSidebar username={admin.username} />
+      <SidebarInset className="min-w-0 text-xs/relaxed">
+        <Outlet />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

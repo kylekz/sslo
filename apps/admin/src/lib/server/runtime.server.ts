@@ -1,4 +1,4 @@
-import { BunCrypto } from "@effect/platform-bun";
+import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { AdminSessions } from "@sslo/auth/AdminSessions";
 import { CallerNetwork, networkOf } from "@sslo/auth/CallerNetwork";
 import { AuthLayer, PasswordHashing } from "@sslo/auth/layer";
@@ -6,16 +6,26 @@ import { Database } from "@sslo/database/Database";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { RateLimiter } from "effect/persistence";
+import { ActivityLog } from "./activityLog.server";
+import { ContentEditor } from "./contentEditor.server";
+import { GameTables } from "./gameTables.server";
+import { Gifts } from "./gifts.server";
+import { PlayerDirectory } from "./playerDirectory.server";
 
-const AppLayer = AdminSessions.layer.pipe(
-  Layer.provideMerge(AuthLayer),
+const AppLayer = Layer.mergeAll(
+  AdminSessions.layer,
+  ContentEditor.layer,
+  Gifts.layer,
+  PlayerDirectory.layer,
+).pipe(
+  Layer.provideMerge(Layer.mergeAll(AuthLayer, ActivityLog.layer, GameTables.layer)),
   Layer.provideMerge(
     Layer.mergeAll(
       PasswordHashing,
       RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
     ),
   ),
-  Layer.provideMerge(Layer.mergeAll(Database.layer, BunCrypto.layer)),
+  Layer.provideMerge(Layer.mergeAll(Database.layer, BunCrypto.layer, BunServices.layer)),
 );
 
 const runtime = ManagedRuntime.make(AppLayer);

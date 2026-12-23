@@ -12,6 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AdminIndexRouteImport } from './routes/_admin/index'
+import { Route as AdminActivityRouteImport } from './routes/_admin/activity'
+import { Route as AdminGiftsRouteImport } from './routes/_admin/gifts'
+import { Route as AdminPublishRouteImport } from './routes/_admin/publish'
+import { Route as AdminRewardsRouteImport } from './routes/_admin/rewards'
+import { Route as AdminShopRouteImport } from './routes/_admin/shop'
+import { Route as PicturesCardRouteImport } from './routes/pictures/$card'
+import { Route as AdminPlayersIndexRouteImport } from './routes/_admin/players/index'
+import { Route as AdminPlayersPlayerIdRouteImport } from './routes/_admin/players/$playerId'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
@@ -27,32 +35,129 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGiftsRoute = AdminGiftsRouteImport.update({
+  id: '/gifts',
+  path: '/gifts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPublishRoute = AdminPublishRouteImport.update({
+  id: '/publish',
+  path: '/publish',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRewardsRoute = AdminRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminShopRoute = AdminShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => AdminRoute,
+} as any)
+const PicturesCardRoute = PicturesCardRouteImport.update({
+  id: '/pictures/$card',
+  path: '/pictures/$card',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPlayersIndexRoute = AdminPlayersIndexRouteImport.update({
+  id: '/players/',
+  path: '/players/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPlayersPlayerIdRoute = AdminPlayersPlayerIdRouteImport.update({
+  id: '/players/$playerId',
+  path: '/players/$playerId',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
   '/sign-in': typeof SignInRoute
+  '/activity': typeof AdminActivityRoute
+  '/gifts': typeof AdminGiftsRoute
+  '/publish': typeof AdminPublishRoute
+  '/rewards': typeof AdminRewardsRoute
+  '/shop': typeof AdminShopRoute
+  '/pictures/$card': typeof PicturesCardRoute
+  '/players/$playerId': typeof AdminPlayersPlayerIdRoute
+  '/players/': typeof AdminPlayersIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
+  '/activity': typeof AdminActivityRoute
+  '/gifts': typeof AdminGiftsRoute
+  '/publish': typeof AdminPublishRoute
+  '/rewards': typeof AdminRewardsRoute
+  '/shop': typeof AdminShopRoute
+  '/pictures/$card': typeof PicturesCardRoute
   '/': typeof AdminIndexRoute
+  '/players/$playerId': typeof AdminPlayersPlayerIdRoute
+  '/players': typeof AdminPlayersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_admin': typeof AdminRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/_admin/activity': typeof AdminActivityRoute
+  '/_admin/gifts': typeof AdminGiftsRoute
+  '/_admin/publish': typeof AdminPublishRoute
+  '/_admin/rewards': typeof AdminRewardsRoute
+  '/_admin/shop': typeof AdminShopRoute
+  '/pictures/$card': typeof PicturesCardRoute
   '/_admin/': typeof AdminIndexRoute
+  '/_admin/players/$playerId': typeof AdminPlayersPlayerIdRoute
+  '/_admin/players/': typeof AdminPlayersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sign-in'
+  fullPaths:
+    | '/'
+    | '/sign-in'
+    | '/activity'
+    | '/gifts'
+    | '/publish'
+    | '/rewards'
+    | '/shop'
+    | '/pictures/$card'
+    | '/players/$playerId'
+    | '/players/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/sign-in' | '/'
-  id: '__root__' | '/_admin' | '/sign-in' | '/_admin/'
+  to:
+    | '/sign-in'
+    | '/activity'
+    | '/gifts'
+    | '/publish'
+    | '/rewards'
+    | '/shop'
+    | '/pictures/$card'
+    | '/'
+    | '/players/$playerId'
+    | '/players'
+  id:
+    | '__root__'
+    | '/_admin'
+    | '/sign-in'
+    | '/_admin/activity'
+    | '/_admin/gifts'
+    | '/_admin/publish'
+    | '/_admin/rewards'
+    | '/_admin/shop'
+    | '/pictures/$card'
+    | '/_admin/'
+    | '/_admin/players/$playerId'
+    | '/_admin/players/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   SignInRoute: typeof SignInRoute
+  PicturesCardRoute: typeof PicturesCardRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,15 +183,85 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/activity': {
+      id: '/_admin/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/gifts': {
+      id: '/_admin/gifts'
+      path: '/gifts'
+      fullPath: '/gifts'
+      preLoaderRoute: typeof AdminGiftsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/publish': {
+      id: '/_admin/publish'
+      path: '/publish'
+      fullPath: '/publish'
+      preLoaderRoute: typeof AdminPublishRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/rewards': {
+      id: '/_admin/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof AdminRewardsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/shop': {
+      id: '/_admin/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof AdminShopRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/pictures/$card': {
+      id: '/pictures/$card'
+      path: '/pictures/$card'
+      fullPath: '/pictures/$card'
+      preLoaderRoute: typeof PicturesCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_admin/players/': {
+      id: '/_admin/players/'
+      path: '/players'
+      fullPath: '/players/'
+      preLoaderRoute: typeof AdminPlayersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/players/$playerId': {
+      id: '/_admin/players/$playerId'
+      path: '/players/$playerId'
+      fullPath: '/players/$playerId'
+      preLoaderRoute: typeof AdminPlayersPlayerIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
+  AdminActivityRoute: typeof AdminActivityRoute
+  AdminGiftsRoute: typeof AdminGiftsRoute
+  AdminPublishRoute: typeof AdminPublishRoute
+  AdminRewardsRoute: typeof AdminRewardsRoute
+  AdminShopRoute: typeof AdminShopRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminPlayersPlayerIdRoute: typeof AdminPlayersPlayerIdRoute
+  AdminPlayersIndexRoute: typeof AdminPlayersIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminActivityRoute: AdminActivityRoute,
+  AdminGiftsRoute: AdminGiftsRoute,
+  AdminPublishRoute: AdminPublishRoute,
+  AdminRewardsRoute: AdminRewardsRoute,
+  AdminShopRoute: AdminShopRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminPlayersPlayerIdRoute: AdminPlayersPlayerIdRoute,
+  AdminPlayersIndexRoute: AdminPlayersIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -94,6 +269,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   SignInRoute: SignInRoute,
+  PicturesCardRoute: PicturesCardRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

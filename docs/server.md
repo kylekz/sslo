@@ -36,14 +36,26 @@ The original server's values are lost, so these are ours:
 | RP for a song             | The client's own formula, about 200 to 500                              | `songs/scoring.ts`         |
 | Streak bonuses            | A missed day starts the streak again. Each bonus pays once a month      | `attendance/Attendance.ts` |
 | Group and song of the day | From the date, the same for everyone                                    | `missions/Missions.ts`     |
+| Limited packs             | 20% of the cards are from the theme, and at least one in a pack of 10   | The admin panel            |
+| Diamonds for songs        | None until the admin panel publishes some                               | The admin panel            |
 | Mail                      | Kept for 30 days                                                        | `mail/Mailbox.ts`          |
 | Play time rewards         | Only if that much time can have passed since the first login of the day | `attendance/Attendance.ts` |
 
 `/odds` shows the pack odds. The "Drop Rate" button in the shop opens it.
 
+## What the admin panel publishes
+
+[The admin panel](admin.md) saves everything it decides as one document, described in `packages/content/src/GameContent.ts`. Each publication adds a row to `content_revisions`, and the newest one is live. The server reads it from the database, so it needs no restart, and several servers can run at once.
+
+- `content/LiveContent.ts` finds the live revision, and the one that was live when a player logged in. A price must be the same in both, because the client takes the price it shows from its own copy of the balance.
+- `content/LiveTables.ts` adds the revision to the tables that `assets` built. The version of a changed table changes too, so the game downloads it at its next start. Its address holds the number of the revision, which keeps it available to players who are still downloading an older one.
+- **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `packages/content/src/releases.ts` lists which offer sold which theme. Pale Blue Dot never had one, so it borrows the only pictures that do not show a theme.
+- Offers get codes from 10,000 on. They are never used twice, because the game keeps pictures under the code.
+
 ## Not included
 
-- Events, passes, limited themes and recommended offers. All of them ended before the game closed, and no pack contains the limited cards.
+- Events and passes. All of them ended before the game closed.
+- Recommended offers, except the packs with limited cards.
 - The superstar league and the arena, ads and their rewards, and gifts to friends.
 - Jump up tickets, headphone gifts in the league, and rewards for monthly and world records.
 - Statistics on the profile, which show zeros.

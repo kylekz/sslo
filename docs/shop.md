@@ -249,20 +249,20 @@ Opening makes these calls: `Account.getMyLobbyBgList`, `Store.getStoreCardPackPo
 
 The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), which only affect banners. A tab shows if `smp.unLock` is true and, for four kinds, if it has items on sale.
 
-| Tab                                 | Kind | Today                                                  |
-| ----------------------------------- | ---- | ------------------------------------------------------ |
-| 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended |
-| 101 to 103 Recommended              | 1    | Hidden, all 1,856 offers have ended                    |
-| 2000 Premium packs, 2001 Card packs | 3    | Works, see [cards.md](cards.md)                        |
-| 3000 Diamonds                       | 2    | **Locked** (`unLock` false)                            |
-| 3001 RP, 3002 Headphones            | 4, 5 | Works                                                  |
-| 4000 to 4003 Special                | 7    | **Locked**                                             |
-| 6000 My Store                       | 8    | Locked, and its event ended in 2021                    |
-| 7000 Free wallpaper                 | 9    | Works, 11 free backgrounds                             |
-| 7001 Event wallpaper                | 9    | Shows 65 ended backgrounds that cannot be bought       |
-| 8000 Artist pack                    | 10   | Works, 11 packs                                        |
-| 9000 Inventory                      | 6    | Works, see [cards.md](cards.md)                        |
-| 10000 Pop-up shop                   | 11   | Shows, but tapping it does nothing                     |
+| Tab                                 | Kind | Today                                                   |
+| ----------------------------------- | ---- | ------------------------------------------------------- |
+| 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended  |
+| 101 to 103 Recommended              | 1    | 101 shows while a limited theme is on, the others never |
+| 2000 Premium packs, 2001 Card packs | 3    | Works, see [cards.md](cards.md)                         |
+| 3000 Diamonds                       | 2    | **Locked** (`unLock` false)                             |
+| 3001 RP, 3002 Headphones            | 4, 5 | Works                                                   |
+| 4000 to 4003 Special                | 7    | **Locked**                                              |
+| 6000 My Store                       | 8    | Locked, and its event ended in 2021                     |
+| 7000 Free wallpaper                 | 9    | Works, 11 free backgrounds                              |
+| 7001 Event wallpaper                | 9    | Shows 65 ended backgrounds that cannot be bought        |
+| 8000 Artist pack                    | 10   | Works, 11 packs                                         |
+| 9000 Inventory                      | 6    | Works, see [cards.md](cards.md)                         |
+| 10000 Pop-up shop                   | 11   | Shows, but tapping it does nothing                      |
 
 ### Real money
 
@@ -421,7 +421,7 @@ All 17 rows of `dcs` are on tabs that are locked, so no call arrives today. To s
 
 ### Recommended offers
 
-All have ended. If we add our own, these are the rules:
+All have ended. The server adds its own for limited packs (`content/LiveTables.ts`), and buying them works in the game. These are the rules:
 
 - **`sellType` 2, or any row with a `sku`, is a real-money offer.** Our rows need `sku` null and `sellType` 0 or 1.
 - `paymentType` 1 is diamonds, 3 is RP. The price is `price`, rounded.

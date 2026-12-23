@@ -758,7 +758,7 @@ The original values are unknown. Each has a default above.
 | How the guarantee works                                                                               | Raise one card if none reaches it |
 | Prism chance                                                                                          | 5% per card                       |
 | Do the fan-made ARTMS and Chuu cards appear in packs?                                                 | Yes, as the table says            |
-| Does anything bring limited themes back? They are 1,068 of the 1,504 cards, and no open pack has them | Not decided                       |
+| Does anything bring limited themes back? They are 1,068 of the 1,504 cards, and no open pack has them | The admin panel schedules them    |
 | Are energy and score rolled separately?                                                               | Yes, uniform                      |
 | Chance for later attempts in one `intensify` call                                                     | From the starting level           |
 | Materials left over at the maximum level                                                              | Kept                              |

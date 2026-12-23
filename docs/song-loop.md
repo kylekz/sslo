@@ -346,6 +346,7 @@ The callback receives these as `(handle, challenge, transactionID, rewardList, c
 - `clearReward`: the main reward.
 - `burningTime`, `combackBonus` (spelled that way), `leagueBonus`, `anniversaryBonus`: extra rhythm points, shown inside the main popup.
 - There is no player experience in this reply.
+- **Only rhythm points work here.** The screen opens a popup for them and one for unlocked songs, and a balance only changes when its popup closes. Diamonds with the tag `clearReward` are ignored until the next login. Tried in the game.
 
 A card reward also triggers `CardBook.regist`, so leave cards out at first.
 

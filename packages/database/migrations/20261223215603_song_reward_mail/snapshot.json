@@ -1,0 +1,90 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "553dd481-4f92-48d3-af04-889df0843afb",
+  "prevIds": [
+    "5d47323f-8931-4fa0-8ef1-f5e2dd68aac3"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mail",
+        "is_song_reward"
+      ],
+      "writes": [
+        "s|col|public.mail.is_song_reward",
+        "n|col|public.mail.is_song_reward",
+        "e|col|public.mail.is_song_reward"
+      ],
+      "reads": [
+        "n|tbl|public.mail",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "mail",
+        "mail_one_song_reward_key"
+      ],
+      "writes": [
+        "s|idx|public.mail_one_song_reward_key",
+        "n|idx|public.mail_one_song_reward_key",
+        "e|idx|public.mail_one_song_reward_key",
+        "n|rel|public.mail_one_song_reward_key"
+      ],
+      "reads": [
+        "n|tbl|public.mail",
+        "n|sch|public",
+        "n|col|public.mail.player_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mail",
+        "name": "is_song_reward",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mail",
+        "name": "mail_one_song_reward_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "player_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"is_song_reward\" and \"taken_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

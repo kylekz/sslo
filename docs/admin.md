@@ -1,6 +1,30 @@
 # The admin panel
 
-`apps/admin` is a separate website for running the game. It uses TanStack Start, TanStack Query and shadcn components on Base UI, set up like cosmo-web.
+`apps/admin` is a separate website for running the game. It uses TanStack Start and TanStack Query, set up like cosmo-web, and stock shadcn components on Base UI in the Mira style.
+
+## What it controls
+
+| Page         | What it does                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| Schedule     | Brings limited themes back for some days. All 68 are there, in 57 releases that share their packs |
+| Shop         | Prices, what is on sale, and the terms of limited packs                                           |
+| Song rewards | Diamonds for cleared songs and for the first three stars                                          |
+| Publish      | Shows what differs from the live game, and publishes or discards it                               |
+| Players      | Finds players, shows what they own and what changed each balance, and sends them gifts            |
+| Gifts        | Sends a gift to everyone                                                                          |
+| Activity     | Lists what each admin did                                                                         |
+
+The first three only change a draft, which all admins share. Until the first publication, the game stays as it was: no limited themes, and no diamonds for songs. The first draft suggests 5 diamonds for each of 10 songs a day, and 10 for three stars.
+
+Gifts do not wait for a publication. They arrive at once and cannot be taken back.
+
+## What happens after publishing
+
+- **Song rewards** count from the next song. The diamonds wait in the mailbox, added up in one message, because the result screen can only hand out rhythm points.
+- **Prices and limited packs** reach a player the next time they open the game, because the game loads its tables then. Someone who is still playing cannot buy a product whose price changed. The shop tells them that it has new offers.
+- **All dates are Korean.** A theme starts at midnight in Korea, and is gone at midnight after its last day.
+
+[server.md](server.md#what-the-admin-panel-publishes) explains how it works.
 
 ## Who can sign in
 
@@ -23,9 +47,9 @@ bun run admin <ID> off
 bun run dev
 ```
 
-This starts the game server and the admin panel, at <http://localhost:3100>. The panel reads `apps/server/.env`, and needs a database that the game server has migrated.
+This starts the game server and the admin panel, at <http://localhost:3100>. The panel reads `apps/server/.env`. It needs a database that the game server has migrated, and the same `work` folder for names and card pictures.
 
-`bun run build` and `bun run start` in `apps/admin` run it for real. Set `DATABASE_URL`, and `HOST` and `PORT` if the defaults do not fit. It has to be reached through HTTPS, because browsers only store its cookie then.
+`bun run build` and `bun run start` in `apps/admin` run it for real. Set `DATABASE_URL`, and `CONTENT_ROOT`, `HOST` and `PORT` if the defaults do not fit. It has to be reached through HTTPS, because browsers only store its cookie then.
 
 Every request behind a proxy seems to come from the proxy, so wrong passwords of all admins count together there.
 
@@ -34,5 +58,6 @@ Every request behind a proxy seems to come from the proxy, so wrong passwords of
 - `lib/functions` holds the server functions, which the browser calls like normal ones. Each one except signing in and out uses `adminMiddleware`. Hiding a page is not enough, because anyone can call the function behind it.
 - `lib/server` never reaches the browser. `run` in `runtime.server.ts` runs an Effect with the shared services.
 - `lib/queries` holds what the pages read, through TanStack Query.
+- `ContentEditor` holds the draft. Every change locks it first, so two admins cannot undo each other. `ActivityLog` writes down each change in the same transaction.
 - `components/ui` comes from shadcn. Add more with `bunx --bun shadcn add <name>` in `apps/admin`.
 - `main.ts` is the production server. It adds the security headers, so a file from another website has to be allowed there.

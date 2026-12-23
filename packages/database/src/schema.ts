@@ -342,11 +342,19 @@ export const mail = snakeCase.table(
     /** Plain text, or Locale@ and the code of one of the client's own texts. */
     subject: text().notNull(),
     description: text().notNull(),
+    /** Holds the diamonds for songs, which are added up in one message until the player takes it. */
+    isSongReward: boolean().notNull().default(false),
     takenAt: timestamp({ withTimezone: true }),
     createdAt,
     expiresAt,
   },
-  (table) => [index().on(table.playerId), index().on(table.expiresAt)],
+  (table) => [
+    index().on(table.playerId),
+    index().on(table.expiresAt),
+    uniqueIndex("mail_one_song_reward_key")
+      .on(table.playerId)
+      .where(sql`${table.isSongReward} and ${table.takenAt} is null`),
+  ],
 );
 
 /** Progress in the daily and weekly missions. Each period gets new rows. */

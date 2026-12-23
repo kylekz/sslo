@@ -1,12 +1,17 @@
 import { Database } from "@sslo/database/Database";
 import { mail } from "@sslo/database/schema";
 import type { Gift } from "@sslo/database/types";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 
 const KEPT_FOR = { days: 30 };
+
+const SONG_REWARD = {
+  subject: "Diamonds for playing",
+  description: "Clear songs to earn more.",
+};
 
 export type Message = {
   readonly gift: Gift;
@@ -25,6 +30,39 @@ const make = Effect.gen(function* () {
       .values({ playerId, ...message, expiresAt })
       .pipe(Effect.orDie);
     // Named after card packs, but the client shows it for any new message
+    yield* push("sendCardPackInPostBox");
+  });
+
+  /**
+   * Diamonds for a song. The result screen can only hand out rhythm points, so they wait here, added to the ones from
+   * earlier songs.
+   */
+  const addSongReward = Effect.fn("Mailbox.addSongReward")(function* (
+    playerId: number,
+    diamonds: number,
+  ) {
+    const now = yield* DateTime.now;
+    const expiresAt = DateTime.toDateUtc(DateTime.addDuration(now, KEPT_FOR));
+    const gift: Gift = { kind: "currency", currency: "diamond", quantity: diamonds };
+    yield* db
+      .insert(mail)
+      .values({
+        playerId,
+        gift,
+        ...SONG_REWARD,
+        isSongReward: true,
+        createdAt: DateTime.toDateUtc(now),
+        expiresAt,
+      })
+      .onConflictDoUpdate({
+        target: mail.playerId,
+        targetWhere: sql`${mail.isSongReward} and ${mail.takenAt} is null`,
+        set: {
+          gift: sql`jsonb_set(${mail.gift}, '{quantity}', to_jsonb((${mail.gift}->>'quantity')::int + ${diamonds}::int))`,
+          expiresAt,
+        },
+      })
+      .pipe(Effect.orDie);
     yield* push("sendCardPackInPostBox");
   });
 
@@ -64,7 +102,7 @@ const make = Effect.gen(function* () {
       .where(eq(mail.id, id));
   }, Effect.orDie);
 
-  return { send, list, find, markTaken };
+  return { send, addSongReward, list, find, markTaken };
 });
 
 export class Mailbox extends Context.Service<Mailbox, Effect.Success<typeof make>>()(

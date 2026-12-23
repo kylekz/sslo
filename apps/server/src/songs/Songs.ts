@@ -16,6 +16,7 @@ import { SONG_COST } from "../economy/headphones.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
+import { Mailbox } from "../mail/Mailbox.ts";
 import type { Player } from "../players/Players.ts";
 import {
   countNotes,
@@ -42,6 +43,7 @@ const make = Effect.gen(function* () {
   const cards = yield* Cards;
   const wallet = yield* Wallet;
   const live = yield* LiveContent;
+  const mailbox = yield* Mailbox;
 
   const refuse = (reason: string) => new GameError({ code: GameCode.Generic, reason });
 
@@ -220,7 +222,7 @@ const make = Effect.gen(function* () {
     const leagueBonus = Math.floor((rhythmPoints * (Math.round(rate * 100) - 100)) / 100);
     yield* wallet.grant(player.id, "rhythm_point", rhythmPoints + leagueBonus, `song:${play.id}`);
     const diamonds = yield* diamondsFor(player.id, time, stars === 3 && best?.stars !== 3);
-    yield* wallet.grant(player.id, "diamond", diamonds, `song:${play.id}`);
+    if (diamonds > 0) yield* mailbox.addSongReward(player.id, diamonds);
     return yield* finish({ rhythmPoints, leagueBonus, diamonds, rejection: null });
   });
 

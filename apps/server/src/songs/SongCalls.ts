@@ -66,7 +66,6 @@ const complete = Effect.fnUntraced(function* ([
   const rewards = [
     rewardView("clearReward", RewardItem.RhythmPoints, play.rhythmPoints),
     rewardView("leagueBonus", RewardItem.RhythmPoints, play.leagueBonus),
-    rewardView("clearReward", RewardItem.Diamonds, play.diamonds),
   ];
   return reply({
     firstClearReward: null,

@@ -12,6 +12,7 @@ It works with the Android and iPhone versions. A new player can install the patc
 | `apps/admin`                           | The admin panel, built with TanStack Start                                   |
 | `packages/database`                    | The database schema and its migrations                                       |
 | `packages/auth`                        | Sign-in checks for the game and the admin panel                              |
+| `packages/content`                     | What the admin panel can decide: limited themes, prices and song rewards     |
 | `packages/lint`, `packages/typescript` | Settings every package shares                                                |
 | `packages/toolkit`                     | Python scripts that unpack, patch and analyse the game                       |
 | `docs`                                 | How the original game works, from reverse engineering it                     |

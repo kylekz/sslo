@@ -1,0 +1,2 @@
+ALTER TABLE "mail" ADD COLUMN "is_song_reward" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "mail_one_song_reward_key" ON "mail" ("player_id") WHERE "is_song_reward" and "taken_at" is null;

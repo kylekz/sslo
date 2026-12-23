@@ -58,7 +58,7 @@ const server = Bun.serve({
     for (const [name, value] of Object.entries(securityHeaders(nonce))) {
       answer.headers.set(name, value);
     }
-    answer.headers.set("cache-control", "no-store");
+    if (!answer.headers.has("cache-control")) answer.headers.set("cache-control", "no-store");
     return answer;
   },
   error: (error) => {

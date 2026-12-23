@@ -12,7 +12,8 @@
     "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "bun run lint --fix",
     "format": "bun fmt",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "test": "bun --bun vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -40,6 +41,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@effect/vitest": "catalog:",
     "@sslo/lint": "workspace:*",
     "@sslo/typescript": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
@@ -53,6 +55,7 @@
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "vitest": "catalog:"
   }
 }

@@ -4,6 +4,7 @@ WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
 COPY apps/server/package.json apps/server/
 COPY packages/auth/package.json packages/auth/
+COPY packages/content/package.json packages/content/
 COPY packages/database/package.json packages/database/
 COPY packages/lint/package.json packages/lint/
 COPY packages/toolkit/package.json packages/toolkit/
@@ -16,6 +17,7 @@ WORKDIR /app
 COPY --from=dependencies /app .
 COPY apps/server/src apps/server/src
 COPY packages/auth/src packages/auth/src
+COPY packages/content/src packages/content/src
 COPY packages/database/src packages/database/src
 COPY packages/database/migrations packages/database/migrations
 # The game's files are copyrighted, so they are mounted instead of being part of the image

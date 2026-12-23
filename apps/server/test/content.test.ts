@@ -28,9 +28,9 @@ import {
   newPlayer,
   playSong,
   resultOf,
-  RewardList,
   setPlayer,
   TestApp,
+  type TestPlayer,
 } from "./TestApp.ts";
 
 /** Midnight in Korea at the start of Monday. The clock of a test starts four days earlier. */
@@ -161,36 +161,45 @@ layer(TestApp)("Published prices", (it) => {
 });
 
 layer(TestApp)("Song rewards", (it) => {
-  const Reply = Schema.Struct({ reward: RewardList });
-  const DIAMONDS = 9;
+  /** The diamonds that wait in the mailbox, all in one message. */
+  const waiting = (player: TestPlayer) =>
+    Effect.map(
+      resultOf(
+        player.call("PostBox.getMessageList"),
+        Schema.Array(Schema.Struct({ objectID: Schema.Int, quantity: Schema.Int })),
+      ),
+      (messages) => {
+        assert.isAtMost(messages.length, 1);
+        return messages[0] ?? { objectID: 0, quantity: 0 };
+      },
+    );
 
   it.effect("pay for the first songs of a day, and once for three stars", () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MONDAY + HOUR);
       const player = yield* newPlayer("KimLip");
       yield* setPlayer(player.id, { headphones: 100 });
-      const earned = Effect.fnUntraced(function* () {
-        const { reward } = yield* resultOf(playSong(player), Reply);
-        return reward.find(({ item }) => item === DIAMONDS)?.quantity ?? 0;
-      });
-      assert.strictEqual(yield* earned(), 0);
+      const play = Effect.andThen(playSong(player), waiting(player));
+      assert.strictEqual((yield* play).quantity, 0);
 
       yield* publish({
         ...ORIGINAL_CONTENT,
         songRewards: { diamonds: 5, songsPerDay: 3, threeStarBonus: 10 },
       });
       // The song from before counts, and it already had three stars
-      assert.strictEqual(yield* earned(), 5);
-      assert.strictEqual(yield* earned(), 5);
-      assert.strictEqual(yield* earned(), 0);
-      assert.strictEqual((yield* getPlayer(player.id)).diamonds, 310);
+      assert.strictEqual((yield* play).quantity, 5);
+      assert.strictEqual((yield* play).quantity, 10);
+      const { objectID, quantity } = yield* play;
+      assert.strictEqual(quantity, 10);
 
+      yield* player.call("PostBox.takeAttachment", objectID);
+      assert.strictEqual((yield* getPlayer(player.id)).diamonds, 310);
       yield* TestClock.setTime(MONDAY + DAY);
-      assert.strictEqual(yield* earned(), 5);
+      assert.strictEqual((yield* play).quantity, 5);
 
       const other = yield* newPlayer("JinSoul");
-      const { reward } = yield* resultOf(playSong(other), Reply);
-      assert.deepInclude(reward, { tag: "clearReward", item: DIAMONDS, quantity: 15, context: [] });
+      yield* playSong(other);
+      assert.strictEqual((yield* waiting(other)).quantity, 15);
     }),
   );
 });
