@@ -81,6 +81,8 @@ With a free Apple account the game stops opening after 7 days. Run `iphone.sh in
 
 `assets` writes the address into every data table, so run it again when switching between the emulator and an iPhone.
 
+`patch:ios` writes `work/patched/SuperStarLOONA.ipa`. It is complete but unsigned, so it can also be installed with another sideloading tool instead of `iphone.sh`. It only works with the server address it was built for. It contains the game itself, so do not publish it.
+
 An ID can only be registered by one Apple account. If `org.sslorevival.game` is taken, set `IPHONE_BUNDLE_ID` to one of your own.
 
 ## Documentation
