@@ -5,11 +5,11 @@ Reads the original XAPK from content/ and writes work/patched. Source env.sh fir
 """
 
 import os
-import plistlib
 import subprocess
 import sys
 import time
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 BASE_APK = "com.dalcomsoft.sslo.apk"
@@ -60,19 +60,21 @@ def renew_build_date(boot_config: bytes) -> bytes:
     return boot_config.replace(BUILD_DATE, b"buildDate=%d" % time.time_ns())
 
 
-def patch(source: Path, target: Path, game_data: str, server_url: str, settings: tuple[str, dict[str, object]] | None = None) -> None:
-    """settings names a plist file in the package and the keys to change in it."""
+def change(name: str, data: bytes) -> bytes | None:
+    if name.startswith("META-INF/") and name.endswith((".SF", ".RSA", ".MF")):
+        return None
+    return renew_build_date(data) if name == BOOT_CONFIG else data
+
+
+def patch(source: Path, target: Path, game_data: str, server_url: str, change: Callable[[str, bytes], bytes | None]) -> None:
+    """Copies a package with new server addresses. change can edit each file, or leave it out by returning None."""
     addresses = replacements(server_url)
     unseen = set(addresses)
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w") as new:
         for entry in old.infolist():
-            if entry.filename.startswith("META-INF/") and entry.filename.endswith((".SF", ".RSA", ".MF")):
+            data = change(entry.filename, old.read(entry))
+            if data is None:
                 continue
-            data = old.read(entry)
-            if settings is not None and entry.filename == settings[0]:
-                data = plistlib.dumps(plistlib.loads(data) | settings[1])
-            if entry.filename == BOOT_CONFIG:
-                data = renew_build_date(data)
             if entry.filename.startswith(game_data):
                 for original, address in addresses.items():
                     if original in data:
@@ -116,7 +118,7 @@ def main(server_url: str) -> None:
             original = Path(archive.extract(name, OUTPUT / "original"))
             unsigned = OUTPUT / f"{name}.unsigned"
             if name == BASE_APK:
-                patch(original, unsigned, GAME_DATA, server_url)
+                patch(original, unsigned, GAME_DATA, server_url, change)
             else:
                 original.rename(unsigned)
             # Every split must carry the same signature or Android refuses the install

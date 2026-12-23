@@ -27,9 +27,6 @@ sign() {
   ditto -x -k $root/work/patched/SuperStarLOONA.ipa $output
   plutil -replace CFBundleIdentifier -string $game $app/Info.plist
   cp $profile $app/embedded.mobileprovision
-  python3 $toolkit/iphone/scenes.py $app
-  xcrun --sdk iphoneos clang -fobjc-arc -dynamiclib -target arm64-apple-ios13.0 -framework UIKit -framework Foundation \
-    -install_name @rpath/SceneAdapter.dylib -o $app/Frameworks/SceneAdapter.dylib $toolkit/iphone/SceneAdapter.m
   codesign --force --sign "Apple Development" --timestamp=none $app/Frameworks/*
   codesign --force --sign "Apple Development" --timestamp=none --entitlements $output/entitlements.plist $app
   codesign --verify --deep --strict $app
