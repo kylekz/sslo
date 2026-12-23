@@ -10,7 +10,9 @@ async function gameCall(request: Request): Promise<Response> {
   const iv = request.headers.get("X-SuperStar-AES-IV");
   const call = gameRequest.parse(JSON.parse(iv === null ? body : decrypt(config.aesKey, iv, body)));
   const response = handle(call);
-  console.log(`${call.class}.${call.method}`, JSON.stringify(call.params), "->", JSON.stringify(response).slice(0, 400));
+  // Account calls carry the player's credentials
+  const details = call.class === "Account" ? [response.code] : [call.params, "->", JSON.stringify(response).slice(0, 400)];
+  console.log(`${call.class}.${call.method}`, ...details);
   return Response.json(response);
 }
 

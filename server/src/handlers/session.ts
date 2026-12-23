@@ -14,6 +14,7 @@ export const session: Handlers = {
   },
   "CardBook.getList": () => ok({ card: [], themePointList: [], cardRewardCode: 0, themeRewardCode: 0, totalBuff: 0 }),
   "CardBook.regist": () => ok([]),
+  "CardBook.getFavoriteGroup": () => ok([]),
 
   /** The client looks for the player's own entry and stalls without it. */
   "LeagueWeekly.getRank": route(z.tuple([z.number()]).rest(z.unknown()), ([id]) =>

@@ -189,6 +189,9 @@ CDN_HOST = re.compile(
 )
 URL = re.compile(r'https?://[^\s"\\]+')
 
+CALENDAR_LAST_YEAR = 2024
+CALENDAR_EXTENDED_TO = 2030
+
 # One failed download stops the game from starting, so files we lack get a stand-in
 STAND_INS = {".png": STATIC / "blank.png", ".jpg": STATIC / "blank.png", ".ogg": STATIC / "silent.ogg"}
 
@@ -240,7 +243,19 @@ def read_tables(key: str) -> dict[str, str]:
         tables[short] = source(key, short, FAN / "cache/data" / file)
     # The only copy is the fan build's, which names this column differently from the client
     tables["mgd"] = tables["mgd"].replace('"localeName"', '"integrateLocale"')
+    tables["add"] = extend_calendar(tables["add"], "years")
+    tables["acd"] = extend_calendar(tables["acd"], "year")
     return tables
+
+
+def extend_calendar(table: str, year_column: str) -> str:
+    """The attendance tables stop at the end of 2024, and the lobby crashes on later days. Repeat their last year."""
+    rows = json.loads(table)
+    last_year = [row for row in rows if row[year_column] == CALENDAR_LAST_YEAR]
+    next_code = max(row["code"] for row in rows) + 1
+    years = range(CALENDAR_LAST_YEAR + 1, CALENDAR_EXTENDED_TO + 1)
+    copies = [row | {year_column: year} for year in years for row in last_year]
+    return json.dumps(rows + [row | {"code": code} for code, row in enumerate(copies, next_code)], ensure_ascii=False)
 
 
 def cdn_path(url: str) -> str:
