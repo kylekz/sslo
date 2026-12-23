@@ -1,0 +1,20 @@
+#!/bin/zsh
+# Drives the game in the emulator. Usage: phone.sh install | start | stop | reset | shot <file> | tap <x> <y> | log
+source ${0:A:h}/env.sh
+root=${0:A:h:h}
+game=com.dalcomsoft.sslo
+# Granting these up front keeps the system dialogs from covering the game
+grant() { for name in POST_NOTIFICATIONS READ_PHONE_STATE READ_MEDIA_{IMAGES,VIDEO,AUDIO}; do adb shell pm grant $game android.permission.$name; done }
+case $1 in
+  install)
+    adb uninstall $game >/dev/null 2>&1
+    adb install-multiple $root/work/patched/$game.apk $root/work/patched/config.arm64_v8a.apk
+    grant ;;
+  start) adb logcat -c; adb shell monkey -p $game -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
+  stop) adb shell am force-stop $game ;;
+  reset) adb shell pm clear $game; grant ;;
+  shot) adb exec-out screencap -p > $2 && sips -Z ${3:-1000} $2 >/dev/null ;;
+  # Coordinates are in the 1000 pixel wide screenshots that "shot" takes
+  tap) adb shell input tap $(( $2 * 2400 / 1000 )) $(( $3 * 2400 / 1000 )) ;;
+  log) adb logcat -d -s Unity:V AndroidRuntime:E DEBUG:F libc:F -v brief | sed -E 's/^.\/[A-Za-z]+ *\( *[0-9]+\): ?//' | grep -Ev '^$|^[A-Za-z0-9_.<>`]+(\.[A-Za-z0-9_<>`]+)*:[A-Za-z0-9_.<>`|]+\(|AVProVideo' ;;
+esac

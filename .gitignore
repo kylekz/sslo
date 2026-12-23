@@ -6,3 +6,6 @@ node_modules/
 # Original and patched game files are copyrighted and stay local
 content/
 work/
+
+# Holds the key extracted from the game
+.env

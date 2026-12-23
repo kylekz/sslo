@@ -1,0 +1,32 @@
+import { decrypt } from "./cipher";
+import { config } from "./config";
+import { handle } from "./handlers";
+import { manifest } from "./manifest";
+import { gameRequest } from "./protocol";
+
+async function gameCall(request: Request): Promise<Response> {
+  const body = await request.text();
+  const iv = request.headers.get("X-SuperStar-AES-IV");
+  const call = gameRequest.parse(JSON.parse(iv === null ? body : decrypt(config.aesKey, iv, body)));
+  const response = handle(call);
+  console.log(`${call.class}.${call.method}`, JSON.stringify(call.params), "->", JSON.stringify(response).slice(0, 400));
+  return Response.json(response);
+}
+
+const server = Bun.serve({
+  port: config.port,
+  hostname: "127.0.0.1",
+  async fetch(request) {
+    const { pathname } = new URL(request.url);
+    const version = pathname.match(/\/manifest\/([\d.]+)\.txt$/)?.[1];
+    if (version !== undefined) {
+      console.log("manifest", pathname);
+      return Response.json(manifest(version));
+    }
+    if (request.method === "POST" && pathname === "/api") return gameCall(request);
+    console.log("unhandled", request.method, request.url);
+    return new Response(null, { status: 404 });
+  },
+});
+
+console.log(`listening on ${server.url}, reached by the game at ${config.publicUrl}`);
