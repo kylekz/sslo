@@ -8,7 +8,9 @@ const Rank = Schema.Struct({
   leagueClass: Schema.Int,
   endAt: Schema.Finite,
   lastWeekAverage: Schema.Array(Schema.Finite),
-  ranking: Schema.Array(Schema.Struct({ objectID: Schema.Int, nickname: Schema.String, score1: Schema.Int })),
+  ranking: Schema.Array(
+    Schema.Struct({ objectID: Schema.Int, nickname: Schema.String, score1: Schema.Int, music1ID: Schema.Int, music2ID: Schema.Int }),
+  ),
 });
 const rankOf = (player: TestPlayer) => resultOf(player.call("LeagueWeekly.getRank"), Rank);
 
@@ -28,6 +30,8 @@ layer(TestApp)("Weekly league", (it) => {
         ["Chuu", 500_000],
         ["GoWon", 0],
       ]);
+      // The league screen crashes on 0, which is not a song
+      assert.deepInclude(rank.ranking[0], { music1ID: 1, music2ID: -1 });
       assert.strictEqual(yield* codeOf(first.call("LeagueWeekly.getReward")), GameCode.LeagueNotOver);
 
       // Monday, the 5th of January 1970, a little after two in the morning in Korea

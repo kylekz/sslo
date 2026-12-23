@@ -16,6 +16,9 @@ const GROUP_SIZE = 20;
 /** A league score adds up the best songs of this many different groups. */
 const COUNTED_SONGS = 5;
 
+/** The league screen looks up every other number, and does not open if one is not a song. */
+const NO_SONG = -1;
+
 /** Any number works, as long as nothing else in the database locks on it. */
 const GROUPING_LOCK = 7_340_001;
 
@@ -112,7 +115,7 @@ const make = Effect.gen(function* () {
     updatedAt,
     ...Object.fromEntries(
       Array.from({ length: COUNTED_SONGS }, (_, index) => [
-        [`music${index + 1}ID`, songs[index]?.songCode ?? 0],
+        [`music${index + 1}ID`, songs[index]?.songCode ?? NO_SONG],
         [`score${index + 1}`, songs[index]?.score ?? 0],
       ]).flat(),
     ),

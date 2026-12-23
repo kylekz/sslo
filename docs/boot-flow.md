@@ -280,8 +280,8 @@ Two calls can stall login silently:
     "ranking":[{
       "objectID":1,"specialUserCode":0,"nickname":"PLAYER","profileImage":null,"level":0,"leaderCard":null,
       "updatedAt":1766534400000,
-      "music1ID":0,"score1":0,"music2ID":0,"score2":0,"music3ID":0,"score3":0,
-      "music4ID":0,"score4":0,"music5ID":0,"score5":0,"isArenaMember":false
+      "music1ID":-1,"score1":0,"music2ID":-1,"score2":0,"music3ID":-1,"score3":0,
+      "music4ID":-1,"score4":0,"music5ID":-1,"score5":0,"isArenaMember":false
     }]},"invoke":[]}
   ```
 

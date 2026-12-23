@@ -425,16 +425,17 @@ Called at login, after every song and after a league reward. The smallest valid 
   "ranking":[
     {"objectID":1,"specialUserCode":0,"nickname":"PLAYER","profileImage":null,"level":0,
      "leaderCard":{"c":1001,"g":0,"l":1},"updatedAt":1798070400000,
-     "music1ID":1001,"score1":1500000,"music2ID":2001,"score2":1200000,"music3ID":0,"score3":0,
-     "music4ID":0,"score4":0,"music5ID":0,"score5":0,"isArenaMember":false},
+     "music1ID":1001,"score1":1500000,"music2ID":2001,"score2":1200000,"music3ID":-1,"score3":0,
+     "music4ID":-1,"score4":0,"music5ID":-1,"score5":0,"isArenaMember":false},
     {"objectID":2,"specialUserCode":0,"nickname":"OTHER","profileImage":null,"level":0,
      "leaderCard":null,"updatedAt":1798070300000,
-     "music1ID":1002,"score1":900000,"music2ID":0,"score2":0,"music3ID":0,"score3":0,
-     "music4ID":0,"score4":0,"music5ID":0,"score5":0,"isArenaMember":false}
+     "music1ID":1002,"score1":900000,"music2ID":-1,"score2":0,"music3ID":-1,"score3":0,
+     "music4ID":-1,"score4":0,"music5ID":-1,"score5":0,"isArenaMember":false}
   ]},"invoke":[]}
 ```
 
 - The player's own row is required, with the same `objectID` and `nickname` as in the login.
+- **Send -1 for a song that is missing.** With 0, the league screen does not open, because the client looks for the cover of song 0. Seen live.
 - **The client copies `leaderCard` from this row into the player.** Send the current leader card, or it disappears.
 - `lastWeekAverage` is indexed by class and shown as "Average League Score". Send 9 numbers, 0 if unknown.
 - Failure at login fails the login. After a song or a reward, it hangs.
@@ -642,7 +643,7 @@ Opened by tapping a player in a ranking. Both keys must exist. `leagueInfo` is a
 ```json
 {"code":1000,"result":{
   "leagueInfo":{"leagueClass":0,"objectID":2,"specialUserCode":0,"nickname":"OTHER","profileImage":null,"level":0,"leaderCard":null,"updatedAt":1798070300000,
-    "music1ID":1002,"score1":900000,"music2ID":0,"score2":0,"music3ID":0,"score3":0,"music4ID":0,"score4":0,"music5ID":0,"score5":0,"isArenaMember":false},
+    "music1ID":1002,"score1":900000,"music2ID":-1,"score2":0,"music3ID":-1,"score3":0,"music4ID":-1,"score4":0,"music5ID":-1,"score5":0,"isArenaMember":false},
   "arenaInfo":null
 },"invoke":[]}
 ```

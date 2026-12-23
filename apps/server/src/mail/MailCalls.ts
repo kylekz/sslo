@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect";
-import { mergeRewards, describeGift } from "../economy/rewardView.ts";
+import { describeGift, mergeRewards } from "../economy/rewardView.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { CurrentPlayer, LockedPlayer, playerCall, playerTransaction, reply } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
