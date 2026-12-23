@@ -5,6 +5,7 @@ import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "../AppConfig.ts";
 import { Database } from "../db/Database.ts";
 import { IdentityRoutes } from "../identity/IdentityRoutes.ts";
+import { MemberPageRoutes } from "../identity/MemberPage.ts";
 import { ResetPasswordRoutes } from "../identity/ResetPasswordPage.ts";
 import { GameRoutes } from "./GameRoutes.ts";
 
@@ -22,9 +23,9 @@ const HealthRoute = HttpRouter.add(
       Effect.as(Effect.logError("Health check failed", cause), HttpServerResponse.empty({ status: 503 })),
     ),
   ),
-);
+).pipe(Layer.provide(HttpRouter.disableLogger));
 
-export const Routes = Layer.mergeAll(HealthRoute, IdentityRoutes, ...ResetPasswordRoutes, ...GameRoutes);
+export const Routes = Layer.mergeAll(HealthRoute, IdentityRoutes, MemberPageRoutes, ...ResetPasswordRoutes, ...GameRoutes);
 
 /**
  * Addresses inside the patched game are padded with underscores to keep their original length, so /id____/token
@@ -37,6 +38,7 @@ const removePadding = <E, R>(app: Effect.Effect<HttpServerResponse.HttpServerRes
 
 /** Enough for a phone downloading the whole game, and too little to try many passwords or create many accounts. */
 const LIMITS = [
+  { prefix: "/member/", limit: 20, window: "1 minute" },
   { prefix: "/id/", limit: 60, window: "1 minute" },
   { prefix: "/api", limit: 600, window: "1 minute" },
 ] as const;

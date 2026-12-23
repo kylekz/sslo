@@ -73,6 +73,22 @@ export const profileCalls = [
   ),
 
   playerCall(
+    "Account.searchUser",
+    [Schema.String.check(Schema.isMinLength(2), Schema.isMaxLength(12))],
+    Effect.fnUntraced(function* ([start]) {
+      const found = yield* (yield* Players).search(start);
+      return reply(
+        found.map(({ id, profilePicture, nickname }) => ({
+          objectID: id,
+          profileImage: profilePicture,
+          leagueWeeklyID: null,
+          nickname,
+        })),
+      );
+    }),
+  ),
+
+  playerCall(
     "Account.changeLanguage",
     [Schema.Int],
     Effect.fnUntraced(function* ([language]) {

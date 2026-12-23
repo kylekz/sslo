@@ -12,6 +12,7 @@ import { Memberships } from "./identity/Memberships.ts";
 import { League } from "./league/League.ts";
 import { Mailbox } from "./mail/Mailbox.ts";
 import { Missions } from "./missions/Missions.ts";
+import { AccountLinks } from "./players/AccountLinks.ts";
 import { Players } from "./players/Players.ts";
 import { Sessions } from "./players/Sessions.ts";
 import { SignUp } from "./players/SignUp.ts";
@@ -23,6 +24,7 @@ import { Songs } from "./songs/Songs.ts";
 
 /** The rules of the game. Each group of services only uses the groups below it. */
 export const GameServicesLive = Layer.mergeAll(
+  AccountLinks.layer,
   Attendance.layer,
   Inventory.layer,
   League.layer,

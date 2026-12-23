@@ -1,4 +1,4 @@
-import { Effect, Option, Schema } from "effect";
+import { Effect, Layer, Option, Schema } from "effect";
 import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
@@ -43,6 +43,7 @@ const ManifestRoute = HttpRouter.add(
 
 const decodeRequest = Schema.decodeUnknownEffect(Schema.fromJsonString(GameRequest));
 
+/** The game server logs each call by name, which says more than the address they all share. */
 const ApiRoute = HttpRouter.use(
   Effect.fnUntraced(function* (router) {
     const { gameKey } = yield* AppConfig;
@@ -70,7 +71,7 @@ const ApiRoute = HttpRouter.use(
       ),
     );
   }),
-);
+).pipe(Layer.provide(HttpRouter.disableLogger));
 
 /** Files never change under the same address, because the game asks for a new version number when they do. */
 const FOREVER = "public, max-age=31536000, immutable";

@@ -3,15 +3,24 @@ import { Attendance } from "../attendance/Attendance.ts";
 import { Cards, inventoryLimit } from "../cards/Cards.ts";
 import { Database } from "../db/Database.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { publicCall, reply } from "../game/GameCall.ts";
+import { LockedPlayer, playerCall, playerTransaction, publicCall, reply } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Memberships } from "../identity/Memberships.ts";
+import { AccountLinks } from "./AccountLinks.ts";
 import { Players, type Player } from "./Players.ts";
 import { playerView } from "./PlayerView.ts";
 import { Sessions } from "./Sessions.ts";
 import { SignUp } from "./SignUp.ts";
 
 const GUEST_PROVIDER = 0;
+
+const guestView = ({ guestId, secret }: { readonly guestId: string; readonly secret: string }) => ({
+  provider: GUEST_PROVIDER,
+  userID: guestId,
+  localPassword: secret,
+});
+
+const noSignUpReward = () => Effect.fail(new GameError({ code: GameCode.NoSignUpReward, reason: "there is no such reward" }));
 
 const CLAIMED = 2;
 
@@ -48,7 +57,7 @@ const loggedIn = Effect.fnUntraced(function* ({ id, nickname, createdAt }: Playe
 const findMember = Effect.fnUntraced(function* (token: string) {
   const member = yield* (yield* Memberships).findByAccessToken(token);
   if (Option.isSome(member)) return member.value;
-  return yield* new GameError({ code: GameCode.UnknownCredentials, reason: "the account service token is not valid" });
+  return yield* new GameError({ code: GameCode.MemberTokenExpired, reason: "the account service token is not valid" });
 });
 
 const guestLogin = [Schema.Int, Schema.String, Schema.String] as const;
@@ -62,12 +71,7 @@ export const accountCalls = [
     [],
     Effect.fnUntraced(function* () {
       const guest = yield* (yield* Players).createGuest();
-      return reply({
-        userObjectID: guest.playerId,
-        provider: GUEST_PROVIDER,
-        userID: guest.guestId,
-        localPassword: guest.secret,
-      });
+      return reply({ userObjectID: guest.playerId, ...guestView(guest) });
     }),
   ),
 
@@ -85,7 +89,9 @@ export const accountCalls = [
     "Account.login",
     [...guestLogin, Schema.Int],
     Effect.fnUntraced(function* ([, guestId, secret, device]) {
-      return yield* loggedIn(yield* (yield* Players).findGuest(guestId, secret), device);
+      const player = yield* (yield* Players).findGuest(guestId, secret);
+      yield* (yield* AccountLinks).guestLoggedIn(player.id);
+      return yield* loggedIn(player, device);
     }),
   ),
 
@@ -107,7 +113,7 @@ export const accountCalls = [
       const member = yield* findMember(token);
       const player = yield* (yield* Players).findGuest(guestId, secret);
       yield* (yield* SignUp).finish(player.id, nickname, language);
-      yield* (yield* Memberships).linkPlayer(member.id, player.id);
+      yield* (yield* AccountLinks).link(player, member);
       return reply();
     }),
   ),
@@ -120,10 +126,41 @@ export const accountCalls = [
       if (playerId === null) {
         return yield* new GameError({ code: GameCode.PlayerNotNamed, reason: "no game account yet" });
       }
-      return yield* loggedIn(yield* (yield* Players).get(playerId), device);
+      const session = yield* loggedIn(yield* (yield* Players).get(playerId), device);
+      yield* (yield* AccountLinks).memberLoggedIn(playerId);
+      return session;
     }),
   ),
 
   /** The client confirms the token it was just given, before it has read who it belongs to. */
   publicCall("Account.applyAccessToken", [], () => Effect.succeed(reply())),
+
+  /** Turns the guest who is playing into a member. */
+  playerTransaction(
+    "Account.conversion",
+    [...memberLogin],
+    Effect.fnUntraced(function* ([, token]) {
+      yield* (yield* AccountLinks).link(yield* LockedPlayer, yield* findMember(token));
+      return reply();
+    }),
+  ),
+  /** The client only saves its new login once this succeeds. */
+  playerCall("Account.checkDalcomSSOReward", [], () => Effect.succeed(reply({ enable_reward: 0 }))),
+  playerTransaction(
+    "Account.disconnectDalcomSSO",
+    [],
+    Effect.fnUntraced(function* () {
+      return reply(guestView(yield* (yield* AccountLinks).disconnect(yield* LockedPlayer)));
+    }),
+  ),
+  playerTransaction(
+    "Account.leave",
+    [...guestLogin],
+    Effect.fnUntraced(function* ([, guestId, secret]) {
+      yield* (yield* AccountLinks).leave(yield* LockedPlayer, guestId, secret);
+      return reply();
+    }),
+  ),
+  playerCall("Account.requestReward", [], noSignUpReward),
+  playerCall("Account.checkQRCodeCouponUseAndProvide", [], noSignUpReward),
 ];

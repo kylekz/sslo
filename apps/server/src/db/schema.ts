@@ -62,6 +62,8 @@ export const players = snakeCase.table(
   },
   (table) => [
     uniqueIndex("players_nickname_key").on(sql`lower(${table.nickname})`),
+    // Player search looks for the start of a name, which the index above cannot help with
+    index("players_nickname_search").on(sql`lower(${table.nickname}) text_pattern_ops`),
     check(
       "players_balances_not_negative",
       sql`least(${table.diamonds}, ${table.rhythmPoints}, ${table.headphones}, ${table.themeChangers}) >= 0`,
@@ -74,6 +76,8 @@ export const guestLogins = snakeCase.table("guest_logins", {
   id: uuid().primaryKey(),
   secretHash: text().notNull(),
   playerId: integer().notNull().unique().references(() => players.id, { onDelete: "cascade" }),
+  /** Set while a member is becoming a guest again. The first use of this login ends the membership's link. */
+  endsMembership: boolean().notNull().default(false),
 });
 
 /** A username and password. It gets a game account once the player picks a nickname. */
@@ -85,7 +89,7 @@ export const memberships = snakeCase.table(
     passwordHash: text().notNull(),
     email: text(),
     emailVerifiedAt: timestamp({ withTimezone: true }),
-    playerId: integer().unique().references(() => players.id),
+    playerId: integer().unique().references(() => players.id, { onDelete: "set null" }),
     createdAt,
   },
   (table) => [

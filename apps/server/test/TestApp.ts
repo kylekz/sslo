@@ -105,18 +105,20 @@ export const createGuest = Effect.flatMap(call("Account.createAuthentication"), 
 
 export const login = (guest: typeof Guest.Type) => call("Account.login", 0, guest.userID, guest.localPassword, 2, "3.12.4", true);
 
-const enter = Effect.fnUntraced(function* (guest: typeof Guest.Type) {
-  const { invoke } = yield* Effect.orDie(Schema.decodeUnknownEffect(Login)(yield* login(guest)));
+/** Reads the session from a login, and returns a function that makes calls with it. */
+export const playerFrom = Effect.fnUntraced(function* <E, R>(loggedIn: Effect.Effect<GameResponse, E, R>, id: number) {
+  const { invoke } = yield* Effect.orDie(Schema.decodeUnknownEffect(Login)(yield* loggedIn));
   const [token] = invoke[0].params;
-  const id = guest.userObjectID;
-  return { id, guest, token, call: (name: string, ...params: ReadonlyArray<unknown>) => call(name, id, token, ...params) };
+  return { id, token, call: (name: string, ...params: ReadonlyArray<unknown>) => call(name, id, token, ...params) };
 });
+
+const enter = (guest: typeof Guest.Type) => playerFrom(login(guest), guest.userObjectID);
 
 /** Signs up, logs in, and returns a function that makes calls as that player. */
 export const newPlayer = Effect.fnUntraced(function* (nickname: string) {
   const guest = yield* createGuest;
   yield* call("Account.createAccount", 0, guest.userID, guest.localPassword, nickname, 1, 2);
-  return { ...(yield* enter(guest)), relogin: enter(guest) };
+  return { ...(yield* enter(guest)), guest, relogin: enter(guest) };
 });
 
 export type TestPlayer = Effect.Success<ReturnType<typeof enter>>;

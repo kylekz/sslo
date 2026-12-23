@@ -11,7 +11,14 @@ export const GameCode = {
   SessionExpired: -3000,
   /** The client forgets its saved login. */
   UnknownCredentials: -3001,
+  /** Shown as a nickname that does not fit, when a player deletes their account. */
+  WrongAccount: -3002,
   LoggedInElsewhere: -3009,
+  AlreadyLinked: -3104,
+  /** The client renews its token at the account service and tries again. */
+  MemberTokenExpired: -3119,
+  /** No reward for signing up through a link or a printed code. */
+  NoSignUpReward: -3120,
   NotEnoughDiamonds: -6001,
   NotEnoughRhythmPoints: -6004,
   /** The shop has nothing more to offer, such as inventory slots past the maximum. */

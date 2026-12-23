@@ -2,6 +2,7 @@ import { Effect, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { NewPassword } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
+import { PAGE_HEADERS, PAGE_STYLE } from "./page.ts";
 
 /** The reset token is in the part of the address after #, which browsers never send, so it stays out of all logs. */
 const page = `<!doctype html>
@@ -9,10 +10,7 @@ const page = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Choose a new password</title>
-<style>
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 24rem; margin: 15vh auto; padding: 0 1rem; color: #223; }
-  input, button { font: inherit; width: 100%; box-sizing: border-box; padding: .6rem; margin: .4rem 0 1rem; }
-</style>
+${PAGE_STYLE}
 <h1>Choose a new password</h1>
 <form>
   <label for="password">New password</label>
@@ -40,16 +38,10 @@ const page = `<!doctype html>
 </script>
 </html>`;
 
-const HEADERS = {
-  "cache-control": "no-store",
-  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'",
-  "referrer-policy": "no-referrer",
-};
-
 const Body = Schema.Struct({ token: Schema.String, password: NewPassword });
 
 export const ResetPasswordRoutes = [
-  HttpRouter.add("GET", "/reset", HttpServerResponse.html(page).pipe(HttpServerResponse.setHeaders(HEADERS))),
+  HttpRouter.add("GET", "/reset", HttpServerResponse.html(page).pipe(HttpServerResponse.setHeaders(PAGE_HEADERS))),
   HttpRouter.add(
     "POST",
     "/reset",

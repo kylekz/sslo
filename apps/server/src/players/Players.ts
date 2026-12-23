@@ -1,10 +1,12 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, like, ne, sql } from "drizzle-orm";
 import { Array, Context, DateTime, Effect, Layer, Schema } from "effect";
 import { SecureRandom } from "effect/crypto";
 import { Database, isUniqueViolation } from "../db/Database.ts";
 import { guestLogins, players } from "../db/schema.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Tokens } from "../Tokens.ts";
+
+const SEARCH_RESULTS = 20;
 
 export type Player = typeof players.$inferSelect;
 
@@ -13,20 +15,24 @@ const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const tokens = yield* Tokens;
 
-  /** Creates an account that only the device holding the secret can log in to. */
-  const createGuest = Effect.fn("Players.createGuest")(function* () {
+  const replaceGuestLogin = Effect.fn("Players.replaceGuestLogin")(function* (playerId: number, endsMembership: boolean) {
     const guestId = yield* random.uuidV4();
     const { token: secret, hash: secretHash } = yield* tokens.generate;
+    yield* db.delete(guestLogins).where(eq(guestLogins.playerId, playerId));
+    yield* db.insert(guestLogins).values({ id: guestId, secretHash, playerId, endsMembership });
+    return { playerId, guestId, secret };
+  }, Effect.orDie);
+
+  /** Creates an account that only the device holding the secret can log in to. */
+  const createGuest = Effect.fn("Players.createGuest")(function* () {
     const now = DateTime.toDateUtc(yield* DateTime.now);
-    const playerId = yield* transaction(
+    return yield* transaction(
       Effect.gen(function* () {
         const [player] = yield* db.insert(players).values({ createdAt: now, headphoneChargedAt: now }).returning({ id: players.id });
         if (player === undefined) return yield* Effect.die("insert returned nothing");
-        yield* db.insert(guestLogins).values({ id: guestId, secretHash, playerId: player.id });
-        return player.id;
+        return yield* replaceGuestLogin(player.id, false);
       }),
     );
-    return { playerId, guestId, secret };
   }, Effect.orDie);
 
   const findGuest = Effect.fn("Players.findGuest")(function* (guestId: string, secret: string) {
@@ -84,7 +90,18 @@ const make = Effect.gen(function* () {
     db.update(players).set({ language }).where(eq(players.id, id)).pipe(Effect.asVoid, Effect.orDie),
   );
 
-  return { createGuest, findGuest, get, lock, find, isNicknameTaken, setNickname, setLanguage };
+  /** Finds players by the start of their nickname. */
+  const search = Effect.fn("Players.search")((start: string) =>
+    db
+      .select()
+      .from(players)
+      .where(like(sql`lower(${players.nickname})`, `${start.toLowerCase().replace(/[\\%_]/g, "\\$&")}%`))
+      .orderBy(sql`lower(${players.nickname})`)
+      .limit(SEARCH_RESULTS)
+      .pipe(Effect.orDie),
+  );
+
+  return { createGuest, replaceGuestLogin, search, findGuest, get, lock, find, isNicknameTaken, setNickname, setLanguage };
 });
 
 const GuestId = Schema.String.check(Schema.isUUID());

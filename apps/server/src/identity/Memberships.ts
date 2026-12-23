@@ -4,7 +4,7 @@ import { Password, SecureRandom } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "../AppConfig.ts";
 import { Database, isUniqueViolation } from "../db/Database.ts";
-import { emailCodes, membershipTokens, memberships, sessions } from "../db/schema.ts";
+import { emailCodes, membershipTokens, memberships, players, sessions } from "../db/schema.ts";
 import { Tokens } from "../Tokens.ts";
 import { EmailSender } from "./EmailSender.ts";
 import { IdentityError } from "./IdentityError.ts";
@@ -13,7 +13,8 @@ export type Membership = typeof memberships.$inferSelect;
 type TokenKind = (typeof membershipTokens.$inferSelect)["kind"];
 
 const TOKEN_LIFETIME: Record<TokenKind, Duration.Input> = {
-  access: "1 day",
+  /** Longer than a login to the game lasts, because the client cannot renew this one while playing. */
+  access: "31 days",
   refresh: "90 days",
   password_reset: "1 hour",
 };
@@ -154,7 +155,7 @@ const make = Effect.gen(function* () {
 
   const issueTokens = Effect.fn("Memberships.issueTokens")(function* (membershipId: number) {
     const [access, refresh] = yield* Effect.all([issue(membershipId, "access"), issue(membershipId, "refresh")]);
-    return { access, refresh, expiresIn: Duration.toSeconds(TOKEN_LIFETIME.access) };
+    return { access, refresh };
   });
 
   const refresh = Effect.fn("Memberships.refresh")(function* (token: string) {
@@ -179,10 +180,6 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orDie);
     return Option.map(Array.head(rows), ({ member }) => member);
   });
-
-  const linkPlayer = Effect.fn("Memberships.linkPlayer")((membershipId: number, playerId: number) =>
-    db.update(memberships).set({ playerId }).where(eq(memberships.id, membershipId)).pipe(Effect.asVoid, Effect.orDie),
-  );
 
   const findByVerifiedEmail = (email: string) =>
     findOne(and(eq(sql`lower(${memberships.email})`, email.toLowerCase()), isNotNull(memberships.emailVerifiedAt)) ?? sql`false`);
@@ -231,6 +228,16 @@ const make = Effect.gen(function* () {
     );
   });
 
+  /** Deletes the member together with their game. */
+  const remove = Effect.fn("Memberships.remove")((member: Membership) =>
+    transaction(
+      Effect.gen(function* () {
+        yield* db.delete(memberships).where(eq(memberships.id, member.id));
+        if (member.playerId !== null) yield* db.delete(players).where(eq(players.id, member.playerId));
+      }),
+    ).pipe(Effect.orDie),
+  );
+
   return {
     register,
     signIn,
@@ -240,10 +247,10 @@ const make = Effect.gen(function* () {
     issueTokens,
     refresh,
     findByAccessToken,
-    linkPlayer,
     sendUsername,
     sendPasswordReset,
     resetPassword,
+    remove,
   };
 });
 

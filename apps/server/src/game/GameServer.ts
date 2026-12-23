@@ -43,6 +43,7 @@ const make = <R>(all: ReadonlyArray<GameCall<R>>) =>
             : Effect.as(Effect.logError("Call crashed", cause), failed(GameCode.Generic)),
         ),
         Effect.tap(({ code }) => Metric.update(Metric.withAttributes(calls, { call: name, code: `${code}` }), 1)),
+        Effect.tap(({ code }) => Effect.logInfo("Answered", { code })),
         Effect.annotateLogs({ call: name }),
         Effect.provide(context),
       );

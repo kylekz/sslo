@@ -37,11 +37,17 @@ const signUpStep = (member: Membership): 0 | 1 | 2 => {
   return member.emailVerifiedAt === null ? 1 : 2;
 };
 
-const bearer = (issued: { readonly access: string; readonly refresh: string; readonly expiresIn: number }) =>
+/**
+ * Ten years. The client only uses this to renew a token early, and doing that while a guest is still deciding would
+ * replace the guest's login. It notices a token that has really expired by the reply.
+ */
+const EXPIRES_IN = 315_360_000;
+
+const bearer = (issued: { readonly access: string; readonly refresh: string }) =>
   respond(IdentityCode.Ok, {
     access_token: issued.access,
     token_type: "bearer",
-    expires_in: issued.expiresIn,
+    expires_in: EXPIRES_IN,
     refresh_token: issued.refresh,
   });
 
@@ -78,8 +84,11 @@ export const IdentityRoutes = HttpRouter.addAll(
       ),
       post(
         "/account/info",
-        Schema.Struct({ ...Credentials.fields, email: Schema.String }),
-        Effect.fnUntraced(function* ({ id, pass, email }) {
+        // The form with a token saves a birthday and newsletter choice, which we have no use for and do not keep
+        Schema.Union([Schema.Struct({ ...Credentials.fields, email: Schema.String }), Schema.Struct({ access_token: Schema.String })]),
+        Effect.fnUntraced(function* (body) {
+          if ("access_token" in body) return respond(IdentityCode.Ok);
+          const { id, pass, email } = body;
           const address = yield* parse(EmailAddress, email, "InvalidEmail");
           yield* members.setEmail(yield* members.signIn(id, pass), address);
           return respond(IdentityCode.Ok);
@@ -122,7 +131,7 @@ export const IdentityRoutes = HttpRouter.addAll(
           Effect.gen(function* () {
             const { access_token } = yield* HttpServerRequest.schemaSearchParams(Schema.Struct({ access_token: Schema.String }));
             const member = yield* Effect.flatMap(members.findByAccessToken(access_token), Effect.fromOption).pipe(
-              Effect.mapError(() => IdentityError.of("SessionExpired")),
+              Effect.mapError(() => IdentityError.of("AccessTokenExpired")),
             );
             return respond(IdentityCode.Ok, profile(member));
           }),

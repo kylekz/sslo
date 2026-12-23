@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "40f968da-32a9-45b5-8a8c-a872b64fb68c",
+  "id": "58e0cc47-9819-46b3-8495-9e1aacdc1819",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -756,6 +756,25 @@
         "n|idx|public.players_nickname_key",
         "e|idx|public.players_nickname_key",
         "n|rel|public.players_nickname_key"
+      ],
+      "reads": [
+        "n|tbl|public.players",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "players",
+        "players_nickname_search"
+      ],
+      "writes": [
+        "s|idx|public.players_nickname_search",
+        "n|idx|public.players_nickname_search",
+        "e|idx|public.players_nickname_search",
+        "n|rel|public.players_nickname_search"
       ],
       "reads": [
         "n|tbl|public.players",
@@ -1979,6 +1998,19 @@
       "notNull": true,
       "dimensions": 0,
       "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "guest_logins",
+      "name": "ends_membership",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -3750,6 +3782,26 @@
     },
     {
       "schema": "public",
+      "table": "players",
+      "name": "players_nickname_search",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "lower(\"nickname\") text_pattern_ops",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "plays",
       "name": "plays_player_id_completed_at_index",
       "nameExplicit": false,
@@ -4077,7 +4129,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "SET NULL",
       "entityType": "fks"
     },
     {

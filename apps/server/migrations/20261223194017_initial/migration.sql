@@ -61,7 +61,8 @@ CREATE TABLE "favorites" (
 CREATE TABLE "guest_logins" (
 	"id" uuid PRIMARY KEY,
 	"secret_hash" text NOT NULL,
-	"player_id" integer NOT NULL UNIQUE
+	"player_id" integer NOT NULL UNIQUE,
+	"ends_membership" boolean DEFAULT false NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "league_groups" (
@@ -231,6 +232,7 @@ CREATE UNIQUE INDEX "memberships_email_key" ON "memberships" (lower("email")) WH
 CREATE UNIQUE INDEX "mission_progress_key" ON "mission_progress" ("player_id","period","mission_code");--> statement-breakpoint
 CREATE INDEX "monthly_scores_song_code_month_score_index" ON "monthly_scores" ("song_code","month","score" DESC NULLS LAST);--> statement-breakpoint
 CREATE UNIQUE INDEX "players_nickname_key" ON "players" (lower("nickname"));--> statement-breakpoint
+CREATE INDEX "players_nickname_search" ON "players" (lower("nickname") text_pattern_ops);--> statement-breakpoint
 CREATE INDEX "plays_player_id_completed_at_index" ON "plays" ("player_id","completed_at");--> statement-breakpoint
 CREATE INDEX "rolls_player_id_id_index" ON "rolls" ("player_id","id");--> statement-breakpoint
 CREATE UNIQUE INDEX "sessions_one_active_key" ON "sessions" ("player_id") WHERE not "is_replaced";--> statement-breakpoint
@@ -248,7 +250,7 @@ ALTER TABLE "league_members" ADD CONSTRAINT "league_members_group_id_league_grou
 ALTER TABLE "ledger" ADD CONSTRAINT "ledger_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "mail" ADD CONSTRAINT "mail_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "membership_tokens" ADD CONSTRAINT "membership_tokens_membership_id_memberships_id_fkey" FOREIGN KEY ("membership_id") REFERENCES "memberships"("id") ON DELETE CASCADE;--> statement-breakpoint
-ALTER TABLE "memberships" ADD CONSTRAINT "memberships_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id");--> statement-breakpoint
+ALTER TABLE "memberships" ADD CONSTRAINT "memberships_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "mission_progress" ADD CONSTRAINT "mission_progress_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "monthly_scores" ADD CONSTRAINT "monthly_scores_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "play_time_rewards" ADD CONSTRAINT "play_time_rewards_player_id_players_id_fkey" FOREIGN KEY ("player_id") REFERENCES "players"("id") ON DELETE CASCADE;--> statement-breakpoint

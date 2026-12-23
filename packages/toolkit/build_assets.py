@@ -212,8 +212,13 @@ CORRECTIONS = {
 THEME_EXCHANGER = 0
 FAR_FUTURE = 4102444800000
 
-# The popup for a mission that ended while the list was open
-MISSING_TEXTS = {200200001: "Mission", 200200002: "This mission has ended. The list will be updated."}
+MISSING_TEXTS = {
+    # The popup for a mission that ended while the list was open
+    200200001: "Mission",
+    200200002: "This mission has ended. The list will be updated.",
+    # The button in the settings that turns a member back into a guest
+    114004403: "Disconnect",
+}
 
 CALENDAR_LAST_YEAR = 2024
 CALENDAR_EXTENDED_TO = 2030
