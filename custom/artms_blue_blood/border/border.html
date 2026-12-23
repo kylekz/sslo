@@ -1,0 +1,411 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Blue Blood card border</title>
+<!--
+  The border for cards of the theme "Blue Blood": liquid chrome with blue blood running down.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!--
+      Both materials are made from flat shapes. Blurring a shape gives it a round surface. Comparing that surface with a
+      shifted copy tells which side faces the light, and a table of colours turns this into a material.
+      The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+    -->
+    <filter
+      id="chrome"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-1.1" dy="-1.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="1.1" dy="1.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="7"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light, with a dark horizon in between -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.34 0.55 0.30 0.10 0.02 0.01 0.07 0.30 0.58 0.88 1.00 0.60 0.30 0.46 0.90 1.00 0.96"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.42 0.64 0.38 0.14 0.03 0.03 0.10 0.36 0.65 0.93 1.00 0.68 0.37 0.54 0.94 1.00 0.98"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.72 0.90 0.66 0.38 0.14 0.12 0.24 0.54 0.80 1.00 1.00 0.84 0.56 0.74 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="blood"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <!-- Blurring and then sharpening again lets shapes that are close flow together -->
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" />
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8" result="liquid" />
+      <feGaussianBlur in="liquid" stdDeviation="1.4" result="edges" />
+      <feGaussianBlur in="liquid" stdDeviation="3.4" />
+      <feComposite in2="edges" operator="arithmetic" k2="0.5" k3="0.5" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.8" dy="-1.1" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.8" dy="1.1" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite in="from light" in2="from shade" operator="arithmetic" k2="1" k3="1" k4="-0.5" />
+      <feGaussianBlur stdDeviation="0.3" />
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.10 0.20 0.06 0.00 0.00 0.00 0.01 0.02 0.04 0.08 0.16 0.75 1.00 0.60 0.20 0.12 0.10"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.50 0.70 0.34 0.08 0.03 0.04 0.09 0.17 0.24 0.34 0.48 0.90 1.00 0.86 0.55 0.42 0.36"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.95 1.00 0.85 0.45 0.26 0.32 0.60 0.86 0.97 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="liquid" operator="in" />
+      <feDropShadow
+        dx="0.6"
+        dy="1.1"
+        stdDeviation="0.9"
+        flood-color="#00031a"
+        flood-opacity="0.8"
+      />
+    </filter>
+    <radialGradient id="lit" gradientUnits="userSpaceOnUse" cx="29" cy="330" r="27">
+      <stop offset="0" stop-color="#8fa4ee" />
+      <stop offset="0.35" stop-color="#ffffff" />
+      <stop offset="0.6" stop-color="#b9c8ff" />
+      <stop offset="1" stop-color="#ffffff" />
+    </radialGradient>
+    <radialGradient id="shaded" gradientUnits="userSpaceOnUse" cx="29" cy="330" r="27">
+      <stop offset="0" stop-color="#0a1038" />
+      <stop offset="0.35" stop-color="#5268cf" />
+      <stop offset="0.6" stop-color="#121a55" />
+      <stop offset="1" stop-color="#8ea6ff" />
+    </radialGradient>
+    <filter id="blur-small" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.3" />
+    </filter>
+    <filter id="blur-large" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.6" />
+    </filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="raised" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow
+        dx="0.6"
+        dy="1.2"
+        stdDeviation="1.1"
+        flood-color="#00031a"
+        flood-opacity="0.85"
+      />
+    </filter>
+  </defs>
+  <g id="glow" filter="url(#blur-large)" fill="#1a46ff" opacity="0.6"></g>
+  <g
+    id="shadow"
+    filter="url(#blur-small)"
+    fill="#02041c"
+    opacity="0.85"
+    transform="translate(0.7 1.3)"
+  ></g>
+  <g id="metal" filter="url(#chrome)"></g>
+  <g id="star" filter="url(#raised)"></g>
+  <g id="drips" filter="url(#blood)"></g>
+  <g id="sparkles" fill="#fff"></g>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    document.getElementById(layer).append(element);
+    return element;
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** The outline of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  {
+    const { x, y, width, height, corner } = CARD;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    outline.setAttribute(
+      "d",
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+        `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`,
+    );
+  }
+  const LENGTH = outline.getTotalLength();
+
+  /** A point on the outline, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  // The frame. Whole numbers of waves make its uneven edges meet where they started.
+  const wave = (distance, count, shift) =>
+    Math.sin((distance / LENGTH) * Math.PI * 2 * count + shift);
+  const steps = Array.from({ length: 260 }, (_, index) => (index / 260) * LENGTH);
+  const frame =
+    softShape(steps.map((at) => place(at, 0.5 * wave(at, 7, 3) + 0.4 * wave(at, 15, 6)))) +
+    softShape(
+      steps.map((at) =>
+        place(at, -(10 + 1.1 * wave(at, 9, 1) + 0.8 * wave(at, 17, 4) + 0.5 * wave(at, 29, 2))),
+      ),
+    );
+  for (const layer of ["glow", "shadow", "metal"])
+    draw(layer, "path", { d: frame, "fill-rule": "evenodd" });
+
+  /** Grows a claw out of the frame that bends along it: clockwise, or the other way if the length is negative. */
+  const thorn = (at, length, height) => {
+    const point = (part, outwards) => place(at + length * part, outwards).join(" ");
+    const d =
+      `M${point(-0.35, -5)}Q${point(-0.1, height * 0.35)} ${point(0.2, height * 0.62)}` +
+      `Q${point(0.5, height * 0.9)} ${point(1, height)}Q${point(0.38, height * 0.32)} ${point(0.4, -5)}Z`;
+    for (const layer of ["shadow", "metal"]) draw(layer, "path", { d });
+  };
+  const top = 0;
+  const right = top + CARD.width;
+  const bottom = right + CARD.height;
+  const left = bottom + CARD.width;
+  // Between the stream of blood and the bottom right corner
+  thorn(right + 128, -22, 9);
+  thorn(right + 144, 32, 15);
+  thorn(right + 166, 24, 10);
+  // Around the bottom right corner
+  thorn(right + 284, -32, 14);
+  thorn(right + 262, -22, 9);
+  thorn(bottom + 22, 32, 14);
+  thorn(bottom + 46, 24, 9);
+  // On the left side, between the letter of the grade and the stars
+  thorn(left + 164, -22, 9);
+  thorn(left + 180, 32, 15);
+  thorn(left + 202, 24, 10);
+
+  /** Four points with a light and a dark half each, like cut metal. */
+  const cutStar = (x, y, size, turn) => {
+    const corner = (angle, distance) => {
+      const radians = ((angle + turn) * Math.PI) / 180;
+      return [x + Math.cos(radians) * distance, y + Math.sin(radians) * distance];
+    };
+    for (const axis of [0, 90, 180, 270]) {
+      for (const side of [-1, 1]) {
+        const [tipX, tipY] = corner(axis, size);
+        const [notchX, notchY] = corner(axis + side * 45, size * 0.42);
+        // The light comes from the top left
+        const isLit = side === (axis === 90 || axis === 180 ? 1 : -1);
+        const fill = `url(#${isLit ? "lit" : "shaded"})`;
+        draw("star", "path", {
+          d: `M${x} ${y}L${tipX} ${tipY}Q${corner(axis + side * 13, size * 0.56).join(" ")} ${notchX} ${notchY}Z`,
+          fill,
+          stroke: fill,
+          "stroke-width": 0.3,
+        });
+      }
+    }
+  };
+  cutStar(29, 330, 27, 8);
+
+  /** Blood that runs down from y to end, and collects in a drop there. */
+  const run = (x, y, end, width, drop) => {
+    const bend = (at) => Math.sin(at * 0.09 + x) * width * 0.16;
+    const levels = Array.from({ length: 9 }, (_, index) => y + ((end - y) * index) / 8);
+    const half = (at) => width * (0.5 - 0.16 * ((at - y) / (end - y)));
+    draw("drips", "path", {
+      d: softShape([
+        ...levels.map((at) => [x + bend(at) + half(at), at]),
+        ...levels.toReversed().map((at) => [x + bend(at) - half(at), at]),
+      ]),
+    });
+    const middle = x + bend(end);
+    draw("drips", "path", {
+      d:
+        `M${middle} ${end - drop * 3.2}C${middle + drop * 0.5} ${end - drop * 1.5} ${middle + drop} ${end - drop * 0.8} ${middle + drop} ${end}` +
+        `A${drop} ${drop} 0 0 1 ${middle - drop} ${end}` +
+        `C${middle - drop} ${end - drop * 0.8} ${middle - drop * 0.5} ${end - drop * 1.5} ${middle} ${end - drop * 3.2}Z`,
+    });
+  };
+  const splash = (x, y, radius) => draw("drips", "circle", { cx: x, cy: y, r: radius });
+
+  // Poured over the top right corner
+  draw("drips", "path", {
+    d: softShape([
+      [122, 21],
+      [132, 17.5],
+      [150, 19],
+      [172, 16.5],
+      [196, 18.5],
+      [220, 16.5],
+      [240, 17.5],
+      [251, 22],
+      [253, 34],
+      [251.5, 52],
+      [253, 70],
+      [250, 84],
+      [245, 78],
+      [240, 84],
+      [236.5, 72],
+      [238, 54],
+      [235.5, 40],
+      [228, 32],
+      [216, 34],
+      [204, 30],
+      [190, 33],
+      [177, 29],
+      [163, 34],
+      [149, 29],
+      [136, 31],
+      [126, 27],
+    ]),
+  });
+  run(136, 26, 42, 4.2, 2.6);
+  run(149, 25, 36, 3.4, 2);
+  run(163, 26, 55, 5.4, 3.4);
+  run(177, 25, 38, 3.4, 2.1);
+  run(190, 26, 44, 4, 2.4);
+  run(204, 25, 35, 3.2, 1.9);
+  run(250.5, 66, 124, 4.6, 3.2);
+  run(239.5, 70, 216, 6, 4.4);
+  splash(163, 64, 1.7);
+  splash(250.5, 134, 1.9);
+  splash(239.5, 231, 2.7);
+  splash(240, 240, 1.5);
+
+  // Collected at the bottom, next to the star
+  draw("drips", "path", {
+    d: softShape([
+      [40, 334],
+      [52, 330.5],
+      [70, 332.5],
+      [88, 330.5],
+      [106, 333],
+      [112, 337],
+      [104, 341.5],
+      [86, 342],
+      [68, 345],
+      [50, 344.5],
+      [41, 340],
+    ]),
+  });
+  run(58, 338, 352, 4.4, 2.9);
+  run(74, 338, 348, 3.4, 2.1);
+  run(92, 337, 346.5, 3, 1.8);
+  splash(119, 336, 2.3);
+  splash(127, 337.5, 1.3);
+
+  /** A flash of light with four thin rays. */
+  const sparkle = (x, y, size, opacity) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    draw("sparkles", "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+  sparkle(245, 28, 17, 1);
+  sparkle(25, 303, 8, 0.95);
+  sparkle(26, 136, 9, 0.9);
+  sparkle(134, 21, 8, 0.85);
+  sparkle(243, 258, 8, 0.9);
+  sparkle(178, 335, 9, 0.9);
+  sparkle(25, 238, 6, 0.8);
+</script>
