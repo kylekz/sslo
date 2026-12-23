@@ -9,3 +9,6 @@ work/
 
 # Holds the key extracted from the game
 .env
+
+# Player accounts
+server/data/

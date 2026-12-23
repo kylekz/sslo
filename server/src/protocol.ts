@@ -11,11 +11,30 @@ export type GameRequest = z.infer<typeof gameRequest>;
 /** A message for one of the client's own listeners, delivered alongside a normal reply. */
 export type Invoke = { method: string; params: unknown[] };
 
-const SUCCESS = 1000;
+export const Code = {
+  Ok: 1000,
+  UnknownCredentials: -3001,
+  NicknameTaken: -5000,
+  UserNotFound: -5002,
+  NoActiveStore: -6050,
+  NoActivePass: -15001,
+} as const;
 
-/** Negative codes are errors. */
-export type GameResponse = { code: number; result: unknown; invoke: Invoke[] };
+export type GameResponse = { code: (typeof Code)[keyof typeof Code]; result: unknown; invoke: Invoke[] };
 
-export function ok(result: unknown, ...invoke: Invoke[]): GameResponse {
-  return { code: SUCCESS, result, invoke };
+export type Handler = (params: unknown[]) => GameResponse;
+
+export type Handlers = Record<string, Handler>;
+
+export function ok(result: unknown = null, ...invoke: Invoke[]): GameResponse {
+  return { code: Code.Ok, result, invoke };
+}
+
+export function fail(code: Exclude<GameResponse["code"], typeof Code.Ok>): GameResponse {
+  return { code, result: null, invoke: [] };
+}
+
+/** Checks a call's parameters before handling it. */
+export function route<Schema extends z.ZodType>(schema: Schema, run: (params: z.output<Schema>) => GameResponse): Handler {
+  return (params) => run(schema.parse(params));
 }
