@@ -46,8 +46,18 @@ export const withPicture = async <A>(file: Blob, use: (picture: ImageBitmap) => 
   }
 };
 
+/** Card edges have round corners, which square pictures would stick out of. */
 const drawCard = async (paint: (context: CanvasRenderingContext2D) => void) => {
-  const [small, large] = await Promise.all([draw("smallCard", paint), draw("largeCard", paint)]);
+  const paintRounded = (context: CanvasRenderingContext2D, width: number, height: number) => {
+    context.beginPath();
+    context.roundRect(0, 0, width, height, width / 20);
+    context.clip();
+    paint(context);
+  };
+  const [small, large] = await Promise.all([
+    draw("smallCard", paintRounded),
+    draw("largeCard", paintRounded),
+  ]);
   return { small, large };
 };
 
@@ -131,11 +141,9 @@ export const namePictures = async (name: string) => {
 /** The grey and dark version of a card, with the artist's name, which stands for one the player does not have. */
 export const placeholderPictures = async (file: File, name: string) => {
   await document.fonts.load(`700 26px ${FONT}`, name);
-  return withPicture(file, async (picture) => {
-    const paint = (context: CanvasRenderingContext2D, width: number, height: number) => {
-      context.beginPath();
-      context.roundRect(0, 0, width, height, width / 20);
-      context.clip();
+  return withPicture(file, (picture) =>
+    drawCard((context) => {
+      const { width, height } = context.canvas;
       fill(context, picture);
       // Takes the colour out. Not every browser has filters for drawing
       context.globalCompositeOperation = "saturation";
@@ -148,10 +156,8 @@ export const placeholderPictures = async (file: File, name: string) => {
       context.fillStyle = "white";
       context.textAlign = "right";
       context.fillText(name, width * 0.94, height * 0.93);
-    };
-    const [small, large] = await Promise.all([draw("smallCard", paint), draw("largeCard", paint)]);
-    return { small, large };
-  });
+    }),
+  );
 };
 
 /** The name of an artist, which the game puts on their cards. */

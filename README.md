@@ -15,6 +15,7 @@ It works with the Android and iPhone versions. A new player can install the patc
 | `packages/content`                     | What the admin panel can decide: themes, groups, prices and song rewards     |
 | `packages/lint`, `packages/typescript` | Settings every package shares                                                |
 | `packages/toolkit`                     | Python scripts that unpack, patch and analyse the game                       |
+| `custom`                               | Pictures we made for new cards, ready to upload in the admin panel           |
 | `docs`                                 | How the original game works, from reverse engineering it                     |
 | `content`                              | The original game files. Not in git                                          |
 | `work`                                 | Everything generated from them. Not in git                                   |
