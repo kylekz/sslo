@@ -10,7 +10,7 @@ Pictures for cards the original game never had, ready to upload in the admin pan
 | `close-up-card.jpg`, `close-up-original.jpg` | A second photo for the same card, which is not in use                     |
 | `border/border.png`                          | The border for the cards of the theme. Its README explains how it is made |
 
-The panel makes every size the game needs. `apps/admin/src/assets/prism-layer.png` is the light that turns a card into a prism card.
+The panel makes every size the game needs. `apps/admin/src/assets/prism-layer.png` is the light that turns a card into a prism card. [card-borders.md](../docs/card-borders.md) explains how to make a border.
 
 ## Where the photos come from
 

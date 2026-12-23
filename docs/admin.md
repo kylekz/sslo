@@ -27,7 +27,7 @@ The panel does not tell the original game from anything newer. The game server c
 - **A group is an album.** Its cards are played in its songs, and a deck has one place for each member. LOONA has a group for each album, such as [+ +], and so do its units. Members can differ: HaSeul is not in [#], and Mix & Match only has three. A solo artist is a group with three cards of the same person. Groups have 3 to 12 members, because the game has no deck bonus for others.
 - **A theme** is a set of cards for the members of a group. Regular ones are in every card pack. Limited ones are only sold while they are on the schedule. That cannot be changed later.
 - **Cards** come from any photo, because the browser crops it to the size the game needs. The browser also draws the prism card, by laying `src/assets/prism-layer.png` over the photo. An admin can choose another picture for it. Members can be missing from a theme.
-- **Card edges** only need a border. The browser adds the letters, the stars and the dark parts for all five grades. It takes the letters and stars from original edges, as the part they all have in common. Finished pictures for single grades also work.
+- **Card edges** only need a border. The browser adds the letters, the stars and the dark parts for all five grades. It takes the letters and stars from original edges, as the part they all have in common. Finished pictures for single grades also work. [card-borders.md](card-borders.md) explains how to make a border.
 
 ## When something new comes out
 

@@ -10,7 +10,7 @@ type Box = {
 };
 
 /** Where the card is within its edges. Around it is room for things that stick out. */
-const CARD = {
+export const CARD = {
   largeEdge: { x: 22, y: 21, width: 226, height: 318 },
   smallEdge: { x: 15.5, y: 18, width: 85, height: 120 },
 } as const satisfies Record<string, Box>;
