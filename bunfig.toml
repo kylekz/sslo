@@ -6,7 +6,7 @@ minimumReleaseAgeExcludes = ["@types/bun", "bun-types"]
 [fmt]
 printWidth = 100
 trailingComma = "all"
-ignorePatterns = ["/apps/admin/src/routeTree.gen.ts", "/apps/server/migrations/"]
+ignorePatterns = ["/apps/admin/src/routeTree.gen.ts", "/packages/database/migrations/"]
 
 [fmt.sortImports]
 groups = [["builtin", "external"], ["internal"], ["parent", "sibling", "index"]]

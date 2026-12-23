@@ -1,0 +1,26 @@
+{
+  "name": "@sslo/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "bun run lint --fix",
+    "format": "bun fmt",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@sslo/database": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@sslo/lint": "workspace:*",
+    "@sslo/typescript": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

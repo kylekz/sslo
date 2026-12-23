@@ -1,13 +1,13 @@
+import { Database } from "@sslo/database/Database";
+import { rolls } from "@sslo/database/schema";
+import type { Grade, NewCard, RollDetail } from "@sslo/database/types";
 import { Clock, Context, Effect, Layer } from "effect";
 import { type Card, Catalog } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { type RollDetail, rolls } from "../db/schema.ts";
 import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
-import { Cards, type NewCard } from "./Cards.ts";
-import type { Grade } from "./grades.ts";
+import { Cards } from "./Cards.ts";
 import { guaranteedGrade, PACK_ODDS, type PackKind, PRISM_PERCENT } from "./odds.ts";
 
 /** The client's number for premium packs. The rest are normal ones. */

@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "bun --watch src/main.ts",
     "start": "bun src/main.ts",
-    "db:generate": "drizzle-kit generate",
     "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "bun run lint --fix",
     "format": "bun fmt",
@@ -16,6 +15,8 @@
     "@aws-sdk/client-sesv2": "^3.1196.0",
     "@effect/platform-bun": "catalog:",
     "@effect/sql-pg": "catalog:",
+    "@sslo/auth": "workspace:*",
+    "@sslo/database": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"
   },
@@ -24,7 +25,6 @@
     "@sslo/lint": "workspace:*",
     "@sslo/typescript": "workspace:*",
     "@types/bun": "catalog:",
-    "drizzle-kit": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

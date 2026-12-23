@@ -1,9 +1,9 @@
 import { assert, layer } from "@effect/vitest";
+import { Database } from "@sslo/database/Database";
+import { mail, memberships } from "@sslo/database/schema";
 import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { TestClock } from "effect/testing";
-import { Database } from "../src/db/Database.ts";
-import { mail, memberships } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Memberships } from "../src/identity/Memberships.ts";
 import {

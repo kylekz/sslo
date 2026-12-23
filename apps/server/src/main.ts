@@ -1,11 +1,11 @@
 import { BunCrypto, BunHttpServer, BunRuntime, BunServices } from "@effect/platform-bun";
+import { AuthLayer, PasswordHashing } from "@sslo/auth/layer";
+import { Database } from "@sslo/database/Database";
 import { Effect, Layer, Option } from "effect";
-import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "./AppConfig.ts";
 import { Catalog } from "./catalog/Catalog.ts";
 import { CleanupLive } from "./Cleanup.ts";
-import { Database } from "./db/Database.ts";
 import { GameServer } from "./game/GameServer.ts";
 import { gameCalls } from "./gameCalls.ts";
 import { GameServicesLive } from "./GameServices.ts";
@@ -13,7 +13,6 @@ import { App } from "./http/App.ts";
 import { Content } from "./http/Content.ts";
 import { EmailSender } from "./identity/EmailSender.ts";
 import { ObservabilityLive } from "./Observability.ts";
-import { Tokens } from "./Tokens.ts";
 
 /** In bytes. The longest request the game makes is a list of all cards a player owns, at a tenth of this. */
 const LARGEST_REQUEST = 256 * 1024;
@@ -45,9 +44,9 @@ const Main = Layer.merge(App, CleanupLive).pipe(
   Layer.provide(HttpServerLive),
   Layer.provide(GameServicesLive),
   Layer.provide([Catalog.layer, Content.layer, EmailSender.layer]),
+  Layer.provide(AuthLayer),
   Layer.provide([
-    Password.layer({ algorithm: Kdf.argon2id() }),
-    Tokens.layer,
+    PasswordHashing,
     RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
     Layer.effectDiscard(Database.migrate),
   ]),

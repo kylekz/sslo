@@ -1,8 +1,8 @@
+import { Database } from "@sslo/database/Database";
+import { players, rolls } from "@sslo/database/schema";
 import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { players, rolls } from "../db/schema.ts";
 import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";

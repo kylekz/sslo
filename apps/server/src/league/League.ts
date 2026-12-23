@@ -1,9 +1,9 @@
+import { Database } from "@sslo/database/Database";
+import { cards, leagueGroups, leagueMembers, players, plays } from "@sslo/database/schema";
 import { and, asc, count, desc, eq, gte, inArray, isNull, lt, max, sql } from "drizzle-orm";
 import { Cache, Context, DateTime, Effect, Exit, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { cards, leagueGroups, leagueMembers, players, plays } from "../db/schema.ts";
 import { prizeByItem } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";

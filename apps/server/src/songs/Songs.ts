@@ -1,9 +1,16 @@
+import { Database } from "@sslo/database/Database";
+import {
+  cards as cardTable,
+  monthlyScores,
+  players,
+  plays,
+  songStars,
+} from "@sslo/database/schema";
+import type { Difficulty } from "@sslo/database/types";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { Catalog, type Song } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { cards as cardTable, monthlyScores, players, plays, songStars } from "../db/schema.ts";
 import { SONG_COST } from "../economy/headphones.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -11,7 +18,6 @@ import * as KoreanTime from "../KoreanTime.ts";
 import type { Player } from "../players/Players.ts";
 import {
   countNotes,
-  type Difficulty,
   highestScore,
   isAllPerfect,
   type Judgements,

@@ -1,15 +1,15 @@
 import { BunHttpServer } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
+import { networkOf } from "@sslo/auth/CallerNetwork";
+import { Database } from "@sslo/database/Database";
+import { players } from "@sslo/database/schema";
 import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Fiber, Layer, Logger, Ref, Schedule, Schema } from "effect";
 import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
 import { HttpBody, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { TestClock } from "effect/testing";
-import { Database } from "../src/db/Database.ts";
-import { players } from "../src/db/schema.ts";
 import { App } from "../src/http/App.ts";
-import { networkOf } from "../src/http/RateLimit.ts";
 import { IdentityCode } from "../src/identity/IdentityError.ts";
 import type { JsonObject } from "../src/json.ts";
 import { GAME_KEY, getPlayer, newPlayer, playSong, TestApp } from "./TestApp.ts";

@@ -1,7 +1,7 @@
+import { Database } from "@sslo/database/Database";
+import { favorites, plays } from "@sslo/database/schema";
 import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { Database } from "../db/Database.ts";
-import { favorites, plays } from "../db/schema.ts";
 
 type Kind = (typeof favorites.$inferSelect)["kind"];
 

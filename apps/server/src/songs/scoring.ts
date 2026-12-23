@@ -1,9 +1,5 @@
+import type { Deck, Difficulty, Stars } from "@sslo/database/types";
 import type { Song } from "../catalog/Catalog.ts";
-
-/** The client's numbers for easy, normal and hard. */
-export type Difficulty = 0 | 1 | 2;
-
-export type Stars = 1 | 2 | 3;
 
 export type Judgements = {
   readonly miss: number;
@@ -17,15 +13,6 @@ export const noteCount = (song: Song, difficulty: Difficulty): number =>
 
 export const countNotes = ({ miss, good, perfect, superPerfect }: Judgements): number =>
   miss + good + perfect + superPerfect;
-
-/** The equipped cards of a song's group, as they were when it started. */
-export type Deck = ReadonlyArray<{
-  readonly cardId: number;
-  readonly cardCode: number;
-  readonly grade: number;
-  readonly level: number;
-  readonly score: number;
-}>;
 
 /** The short form the client shows next to a record. */
 export const deckView = (deck: Deck) =>

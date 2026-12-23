@@ -1,17 +1,23 @@
 # Build from the root of the repository: docker build -f apps/server/Dockerfile .
-FROM oven/bun:1.4.2-alpine AS dependencies
+FROM oven/bun:1.5.0-alpine AS dependencies
 WORKDIR /app
-COPY package.json bun.lock ./
+COPY package.json bun.lock bunfig.toml ./
 COPY apps/server/package.json apps/server/
+COPY packages/auth/package.json packages/auth/
+COPY packages/database/package.json packages/database/
+COPY packages/lint/package.json packages/lint/
 COPY packages/toolkit/package.json packages/toolkit/
+COPY packages/typescript/package.json packages/typescript/
 RUN bun install --frozen-lockfile --production --filter @sslo/server
 
-FROM oven/bun:1.4.2-alpine
+FROM oven/bun:1.5.0-alpine
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080 CONTENT_ROOT=/content
 WORKDIR /app
 COPY --from=dependencies /app .
 COPY apps/server/src apps/server/src
-COPY apps/server/migrations apps/server/migrations
+COPY packages/auth/src packages/auth/src
+COPY packages/database/src packages/database/src
+COPY packages/database/migrations packages/database/migrations
 # The game's files are copyrighted, so they are mounted instead of being part of the image
 VOLUME /content
 USER bun

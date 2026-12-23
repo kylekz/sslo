@@ -1,5 +1,5 @@
+import type { Gift } from "@sslo/database/types";
 import type { Json } from "../json.ts";
-import type { Gift } from "./gifts.ts";
 
 /** The client's numbers for the things a reward can hold. */
 export const RewardItem = {

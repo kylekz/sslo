@@ -1,7 +1,7 @@
 import { assert, layer } from "@effect/vitest";
+import { CallerNetwork } from "@sslo/auth/CallerNetwork";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
-import { CallerNetwork } from "../src/http/RateLimit.ts";
 import { IdentityCode } from "../src/identity/IdentityError.ts";
 import { Memberships } from "../src/identity/Memberships.ts";
 import { Outbox, TestApp } from "./TestApp.ts";

@@ -1,7 +1,7 @@
+import { Database, isUniqueViolation } from "@sslo/database/Database";
+import { guestLogins, memberships, players } from "@sslo/database/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { Database, isUniqueViolation } from "../db/Database.ts";
-import { guestLogins, memberships, players } from "../db/schema.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Membership } from "../identity/Memberships.ts";
 import { Mailbox, type Message } from "../mail/Mailbox.ts";

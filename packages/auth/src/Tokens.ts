@@ -12,7 +12,7 @@ export class Tokens extends Context.Service<
     readonly generate: Effect.Effect<{ readonly token: string; readonly hash: string }>;
     readonly hash: (token: string) => Effect.Effect<string>;
   }
->()("@sslo/server/Tokens") {
+>()("@sslo/auth/Tokens") {
   static readonly layer = Layer.effect(
     Tokens,
     Effect.gen(function* () {

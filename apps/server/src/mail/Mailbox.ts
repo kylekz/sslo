@@ -1,8 +1,8 @@
+import { Database } from "@sslo/database/Database";
+import { mail } from "@sslo/database/schema";
+import type { Gift } from "@sslo/database/types";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
-import { Database } from "../db/Database.ts";
-import { mail } from "../db/schema.ts";
-import type { Gift } from "../economy/gifts.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 

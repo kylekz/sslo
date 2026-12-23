@@ -1,10 +1,11 @@
 import { assert, layer } from "@effect/vitest";
+import { Database } from "@sslo/database/Database";
+import { ledger } from "@sslo/database/schema";
+import type { NewCard } from "@sslo/database/types";
 import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
-import { Cards, type NewCard } from "../src/cards/Cards.ts";
+import { Cards } from "../src/cards/Cards.ts";
 import { GRADE } from "../src/cards/grades.ts";
-import { Database } from "../src/db/Database.ts";
-import { ledger } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { HOPELESS_POWER_UP, SURE_POWER_UP, UPGRADE_PRICE } from "./CatalogTest.ts";
 import {

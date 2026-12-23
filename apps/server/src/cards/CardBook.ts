@@ -1,13 +1,13 @@
+import { Database } from "@sslo/database/Database";
+import { cardBook, players } from "@sslo/database/schema";
+import type { Grade } from "@sslo/database/types";
 import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { cardBook, players } from "../db/schema.ts";
 import { RewardItem } from "../economy/rewardView.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
-import type { Grade } from "./grades.ts";
 
 type AchievementType = 0 | 1;
 const FOR_THEMES: AchievementType = 1;

@@ -1,9 +1,9 @@
+import { Tokens } from "@sslo/auth/Tokens";
+import { Database } from "@sslo/database/Database";
+import { sessions } from "@sslo/database/schema";
 import { and, eq, gt } from "drizzle-orm";
 import { Array, Context, DateTime, Effect, Layer, Option } from "effect";
-import { Database } from "../db/Database.ts";
-import { sessions } from "../db/schema.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
-import { Tokens } from "../Tokens.ts";
 
 const LIFETIME = { days: 30 };
 

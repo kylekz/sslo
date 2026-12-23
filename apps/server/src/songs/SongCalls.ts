@@ -1,8 +1,9 @@
+import { Database } from "@sslo/database/Database";
+import { monthlyScores, songStars } from "@sslo/database/schema";
+import type { Difficulty } from "@sslo/database/types";
 import { and, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { monthlyScores, songStars } from "../db/schema.ts";
 import { RewardItem, rewardView } from "../economy/rewardView.ts";
 import {
   CurrentPlayer,
@@ -15,7 +16,7 @@ import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import { Missions } from "../missions/Missions.ts";
 import { Favorites } from "./Favorites.ts";
-import { deckView, type Difficulty, starGrade } from "./scoring.ts";
+import { deckView, starGrade } from "./scoring.ts";
 import { Songs } from "./Songs.ts";
 
 const Difficulty = Schema.Literals([0, 1, 2]);

@@ -1,19 +1,20 @@
-import { and, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
-import { Array, Context, DateTime, type Duration, Effect, Layer, Option } from "effect";
-import { Password, SecureRandom } from "effect/crypto";
-import { RateLimiter } from "effect/persistence";
-import { AppConfig } from "../AppConfig.ts";
-import { Database, isUniqueViolation } from "../db/Database.ts";
+import { Attempts, type Rule } from "@sslo/auth/Attempts";
+import { Credentials } from "@sslo/auth/Credentials";
+import { Tokens } from "@sslo/auth/Tokens";
+import { Database, isUniqueViolation } from "@sslo/database/Database";
 import {
+  adminSessions,
   emailCodes,
   guestLogins,
   memberships,
   membershipTokens,
   players,
   sessions,
-} from "../db/schema.ts";
-import { CallerNetwork } from "../http/RateLimit.ts";
-import { Tokens } from "../Tokens.ts";
+} from "@sslo/database/schema";
+import { and, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
+import { Array, Context, DateTime, type Duration, Effect, Layer, Option } from "effect";
+import { Password, SecureRandom } from "effect/crypto";
+import { AppConfig } from "../AppConfig.ts";
 import { EmailSender } from "./EmailSender.ts";
 import { IdentityError } from "./IdentityError.ts";
 
@@ -31,16 +32,6 @@ const EMAIL_CODE_LIFETIME = "15 minutes";
 /** How long a used refresh token still works, in case the reply with the new ones got lost. */
 const REFRESH_GRACE = "1 minute";
 
-/**
- * Each rule counts twice: for one network, which stops someone who guesses, and in total, which stops a large group of
- * them. The totals are high, because a stranger must not be able to lock out the owner.
- */
-const LIMITS = {
-  signIn: { perNetwork: 20, total: 300, window: "15 minutes" },
-  email: { perNetwork: 5, total: 20, window: "1 hour" },
-  emailCode: { perNetwork: 5, total: 50, window: "15 minutes" },
-} as const;
-
 const make = Effect.gen(function* () {
   const { db, transaction } = yield* Database;
   const { publicUrl } = yield* AppConfig;
@@ -48,26 +39,11 @@ const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const tokens = yield* Tokens;
   const emails = yield* EmailSender;
-  const limiter = yield* RateLimiter.RateLimiter;
+  const attempts = yield* Attempts;
+  const credentials = yield* Credentials;
 
-  /** Checked when the username is unknown, so the answer takes as long and does not reveal who has an account. */
-  const decoyHash = yield* passwords.hash("decoy");
-
-  const limit = Effect.fnUntraced(
-    function* (kind: keyof typeof LIMITS, subject: string) {
-      const { perNetwork, total, window } = LIMITS[kind];
-      const key = `${kind}:${subject.toLowerCase()}`;
-      // The network goes first, so requests that it stops do not count towards the total
-      yield* limiter.consume({
-        limit: perNetwork,
-        window,
-        key: `${key}:${yield* CallerNetwork}`,
-        onExceeded: "fail",
-      });
-      yield* limiter.consume({ limit: total, window, key, onExceeded: "fail" });
-    },
-    Effect.mapError(() => IdentityError.of("TooManyRequests")),
-  );
+  const limit = (rule: Rule, subject: string) =>
+    Effect.mapError(attempts.count(rule, subject), () => IdentityError.of("TooManyRequests"));
 
   const findOne = (condition: ReturnType<typeof eq>) =>
     db.select().from(memberships).where(condition).pipe(Effect.orDie, Effect.map(Array.head));
@@ -105,17 +81,13 @@ const make = Effect.gen(function* () {
       );
   });
 
-  const signIn = Effect.fn("Memberships.signIn")(function* (username: string, password: string) {
-    yield* limit("signIn", username);
-    const found = yield* findOne(eq(sql`lower(${memberships.username})`, username.toLowerCase()));
-    const hash = Option.match(found, {
-      onNone: () => decoyHash,
-      onSome: (member) => member.passwordHash,
-    });
-    const matches = yield* Effect.orDie(passwords.verify(password, hash));
-    if (!matches || Option.isNone(found)) return yield* IdentityError.of("WrongCredentials");
-    return found.value;
-  });
+  const signIn = (username: string, password: string) =>
+    credentials.check(username, password).pipe(
+      Effect.catchTags({
+        TooManyAttempts: () => Effect.fail(IdentityError.of("TooManyRequests")),
+        WrongCredentials: () => Effect.fail(IdentityError.of("WrongCredentials")),
+      }),
+    );
 
   /** Sends a new code to the address the member is confirming. Older codes stop working. */
   const sendEmailCode = Effect.fn("Memberships.sendEmailCode")(function* (member: Membership) {
@@ -306,6 +278,10 @@ const make = Effect.gen(function* () {
         yield* db
           .delete(membershipTokens)
           .where(eq(membershipTokens.membershipId, used.membershipId))
+          .pipe(Effect.orDie);
+        yield* db
+          .delete(adminSessions)
+          .where(eq(adminSessions.membershipId, used.membershipId))
           .pipe(Effect.orDie);
         if (member?.playerId == null) return;
         yield* db.delete(sessions).where(eq(sessions.playerId, member.playerId)).pipe(Effect.orDie);

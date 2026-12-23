@@ -17,11 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { NewCard } from "../cards/Cards.ts";
-import type { Grade } from "../cards/grades.ts";
-import type { PackOdds } from "../cards/odds.ts";
-import type { Gift } from "../economy/gifts.ts";
-import type { Deck, Difficulty, Stars } from "../songs/scoring.ts";
+import type { Deck, Difficulty, Gift, Grade, RollDetail, Stars } from "./types.ts";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 const expiresAt = timestamp({ withTimezone: true }).notNull();
@@ -102,6 +98,8 @@ export const memberships = snakeCase.table(
     playerId: integer()
       .unique()
       .references(() => players.id, { onDelete: "set null" }),
+    /** Lets this member sign in to the admin panel. Only the grant-admin script changes it. */
+    isAdmin: boolean().notNull().default(false),
     createdAt,
   },
   (table) => [
@@ -127,6 +125,20 @@ export const membershipTokens = snakeCase.table(
       .notNull()
       .references(() => memberships.id, { onDelete: "cascade" }),
     kind: membershipTokenKind().notNull(),
+    expiresAt,
+  },
+  (table) => [index().on(table.membershipId), index().on(table.expiresAt)],
+);
+
+/** A browser signed in to the admin panel. These are separate from logins to the game. */
+export const adminSessions = snakeCase.table(
+  "admin_sessions",
+  {
+    tokenHash: text().primaryKey(),
+    membershipId: integer()
+      .notNull()
+      .references(() => memberships.id, { onDelete: "cascade" }),
+    createdAt,
     expiresAt,
   },
   (table) => [index().on(table.membershipId), index().on(table.expiresAt)],
@@ -297,24 +309,6 @@ export const cardBook = snakeCase.table(
   },
   (table) => [primaryKey({ columns: [table.playerId, table.cardCode] })],
 );
-
-/** A pack, cards of a fixed grade, or the attempts to upgrade a card. */
-export type RollDetail =
-  | {
-      readonly odds: PackOdds;
-      readonly promised: Grade | undefined;
-      readonly contents: ReadonlyArray<NewCard>;
-    }
-  | { readonly prismPercent: number; readonly contents: ReadonlyArray<NewCard> }
-  | {
-      readonly from: typeof cards.$inferSelect;
-      readonly attempts: ReadonlyArray<{
-        readonly id: number;
-        readonly chance: number;
-        readonly price: number;
-        readonly isSuccess: boolean;
-      }>;
-    };
 
 /** Every random result with the odds it was drawn at, to answer complaints and to tune the odds. */
 export const rolls = snakeCase.table(

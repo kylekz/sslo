@@ -1,9 +1,9 @@
 import { assert, layer } from "@effect/vitest";
+import { Database } from "@sslo/database/Database";
+import { cards, ledger, missionProgress, players, sessions } from "@sslo/database/schema";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { cleanUp } from "../src/Cleanup.ts";
-import { Database } from "../src/db/Database.ts";
-import { cards, ledger, missionProgress, players, sessions } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { codeOf, createGuest, login, newPlayer, TestApp } from "./TestApp.ts";
 

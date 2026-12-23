@@ -1,16 +1,16 @@
+import { Database } from "@sslo/database/Database";
+import { cards } from "@sslo/database/schema";
+import type { NewCard } from "@sslo/database/types";
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { cards } from "../db/schema.ts";
 import { Dice } from "../Dice.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
 import { CardBook } from "./CardBook.ts";
-import { type Grade, statsCode } from "./grades.ts";
+import { statsCode } from "./grades.ts";
 
 export type Card = typeof cards.$inferSelect;
-export type NewCard = { readonly cardCode: number; readonly grade: Grade; readonly level: number };
 
 const PRISM = 1;
 

@@ -1,7 +1,6 @@
-import { and, isNull, lt, notExists, or, sql } from "drizzle-orm";
-import { DateTime, Effect, Layer, Schedule } from "effect";
-import { Database } from "./db/Database.ts";
+import { Database } from "@sslo/database/Database";
 import {
+  adminSessions,
   emailCodes,
   mail,
   memberships,
@@ -10,7 +9,9 @@ import {
   players,
   playTime,
   sessions,
-} from "./db/schema.ts";
+} from "@sslo/database/schema";
+import { and, isNull, lt, notExists, or, sql } from "drizzle-orm";
+import { DateTime, Effect, Layer, Schedule } from "effect";
 
 /** The game creates a guest as soon as someone taps the button, and many never choose a nickname. */
 const ABANDONED_AFTER = { days: 7 };
@@ -28,6 +29,7 @@ export const cleanUp = Effect.fn("cleanUp")(
     yield* db.delete(membershipTokens).where(lt(membershipTokens.expiresAt, today));
     yield* db.delete(emailCodes).where(lt(emailCodes.expiresAt, today));
     yield* db.delete(sessions).where(lt(sessions.expiresAt, today));
+    yield* db.delete(adminSessions).where(lt(adminSessions.expiresAt, today));
     yield* db.delete(mail).where(or(lt(mail.expiresAt, today), lt(mail.takenAt, old)));
     yield* db.delete(missionProgress).where(lt(missionProgress.createdAt, old));
     yield* db.delete(playTime).where(lt(playTime.startedAt, old));

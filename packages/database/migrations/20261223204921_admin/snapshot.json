@@ -1,0 +1,281 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "64a8d1bc-39c3-47a3-9809-2bcfe4243b49",
+  "prevIds": [
+    "08e532e2-36fa-43ae-9b24-599cb0afc6ba"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "admin_sessions"
+      ],
+      "writes": [
+        "s|tbl|public.admin_sessions",
+        "n|tbl|public.admin_sessions",
+        "e|tbl|public.admin_sessions",
+        "n|rel|public.admin_sessions",
+        "n|type|public.admin_sessions",
+        "n|rel|public.admin_sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "memberships",
+        "is_admin"
+      ],
+      "writes": [
+        "s|col|public.memberships.is_admin",
+        "n|col|public.memberships.is_admin",
+        "e|col|public.memberships.is_admin"
+      ],
+      "reads": [
+        "n|tbl|public.memberships",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "admin_sessions",
+        "admin_sessions_membership_id_index"
+      ],
+      "writes": [
+        "s|idx|public.admin_sessions_membership_id_index",
+        "n|idx|public.admin_sessions_membership_id_index",
+        "e|idx|public.admin_sessions_membership_id_index",
+        "n|rel|public.admin_sessions_membership_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.admin_sessions",
+        "n|sch|public",
+        "n|col|public.admin_sessions.membership_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "admin_sessions",
+        "admin_sessions_expires_at_index"
+      ],
+      "writes": [
+        "s|idx|public.admin_sessions_expires_at_index",
+        "n|idx|public.admin_sessions_expires_at_index",
+        "e|idx|public.admin_sessions_expires_at_index",
+        "n|rel|public.admin_sessions_expires_at_index"
+      ],
+      "reads": [
+        "n|tbl|public.admin_sessions",
+        "n|sch|public",
+        "n|col|public.admin_sessions.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "admin_sessions"
+      ],
+      "writes": [
+        "s|fk|public.admin_sessions.admin_sessions_membership_id_memberships_id_fkey",
+        "n|fk|public.admin_sessions.admin_sessions_membership_id_memberships_id_fkey",
+        "e|fk|public.admin_sessions.admin_sessions_membership_id_memberships_id_fkey",
+        "n|con|public.admin_sessions.admin_sessions_membership_id_memberships_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.admin_sessions",
+        "n|sch|public",
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.admin_sessions.membership_id",
+        "n|col|public.memberships.id",
+        "e|uniqueness|public.memberships.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "admin_sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "membership_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memberships",
+        "name": "is_admin",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "admin_sessions_membership_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "membership_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "admin_sessions_expires_at_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "admin_sessions_membership_id_memberships_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "membership_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memberships",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_sessions",
+        "name": "admin_sessions_pkey",
+        "columns": [
+          "token_hash"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

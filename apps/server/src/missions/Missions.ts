@@ -1,8 +1,8 @@
+import { Database } from "@sslo/database/Database";
+import { missionProgress } from "@sslo/database/schema";
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog, type Mission } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { missionProgress } from "../db/schema.ts";
 import { prizeByItem } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";

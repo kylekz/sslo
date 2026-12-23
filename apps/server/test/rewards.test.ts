@@ -1,10 +1,10 @@
 import { assert, layer } from "@effect/vitest";
+import { Database } from "@sslo/database/Database";
 import { sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { Cards } from "../src/cards/Cards.ts";
 import { GRADE } from "../src/cards/grades.ts";
-import { Database } from "../src/db/Database.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import {
   codeOf,

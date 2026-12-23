@@ -7,7 +7,7 @@ import { Cause, Config, Context, Effect, Layer } from "effect";
 import { isSqlError } from "effect/sql/SqlError";
 import { fileURLToPath } from "node:url";
 
-const MIGRATIONS = fileURLToPath(new URL("../../migrations", import.meta.url));
+const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
 
 /** Any fixed number works. It keeps servers that start together from migrating at the same time. */
 const MIGRATION_LOCK = 550_126;
@@ -29,7 +29,7 @@ const make = Effect.gen(function* () {
 });
 
 export class Database extends Context.Service<Database, Effect.Success<typeof make>>()(
-  "@sslo/server/db/Database",
+  "@sslo/database/Database",
 ) {
   static readonly layerNoDeps = Layer.effect(Database, make);
 

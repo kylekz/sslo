@@ -1,9 +1,9 @@
+import { Database } from "@sslo/database/Database";
 import { sql } from "drizzle-orm";
 import { Effect, flow, Layer } from "effect";
 import { HttpMiddleware, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { AppConfig } from "../AppConfig.ts";
 import { OddsRoute } from "../cards/OddsPage.ts";
-import { Database } from "../db/Database.ts";
 import { IdentityRoutes } from "../identity/IdentityRoutes.ts";
 import { MemberPageRoutes } from "../identity/MemberPage.ts";
 import { ResetPasswordRoutes } from "../identity/ResetPasswordPage.ts";

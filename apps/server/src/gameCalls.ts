@@ -1,7 +1,7 @@
+import type { Database } from "@sslo/database/Database";
 import { attendanceCalls } from "./attendance/AttendanceCalls.ts";
 import { cardCalls } from "./cards/CardCalls.ts";
 import type { Catalog } from "./catalog/Catalog.ts";
-import type { Database } from "./db/Database.ts";
 import type { GameCall } from "./game/GameCall.ts";
 import { lobbyCalls } from "./game/LobbyCalls.ts";
 import { platformCalls } from "./game/PlatformCalls.ts";

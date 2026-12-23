@@ -1,8 +1,8 @@
+import { Database } from "@sslo/database/Database";
+import { collectibles, players } from "@sslo/database/schema";
 import { and, eq } from "drizzle-orm";
 import { Clock, Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
-import { Database } from "../db/Database.ts";
-import { collectibles, players } from "../db/schema.ts";
 import type { Prize } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { RewardItem } from "../economy/rewardView.ts";

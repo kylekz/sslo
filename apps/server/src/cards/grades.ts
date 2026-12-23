@@ -1,6 +1,4 @@
-/** The client's numbers for grades C, B, A, S and R. */
-export type Grade = 0 | 1 | 2 | 3 | 4;
-
+import type { Grade } from "@sslo/database/types";
 export const GRADE = { C: 0, B: 1, A: 2, S: 3, R: 4 } as const;
 
 const LEVELS_PER_GRADE = 5;

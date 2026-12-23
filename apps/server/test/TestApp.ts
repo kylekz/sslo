@@ -1,5 +1,8 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { PgClient } from "@effect/sql-pg";
+import { AuthLayer } from "@sslo/auth/layer";
+import { Database } from "@sslo/database/Database";
+import { players } from "@sslo/database/schema";
 import { eq } from "drizzle-orm";
 import { Context, Effect, Layer, Option, Redacted, Ref, Schema } from "effect";
 import { Kdf, Password } from "effect/crypto";
@@ -7,15 +10,12 @@ import { RateLimiter } from "effect/persistence";
 import { SqlClient } from "effect/sql";
 import { TestClock } from "effect/testing";
 import { AppConfig } from "../src/AppConfig.ts";
-import { Database } from "../src/db/Database.ts";
-import { players } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { type GameResponse, GameServer } from "../src/game/GameServer.ts";
 import { gameCalls } from "../src/gameCalls.ts";
 import { GameServicesLive } from "../src/GameServices.ts";
 import { Content } from "../src/http/Content.ts";
 import { type Email, EmailSender } from "../src/identity/EmailSender.ts";
-import { Tokens } from "../src/Tokens.ts";
 import { CatalogTest } from "./CatalogTest.ts";
 
 const ADMIN_URL = process.env.DATABASE_URL ?? "postgres://sslo:sslo@127.0.0.1:5442/sslo";
@@ -88,10 +88,10 @@ const FastPasswords = Password.layer({
 export const TestApp = GameServer.layer(gameCalls).pipe(
   Layer.provideMerge(GameServicesLive),
   Layer.provideMerge(Layer.mergeAll(CatalogTest, ContentTest, EmailTest)),
+  Layer.provideMerge(AuthLayer),
   Layer.provideMerge(
     Layer.mergeAll(
       FastPasswords,
-      Tokens.layer,
       RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
       Layer.effectDiscard(Database.migrate),
     ),

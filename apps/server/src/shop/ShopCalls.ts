@@ -1,5 +1,5 @@
+import type { collectibles } from "@sslo/database/schema";
 import { Effect, Schema } from "effect";
-import type { collectibles } from "../db/schema.ts";
 import { RewardItem, rewardView } from "../economy/rewardView.ts";
 import {
   CurrentPlayer,

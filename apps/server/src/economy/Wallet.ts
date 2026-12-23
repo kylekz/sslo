@@ -1,12 +1,11 @@
+import { Database } from "@sslo/database/Database";
+import { ledger, players } from "@sslo/database/schema";
+import type { Currency } from "@sslo/database/types";
 import { eq, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
-import { Database } from "../db/Database.ts";
-import { ledger, players } from "../db/schema.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
 import { refill } from "./headphones.ts";
-
-export type Currency = (typeof ledger.$inferSelect)["currency"];
 
 const COLUMNS = {
   diamond: "diamonds",

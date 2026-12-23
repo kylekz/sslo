@@ -1,7 +1,6 @@
-import type { NewCard } from "../cards/Cards.ts";
-import { GRADE, type Grade } from "../cards/grades.ts";
+import type { Currency, Grade } from "@sslo/database/types";
+import { GRADE } from "../cards/grades.ts";
 import type { PackKind } from "../cards/odds.ts";
-import type { Currency } from "./Wallet.ts";
 
 /** Something the game promises, before any cards in it are drawn. */
 export type Prize =
@@ -9,12 +8,6 @@ export type Prize =
   | { readonly kind: "theme_changer"; readonly quantity: number }
   | { readonly kind: "single_cards"; readonly grade: Grade; readonly quantity: number }
   | { readonly kind: "pack"; readonly pack: PackKind; readonly quantity: number };
-
-/** Exactly what a player receives. */
-export type Gift =
-  | { readonly kind: "currency"; readonly currency: Currency; readonly quantity: number }
-  | { readonly kind: "theme_changer"; readonly quantity: number }
-  | { readonly kind: "cards"; readonly item: number; readonly cards: ReadonlyArray<NewCard> };
 
 const currency =
   (name: Currency) =>

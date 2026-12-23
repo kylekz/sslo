@@ -17,6 +17,8 @@
         "@aws-sdk/client-sesv2": "^3.1196.0",
         "@effect/platform-bun": "catalog:",
         "@effect/sql-pg": "catalog:",
+        "@sslo/auth": "workspace:*",
+        "@sslo/database": "workspace:*",
         "drizzle-orm": "catalog:",
         "effect": "catalog:",
       },
@@ -25,9 +27,39 @@
         "@sslo/lint": "workspace:*",
         "@sslo/typescript": "workspace:*",
         "@types/bun": "catalog:",
-        "drizzle-kit": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
+      },
+    },
+    "packages/auth": {
+      "name": "@sslo/auth",
+      "version": "0.0.0",
+      "dependencies": {
+        "@sslo/database": "workspace:*",
+        "drizzle-orm": "catalog:",
+        "effect": "catalog:",
+      },
+      "devDependencies": {
+        "@sslo/lint": "workspace:*",
+        "@sslo/typescript": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/database": {
+      "name": "@sslo/database",
+      "version": "0.0.0",
+      "dependencies": {
+        "@effect/sql-pg": "catalog:",
+        "drizzle-orm": "catalog:",
+        "effect": "catalog:",
+      },
+      "devDependencies": {
+        "@sslo/lint": "workspace:*",
+        "@sslo/typescript": "workspace:*",
+        "@types/bun": "catalog:",
+        "drizzle-kit": "catalog:",
+        "typescript": "catalog:",
       },
     },
     "packages/lint": {
@@ -191,6 +223,10 @@
     "@smithy/signature-v4": ["@smithy/signature-v4@5.7.6", "", { "dependencies": { "@smithy/core": "^3.42.0", "@smithy/types": "^4.21.0", "tslib": "^2.6.2" } }, "sha512-pUD4rYByPT0JzealoFbIO5XkyeJxYjrXCjMAdKL16pOKH4aVIY3PnD3RUfWrHv0/NLxQDV4r/uS6RVDdB3sANw=="],
 
     "@smithy/types": ["@smithy/types@4.21.0", "", { "dependencies": { "tslib": "^2.6.2" } }, "sha512-4zXqqxCPZFUQ5ByaqaCrMCiaKo2aJ7df05sVEy+hdWMtDzNXIkPoy8S0ZpgYZSrBAii/3YtLAAkfq92lNeEd0g=="],
+
+    "@sslo/auth": ["@sslo/auth@workspace:packages/auth"],
+
+    "@sslo/database": ["@sslo/database@workspace:packages/database"],
 
     "@sslo/lint": ["@sslo/lint@workspace:packages/lint"],
 

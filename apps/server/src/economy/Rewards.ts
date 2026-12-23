@@ -1,13 +1,14 @@
+import { Database } from "@sslo/database/Database";
+import { players } from "@sslo/database/schema";
+import type { Gift } from "@sslo/database/types";
 import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Layer, Schema } from "effect";
 import { CardPacks } from "../cards/CardPacks.ts";
 import { Cards } from "../cards/Cards.ts";
-import { Database } from "../db/Database.ts";
-import { players } from "../db/schema.ts";
 import { push } from "../game/Pushes.ts";
 import { Mailbox } from "../mail/Mailbox.ts";
 import type { Player } from "../players/Players.ts";
-import type { Gift, Prize } from "./gifts.ts";
+import type { Prize } from "./gifts.ts";
 import { describeGift, mergeRewards, RewardItem, rewardView } from "./rewardView.ts";
 import { Wallet } from "./Wallet.ts";
 

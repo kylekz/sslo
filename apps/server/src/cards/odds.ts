@@ -1,14 +1,7 @@
-import { GRADE, type Grade } from "./grades.ts";
+import type { Grade, GradeOdds, PackOdds } from "@sslo/database/types";
+import { GRADE } from "./grades.ts";
 
 export type PackKind = "normal" | "premium" | "prism";
-
-type GradeOdds = ReadonlyArray<{ readonly grade: Grade; readonly weight: number }>;
-
-export type PackOdds = {
-  readonly grades: GradeOdds;
-  /** Each card has this chance, in percent, of being the prism version. */
-  readonly prismPercent: number;
-};
 
 /** The largest offer in the shop texts is ten times the usual chance, and the best chance they mention is 50%. */
 export const PRISM_PERCENT = 5;
