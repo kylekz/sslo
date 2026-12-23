@@ -5,6 +5,7 @@ Reads the original XAPK from content/ and writes work/patched. Source env.sh fir
 """
 
 import os
+import plistlib
 import subprocess
 import sys
 import time
@@ -59,7 +60,8 @@ def renew_build_date(boot_config: bytes) -> bytes:
     return boot_config.replace(BUILD_DATE, b"buildDate=%d" % time.time_ns())
 
 
-def patch(source: Path, target: Path, server_url: str) -> None:
+def patch(source: Path, target: Path, game_data: str, server_url: str, settings: tuple[str, dict[str, object]] | None = None) -> None:
+    """settings names a plist file in the package and the keys to change in it."""
     addresses = replacements(server_url)
     unseen = set(addresses)
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w") as new:
@@ -67,9 +69,11 @@ def patch(source: Path, target: Path, server_url: str) -> None:
             if entry.filename.startswith("META-INF/") and entry.filename.endswith((".SF", ".RSA", ".MF")):
                 continue
             data = old.read(entry)
+            if settings is not None and entry.filename == settings[0]:
+                data = plistlib.dumps(plistlib.loads(data) | settings[1])
             if entry.filename == BOOT_CONFIG:
                 data = renew_build_date(data)
-            if entry.filename.startswith(GAME_DATA):
+            if entry.filename.startswith(game_data):
                 for original, address in addresses.items():
                     if original in data:
                         unseen.discard(original)
@@ -112,7 +116,7 @@ def main(server_url: str) -> None:
             original = Path(archive.extract(name, OUTPUT / "original"))
             unsigned = OUTPUT / f"{name}.unsigned"
             if name == BASE_APK:
-                patch(original, unsigned, server_url)
+                patch(original, unsigned, GAME_DATA, server_url)
             else:
                 original.rename(unsigned)
             # Every split must carry the same signature or Android refuses the install

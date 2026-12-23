@@ -2,7 +2,7 @@
 
 A replacement server for SuperStar LOONA 3.12.4, plus the tools to point the original game at it.
 
-A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, reach the lobby, download any of the 97 songs, play it and have the result saved.
+It works with the Android version and, tested as far as the lobby, the iPhone version. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, reach the lobby, download any of the 97 songs, play it and have the result saved.
 
 ## Layout
 
@@ -50,6 +50,38 @@ The game reaches the server at `http://10.0.2.2:8080`, which is the host machine
 The server only accepts connections from this computer. Set `HOST` to listen on another network address.
 
 Restart the server after running `assets`.
+
+## iPhone
+
+This needs a Mac with Apple silicon and Xcode, an Apple account that has owned the game, and an iPhone that can reach the server. [Tailscale](https://tailscale.com) works well for that.
+
+1. Get the game from your own purchases. [ipatool](https://github.com/majd/ipatool) downloads it from your own purchases with `ipatool download -i 1639298401`, even though it is no longer in the App Store. The build needs a decrypted copy without your Apple account details, which the download contains.
+2. Save it as `content/SuperStarLOONA_3.12.4.decrypted.ipa`.
+3. In Xcode, add your Apple account under **Settings > Accounts**, then create an **Apple Development** certificate under **Manage Certificates**. `security find-identity -v -p codesigning` should list it. If it does not, install the WWDR G3 certificate from [Apple](https://www.apple.com/certificateauthority/).
+4. Connect the iPhone and turn on **Settings > Privacy & Security > Developer Mode** on it.
+5. Build everything with the address the iPhone will use, then start the server on it:
+
+   ```bash
+   export HOST=100.x.y.z PUBLIC_URL=http://100.x.y.z:8080
+   bun run assets
+   bun run patch:ios
+   bun run dev
+   ```
+
+6. Install the game:
+
+   ```bash
+   packages/toolkit/iphone.sh install
+   ```
+
+   Choose **Always Allow** when macOS asks for access to the signing key.
+7. The first time, trust the certificate on the iPhone under **Settings > General > VPN & Device Management**.
+
+With a free Apple account the game stops opening after 7 days. Run `iphone.sh install` again to renew it.
+
+`assets` writes the address into every data table, so run it again when switching between the emulator and an iPhone.
+
+An ID can only be registered by one Apple account. If `org.sslorevival.game` is taken, set `IPHONE_BUNDLE_ID` to one of your own.
 
 ## Documentation
 

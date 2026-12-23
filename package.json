@@ -7,6 +7,7 @@
     "unpack": "turbo run unpack",
     "assets": "turbo run assets",
     "patch": "turbo run patch",
+    "patch:ios": "turbo run patch:ios",
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test"

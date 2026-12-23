@@ -4,6 +4,7 @@
   "scripts": {
     "unpack": "python3 unpack.py",
     "assets": "python3 build_assets.py \"${PUBLIC_URL:-http://10.0.2.2:8080}/cdn\"",
-    "patch": ". ./env.sh && python3 patch_apk.py \"${PUBLIC_URL:-http://10.0.2.2:8080}\""
+    "patch": ". ./env.sh && python3 patch_apk.py \"${PUBLIC_URL:-http://10.0.2.2:8080}\"",
+    "patch:ios": "python3 patch_ipa.py \"${PUBLIC_URL:?is the address the iPhone reaches the server at}\""
   }
 }

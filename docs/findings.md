@@ -1,6 +1,6 @@
-# SuperStar LOONA 3.12.4 (Android): findings
+# SuperStar LOONA 3.12.4: findings
 
-An overview of how the original game works. The patched game runs in an Android 13 emulator, and everything below held up there unless noted.
+An overview of how the original game works. Details are from the Android version unless noted. The patched game runs in an Android 13 emulator, and everything below held up there unless noted.
 
 ## Package
 
@@ -8,6 +8,15 @@ An overview of how the original game works. The patched game runs in an Android 
 - Unity 2020.3.25f1 with IL2CPP. The metadata (v27) is not encrypted, so class, method and field names are all readable.
 - The game runs re-signed and in an emulator. No root, signature or anti-cheat checks have shown up.
 - The network config allows plain HTTP, so a local server does not need TLS.
+
+## iPhone version
+
+- Same game version, Unity metadata version and encryption key. About 99% of the class, method and field names match, so the other documents should apply to it too.
+- Needs iOS 12 or later and allows plain HTTP.
+- It has the same server addresses, but in different files: `Data/resources.assets` instead of separate files, and `global-metadata.dat`. Patching them is enough, and no code changes are needed.
+- `patch_ipa.py` also changes two kinds of settings in `Info.plist`. Google's ad SDK otherwise shows a consent form over the title screen, and Facebook's SDK reports app events. Tapjoy's SDK is not blocked.
+- Seen working on an iPhone with iOS 27: the tutorial, guest sign-up, login and the lobby. Songs and username accounts have not been tried there.
+- On an iPhone Duo, the right side of the screen stays black where the system's sidebar is. The game was built with the iOS 17.2 SDK.
 
 ## Startup
 
@@ -42,7 +51,6 @@ Android copies `global-metadata.dat`, which holds most of the game's text, to st
 
 ## Not known yet
 
-- Whether the iOS build matches this one.
 - Whether the Wayback Machine holds any of the missing files. It was offline when checked on 2026-12-24.
 
 ## Tools

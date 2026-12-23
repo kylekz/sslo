@@ -5,6 +5,7 @@
     "unpack": { "cache": false },
     "assets": { "cache": false },
     "patch": { "cache": false },
+    "patch:ios": { "cache": false },
     "dev": { "cache": false, "persistent": true },
     "typecheck": {},
     "test": {}

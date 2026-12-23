@@ -1,0 +1,20 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A01 = {isa = PBXProject; buildConfigurationList = A02; compatibilityVersion = "Xcode 14.0"; mainGroup = A03; productRefGroup = A03; projectDirPath = ""; projectRoot = ""; targets = (A04); };
+		A02 = {isa = XCConfigurationList; buildConfigurations = (A05); defaultConfigurationName = Debug; };
+		A03 = {isa = PBXGroup; children = (A06, A07); sourceTree = "<group>"; };
+		A04 = {isa = PBXNativeTarget; buildConfigurationList = A08; buildPhases = (A09); buildRules = (); dependencies = (); name = Placeholder; productName = Placeholder; productReference = A07; productType = "com.apple.product-type.application"; };
+		A05 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; }; };
+		A06 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		A07 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Placeholder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A08 = {isa = XCConfigurationList; buildConfigurations = (A10); defaultConfigurationName = Debug; };
+		A09 = {isa = PBXSourcesBuildPhase; files = (A11); };
+		A10 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = Placeholder; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; };
+		A11 = {isa = PBXBuildFile; fileRef = A06; };
+	};
+	rootObject = A01;
+}
