@@ -1,17 +1,29 @@
-import { ok, type Handlers } from "../protocol";
+import { z } from "zod";
+import { attendedDays, recordAttendance } from "../attendance";
+import { ok, route, type Handlers } from "../protocol";
+
+const playerCall = z.tuple([z.number()]).rest(z.unknown());
 
 /** The client models each day or reward as its own numbered flag, such as day1 to day31. */
 function flags(prefix: string, count: number): Record<string, false> {
   return Object.fromEntries(Array.from({ length: count }, (_, index) => [`${prefix}${index + 1}`, false]));
 }
 
-/** Screens reachable from the lobby. Nothing here is saved yet, so every player sees a fresh account. */
+/** Screens reachable from the lobby. Only attendance is saved so far, the rest looks like a fresh account. */
 export const lobby: Handlers = {
-  "Attendance.getAttendanceInfo": () => ok({ ...flags("day", 31), consecutiveCount: 0, replenishmentCount: 0 }),
+  "Attendance.getAttendanceInfo": route(playerCall, ([id]) => {
+    const days = attendedDays(id);
+    const attended = Object.fromEntries(days.map((day) => [`day${day}`, true]));
+    return ok({ ...flags("day", 31), ...attended, consecutiveCount: days.length, replenishmentCount: 0 });
+  }),
   "Attendance.getPlayTimeAttendanceInfo": () => ok({ ...flags("isTakeReward", 6), createdAt: Date.now() }),
   "Attendance.getNewAndComebackAttendanceInfo": () => ok([]),
   "Attendance.checkEventAttendanceInfo": () => ok([]),
-  "Attendance.checkAttendance": () => ok([]),
+  /** The client shows the reward popup again until today counts as attended. */
+  "Attendance.checkAttendance": route(playerCall, ([id]) => {
+    recordAttendance(id);
+    return ok([]);
+  }),
 
   "Promotion.getAdminInfo": () => ok([]),
   "Promotion.getGMEventInfo": () => ok({ gmEventList: [], version: 0 }),
