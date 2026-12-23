@@ -1,0 +1,17 @@
+{
+  "name": "sslo",
+  "private": true,
+  "packageManager": "bun@1.4.2",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "unpack": "turbo run unpack",
+    "assets": "turbo run assets",
+    "patch": "turbo run patch",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17"
+  }
+}

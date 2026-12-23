@@ -1,11 +1,14 @@
 #!/bin/zsh
-# Drives the game in the emulator. Usage: phone.sh install | start | stop | reset | shot <file> | tap <x> <y> | log
+# Drives the game in the emulator. Usage: phone.sh boot | install | start | stop | reset | shot <file> | tap <x> <y> | log
 source ${0:A:h}/env.sh
-root=${0:A:h:h}
+root=${0:A:h:h:h}
 game=com.dalcomsoft.sslo
 # Granting these up front keeps the system dialogs from covering the game
 grant() { for name in POST_NOTIFICATIONS READ_PHONE_STATE READ_MEDIA_{IMAGES,VIDEO,AUDIO}; do adb shell pm grant $game android.permission.$name; done }
 case $1 in
+  boot)
+    emulator -avd sslo -no-snapshot-save -no-boot-anim >/dev/null 2>&1 &!
+    adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' ;;
   install)
     adb install-multiple -r $root/work/patched/$game.apk $root/work/patched/config.arm64_v8a.apk
     grant ;;

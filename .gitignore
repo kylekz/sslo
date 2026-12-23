@@ -1,6 +1,7 @@
 .DS_Store
 __pycache__/
 node_modules/
+.turbo/
 *.pkl
 
 # Original and patched game files are copyrighted and stay local
@@ -11,4 +12,4 @@ work/
 .env
 
 # Player accounts
-server/data/
+apps/server/data/

@@ -1,8 +1,7 @@
 {
-  "name": "sslo-server",
+  "name": "@sslo/server",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.2",
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "typecheck": "tsc --noEmit",

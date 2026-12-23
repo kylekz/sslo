@@ -1,6 +1,6 @@
 # The .seq chart format
 
-What the fields in a `.seq` file mean, for making custom charts later. `tools/seq.py` reads and writes the format.
+What the fields in a `.seq` file mean, for making custom charts later. `packages/toolkit/seq.py` reads and writes the format.
 
 This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was compared with the two bundled charts and the 345 files in `work/fan`. Nothing here has been watched running on a device. Guesses are marked **unconfirmed**.
 
@@ -82,7 +82,7 @@ Charts with several tempos also need `isMultiTempo` set in the music table. With
 
 ## Checks against real charts
 
-- `tools/seq.py` rebuilds all 345 files byte for byte: 291 in the cache and 54 in the bundle. The sets overlap.
+- `packages/toolkit/seq.py` rebuilds all 345 files byte for byte: 291 in the cache and 54 in the bundle. The sets overlap.
 - In all of them, events are in tick order, channel counts are exact, and there is one music event at tick 0.
 - Songs 24001 and 24002 (ARTMS, "Blue Blood" and "Virtual Angel") look fan-made. Their easy and normal files say type 113, so the client will show 13 lanes.
 

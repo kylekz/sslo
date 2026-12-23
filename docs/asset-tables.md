@@ -1,6 +1,6 @@
 # Data tables and CDN files
 
-How 3.12.4 gets its data tables and media, and how `tools/build_assets.py` recreates them from the fan build in `work/fan`.
+How 3.12.4 gets its data tables and media, and how `packages/toolkit/build_assets.py` recreates them from the fan build in `work/fan`.
 Everything is read from `libil2cpp.so` and checked against the real files, unless marked **unconfirmed**.
 
 ## Table file format
@@ -27,7 +27,7 @@ It calls `Platform.checkAssetBundle` with `[assetVersion]`. The `result` is:
 - `file` is used unchanged as the download URL. `CdnAddress` is not added in front of it.
 - A table is downloaded again whenever its `version` differs from the cached one. Newer or older does not matter.
 - The top-level `version` is then sent as `X-SuperStar-Asset-Version`.
-- Keys are class names. `TABLES` in `tools/build_assets.py` maps all of them to the client's short file names. Other keys, such as `URLs`, are ignored.
+- Keys are class names. `TABLES` in `packages/toolkit/build_assets.py` maps all of them to the client's short file names. Other keys, such as `URLs`, are ignored.
 
 ## What stops the game from starting
 
@@ -50,7 +50,7 @@ A table left out of the context is not fatal by itself, but looking something up
 
 ## Building the CDN
 
-`python3 tools/build_assets.py http://10.0.2.2:8080/cdn` takes about 3 seconds and writes `work/cdn/`:
+`python3 packages/toolkit/build_assets.py http://10.0.2.2:8080/cdn` takes about 3 seconds and writes `work/cdn/`:
 
 - `context.json` is the `result` for `checkAssetBundle`.
 - `index.json` maps a path below the base URL to a file in this repository.

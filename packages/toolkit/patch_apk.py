@@ -1,7 +1,7 @@
 """Points the game at a replacement server and re-signs it.
 
-Usage: patch_apk.py <game.xapk> <server-url> <output-dir>
-Needs JAVA_HOME and ANDROID_HOME (with build-tools installed).
+Usage: patch_apk.py <server-url>
+Reads the original XAPK from content/ and writes work/patched. Source env.sh first, it needs the Java and Android tools.
 """
 
 import os
@@ -26,6 +26,8 @@ BLOCKED = [
     b"https://oauth.dalcomsoft.net/",
     b"https://oauth-dev.dalcomsoft.net/",
 ]
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT = ROOT / "work/patched"
 KEYSTORE_PASSWORD = "android"
 
 
@@ -81,26 +83,27 @@ def create_keystore(keystore: Path) -> None:
     )
 
 
-def main(xapk: Path, server_url: str, output: Path) -> None:
+def main(server_url: str) -> None:
+    xapk = next((ROOT / "content").glob("*LOONA*.xapk"))
     build_tools = max((Path(os.environ["ANDROID_HOME"]) / "build-tools").iterdir())
-    output.mkdir(parents=True, exist_ok=True)
-    keystore = output / "debug.keystore"
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    keystore = OUTPUT / "debug.keystore"
     if not keystore.exists():
         create_keystore(keystore)
     with zipfile.ZipFile(xapk) as archive:
         for name in archive.namelist():
             if not name.endswith(".apk"):
                 continue
-            original = Path(archive.extract(name, output / "original"))
-            unsigned = output / f"{name}.unsigned"
+            original = Path(archive.extract(name, OUTPUT / "original"))
+            unsigned = OUTPUT / f"{name}.unsigned"
             if name == BASE_APK:
                 patch(original, unsigned, server_url)
             else:
                 original.rename(unsigned)
             # Every split must carry the same signature or Android refuses the install
-            sign(unsigned, output / name, keystore, build_tools)
-            print(output / name)
+            sign(unsigned, OUTPUT / name, keystore, build_tools)
+            print((OUTPUT / name).relative_to(ROOT))
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]))
+    main(sys.argv[1])

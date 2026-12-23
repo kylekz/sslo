@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 FAN = ROOT / "work/fan"
 CDN = ROOT / "work/cdn"
 METADATA = ROOT / "work/app/base/assets/bin/Data/Managed/Metadata/global-metadata.dat"

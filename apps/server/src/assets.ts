@@ -1,13 +1,13 @@
 import { resolve } from "node:path";
 import { z } from "zod";
 
-const ROOT = resolve(import.meta.dir, "../..");
+const ROOT = resolve(import.meta.dir, "../../..");
 
 async function readJson(name: string): Promise<unknown> {
   return Bun.file(`${ROOT}/work/cdn/${name}`).json();
 }
 
-/** Lists every data table and where to download it. Written by tools/build_assets.py. */
+/** Lists every data table and where to download it. Written by the toolkit's assets command. */
 export const assetContext = z
   .object({ version: z.number(), context: z.record(z.string(), z.object({ file: z.string(), version: z.number() })) })
   .parse(await readJson("context.json"));

@@ -317,7 +317,7 @@ The first 15 params of `stageComplete`, without the card scores. The client move
 
 - **No game server call is made.** The headphone is already spent, and the server only sees a session that never completes.
 - Restarting goes back to the loading screen, so it calls `stageStart` again and costs another headphone.
-- After a game over, or when the player quits, the client also posts to `https://failedsong.dalcomsoft.net/add`. `tools/patch_apk.py` blocks that address, and the client ignores the result.
+- After a game over, or when the player quits, the client also posts to `https://failedsong.dalcomsoft.net/add`. `packages/toolkit/patch_apk.py` blocks that address, and the client ignores the result.
 
 ### Leaving the result screen
 
