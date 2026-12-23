@@ -4,7 +4,7 @@
     "ANDROID_HOME",
     "AWS_*",
     "CONTENT_ROOT",
-    "DATABASE_URL",
+    "DATABASE_*",
     "EMAIL_FROM",
     "HOST",
     "JAVA_HOME",

@@ -155,9 +155,12 @@ layer(HttpTest)("HTTP", (it) => {
   it.effect("limits every route that checks a secret, however its address is written", () =>
     Effect.gen(function* () {
       const isLimited = Effect.fnUntraced(function* (path: string, body: object) {
-        const status = Effect.map(post(path, body), (response) => response.status);
-        const statuses = yield* Effect.all(Array.from({ length: 70 }, () => status), { concurrency: 10 });
-        assert.isTrue(statuses.includes(429), path);
+        // The account service answers with a code that the game has a message for
+        const answer = Effect.flatMap(post(path, body), (response) =>
+          response.status === 200 ? Effect.map(response.text, (text) => text.includes(`${IdentityCode.TooManyRequests}`)) : Effect.succeed(response.status === 429),
+        );
+        const refusals = yield* Effect.all(Array.from({ length: 70 }, () => answer), { concurrency: 10 });
+        assert.isTrue(refusals.includes(true), path);
         yield* TestClock.adjust("1 minute");
       });
       const guess = { id: "nobody01", pass: "wrong" };

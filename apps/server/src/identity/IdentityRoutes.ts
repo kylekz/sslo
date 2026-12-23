@@ -170,4 +170,4 @@ export const IdentityRoutes = HttpRouter.addAll(
     ];
   }),
   { prefix: "/id" },
-).pipe(Layer.provide(limitPerMinute("identity", 60)));
+).pipe(Layer.provide(limitPerMinute("identity", 60, respond(IdentityCode.TooManyRequests))));
