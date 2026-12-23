@@ -6,6 +6,8 @@ export type Email = { readonly to: string; readonly subject: string; readonly te
 
 export class EmailError extends Schema.TaggedError<EmailError>()("EmailError", { cause: Schema.Defect() }) {}
 
+const SEND_TIMEOUT = "10 seconds";
+
 export class EmailSender extends Context.Service<
   EmailSender,
   { readonly send: (email: Email) => Effect.Effect<void, EmailError> }
@@ -15,7 +17,7 @@ export class EmailSender extends Context.Service<
     send: (email) => Effect.logInfo("Email not sent, because EMAIL_FROM is not set", email),
   });
 
-  /** Reads the region and credentials from the standard AWS environment variables or the machine's role. */
+  /** Region, credentials and address come from the standard AWS environment variables or the machine's role. */
   static readonly layerSes = (from: string) =>
     Layer.effect(
       EmailSender,
@@ -38,6 +40,11 @@ export class EmailSender extends Context.Service<
                 ),
               catch: (cause) => new EmailError({ cause }),
             }),
+          // An address that does not answer would otherwise keep the player waiting without an error
+          Effect.timeoutOrElse({
+            duration: SEND_TIMEOUT,
+            orElse: () => Effect.fail(new EmailError({ cause: `no answer from SES in ${SEND_TIMEOUT}` })),
+          }),
           Effect.retry({ schedule: Schedule.exponential("200 millis"), times: 2 }),
           Effect.asVoid,
         );

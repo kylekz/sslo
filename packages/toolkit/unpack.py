@@ -51,7 +51,11 @@ def write_server_env() -> None:
     key = re.search(rb"(?<![!-~])[!-~]{32}(?=\0)", library)
     if key is None:
         sys.exit("no key in libssnative.so")
-    SERVER_ENV.write_text(f"SSLO_AES_KEY={key[0].decode()}\n")
+    if SERVER_ENV.exists():
+        print(f"{SERVER_ENV.relative_to(ROOT)} already exists, so it was left alone")
+        return
+    template = SERVER_ENV.with_name(".env.example").read_text()
+    SERVER_ENV.write_text(template.replace("SSLO_AES_KEY=", f"SSLO_AES_KEY={key[0].decode()}"))
     print(SERVER_ENV.relative_to(ROOT))
 
 

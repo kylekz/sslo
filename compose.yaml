@@ -1,4 +1,4 @@
-# Postgres for development and tests. Production should use a managed database.
+# Everything the server needs for development and tests. Production should use a managed database and Amazon SES.
 services:
   postgres:
     image: postgres:17.6-alpine
@@ -14,5 +14,28 @@ services:
       test: ["CMD-SHELL", "pg_isready -U sslo"]
       interval: 1s
       retries: 30
+
+  # Stands in for Amazon SES and passes every email on to Mailpit
+  floci:
+    # This variant includes the AWS command line tool that ready.sh uses
+    image: floci/floci:2.4.0-compat
+    environment:
+      AWS_REGION: us-east-1
+      EMAIL_FROM: no-reply@example.com
+      FLOCI_SERVICES_SES_SMTP_HOST: mailpit
+      FLOCI_SERVICES_SES_SMTP_PORT: 1025
+    ports:
+      - "127.0.0.1:4576:4566"
+    volumes:
+      - ./docker/floci/ready.sh:/etc/floci/init/ready.d/sslo.sh:ro
+    depends_on:
+      - mailpit
+
+  # Shows the emails at http://localhost:8035
+  mailpit:
+    image: axllent/mailpit:v1.31.6
+    ports:
+      - "127.0.0.1:8035:8025"
+
 volumes:
   postgres:
