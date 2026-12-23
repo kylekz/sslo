@@ -1,0 +1,18 @@
+# Postgres for development and tests. Production should use a managed database.
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: sslo
+      POSTGRES_PASSWORD: sslo
+      POSTGRES_DB: sslo
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sslo"]
+      interval: 1s
+      retries: 30
+volumes:
+  postgres:

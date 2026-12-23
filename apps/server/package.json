@@ -3,15 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/index.ts",
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun --bun vitest run"
   },
   "dependencies": {
-    "zod": "^4.6.7"
+    "@aws-sdk/client-sesv2": "^3.1196.0",
+    "@effect/platform-bun": "4.2.2",
+    "@effect/sql-pg": "4.2.2",
+    "drizzle-orm": "1.0.0-rc.6",
+    "effect": "4.2.2"
   },
   "devDependencies": {
+    "@effect/vitest": "4.2.2",
     "@types/bun": "^1.5.0",
-    "typescript": "^7.1.2"
+    "drizzle-kit": "1.0.0-rc.6",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

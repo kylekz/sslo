@@ -1,0 +1,53 @@
+import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
+import { Context, Effect, Layer, Option, Schedule, Schema } from "effect";
+import { AppConfig } from "../AppConfig.ts";
+
+export type Email = { readonly to: string; readonly subject: string; readonly text: string };
+
+export class EmailError extends Schema.TaggedError<EmailError>()("EmailError", { cause: Schema.Defect() }) {}
+
+export class EmailSender extends Context.Service<
+  EmailSender,
+  { readonly send: (email: Email) => Effect.Effect<void, EmailError> }
+>()("@sslo/server/identity/EmailSender") {
+  /** For development: anyone who can read the log can read the codes. */
+  static readonly layerLog = Layer.succeed(EmailSender, {
+    send: (email) => Effect.logInfo("Email not sent, because EMAIL_FROM is not set", email),
+  });
+
+  /** Reads the region and credentials from the standard AWS environment variables or the machine's role. */
+  static readonly layerSes = (from: string) =>
+    Layer.effect(
+      EmailSender,
+      Effect.gen(function* () {
+        const client = yield* Effect.acquireRelease(
+          Effect.sync(() => new SESv2Client({})),
+          (client) => Effect.sync(() => client.destroy()),
+        );
+        const send = Effect.fn("EmailSender.send")(
+          (email: Email) =>
+            Effect.tryPromise({
+              try: (abortSignal) =>
+                client.send(
+                  new SendEmailCommand({
+                    FromEmailAddress: from,
+                    Destination: { ToAddresses: [email.to] },
+                    Content: { Simple: { Subject: { Data: email.subject }, Body: { Text: { Data: email.text } } } },
+                  }),
+                  { abortSignal },
+                ),
+              catch: (cause) => new EmailError({ cause }),
+            }),
+          Effect.retry({ schedule: Schedule.exponential("200 millis"), times: 2 }),
+          Effect.asVoid,
+        );
+        return EmailSender.of({ send });
+      }),
+    );
+
+  static readonly layer = Layer.unwrap(
+    Effect.map(AppConfig, ({ emailFrom }) =>
+      Option.match(emailFrom, { onNone: () => EmailSender.layerLog, onSome: EmailSender.layerSes }),
+    ),
+  );
+}

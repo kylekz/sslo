@@ -1,0 +1,54 @@
+import { and, eq, gt } from "drizzle-orm";
+import { Array, Context, DateTime, Effect, Layer, Option } from "effect";
+import { Database } from "../db/Database.ts";
+import { sessions } from "../db/schema.ts";
+import { GameCode, GameError } from "../game/GameError.ts";
+import { Tokens } from "../Tokens.ts";
+
+const LIFETIME = { days: 30 };
+
+const make = Effect.gen(function* () {
+  const { db, transaction } = yield* Database;
+  const tokens = yield* Tokens;
+
+  /** Logs the player in on this device and out everywhere else. */
+  const open = Effect.fn("Sessions.open")(function* (playerId: number) {
+    const { token, hash } = yield* tokens.generate;
+    const expiresAt = DateTime.toDateUtc(DateTime.addDuration(yield* DateTime.now, LIFETIME));
+    yield* transaction(
+      Effect.gen(function* () {
+        yield* db.update(sessions).set({ isReplaced: true }).where(and(eq(sessions.playerId, playerId), eq(sessions.isReplaced, false)));
+        yield* db.insert(sessions).values({ tokenHash: hash, playerId, expiresAt });
+      }),
+    );
+    return token;
+  }, Effect.orDie);
+
+  /** Fails unless the token is the player's current login. */
+  const require = Effect.fn("Sessions.require")(function* (playerId: number, token: string | null) {
+    const expired = new GameError({ code: GameCode.SessionExpired, reason: "no valid session" });
+    if (token === null) return yield* expired;
+    const rows = yield* db
+      .select({ isReplaced: sessions.isReplaced })
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.tokenHash, yield* tokens.hash(token)),
+          eq(sessions.playerId, playerId),
+          gt(sessions.expiresAt, DateTime.toDateUtc(yield* DateTime.now)),
+        ),
+      )
+      .pipe(Effect.orDie);
+    const session = Array.head(rows);
+    if (Option.isNone(session)) return yield* expired;
+    if (session.value.isReplaced) {
+      return yield* new GameError({ code: GameCode.LoggedInElsewhere, reason: "replaced by a newer login" });
+    }
+  });
+
+  return { open, require };
+});
+
+export class Sessions extends Context.Service<Sessions, Effect.Success<typeof make>>()("@sslo/server/players/Sessions") {
+  static readonly layer = Layer.effect(Sessions, make);
+}
