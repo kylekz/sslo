@@ -16,12 +16,34 @@
     "TRUSTED_PROXIES"
   ],
   "tasks": {
-    "unpack": { "cache": false },
-    "assets": { "cache": false },
-    "patch": { "cache": false },
-    "patch:ios": { "cache": false },
-    "dev": { "cache": false, "persistent": true },
+    "unpack": {
+      "cache": false
+    },
+    "assets": {
+      "cache": false
+    },
+    "patch": {
+      "cache": false
+    },
+    "patch:ios": {
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
     "typecheck": {},
-    "test": {}
+    "test": {},
+    "lint": {
+      "dependsOn": ["^lint"],
+      "inputs": ["**/*.ts", "**/*.tsx", "oxlint.config.ts", "!node_modules/**"]
+    },
+    "lint:fix": {
+      "cache": false,
+      "dependsOn": ["^lint:fix"]
+    },
+    "format": {
+      "cache": false
+    }
   }
 }

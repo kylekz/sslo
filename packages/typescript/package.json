@@ -1,0 +1,8 @@
+{
+  "name": "@sslo/typescript",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./tsconfig.bun.json": "./tsconfig.bun.json"
+  }
+}

@@ -1,18 +1,45 @@
 {
   "name": "sslo",
   "private": true,
-  "packageManager": "bun@1.4.2",
-  "workspaces": ["apps/*", "packages/*"],
+  "packageManager": "bun@1.5.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "unpack": "turbo run unpack",
     "assets": "turbo run assets",
     "patch": "turbo run patch",
     "patch:ios": "turbo run patch:ios",
     "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "format": "turbo run format",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "devDependencies": {
-    "turbo": "^2.11.17"
+    "oxlint": "^1.99.0",
+    "tsrs": "^7.1.0",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  },
+  "type": "module",
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "catalog": {
+    "@effect/eslint-plugin": "^0.3.2",
+    "@effect/platform-bun": "4.2.2",
+    "@effect/sql-pg": "4.2.2",
+    "@effect/vitest": "4.2.2",
+    "@types/bun": "1.5.0",
+    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6",
+    "effect": "4.2.2",
+    "turbo": "2.11.17",
+    "typescript": "7.1.2",
+    "vitest": "^5.1.2"
   }
 }

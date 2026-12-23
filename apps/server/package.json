@@ -6,21 +6,27 @@
     "dev": "bun --watch src/main.ts",
     "start": "bun src/main.ts",
     "db:generate": "drizzle-kit generate",
-    "typecheck": "tsc --noEmit",
+    "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "bun run lint --fix",
+    "format": "bun fmt",
+    "typecheck": "bun check",
     "test": "bun --bun vitest run"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1196.0",
-    "@effect/platform-bun": "4.2.2",
-    "@effect/sql-pg": "4.2.2",
-    "drizzle-orm": "1.0.0-rc.6",
-    "effect": "4.2.2"
+    "@effect/platform-bun": "catalog:",
+    "@effect/sql-pg": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:"
   },
   "devDependencies": {
-    "@effect/vitest": "4.2.2",
-    "@types/bun": "^1.5.0",
-    "drizzle-kit": "1.0.0-rc.6",
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "@effect/eslint-plugin": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@sslo/lint": "workspace:*",
+    "@sslo/typescript": "workspace:*",
+    "@types/bun": "catalog:",
+    "drizzle-kit": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
