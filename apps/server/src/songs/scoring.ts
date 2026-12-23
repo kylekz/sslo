@@ -28,7 +28,8 @@ export type Deck = ReadonlyArray<{
 }>;
 
 /** The short form the client shows next to a record. */
-export const deckView = (deck: Deck) => deck.map(({ cardCode, grade, level }) => ({ c: cardCode, g: grade, l: level }));
+export const deckView = (deck: Deck) =>
+  deck.map(({ cardCode, grade, level }) => ({ c: cardCode, g: grade, l: level }));
 
 /** 1 to 3 stars, by the share of notes missed. Finishing a song always earns one. */
 export const starsFor = (song: Song, difficulty: Difficulty, judgements: Judgements): Stars => {
@@ -39,8 +40,11 @@ export const starsFor = (song: Song, difficulty: Difficulty, judgements: Judgeme
   return missed <= song.twoStarMaxMiss ? 2 : 1;
 };
 
-export const isAllPerfect = (song: Song, difficulty: Difficulty, { superPerfect }: Judgements): boolean =>
-  superPerfect === noteCount(song, difficulty);
+export const isAllPerfect = (
+  song: Song,
+  difficulty: Difficulty,
+  { superPerfect }: Judgements,
+): boolean => superPerfect === noteCount(song, difficulty);
 
 const SCORE = {
   /** Points for all notes of a song at the hardest difficulty with an empty deck. */
@@ -59,17 +63,25 @@ const SCORE = {
  * A score that nobody can beat with these cards and judgements. It is generous, because the client's own bonuses are
  * only known roughly and an honest score must never be refused.
  */
-export const highestScore = (song: Song, difficulty: Difficulty, deck: Deck, judgements: Judgements): number => {
+export const highestScore = (
+  song: Song,
+  difficulty: Difficulty,
+  deck: Deck,
+  judgements: Judgements,
+): number => {
   const { good, perfect, superPerfect } = judgements;
   const bestCard = Math.max(0, ...deck.map((card) => card.score));
   const perNote =
-    ((SCORE.base + SCORE.perCardPoint * bestCard) / noteCount(song, difficulty)) * SCORE.difficulty[difficulty];
-  const weight = 0.5 * good + perfect + 2 * superPerfect + SCORE.bestCombo * (good + perfect + superPerfect);
+    ((SCORE.base + SCORE.perCardPoint * bestCard) / noteCount(song, difficulty)) *
+    SCORE.difficulty[difficulty];
+  const weight =
+    0.5 * good + perfect + 2 * superPerfect + SCORE.bestCombo * (good + perfect + superPerfect);
   return Math.ceil(SCORE.bestCelebration * (SCORE.bestDeckBonus + perNote * weight));
 };
 
 /** How the client stores stars: 0 to 2 for easy, 3 to 5 for normal and 6 to 8 for hard. */
-export const starGrade = (difficulty: Difficulty, stars: Stars): number => difficulty * 3 + stars - 1;
+export const starGrade = (difficulty: Difficulty, stars: Stars): number =>
+  difficulty * 3 + stars - 1;
 
 const REWARD = {
   base: 165,
@@ -79,9 +91,14 @@ const REWARD = {
 } as const;
 
 /** The formula the client uses to announce the reward. Whether the original server used the same one is not known. */
-export const rhythmPointsFor = (difficulty: Difficulty, result: Judgements & { readonly score: number }): number => {
+export const rhythmPointsFor = (
+  difficulty: Difficulty,
+  result: Judgements & { readonly score: number },
+): number => {
   const { good, perfect, superPerfect } = result;
   const best = Math.max(good, perfect, superPerfect);
   const weight = best === superPerfect ? 2 : best === perfect ? 1 : 0.5;
-  return Math.ceil(result.score / REWARD.scorePerPoint + REWARD.base + weight * REWARD.bonus[difficulty]);
+  return Math.ceil(
+    result.score / REWARD.scorePerPoint + REWARD.base + weight * REWARD.bonus[difficulty],
+  );
 };

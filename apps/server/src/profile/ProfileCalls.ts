@@ -1,5 +1,11 @@
 import { Effect, Schema } from "effect";
-import { CurrentPlayer, LockedPlayer, playerCall, playerTransaction, reply } from "../game/GameCall.ts";
+import {
+  CurrentPlayer,
+  LockedPlayer,
+  playerCall,
+  playerTransaction,
+  reply,
+} from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Players } from "../players/Players.ts";
 import { WordFilter } from "../players/WordFilter.ts";
@@ -29,7 +35,9 @@ export const profileCalls = [
     Effect.fnUntraced(function* ([nickname]) {
       yield* (yield* WordFilter).checkNickname(nickname);
       const isTaken = yield* (yield* Players).isNicknameTaken(nickname, (yield* CurrentPlayer).id);
-      return isTaken ? yield* new GameError({ code: GameCode.NicknameTaken, reason: "nickname in use" }) : reply();
+      return isTaken
+        ? yield* new GameError({ code: GameCode.NicknameTaken, reason: "nickname in use" })
+        : reply();
     }),
   ),
   playerTransaction(
@@ -52,7 +60,9 @@ export const profileCalls = [
   /** The locked pictures came with offers that have ended, so nobody owns any. */
   playerCall("Account.getBuyProfileImage", [], () => Effect.succeed(reply([]))),
 
-  playerCall("Account.getMyLobbyBgList", [], () => Effect.succeed(reply(BACKGROUNDS.map((bgCode) => ({ bgCode }))))),
+  playerCall("Account.getMyLobbyBgList", [], () =>
+    Effect.succeed(reply(BACKGROUNDS.map((bgCode) => ({ bgCode })))),
+  ),
   playerTransaction(
     "Account.changeLobbyBgList",
     [Schema.Int, Schema.Boolean],

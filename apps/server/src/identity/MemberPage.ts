@@ -1,9 +1,9 @@
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
 import { limitPerMinute } from "../http/RateLimit.ts";
 import { Credentials } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
-import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
 
 /** Opened inside the game by the "My game" button. It is the only place where a member can delete their ID. */
 const page = `<!doctype html>

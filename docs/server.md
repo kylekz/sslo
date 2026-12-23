@@ -29,15 +29,15 @@ It is written in TypeScript on Bun, with [Effect](https://effect.website) for ev
 
 The original server's values are lost, so these are ours:
 
-| What | Value | Where |
-|---|---|---|
-| New players get | 300 diamonds, 10,000 RP, 20 headphones and a [+ +] deck | `players/SignUp.ts` |
-| Pack odds | 75 / 20 / 4.5 / 0.5%, 5% prism | `cards/odds.ts` |
-| RP for a song | The client's own formula, about 200 to 500 | `songs/scoring.ts` |
-| Streak bonuses | A missed day starts the streak again. Each bonus pays once a month | `attendance/Attendance.ts` |
-| Group and song of the day | From the date, the same for everyone | `missions/Missions.ts` |
-| Mail | Kept for 30 days | `mail/Mailbox.ts` |
-| Play time rewards | Only if that much time can have passed since the first login of the day | `attendance/Attendance.ts` |
+| What                      | Value                                                                   | Where                      |
+| ------------------------- | ----------------------------------------------------------------------- | -------------------------- |
+| New players get           | 300 diamonds, 10,000 RP, 20 headphones and a [+ +] deck                 | `players/SignUp.ts`        |
+| Pack odds                 | 75 / 20 / 4.5 / 0.5%, 5% prism                                          | `cards/odds.ts`            |
+| RP for a song             | The client's own formula, about 200 to 500                              | `songs/scoring.ts`         |
+| Streak bonuses            | A missed day starts the streak again. Each bonus pays once a month      | `attendance/Attendance.ts` |
+| Group and song of the day | From the date, the same for everyone                                    | `missions/Missions.ts`     |
+| Mail                      | Kept for 30 days                                                        | `mail/Mailbox.ts`          |
+| Play time rewards         | Only if that much time can have passed since the first login of the day | `attendance/Attendance.ts` |
 
 `/odds` shows the pack odds. The "Drop Rate" button in the shop opens it.
 

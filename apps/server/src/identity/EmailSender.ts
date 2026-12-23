@@ -1,10 +1,12 @@
-import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
+import { SendEmailCommand, SESv2Client } from "@aws-sdk/client-sesv2";
 import { Context, Effect, Layer, Option, Schedule, Schema } from "effect";
 import { AppConfig } from "../AppConfig.ts";
 
 export type Email = { readonly to: string; readonly subject: string; readonly text: string };
 
-export class EmailError extends Schema.TaggedError<EmailError>()("EmailError", { cause: Schema.Defect() }) {}
+export class EmailError extends Schema.TaggedError<EmailError>()("EmailError", {
+  cause: Schema.Defect(),
+}) {}
 
 const SEND_TIMEOUT = "10 seconds";
 
@@ -34,7 +36,12 @@ export class EmailSender extends Context.Service<
                   new SendEmailCommand({
                     FromEmailAddress: from,
                     Destination: { ToAddresses: [email.to] },
-                    Content: { Simple: { Subject: { Data: email.subject }, Body: { Text: { Data: email.text } } } },
+                    Content: {
+                      Simple: {
+                        Subject: { Data: email.subject },
+                        Body: { Text: { Data: email.text } },
+                      },
+                    },
                   }),
                   { abortSignal },
                 ),
@@ -43,7 +50,8 @@ export class EmailSender extends Context.Service<
           // An address that does not answer would otherwise keep the player waiting without an error
           Effect.timeoutOrElse({
             duration: SEND_TIMEOUT,
-            orElse: () => Effect.fail(new EmailError({ cause: `no answer from SES in ${SEND_TIMEOUT}` })),
+            orElse: () =>
+              Effect.fail(new EmailError({ cause: `no answer from SES in ${SEND_TIMEOUT}` })),
           }),
           Effect.retry({ schedule: Schedule.exponential("200 millis"), times: 2 }),
           Effect.asVoid,

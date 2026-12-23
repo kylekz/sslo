@@ -6,7 +6,19 @@ import { Database } from "../src/db/Database.ts";
 import { mail, memberships } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Memberships } from "../src/identity/Memberships.ts";
-import { call, codeOf, createGuest, getPlayer, login, newPlayer, Outbox, playerFrom, resultOf, TestApp, type TestPlayer } from "./TestApp.ts";
+import {
+  call,
+  codeOf,
+  createGuest,
+  getPlayer,
+  login,
+  newPlayer,
+  Outbox,
+  playerFrom,
+  resultOf,
+  TestApp,
+  type TestPlayer,
+} from "./TestApp.ts";
 
 const PASSWORD = "Correct-horse1";
 const DALCOM_ID = 3;
@@ -29,9 +41,14 @@ const linkedPlayer = Effect.fnUntraced(function* (id: number) {
 });
 
 const memberLogin = (token: string) => call("Account.loginSNS", DALCOM_ID, token, 2, "3.12.4");
-const link = (player: TestPlayer, token: string) => codeOf(player.call("Account.conversion", DALCOM_ID, token));
+const link = (player: TestPlayer, token: string) =>
+  codeOf(player.call("Account.conversion", DALCOM_ID, token));
 
-const GuestLogin = Schema.Struct({ provider: Schema.Int, userID: Schema.String, localPassword: Schema.String });
+const GuestLogin = Schema.Struct({
+  provider: Schema.Int,
+  userID: Schema.String,
+  localPassword: Schema.String,
+});
 
 layer(TestApp)("Account linking", (it) => {
   it.effect("keeps the guest login until the member logs in for the first time", () =>
@@ -40,14 +57,19 @@ layer(TestApp)("Account linking", (it) => {
       const member = yield* newMember("HeeJin01");
       assert.strictEqual(yield* link(player, member.token), GameCode.Ok);
       const Gifts = Schema.Array(Schema.Struct({ provideItem: Schema.Int, quantity: Schema.Int }));
-      assert.deepStrictEqual(yield* resultOf(player.call("PostBox.getMessageList"), Gifts), [{ provideItem: 9, quantity: 50 }]);
+      assert.deepStrictEqual(yield* resultOf(player.call("PostBox.getMessageList"), Gifts), [
+        { provideItem: 9, quantity: 50 },
+      ]);
 
       // The client repeats the request if the reply got lost
       assert.strictEqual(yield* link(player, member.token), GameCode.Ok);
       assert.strictEqual(yield* codeOf(login(player.guest)), GameCode.Ok);
       assert.strictEqual(yield* linkedPlayer(member.id), player.id);
 
-      const { authObjectID } = yield* resultOf(memberLogin(member.token), Schema.Struct({ authObjectID: Schema.Int }));
+      const { authObjectID } = yield* resultOf(
+        memberLogin(member.token),
+        Schema.Struct({ authObjectID: Schema.Int }),
+      );
       assert.strictEqual(authObjectID, player.id);
       assert.strictEqual(yield* codeOf(login(player.guest)), GameCode.UnknownCredentials);
     }),
@@ -57,8 +79,13 @@ layer(TestApp)("Account linking", (it) => {
     Effect.gen(function* () {
       const [first, second] = [yield* newPlayer("HyunJin"), yield* newPlayer("HaSeul")];
       const [member, other] = [yield* newMember("HyunJin1"), yield* newMember("Other001")];
-      const codes = yield* Effect.all([link(first, member.token), link(second, member.token)], { concurrency: "unbounded" });
-      assert.deepStrictEqual(codes.toSorted((a, b) => a - b), [GameCode.AlreadyLinked, GameCode.Ok]);
+      const codes = yield* Effect.all([link(first, member.token), link(second, member.token)], {
+        concurrency: "unbounded",
+      });
+      assert.deepStrictEqual(
+        codes.toSorted((a, b) => a - b),
+        [GameCode.AlreadyLinked, GameCode.Ok],
+      );
       const winner = (yield* linkedPlayer(member.id)) === first.id ? first : second;
       assert.strictEqual(yield* link(winner, other.token), GameCode.AlreadyLinked);
     }),
@@ -77,7 +104,10 @@ layer(TestApp)("Account linking", (it) => {
       const again = yield* playerFrom(memberLogin(member.token), player.id);
       assert.strictEqual(yield* linkedPlayer(member.id), player.id);
 
-      const guest = yield* resultOf(again.call("Account.disconnectDalcomSSO", member.token), GuestLogin);
+      const guest = yield* resultOf(
+        again.call("Account.disconnectDalcomSSO", member.token),
+        GuestLogin,
+      );
       assert.strictEqual(yield* codeOf(login({ userObjectID: player.id, ...guest })), GameCode.Ok);
       assert.isNull(yield* linkedPlayer(member.id));
       assert.strictEqual(yield* codeOf(memberLogin(member.token)), GameCode.PlayerNotNamed);
@@ -89,10 +119,14 @@ layer(TestApp)("Account linking", (it) => {
     Effect.gen(function* () {
       const player = yield* newPlayer("ViVi");
       const other = yield* newPlayer("KimLip");
-      const leave = (guest: typeof player.guest) => codeOf(player.call("Account.leave", 0, guest.userID, guest.localPassword));
+      const leave = (guest: typeof player.guest) =>
+        codeOf(player.call("Account.leave", 0, guest.userID, guest.localPassword));
       assert.strictEqual(yield* leave(other.guest), GameCode.WrongAccount);
       assert.strictEqual(yield* leave(player.guest), GameCode.Ok);
-      assert.strictEqual(yield* codeOf(player.call("CardInventory.getCardList")), GameCode.SessionExpired);
+      assert.strictEqual(
+        yield* codeOf(player.call("CardInventory.getCardList")),
+        GameCode.SessionExpired,
+      );
       assert.strictEqual(yield* codeOf(login(player.guest)), GameCode.UnknownCredentials);
       yield* newPlayer("ViVi");
     }),
@@ -106,7 +140,10 @@ layer(TestApp)("Account linking", (it) => {
       const members = yield* Memberships;
       yield* members.remove(yield* members.signIn("JinSoul1", PASSWORD));
       assert.strictEqual(yield* codeOf(memberLogin(member.token)), GameCode.MemberTokenExpired);
-      assert.strictEqual(yield* codeOf(player.call("CardInventory.getCardList")), GameCode.SessionExpired);
+      assert.strictEqual(
+        yield* codeOf(player.call("CardInventory.getCardList")),
+        GameCode.SessionExpired,
+      );
     }),
   );
 
@@ -123,8 +160,14 @@ layer(TestApp)("Account linking", (it) => {
       const player = yield* newPlayer("Yves");
       yield* newPlayer("yvette");
       const search = (text: string) =>
-        resultOf(player.call("Account.searchUser", text), Schema.Array(Schema.Struct({ nickname: Schema.String })));
-      assert.deepStrictEqual((yield* search("YV")).map(({ nickname }) => nickname), ["Yves", "yvette"]);
+        resultOf(
+          player.call("Account.searchUser", text),
+          Schema.Array(Schema.Struct({ nickname: Schema.String })),
+        );
+      assert.deepStrictEqual(
+        (yield* search("YV")).map(({ nickname }) => nickname),
+        ["Yves", "yvette"],
+      );
       assert.deepStrictEqual(yield* search("%v"), []);
       assert.deepStrictEqual(yield* search("ves"), []);
     }),
@@ -137,7 +180,10 @@ layer(TestApp)("Account linking", (it) => {
         const member = yield* newMember(`Round00${round}`);
         yield* link(player, member.token);
         const session = yield* playerFrom(memberLogin(member.token), player.id);
-        const guest = yield* resultOf(session.call("Account.disconnectDalcomSSO", member.token), GuestLogin);
+        const guest = yield* resultOf(
+          session.call("Account.disconnectDalcomSSO", member.token),
+          GuestLogin,
+        );
         const asGuest = login({ userObjectID: player.id, ...guest });
         yield* Effect.all([asGuest, memberLogin(member.token)], { concurrency: "unbounded" });
         const codes = [yield* codeOf(asGuest), yield* codeOf(memberLogin(member.token))];
@@ -149,8 +195,14 @@ layer(TestApp)("Account linking", (it) => {
   it.effect("lets two devices log in at the same moment", () =>
     Effect.gen(function* () {
       const player = yield* newPlayer("GoWon");
-      const codes = yield* Effect.all(Array.from({ length: 6 }, () => codeOf(login(player.guest))), { concurrency: "unbounded" });
-      assert.isTrue(codes.every((code) => code === GameCode.Ok), `${codes}`);
+      const codes = yield* Effect.all(
+        Array.from({ length: 6 }, () => codeOf(login(player.guest))),
+        { concurrency: "unbounded" },
+      );
+      assert.isTrue(
+        codes.every((code) => code === GameCode.Ok),
+        `${codes}`,
+      );
     }),
   );
 
@@ -160,12 +212,21 @@ layer(TestApp)("Account linking", (it) => {
       const member = yield* newMember("Olivia01");
       yield* link(player, member.token);
       const thief = yield* playerFrom(memberLogin(member.token), player.id);
-      const guest = yield* resultOf(thief.call("Account.disconnectDalcomSSO", member.token), GuestLogin);
+      const guest = yield* resultOf(
+        thief.call("Account.disconnectDalcomSSO", member.token),
+        GuestLogin,
+      );
 
       const members = yield* Memberships;
       yield* members.sendPasswordReset("Olivia01@example.com");
-      yield* members.resetPassword(/reset#(\S+)/.exec((yield* Outbox.last).text)?.[1] ?? "", "New-password9");
-      assert.strictEqual(yield* codeOf(login({ userObjectID: player.id, ...guest })), GameCode.UnknownCredentials);
+      yield* members.resetPassword(
+        /reset#(\S+)/.exec((yield* Outbox.last).text)?.[1] ?? "",
+        "New-password9",
+      );
+      assert.strictEqual(
+        yield* codeOf(login({ userObjectID: player.id, ...guest })),
+        GameCode.UnknownCredentials,
+      );
       assert.strictEqual(yield* linkedPlayer(member.id), player.id);
     }),
   );
@@ -173,15 +234,34 @@ layer(TestApp)("Account linking", (it) => {
   it.effect("signs a member up completely or not at all, and gives the gift once", () =>
     Effect.gen(function* () {
       const member = yield* newMember("HyeJoo01");
-      const signUp = (guest: Pick<typeof GuestLogin.Type, "userID" | "localPassword">, nickname: string) =>
-        call("Account.createSNSAccount", 0, guest.userID, guest.localPassword, DALCOM_ID, member.token, nickname, 1, 2);
+      const signUp = (
+        guest: Pick<typeof GuestLogin.Type, "userID" | "localPassword">,
+        nickname: string,
+      ) =>
+        call(
+          "Account.createSNSAccount",
+          0,
+          guest.userID,
+          guest.localPassword,
+          DALCOM_ID,
+          member.token,
+          nickname,
+          1,
+          2,
+        );
       const guest = yield* createGuest;
-      yield* Effect.all(Array.from({ length: 5 }, () => signUp(guest, "HyeJoo")), { concurrency: "unbounded" });
+      yield* Effect.all(
+        Array.from({ length: 5 }, () => signUp(guest, "HyeJoo")),
+        { concurrency: "unbounded" },
+      );
       const { db } = yield* Database;
       assert.strictEqual(yield* db.$count(mail, eq(mail.playerId, guest.userObjectID)), 1);
 
       // The member already has a player, so this fails and must not keep the nickname
-      assert.strictEqual(yield* codeOf(signUp(yield* createGuest, "Unused")), GameCode.AlreadyLinked);
+      assert.strictEqual(
+        yield* codeOf(signUp(yield* createGuest, "Unused")),
+        GameCode.AlreadyLinked,
+      );
       yield* newPlayer("Unused");
     }),
   );

@@ -1,7 +1,13 @@
 import { Effect, Schema } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { rewardView } from "../economy/rewardView.ts";
-import { CurrentPlayer, LockedPlayer, playerCall, playerTransaction, reply } from "../game/GameCall.ts";
+import {
+  CurrentPlayer,
+  LockedPlayer,
+  playerCall,
+  playerTransaction,
+  reply,
+} from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { IntList } from "../game/params.ts";
 import { Missions } from "../missions/Missions.ts";
@@ -24,7 +30,12 @@ const FAVORITE_GROUP_LIMIT = 5;
 const requireNoEvent = (...rates: ReadonlyArray<number>) =>
   rates.every((rate) => rate === 1)
     ? Effect.void
-    : Effect.fail(new GameError({ code: GameCode.EventMismatch, reason: `no event has rates ${rates.join()}` }));
+    : Effect.fail(
+        new GameError({
+          code: GameCode.EventMismatch,
+          reason: `no event has rates ${rates.join()}`,
+        }),
+      );
 
 const equip = Effect.fnUntraced(function* (ids: ReadonlyArray<number>) {
   yield* (yield* Cards).equip((yield* LockedPlayer).id, ids);
@@ -62,10 +73,16 @@ export const cardCalls = [
   playerTransaction("CardInventory.equip", [Schema.Int], ([id]) => equip([id])),
   playerTransaction("CardInventory.unequip", [Schema.Int], ([id]) => unequip([id])),
   playerTransaction("CardInventory.multiEquip", [IntList(CARD_LIST_LIMIT)], ([ids]) => equip(ids)),
-  playerTransaction("CardInventory.multiUnequip", [IntList(CARD_LIST_LIMIT)], ([ids]) => unequip(ids)),
-  playerTransaction("CardInventory.lock", [Schema.Int, Schema.Boolean], ([id, isLocked]) => lock([id], isLocked)),
-  playerTransaction("CardInventory.multiLock", [IntList(CARD_LIST_LIMIT), Schema.Boolean], ([ids, isLocked]) =>
-    lock(ids, isLocked),
+  playerTransaction("CardInventory.multiUnequip", [IntList(CARD_LIST_LIMIT)], ([ids]) =>
+    unequip(ids),
+  ),
+  playerTransaction("CardInventory.lock", [Schema.Int, Schema.Boolean], ([id, isLocked]) =>
+    lock([id], isLocked),
+  ),
+  playerTransaction(
+    "CardInventory.multiLock",
+    [IntList(CARD_LIST_LIMIT), Schema.Boolean],
+    ([ids, isLocked]) => lock(ids, isLocked),
   ),
   playerTransaction("CardInventory.sell", [Schema.Int], ([id]) => sell([id])),
   playerTransaction("CardInventory.sells", [IntList(SELL_LIMIT)], ([ids]) => sell(ids)),
@@ -77,7 +94,10 @@ export const cardCalls = [
       yield* requireNoEvent(chanceRate, priceRate);
       const player = yield* LockedPlayer;
       const { card, attempts } = yield* (yield* Upgrades).levelUp(player, targetId, materialIds);
-      yield* (yield* Missions).record(player.id, { kind: "cards_upgraded", count: attempts.length });
+      yield* (yield* Missions).record(player.id, {
+        kind: "cards_upgraded",
+        count: attempts.length,
+      });
       const intensifyResult = attempts.map(({ isSuccess }) => (isSuccess ? SUCCESS : FAILURE));
       return reply({ intensifyResult, card: (yield* Cards).view(card), provide: null });
     }),
@@ -131,7 +151,11 @@ export const cardCalls = [
       const owner = yield* (yield* Players).find(ownerId);
       const entries = yield* book.entries(owner.id);
       return reply({
-        card: entries.map(({ cardCode, grade, createdAt }) => ({ cardID: cardCode, grade, createdAt: createdAt.getTime() })),
+        card: entries.map(({ cardCode, grade, createdAt }) => ({
+          cardID: cardCode,
+          grade,
+          createdAt: createdAt.getTime(),
+        })),
         themePointList: book.themePoints(entries),
         cardRewardCode: owner.nextCardAchievement,
         themeRewardCode: owner.nextThemeAchievement,
@@ -158,11 +182,19 @@ export const cardCalls = [
   ),
   playerTransaction(
     "CardBook.setFavoriteGroup",
-    [Schema.fromJsonString(Schema.Array(Schema.Int).check(Schema.isMaxLength(FAVORITE_GROUP_LIMIT)))],
+    [
+      Schema.fromJsonString(
+        Schema.Array(Schema.Int).check(Schema.isMaxLength(FAVORITE_GROUP_LIMIT)),
+      ),
+    ],
     Effect.fnUntraced(function* ([codes]) {
       const { cards } = yield* Catalog;
       const groups = new Set(Array.from(cards.values(), (card) => card.groupID));
-      yield* (yield* Favorites).replace((yield* LockedPlayer).id, "book_group", codes.filter((code) => groups.has(code)));
+      yield* (yield* Favorites).replace(
+        (yield* LockedPlayer).id,
+        "book_group",
+        codes.filter((code) => groups.has(code)),
+      );
       return reply();
     }),
   ),

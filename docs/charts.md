@@ -8,11 +8,11 @@ This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was 
 
 `info.type` picks the mode. The difficulty the player selected does not.
 
-| Type | Mode | Channels used |
-|---|---|---|
-| 104 | easy, 4 lanes | 0, 4, 8, 12 |
-| 107 | normal, 7 lanes | 0, 2, 4, 6, 8, 10, 12 |
-| 113 | hard, 13 lanes | 0 to 12 |
+| Type | Mode            | Channels used         |
+| ---- | --------------- | --------------------- |
+| 104  | easy, 4 lanes   | 0, 4, 8, 12           |
+| 107  | normal, 7 lanes | 0, 2, 4, 6, 8, 10, 12 |
+| 113  | hard, 13 lanes  | 0 to 12               |
 
 - A channel is a position on a 13-lane board, so all three modes share one coordinate system. Any other type is treated as 104.
 - Channel 0 is the leftmost lane. This is from the layout code, and is **unconfirmed** on screen.
@@ -22,12 +22,12 @@ This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was 
 
 Every note is one event with a tick, a channel and a property. The property gives the note type:
 
-| Property | Meaning |
-|---|---|
-| 0 | tap |
-| 11 | start of a hold, group 1 |
-| 12 to 19 | joint of a hold, group 1. Charts use 12 |
-| 21 | start of a hold, group 2 |
+| Property  | Meaning                                 |
+| --------- | --------------------------------------- |
+| 0         | tap                                     |
+| 11        | start of a hold, group 1                |
+| 12 to 19  | joint of a hold, group 1. Charts use 12 |
+| 21        | start of a hold, group 2                |
 | 22 and up | joint of a hold, group 2. Charts use 22 |
 
 - A hold is its start plus every later joint of the same group, up to the next start of that group. The last joint is the end. A joint can be on any lane, so holds can move sideways.
@@ -54,16 +54,16 @@ Events must be in tick order. The client never sorts them.
 
 ## Info fields
 
-| Field | Value | Used by the client |
-|---|---|---|
-| layout | 102 | yes, other values can be rejected or read as an older format |
-| tickLength | last tempo's `tickEnd` | yes, for the end of the song |
-| secLength | last tempo's `secEnd` | yes, the song stops here |
-| tickPerBeat | 256 | yes |
-| tempoCount, objectCount, channelCount, eventCount | 1, 256, 32, number of events | yes |
-| measureCount | sum of the tempos' `measureCount` | yes, must cover every event |
-| beatCount | `ceil(tickLength / 256)` | no use found. It is 0 in 23 charts |
-| type | see Lanes | yes |
+| Field                                             | Value                             | Used by the client                                           |
+| ------------------------------------------------- | --------------------------------- | ------------------------------------------------------------ |
+| layout                                            | 102                               | yes, other values can be rejected or read as an older format |
+| tickLength                                        | last tempo's `tickEnd`            | yes, for the end of the song                                 |
+| secLength                                         | last tempo's `secEnd`             | yes, the song stops here                                     |
+| tickPerBeat                                       | 256                               | yes                                                          |
+| tempoCount, objectCount, channelCount, eventCount | 1, 256, 32, number of events      | yes                                                          |
+| measureCount                                      | sum of the tempos' `measureCount` | yes, must cover every event                                  |
+| beatCount                                         | `ceil(tickLength / 256)`          | no use found. It is 0 in 23 charts                           |
+| type                                              | see Lanes                         | yes                                                          |
 
 - Each channel's event count must be exact. The native library allocates memory from it, then writes that many events without checking.
 - An event after the last measure gets a time of 0 seconds.
@@ -90,12 +90,12 @@ Charts with several tempos also need `isMultiTempo` set in the music table. With
 
 We no longer need these, but the mapping is known. Lane numbers match channels, and times are seconds rounded to 1 ms.
 
-| Archetype | Meaning |
-|---|---|
-| 1 | tap: lane, time |
-| 2 | hold start: lane, time |
-| 3 | hold joint: lane, time, index of the previous entity in the hold |
-| 5 | line between two linked entities, adds nothing new |
-| 0, 4 | setup, no data |
+| Archetype | Meaning                                                          |
+| --------- | ---------------------------------------------------------------- |
+| 1         | tap: lane, time                                                  |
+| 2         | hold start: lane, time                                           |
+| 3         | hold joint: lane, time, index of the previous entity in the hold |
+| 5         | line between two linked entities, adds nothing new               |
+| 0, 4      | setup, no data                                                   |
 
 Archetypes 1, 2 and 3 add up to the stated note count in all 96 levels. In the 93 levels with a single BPM, every time falls on a 256-per-beat tick, so they were probably exported from the original files. That lanes are not mirrored is **unconfirmed**.

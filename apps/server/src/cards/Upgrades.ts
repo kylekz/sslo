@@ -7,7 +7,7 @@ import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
-import { Cards, type Card } from "./Cards.ts";
+import { type Card, Cards } from "./Cards.ts";
 import { GRADE, maxLevel, nextGrade, statsCode, upgradeColumn } from "./grades.ts";
 
 const make = Effect.gen(function* () {
@@ -21,7 +21,8 @@ const make = Effect.gen(function* () {
 
   const findTarget = Effect.fnUntraced(function* (player: Player, id: number) {
     const [target] = yield* cards.find(player.id, [id]);
-    if (target === undefined || cards.isPowerUp(target.cardCode)) return yield* refuse("this card cannot be upgraded");
+    if (target === undefined || cards.isPowerUp(target.cardCode))
+      return yield* refuse("this card cannot be upgraded");
     return target;
   });
 
@@ -33,7 +34,8 @@ const make = Effect.gen(function* () {
     const column = upgradeColumn(material.grade, material.level);
     const chance = row?.[column];
     const price = row?.[`${column}Price`];
-    if (chance === undefined || price === undefined) return yield* Effect.die(`no odds for ${column}`);
+    if (chance === undefined || price === undefined)
+      return yield* Effect.die(`no odds for ${column}`);
     return { chance, price };
   });
 
@@ -46,14 +48,25 @@ const make = Effect.gen(function* () {
    * Uses up cards one after another, each with its own chance of raising the target by a level. Every attempt keeps the
    * odds of the starting level, which are the ones the player saw. Cards left over at the top level are not used.
    */
-  const levelUp = Effect.fn("Upgrades.levelUp")(function* (player: Player, targetId: number, materialIds: ReadonlyArray<number>) {
+  const levelUp = Effect.fn("Upgrades.levelUp")(function* (
+    player: Player,
+    targetId: number,
+    materialIds: ReadonlyArray<number>,
+  ) {
     const target = yield* findTarget(player, targetId);
     const top = maxLevel(target.grade);
     if (target.level >= top) return yield* refuse("already at the highest level");
     if (materialIds.includes(targetId)) return yield* refuse("a card cannot be used on itself");
-    const found = new Map((yield* cards.findSpendable(player, materialIds)).map((card) => [card.id, card]));
+    const found = new Map(
+      (yield* cards.findSpendable(player, materialIds)).map((card) => [card.id, card]),
+    );
 
-    const attempts: Array<{ readonly id: number; readonly chance: number; readonly price: number; readonly isSuccess: boolean }> = [];
+    const attempts: Array<{
+      readonly id: number;
+      readonly chance: number;
+      readonly price: number;
+      readonly isSuccess: boolean;
+    }> = [];
     let level = target.level;
     for (const id of materialIds) {
       const material = found.get(id);
@@ -65,17 +78,33 @@ const make = Effect.gen(function* () {
     }
 
     const subject = `upgrade:${target.id}`;
-    yield* pay(player, attempts.reduce((sum, { price }) => sum + price, 0), subject);
+    yield* pay(
+      player,
+      attempts.reduce((sum, { price }) => sum + price, 0),
+      subject,
+    );
     yield* cards.remove(attempts.map(({ id }) => id));
-    yield* db.insert(rolls).values({ playerId: player.id, subject, detail: { from: target, attempts } }).pipe(Effect.orDie);
-    const card = yield* cards.transform(target, { cardCode: target.cardCode, grade: target.grade, level });
+    yield* db
+      .insert(rolls)
+      .values({ playerId: player.id, subject, detail: { from: target, attempts } })
+      .pipe(Effect.orDie);
+    const card = yield* cards.transform(target, {
+      cardCode: target.cardCode,
+      grade: target.grade,
+      level,
+    });
     return { card, attempts };
   });
 
   /** Merges two cards of the same member, grade and top level into the next grade. This always works. */
-  const gradeUp = Effect.fn("Upgrades.gradeUp")(function* (player: Player, targetId: number, materialId: number) {
+  const gradeUp = Effect.fn("Upgrades.gradeUp")(function* (
+    player: Player,
+    targetId: number,
+    materialId: number,
+  ) {
     const target = yield* findTarget(player, targetId);
-    if (target.grade === GRADE.R || target.level < maxLevel(target.grade)) return yield* refuse("not ready for the next grade");
+    if (target.grade === GRADE.R || target.level < maxLevel(target.grade))
+      return yield* refuse("not ready for the next grade");
     if (materialId === targetId) return yield* refuse("a card cannot be used on itself");
     const [material] = yield* cards.findSpendable(player, [materialId]);
     const isMatch =
@@ -87,14 +116,22 @@ const make = Effect.gen(function* () {
 
     yield* pay(player, (yield* oddsOf(target, material)).price, `grade:${target.id}`);
     yield* cards.remove([material.id]);
-    return yield* cards.transform(target, { cardCode: target.cardCode, grade: nextGrade(target.grade), level: 1 });
+    return yield* cards.transform(target, {
+      cardCode: target.cardCode,
+      grade: nextGrade(target.grade),
+      level: 1,
+    });
   });
 
   /** Swaps the picture for a random other theme of the same member. The card keeps its strength. */
-  const changeTheme = Effect.fn("Upgrades.changeTheme")(function* (player: Player, targetId: number) {
+  const changeTheme = Effect.fn("Upgrades.changeTheme")(function* (
+    player: Player,
+    targetId: number,
+  ) {
     const target = yield* findTarget(player, targetId);
     if (target.isLocked) return yield* refuse("the card is locked");
-    if (player.themeChangers < 1) return yield* new GameError({ code: GameCode.NoThemeChanger, reason: "no theme changer" });
+    if (player.themeChangers < 1)
+      return yield* new GameError({ code: GameCode.NoThemeChanger, reason: "no theme changer" });
 
     const weightOf = (theme: number) => catalog.themes.get(theme)?.themePercentage ?? 0;
     const current = catalog.cards.get(target.cardCode);
@@ -105,7 +142,8 @@ const make = Effect.gen(function* () {
         card.theme !== current.theme &&
         weightOf(card.theme) > 0,
     );
-    if (candidates.length === 0) return yield* new GameError({ code: GameCode.NoOtherTheme, reason: "only one theme" });
+    if (candidates.length === 0)
+      return yield* new GameError({ code: GameCode.NoOtherTheme, reason: "only one theme" });
 
     const chosen = yield* dice.pick(candidates, (card) => weightOf(card.theme));
     yield* db
@@ -113,12 +151,18 @@ const make = Effect.gen(function* () {
       .set({ themeChangers: sql`${players.themeChangers} - 1` })
       .where(eq(players.id, player.id))
       .pipe(Effect.orDie);
-    return yield* cards.transform(target, { cardCode: chosen.code, grade: target.grade, level: target.level });
+    return yield* cards.transform(target, {
+      cardCode: chosen.code,
+      grade: target.grade,
+      level: target.level,
+    });
   });
 
   return { levelUp, gradeUp, changeTheme };
 });
 
-export class Upgrades extends Context.Service<Upgrades, Effect.Success<typeof make>>()("@sslo/server/cards/Upgrades") {
+export class Upgrades extends Context.Service<Upgrades, Effect.Success<typeof make>>()(
+  "@sslo/server/cards/Upgrades",
+) {
   static readonly layer = Layer.effect(Upgrades, make);
 }

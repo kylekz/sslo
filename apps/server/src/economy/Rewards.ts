@@ -46,7 +46,12 @@ const make = Effect.gen(function* () {
   });
 
   /** Adds a gift to what the player owns. Only cards can fail, when there is no room for all of them. */
-  const deliver = Effect.fn("Rewards.deliver")(function* (player: Player, tag: string, gift: Gift, reason: string) {
+  const deliver = Effect.fn("Rewards.deliver")(function* (
+    player: Player,
+    tag: string,
+    gift: Gift,
+    reason: string,
+  ) {
     const { item, quantity } = describeGift(gift);
     switch (gift.kind) {
       case "currency":
@@ -61,19 +66,32 @@ const make = Effect.gen(function* () {
         return rewardView(tag, item, quantity);
       case "cards": {
         if (!(yield* cards.hasRoom(player, quantity))) return yield* new NoRoom();
-        return rewardView(tag, item, quantity, (yield* cards.create(player.id, gift.cards)).map(cards.view));
+        return rewardView(
+          tag,
+          item,
+          quantity,
+          (yield* cards.create(player.id, gift.cards)).map(cards.view),
+        );
       }
     }
   });
 
   /** Gives everything a reward promises. Cards that do not fit wait in the mailbox instead. */
-  const give = Effect.fn("Rewards.give")(function* (player: Player, tag: string, prizes: ReadonlyArray<Prize>, reason: string) {
+  const give = Effect.fn("Rewards.give")(function* (
+    player: Player,
+    tag: string,
+    prizes: ReadonlyArray<Prize>,
+    reason: string,
+  ) {
     const given = yield* Effect.forEach(prizes, (prize) =>
       Effect.flatMap(draw(player.id, prize, reason), (gift) =>
-        Effect.catchTag(Effect.map(deliver(player, tag, gift, reason), (view) => [view]), "NoRoom", () =>
-          mailbox
-            .send(player.id, { gift, subject: NO_ROOM_TEXT, description: NO_ROOM_TEXT })
-            .pipe(Effect.andThen(push("exceedMaxCardInventory")), Effect.as([])),
+        Effect.catchTag(
+          Effect.map(deliver(player, tag, gift, reason), (view) => [view]),
+          "NoRoom",
+          () =>
+            mailbox
+              .send(player.id, { gift, subject: NO_ROOM_TEXT, description: NO_ROOM_TEXT })
+              .pipe(Effect.andThen(push("exceedMaxCardInventory")), Effect.as([])),
         ),
       ),
     );
@@ -83,6 +101,8 @@ const make = Effect.gen(function* () {
   return { deliver, give };
 });
 
-export class Rewards extends Context.Service<Rewards, Effect.Success<typeof make>>()("@sslo/server/economy/Rewards") {
+export class Rewards extends Context.Service<Rewards, Effect.Success<typeof make>>()(
+  "@sslo/server/economy/Rewards",
+) {
   static readonly layer = Layer.effect(Rewards, make);
 }

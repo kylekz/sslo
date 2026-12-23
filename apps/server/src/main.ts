@@ -26,9 +26,17 @@ const HttpServerLive = Layer.unwrap(
     const { host, port, tls } = yield* AppConfig;
     const encryption = Option.match(tls, {
       onNone: () => ({}),
-      onSome: ({ certFile, keyFile }) => ({ tls: { cert: Bun.file(certFile), key: Bun.file(keyFile) } }),
+      onSome: ({ certFile, keyFile }) => ({
+        tls: { cert: Bun.file(certFile), key: Bun.file(keyFile) },
+      }),
     });
-    return BunHttpServer.layer({ hostname: host, port, maxRequestBodySize: LARGEST_REQUEST, idleTimeout: IDLE_SECONDS, ...encryption });
+    return BunHttpServer.layer({
+      hostname: host,
+      port,
+      maxRequestBodySize: LARGEST_REQUEST,
+      idleTimeout: IDLE_SECONDS,
+      ...encryption,
+    });
   }),
 );
 

@@ -2,11 +2,17 @@ import { Clock, Effect, Option, Schema } from "effect";
 import { Attendance } from "../attendance/Attendance.ts";
 import { Cards, inventoryLimit } from "../cards/Cards.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { LockedPlayer, playerCall, playerTransaction, publicCall, reply } from "../game/GameCall.ts";
+import {
+  LockedPlayer,
+  playerCall,
+  playerTransaction,
+  publicCall,
+  reply,
+} from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Memberships } from "../identity/Memberships.ts";
 import { AccountLinks } from "./AccountLinks.ts";
-import { Players, type Player } from "./Players.ts";
+import { type Player, Players } from "./Players.ts";
 import { playerView } from "./PlayerView.ts";
 import { Sessions } from "./Sessions.ts";
 import { SignUp } from "./SignUp.ts";
@@ -19,7 +25,8 @@ const guestView = ({ guestId, secret }: { readonly guestId: string; readonly sec
   localPassword: secret,
 });
 
-const noSignUpReward = () => Effect.fail(new GameError({ code: GameCode.NoSignUpReward, reason: "there is no such reward" }));
+const noSignUpReward = () =>
+  Effect.fail(new GameError({ code: GameCode.NoSignUpReward, reason: "there is no such reward" }));
 
 /** Makes the client continue counting from the last play time reward instead of from zero. */
 const PLAY_TIME_REACHED = 2;
@@ -28,7 +35,10 @@ const PLAY_TIME_REACHED = 2;
 const logIn = Effect.fnUntraced(function* (locked: Player, device: number) {
   const { id, nickname, createdAt } = locked;
   if (nickname === null) {
-    return yield* new GameError({ code: GameCode.PlayerNotNamed, reason: "sign-up is not finished" });
+    return yield* new GameError({
+      code: GameCode.PlayerNotNamed,
+      reason: "sign-up is not finished",
+    });
   }
   const cards = yield* Cards;
   const attendance = yield* Attendance;
@@ -59,7 +69,10 @@ const logIn = Effect.fnUntraced(function* (locked: Player, device: number) {
 const findMember = Effect.fnUntraced(function* (token: string) {
   const member = yield* (yield* Memberships).findByAccessToken(token);
   if (Option.isSome(member)) return member.value;
-  return yield* new GameError({ code: GameCode.MemberTokenExpired, reason: "the account service token is not valid" });
+  return yield* new GameError({
+    code: GameCode.MemberTokenExpired,
+    reason: "the account service token is not valid",
+  });
 });
 
 const guestLogin = [Schema.Int, Schema.String, Schema.String] as const;
@@ -135,7 +148,10 @@ export const accountCalls = [
     Effect.fnUntraced(function* ([, token, device]) {
       const { id: memberId, playerId } = yield* findMember(token);
       if (playerId === null) {
-        return yield* new GameError({ code: GameCode.PlayerNotNamed, reason: "no game account yet" });
+        return yield* new GameError({
+          code: GameCode.PlayerNotNamed,
+          reason: "no game account yet",
+        });
       }
       const links = yield* AccountLinks;
       return yield* (yield* Players).exclusively(playerId, (player) =>

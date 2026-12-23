@@ -8,8 +8,10 @@ import { Outbox, TestApp } from "./TestApp.ts";
 
 const PASSWORD = "Correct-horse1";
 
-const failsWith = <A, R>(effect: Effect.Effect<A, { readonly code: number }, R>, name: keyof typeof IdentityCode) =>
-  Effect.map(Effect.flip(effect), (error) => assert.strictEqual(error.code, IdentityCode[name]));
+const failsWith = <A, R>(
+  effect: Effect.Effect<A, { readonly code: number }, R>,
+  name: keyof typeof IdentityCode,
+) => Effect.map(Effect.flip(effect), (error) => assert.strictEqual(error.code, IdentityCode[name]));
 
 const emailedCode = Effect.map(Outbox.last, ({ text }) => /\d{6}/.exec(text)?.[0] ?? "");
 
@@ -49,7 +51,8 @@ layer(TestApp)("Memberships", (it) => {
       yield* members.setEmail(yield* members.signIn("HaSeul01", PASSWORD), "haseul@example.com");
       const code = yield* emailedCode;
       const wrong = code === "000000" ? "111111" : "000000";
-      for (let guess = 0; guess < 5; guess++) yield* failsWith(members.verifyEmail("haseul@example.com", wrong), "WrongEmailCode");
+      for (let guess = 0; guess < 5; guess++)
+        yield* failsWith(members.verifyEmail("haseul@example.com", wrong), "WrongEmailCode");
       yield* failsWith(members.verifyEmail("haseul@example.com", code), "EmailCodeExpired");
     }),
   );
@@ -60,7 +63,10 @@ layer(TestApp)("Memberships", (it) => {
       yield* members.register("YeoJin01", PASSWORD);
       yield* members.setEmail(yield* members.signIn("YeoJin01", PASSWORD), "yeojin@example.com");
       yield* TestClock.adjust("16 minutes");
-      yield* failsWith(members.verifyEmail("yeojin@example.com", yield* emailedCode), "EmailCodeExpired");
+      yield* failsWith(
+        members.verifyEmail("yeojin@example.com", yield* emailedCode),
+        "EmailCodeExpired",
+      );
     }),
   );
 
@@ -71,7 +77,9 @@ layer(TestApp)("Memberships", (it) => {
       yield* members.setEmail(yield* members.signIn("Squatter", PASSWORD), "vivi0001@example.com");
       yield* register("ViVi0001");
       yield* failsWith(
-        Effect.flatMap(members.signIn("Squatter", PASSWORD), (member) => members.setEmail(member, "vivi0001@example.com")),
+        Effect.flatMap(members.signIn("Squatter", PASSWORD), (member) =>
+          members.setEmail(member, "vivi0001@example.com"),
+        ),
         "EmailTaken",
       );
     }),
@@ -120,7 +128,8 @@ layer(TestApp)("Memberships", (it) => {
       const members = yield* Memberships;
       const { email } = yield* register("Yves0001");
       const stranger = Effect.provideService(CallerNetwork, "203.0.113.7");
-      for (let guess = 0; guess < 20; guess++) yield* failsWith(stranger(members.signIn("Yves0001", "wrong")), "WrongCredentials");
+      for (let guess = 0; guess < 20; guess++)
+        yield* failsWith(stranger(members.signIn("Yves0001", "wrong")), "WrongCredentials");
       yield* failsWith(stranger(members.signIn("Yves0001", PASSWORD)), "TooManyRequests");
       yield* members.signIn("Yves0001", PASSWORD);
 
@@ -136,14 +145,24 @@ layer(TestApp)("Memberships", (it) => {
       yield* members.register("GoWon001", PASSWORD);
       yield* members.setEmail(yield* members.signIn("GoWon001", PASSWORD), "gowon@example.com");
       const code = yield* emailedCode;
-      const wrong = Array.from({ length: 40 }, (_, index) => `${100_000 + index}`).filter((guess) => guess !== code);
-      const errors = yield* Effect.all(wrong.map((guess) => Effect.flip(members.verifyEmail("gowon@example.com", guess))), {
-        concurrency: "unbounded",
-      });
-      assert.strictEqual(errors.filter((error) => error.code === IdentityCode.WrongEmailCode).length, 5);
+      const wrong = Array.from({ length: 40 }, (_, index) => `${100_000 + index}`).filter(
+        (guess) => guess !== code,
+      );
+      const errors = yield* Effect.all(
+        wrong.map((guess) => Effect.flip(members.verifyEmail("gowon@example.com", guess))),
+        {
+          concurrency: "unbounded",
+        },
+      );
+      assert.strictEqual(
+        errors.filter((error) => error.code === IdentityCode.WrongEmailCode).length,
+        5,
+      );
 
       // Someone else's guesses do not use up the owner's
-      const owner = members.verifyEmail("gowon@example.com", code).pipe(Effect.provideService(CallerNetwork, "198.51.100.1"));
+      const owner = members
+        .verifyEmail("gowon@example.com", code)
+        .pipe(Effect.provideService(CallerNetwork, "198.51.100.1"));
       yield* owner;
     }),
   );

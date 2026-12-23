@@ -4,7 +4,9 @@ import { IpNetwork, NetAddress } from "effect/net";
 import { RateLimiter } from "effect/persistence";
 
 /** The network a request came from. Limits count by this, so one attacker cannot use up another player's attempts. */
-export const CallerNetwork = Context.Reference<string>("@sslo/server/http/CallerNetwork", { defaultValue: () => "local" });
+export const CallerNetwork = Context.Reference<string>("@sslo/server/http/CallerNetwork", {
+  defaultValue: () => "local",
+});
 
 /** Providers hand out a whole /64 network of IPv6 addresses to one customer, so those count as one. */
 export const networkOf = (address: string): string =>
@@ -32,8 +34,16 @@ export const limitPerMinute = (
       return (httpEffect) =>
         Effect.gen(function* () {
           const { remoteAddress } = yield* HttpServerRequest.HttpServerRequest;
-          const network = Option.match(remoteAddress, { onNone: () => "unknown", onSome: networkOf });
-          yield* limiter.consume({ limit, window: "1 minute", key: `${name}:${network}`, onExceeded: "fail" });
+          const network = Option.match(remoteAddress, {
+            onNone: () => "unknown",
+            onSome: networkOf,
+          });
+          yield* limiter.consume({
+            limit,
+            window: "1 minute",
+            key: `${name}:${network}`,
+            onExceeded: "fail",
+          });
           return yield* Effect.provideService(httpEffect, CallerNetwork, network);
         }).pipe(Effect.catchTag("RateLimiterError", () => Effect.succeed(refusal)));
     }),

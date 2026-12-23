@@ -19,9 +19,14 @@ const make = Effect.gen(function* () {
 
   /** Each expansion costs more than the last, until the table runs out. */
   const expand = Effect.fn("Inventory.expand")(function* (player: Player) {
-    const step = catalog.inventoryExpansions.values().find((row) => row.currentExpandCount === player.cardSlotsBought);
+    const step = catalog.inventoryExpansions
+      .values()
+      .find((row) => row.currentExpandCount === player.cardSlotsBought);
     if (step === undefined) {
-      return yield* new GameError({ code: GameCode.ProductMissing, reason: "no more slots to buy" });
+      return yield* new GameError({
+        code: GameCode.ProductMissing,
+        reason: "no more slots to buy",
+      });
     }
     yield* wallet.charge(player, "diamond", step.price, `slots:${step.code}`);
     yield* db
@@ -35,9 +40,15 @@ const make = Effect.gen(function* () {
   const sell = Effect.fn("Inventory.sell")(function* (player: Player, ids: ReadonlyArray<number>) {
     const sold = yield* cards.findSpendable(player, ids);
     if (sold.some((card) => cards.isPowerUp(card.cardCode))) {
-      return yield* new GameError({ code: GameCode.Generic, reason: "power-up cards cannot be sold" });
+      return yield* new GameError({
+        code: GameCode.Generic,
+        reason: "power-up cards cannot be sold",
+      });
     }
-    const total = sold.reduce((sum, card) => sum + (catalog.sellPrices.get(card.grade)?.price ?? 0), 0);
+    const total = sold.reduce(
+      (sum, card) => sum + (catalog.sellPrices.get(card.grade)?.price ?? 0),
+      0,
+    );
     yield* cards.remove(ids);
     yield* wallet.grant(player.id, "rhythm_point", total, `sell:${ids.join(",")}`);
   });
@@ -45,6 +56,8 @@ const make = Effect.gen(function* () {
   return { expand, sell };
 });
 
-export class Inventory extends Context.Service<Inventory, Effect.Success<typeof make>>()("@sslo/server/cards/Inventory") {
+export class Inventory extends Context.Service<Inventory, Effect.Success<typeof make>>()(
+  "@sslo/server/cards/Inventory",
+) {
   static readonly layer = Layer.effect(Inventory, make);
 }

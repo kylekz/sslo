@@ -16,9 +16,15 @@ export type Gift =
   | { readonly kind: "theme_changer"; readonly quantity: number }
   | { readonly kind: "cards"; readonly item: number; readonly cards: ReadonlyArray<NewCard> };
 
-const currency = (name: Currency) => (quantity: number): Prize => ({ kind: "currency", currency: name, quantity });
-const singleCards = (grade: Grade) => (quantity: number): Prize => ({ kind: "single_cards", grade, quantity });
-const pack = (kind: PackKind) => (quantity: number): Prize => ({ kind: "pack", pack: kind, quantity });
+const currency =
+  (name: Currency) =>
+  (quantity: number): Prize => ({ kind: "currency", currency: name, quantity });
+const singleCards =
+  (grade: Grade) =>
+  (quantity: number): Prize => ({ kind: "single_cards", grade, quantity });
+const pack =
+  (kind: PackKind) =>
+  (quantity: number): Prize => ({ kind: "pack", pack: kind, quantity });
 
 type Prizes = Readonly<Record<number, (quantity: number) => Prize>>;
 
@@ -47,11 +53,13 @@ const BY_ITEM: Prizes = {
   13: singleCards(GRADE.S),
 };
 
-const lookUp = (prizes: Prizes) => (code: number, quantity: number): Prize => {
-  const prize = prizes[code];
-  if (prize === undefined) throw new Error(`no prize is known for ${code}`);
-  return prize(quantity);
-};
+const lookUp =
+  (prizes: Prizes) =>
+  (code: number, quantity: number): Prize => {
+    const prize = prizes[code];
+    if (prize === undefined) throw new Error(`no prize is known for ${code}`);
+    return prize(quantity);
+  };
 
 export const prizeByIcon = lookUp(BY_ICON);
 export const prizeByItem = lookUp(BY_ITEM);

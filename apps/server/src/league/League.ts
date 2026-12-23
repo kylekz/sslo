@@ -35,7 +35,12 @@ const make = Effect.gen(function* () {
 
   const counts = (week: string) => {
     const { start, end } = KoreanTime.weekBounds(week);
-    return and(eq(plays.isRehearsal, false), isNull(plays.rejection), gte(plays.completedAt, start), lt(plays.completedAt, end));
+    return and(
+      eq(plays.isRehearsal, false),
+      isNull(plays.rejection),
+      gte(plays.completedAt, start),
+      lt(plays.completedAt, end),
+    );
   };
 
   /** Puts the player into the fullest group of their class, which keeps the few players there are together. */
@@ -53,7 +58,10 @@ const make = Effect.gen(function* () {
       .limit(1);
     const [group = open] = open
       ? []
-      : yield* db.insert(leagueGroups).values({ week, leagueClass: player.leagueClass }).returning({ id: leagueGroups.id });
+      : yield* db
+          .insert(leagueGroups)
+          .values({ week, leagueClass: player.leagueClass })
+          .returning({ id: leagueGroups.id });
     if (group === undefined) return yield* Effect.die("insert returned nothing");
     yield* db.insert(leagueMembers).values({ playerId: player.id, week, groupId: group.id });
     return { week, groupId: group.id, leagueClass: player.leagueClass } satisfies Membership;
@@ -62,7 +70,11 @@ const make = Effect.gen(function* () {
   /** The league that has not paid its reward yet. It can be from an earlier week if the player was away. */
   const findOpen = Effect.fnUntraced(function* (playerId: number) {
     const [membership] = yield* db
-      .select({ week: leagueMembers.week, groupId: leagueMembers.groupId, leagueClass: leagueGroups.leagueClass })
+      .select({
+        week: leagueMembers.week,
+        groupId: leagueMembers.groupId,
+        leagueClass: leagueGroups.leagueClass,
+      })
       .from(leagueMembers)
       .innerJoin(leagueGroups, eq(leagueGroups.id, leagueMembers.groupId))
       .where(and(eq(leagueMembers.playerId, playerId), isNull(leagueMembers.rewardedAt)));
@@ -85,22 +97,39 @@ const make = Effect.gen(function* () {
         completedAt: plays.completedAt,
       })
       .from(plays)
-      .where(and(inArray(plays.playerId, members.map(({ player }) => player.id)), counts(week)))
+      .where(
+        and(
+          inArray(
+            plays.playerId,
+            members.map(({ player }) => player.id),
+          ),
+          counts(week),
+        ),
+      )
       .orderBy(plays.playerId, plays.groupCode, desc(plays.score), asc(plays.completedAt));
     const byPlayer = Map.groupBy(best, (row) => row.playerId);
 
-    return members
-      .map(({ player, leader }) => {
-        const songs = (byPlayer.get(player.id) ?? [])
-          .map(({ songCode, score, completedAt }) => ({ songCode, score: score ?? 0, at: completedAt?.getTime() ?? 0 }))
-          .sort((a, b) => b.score - a.score)
-          .slice(0, COUNTED_SONGS);
-        const total = songs.reduce((sum, { score }) => sum + score, 0);
-        const updatedAt = Math.max(KoreanTime.weekBounds(week).start.getTime(), ...songs.map(({ at }) => at));
-        return { player, leaderCard: leaderView(leader), songs, total, updatedAt };
-      })
-      // The client sorts again by the same rules
-      .sort((a, b) => b.total - a.total || a.updatedAt - b.updatedAt || b.player.id - a.player.id);
+    return (
+      members
+        .map(({ player, leader }) => {
+          const songs = (byPlayer.get(player.id) ?? [])
+            .map(({ songCode, score, completedAt }) => ({
+              songCode,
+              score: score ?? 0,
+              at: completedAt?.getTime() ?? 0,
+            }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, COUNTED_SONGS);
+          const total = songs.reduce((sum, { score }) => sum + score, 0);
+          const updatedAt = Math.max(
+            KoreanTime.weekBounds(week).start.getTime(),
+            ...songs.map(({ at }) => at),
+          );
+          return { player, leaderCard: leaderView(leader), songs, total, updatedAt };
+        })
+        // The client sorts again by the same rules
+        .sort((a, b) => b.total - a.total || a.updatedAt - b.updatedAt || b.player.id - a.player.id)
+    );
   }, Effect.orDie);
 
   type Standing = Effect.Success<ReturnType<typeof standings>>[number];
@@ -131,7 +160,10 @@ const make = Effect.gen(function* () {
             playerId: plays.playerId,
             leagueClass: leagueGroups.leagueClass,
             score: max(plays.score).as("score"),
-            place: sql<number>`row_number() over (partition by ${plays.playerId} order by max(${plays.score}) desc)`.as("place"),
+            place:
+              sql<number>`row_number() over (partition by ${plays.playerId} order by max(${plays.score}) desc)`.as(
+                "place",
+              ),
           })
           .from(leagueMembers)
           .innerJoin(leagueGroups, eq(leagueGroups.id, leagueMembers.groupId))
@@ -141,14 +173,20 @@ const make = Effect.gen(function* () {
       );
       const totals = db.$with("totals").as(
         db
-          .select({ leagueClass: best.leagueClass, total: sql<number>`sum(${best.score})`.as("total") })
+          .select({
+            leagueClass: best.leagueClass,
+            total: sql<number>`sum(${best.score})`.as("total"),
+          })
           .from(best)
           .where(sql`${best.place} <= ${COUNTED_SONGS}`)
           .groupBy(best.playerId, best.leagueClass),
       );
       const rows = yield* db
         .with(best, totals)
-        .select({ leagueClass: totals.leagueClass, average: sql<number>`round(avg(${totals.total}))::int` })
+        .select({
+          leagueClass: totals.leagueClass,
+          average: sql<number>`round(avg(${totals.total}))::int`,
+        })
         .from(totals)
         .groupBy(totals.leagueClass);
       const byClass = new Map(rows.map((row) => [row.leagueClass, row.average]));
@@ -162,7 +200,10 @@ const make = Effect.gen(function* () {
   const averagesOf = (week: string) =>
     Cache.get(averages, week).pipe(
       Effect.catchCause((cause) =>
-        Effect.as(Effect.logError("Could not read the league averages", cause), Array.from(leagueClasses.keys(), () => 0)),
+        Effect.as(
+          Effect.logError("Could not read the league averages", cause),
+          Array.from(leagueClasses.keys(), () => 0),
+        ),
       ),
     );
 
@@ -190,13 +231,18 @@ const make = Effect.gen(function* () {
     const { leagueClass } = membership;
     const rules = leagueClasses.get(leagueClass);
     const own = ranking[place];
-    if (rules === undefined || own === undefined) return yield* Effect.die(`class ${leagueClass} has no place for player ${player.id}`);
+    if (rules === undefined || own === undefined)
+      return yield* Effect.die(`class ${leagueClass} has no place for player ${player.id}`);
 
     const isUp = place < rules.promote && own.total > 0;
     // The last places are counted from a full group, as on the client, and everyone without a score moves down
     const isDown = rules.degrade > 0 && (own.total === 0 || place >= GROUP_SIZE - rules.degrade);
     const updateClass = leagueClass + (isUp ? 1 : isDown ? -1 : 0);
-    yield* db.update(players).set({ leagueClass: updateClass }).where(eq(players.id, player.id)).pipe(Effect.orDie);
+    yield* db
+      .update(players)
+      .set({ leagueClass: updateClass })
+      .where(eq(players.id, player.id))
+      .pipe(Effect.orDie);
     yield* db
       .update(leagueMembers)
       .set({ rewardedAt: DateTime.toDateUtc(now) })
@@ -205,7 +251,14 @@ const make = Effect.gen(function* () {
 
     const [prize] = own.total === 0 ? [] : (prizes.get(`${leagueClass}:${place}`) ?? []);
     const reason = `league:${membership.week}`;
-    const reward = prize ? yield* rewards.give(player, "leagueReward", [prizeByItem(prize.itemType, prize.quantity)], reason) : [];
+    const reward = prize
+      ? yield* rewards.give(
+          player,
+          "leagueReward",
+          [prizeByItem(prize.itemType, prize.quantity)],
+          reason,
+        )
+      : [];
     const rankInfo = ranking.map((row) => ({
       objectID: row.player.id,
       nickname: row.player.nickname,
@@ -230,6 +283,8 @@ const make = Effect.gen(function* () {
   return { current, claim, find };
 });
 
-export class League extends Context.Service<League, Effect.Success<typeof make>>()("@sslo/server/league/League") {
+export class League extends Context.Service<League, Effect.Success<typeof make>>()(
+  "@sslo/server/league/League",
+) {
   static readonly layer = Layer.effect(League, make);
 }

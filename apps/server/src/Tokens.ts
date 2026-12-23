@@ -18,7 +18,8 @@ export class Tokens extends Context.Service<
     Effect.gen(function* () {
       const random = yield* SecureRandom.SecureRandom;
       const digest = yield* Digest.Digest;
-      const hash = (token: string) => digest.digestHex(Digest.sha256, new TextEncoder().encode(token));
+      const hash = (token: string) =>
+        digest.digestHex(Digest.sha256, new TextEncoder().encode(token));
       const generate = Effect.gen(function* () {
         const token = Base64Url.encode(yield* random.randomBytes(TOKEN_BYTES));
         return { token, hash: yield* hash(token) };

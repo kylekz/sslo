@@ -8,7 +8,8 @@ const LEVELS_PER_GRADE = 5;
 export const maxLevel = (grade: Grade): number => (grade === GRADE.R ? 50 : LEVELS_PER_GRADE);
 
 /** The row of the balance table with the stats for a grade and level. */
-export const statsCode = (grade: Grade, level: number): number => grade * LEVELS_PER_GRADE + level - 1;
+export const statsCode = (grade: Grade, level: number): number =>
+  grade * LEVELS_PER_GRADE + level - 1;
 
 /** The column of the upgrade table for a grade and level, such as C5. */
 export const upgradeColumn = (grade: Grade, level: number): string => `${"CBASR"[grade]}${level}`;

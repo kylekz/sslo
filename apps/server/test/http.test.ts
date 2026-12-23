@@ -14,13 +14,17 @@ import { IdentityCode } from "../src/identity/IdentityError.ts";
 import { GAME_KEY, getPlayer, newPlayer, playSong, TestApp } from "./TestApp.ts";
 
 /** Everything the server writes to its log. */
-class ServerLog extends Context.Service<ServerLog, Ref.Ref<string>>()("@sslo/server/test/ServerLog") {
+class ServerLog extends Context.Service<ServerLog, Ref.Ref<string>>()(
+  "@sslo/server/test/ServerLog",
+) {
   static readonly layer = Layer.effect(ServerLog, Ref.make(""));
 }
 
 const CollectLogs = Layer.unwrap(
   Effect.map(ServerLog, (lines) => {
-    const collect = Logger.map(Logger.formatJson, (line) => Effect.runSync(Ref.update(lines, (text) => `${text}${line}\n`)));
+    const collect = Logger.map(Logger.formatJson, (line) =>
+      Effect.runSync(Ref.update(lines, (text) => `${text}${line}\n`)),
+    );
     return Logger.layer([collect]);
   }),
 ).pipe(Layer.provideMerge(ServerLog.layer));
@@ -40,16 +44,22 @@ const encoder = new TextEncoder();
 const encrypt = Effect.fnUntraced(function* (text: string, iv: string) {
   const cipher = yield* Cipher.Cipher;
   const key = yield* Cipher.key(Cipher.aes256Cbc, encoder.encode(GAME_KEY));
-  return Base64.encode(yield* cipher.encrypt(key, encoder.encode(text), { iv: encoder.encode(iv) }));
+  return Base64.encode(
+    yield* cipher.encrypt(key, encoder.encode(text), { iv: encoder.encode(iv) }),
+  );
 });
 
-const post = (path: string, body: object) => HttpClient.post(path, { body: HttpBody.jsonUnsafe(body) });
+const post = (path: string, body: object) =>
+  HttpClient.post(path, { body: HttpBody.jsonUnsafe(body) });
 
 layer(HttpTest)("HTTP", (it) => {
   it.effect("understands the game's encrypted requests", () =>
     Effect.gen(function* () {
       const iv = "abcdefghijklmnop";
-      const body = yield* encrypt(JSON.stringify({ class: "Platform", method: "getRegion", params: [] }), iv);
+      const body = yield* encrypt(
+        JSON.stringify({ class: "Platform", method: "getRegion", params: [] }),
+        iv,
+      );
       const request = HttpClientRequest.post("/api").pipe(
         HttpClientRequest.setHeader("X-SuperStar-AES-IV", iv),
         HttpClientRequest.bodyText(body),
@@ -64,7 +74,10 @@ layer(HttpTest)("HTTP", (it) => {
     Effect.gen(function* () {
       const bodies = ["{", "[]", JSON.stringify({ class: "Platform" }), "\u0000"];
       const statuses = yield* Effect.forEach(bodies, (body) =>
-        Effect.map(HttpClient.post("/api", { body: HttpBody.text(body) }), (response) => response.status),
+        Effect.map(
+          HttpClient.post("/api", { body: HttpBody.text(body) }),
+          (response) => response.status,
+        ),
       );
       assert.deepStrictEqual(statuses, [400, 400, 400, 400]);
     }),
@@ -74,16 +87,29 @@ layer(HttpTest)("HTTP", (it) => {
     Effect.gen(function* () {
       yield* playSong(yield* newPlayer("HeeJin"), 500_000);
       yield* playSong(yield* newPlayer("HyunJin"), 900_000);
-      const Ranking = Schema.Array(Schema.Struct({ nickname: Schema.String, highscore: Schema.Int, cards: Schema.Array(Schema.Unknown) }));
+      const Ranking = Schema.Array(
+        Schema.Struct({
+          nickname: Schema.String,
+          highscore: Schema.Int,
+          cards: Schema.Array(Schema.Unknown),
+        }),
+      );
       const ranking = yield* Effect.flatMap(
         HttpClient.get("/ranking/-1/1/latest_first.json?t=1"),
         HttpClientResponse.schemaBodyJson(Ranking),
       );
-      assert.deepStrictEqual(ranking.map(({ nickname, highscore, cards }) => [nickname, highscore, cards.length]), [
-        ["HyunJin", 900_000, 11],
-        ["HeeJin", 500_000, 11],
-      ]);
-      for (const path of ["/ranking/-1/999/latest_first.json", "/ranking/6/1/latest_first.json", "/ranking/-1/x/latest_first.json"]) {
+      assert.deepStrictEqual(
+        ranking.map(({ nickname, highscore, cards }) => [nickname, highscore, cards.length]),
+        [
+          ["HyunJin", 900_000, 11],
+          ["HeeJin", 500_000, 11],
+        ],
+      );
+      for (const path of [
+        "/ranking/-1/999/latest_first.json",
+        "/ranking/6/1/latest_first.json",
+        "/ranking/-1/x/latest_first.json",
+      ]) {
         assert.strictEqual((yield* HttpClient.get(path)).status, 404, path);
       }
     }),
@@ -95,18 +121,31 @@ layer(HttpTest)("HTTP", (it) => {
       const { transaction, db } = yield* Database;
       // Postgres shows a transaction the same activity every time unless it is told to look again
       const isWaiting = Effect.map(
-        Effect.andThen(db.execute(sql`select pg_stat_clear_snapshot()`), db.execute(sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`)),
+        Effect.andThen(
+          db.execute(sql`select pg_stat_clear_snapshot()`),
+          db.execute(
+            sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
+          ),
+        ),
         ({ rows }) => rows.length > 0,
       );
       // Holding the player's row keeps the purchase waiting until its connection is gone
       yield* transaction(
         Effect.gen(function* () {
           yield* db.select().from(players).where(eq(players.id, player.id)).for("update");
-          const buy = post("/api", { class: "Store", method: "buyCardPack", params: [player.id, player.token, 5] });
+          const buy = post("/api", {
+            class: "Store",
+            method: "buyCardPack",
+            params: [player.id, player.token, 5],
+          });
           const request = yield* Effect.forkChild(buy);
-          yield* isWaiting.pipe(Effect.repeat({ until: (waiting) => waiting, schedule: Schedule.spaced("10 millis") }));
+          yield* isWaiting.pipe(
+            Effect.repeat({ until: (waiting) => waiting, schedule: Schedule.spaced("10 millis") }),
+          );
           yield* Fiber.interrupt(request);
-          yield* isWaiting.pipe(Effect.repeat({ until: (waiting) => !waiting, schedule: Schedule.spaced("10 millis") }));
+          yield* isWaiting.pipe(
+            Effect.repeat({ until: (waiting) => !waiting, schedule: Schedule.spaced("10 millis") }),
+          );
         }),
       );
       const { rhythmPoints } = yield* getPlayer(player.id);
@@ -120,7 +159,9 @@ layer(HttpTest)("HTTP", (it) => {
       yield* post("/id____/account", { id: "HaSeul01", pass: secret });
       yield* post("/id____/token", { id: "HaSeul01", pass: secret });
       const response = yield* HttpClient.get("/id____/user?access_token=Sekrit-token");
-      const { code } = yield* HttpClientResponse.schemaBodyJson(Schema.Struct({ code: Schema.Int }))(response);
+      const { code } = yield* HttpClientResponse.schemaBodyJson(
+        Schema.Struct({ code: Schema.Int }),
+      )(response);
       assert.strictEqual(code, IdentityCode.AccessTokenExpired);
 
       const lines = yield* Ref.get(yield* ServerLog);
@@ -138,10 +179,21 @@ layer(HttpTest)("HTTP", (it) => {
         Effect.gen(function* () {
           yield* db.select().from(players).where(eq(players.id, busy.id)).for("update");
           // More calls than the pool has connections, all waiting for the row that is held here
-          const call = post("/api", { class: "Mission", method: "getMissionList", params: [busy.id, busy.token] });
-          const waiting = yield* Effect.forkChild(Effect.all(Array.from({ length: 30 }, () => Effect.flatMap(call, readReply)), { concurrency: 30 }));
+          const call = post("/api", {
+            class: "Mission",
+            method: "getMissionList",
+            params: [busy.id, busy.token],
+          });
+          const waiting = yield* Effect.forkChild(
+            Effect.all(
+              Array.from({ length: 30 }, () => Effect.flatMap(call, readReply)),
+              { concurrency: 30 },
+            ),
+          );
           yield* Effect.sleep("300 millis");
-          const read = yield* other.call("CardInventory.getCardList").pipe(Effect.timeout("1 second"));
+          const read = yield* other
+            .call("CardInventory.getCardList")
+            .pipe(Effect.timeout("1 second"));
           assert.strictEqual(read.code, 1000);
           return waiting;
         }),
@@ -157,14 +209,20 @@ layer(HttpTest)("HTTP", (it) => {
       const isLimited = Effect.fnUntraced(function* (path: string, body: object) {
         // The account service answers with a code that the game has a message for
         const answer = Effect.flatMap(post(path, body), (response) =>
-          response.status === 200 ? Effect.map(response.text, (text) => text.includes(`${IdentityCode.TooManyRequests}`)) : Effect.succeed(response.status === 429),
+          response.status === 200
+            ? Effect.map(response.text, (text) => text.includes(`${IdentityCode.TooManyRequests}`))
+            : Effect.succeed(response.status === 429),
         );
-        const refusals = yield* Effect.all(Array.from({ length: 70 }, () => answer), { concurrency: 10 });
+        const refusals = yield* Effect.all(
+          Array.from({ length: 70 }, () => answer),
+          { concurrency: 10 },
+        );
         assert.isTrue(refusals.includes(true), path);
         yield* TestClock.adjust("1 minute");
       });
       const guess = { id: "nobody01", pass: "wrong" };
-      for (const path of ["/id/token", "/ID/token", "/%69d/token", "/id____/token"]) yield* isLimited(path, guess);
+      for (const path of ["/id/token", "/ID/token", "/%69d/token", "/id____/token"])
+        yield* isLimited(path, guess);
       yield* isLimited("/member/delete", guess);
       yield* isLimited("/reset", { token: "made-up", password: "Correct-horse1" });
     }),

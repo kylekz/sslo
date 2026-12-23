@@ -28,5 +28,6 @@ export class IdentityError extends Schema.TaggedError<IdentityError>()("Identity
     return this.code === IdentityCode.TooManyRequests;
   }
 
-  static readonly of = (name: Exclude<keyof typeof IdentityCode, "Ok">) => new IdentityError({ code: IdentityCode[name] });
+  static readonly of = (name: Exclude<keyof typeof IdentityCode, "Ok">) =>
+    new IdentityError({ code: IdentityCode[name] });
 }

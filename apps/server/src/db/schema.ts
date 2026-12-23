@@ -80,7 +80,10 @@ export const players = snakeCase.table(
 export const guestLogins = snakeCase.table("guest_logins", {
   id: uuid().primaryKey(),
   secretHash: text().notNull(),
-  playerId: integer().notNull().unique().references(() => players.id, { onDelete: "cascade" }),
+  playerId: integer()
+    .notNull()
+    .unique()
+    .references(() => players.id, { onDelete: "cascade" }),
   /** Set while a member is becoming a guest again. The first use of this login ends the membership's link. */
   endsMembership: boolean().notNull().default(false),
 });
@@ -94,23 +97,33 @@ export const memberships = snakeCase.table(
     passwordHash: text().notNull(),
     email: text(),
     emailVerifiedAt: timestamp({ withTimezone: true }),
-    playerId: integer().unique().references(() => players.id, { onDelete: "set null" }),
+    playerId: integer()
+      .unique()
+      .references(() => players.id, { onDelete: "set null" }),
     createdAt,
   },
   (table) => [
     uniqueIndex("memberships_username_key").on(sql`lower(${table.username})`),
     // Only verified addresses are exclusive, so nobody can block an address they do not own
-    uniqueIndex("memberships_email_key").on(sql`lower(${table.email})`).where(sql`${table.emailVerifiedAt} is not null`),
+    uniqueIndex("memberships_email_key")
+      .on(sql`lower(${table.email})`)
+      .where(sql`${table.emailVerifiedAt} is not null`),
   ],
 );
 
-export const membershipTokenKind = pgEnum("membership_token_kind", ["access", "refresh", "password_reset"]);
+export const membershipTokenKind = pgEnum("membership_token_kind", [
+  "access",
+  "refresh",
+  "password_reset",
+]);
 
 export const membershipTokens = snakeCase.table(
   "membership_tokens",
   {
     tokenHash: text().primaryKey(),
-    membershipId: integer().notNull().references(() => memberships.id, { onDelete: "cascade" }),
+    membershipId: integer()
+      .notNull()
+      .references(() => memberships.id, { onDelete: "cascade" }),
     kind: membershipTokenKind().notNull(),
     expiresAt,
   },
@@ -119,7 +132,9 @@ export const membershipTokens = snakeCase.table(
 
 /** The code last emailed to a player who is confirming an address. */
 export const emailCodes = snakeCase.table("email_codes", {
-  membershipId: integer().primaryKey().references(() => memberships.id, { onDelete: "cascade" }),
+  membershipId: integer()
+    .primaryKey()
+    .references(() => memberships.id, { onDelete: "cascade" }),
   codeHash: text().notNull(),
   expiresAt,
 });
@@ -129,13 +144,17 @@ export const sessions = snakeCase.table(
   "sessions",
   {
     tokenHash: text().primaryKey(),
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     isReplaced: boolean().notNull().default(false),
     createdAt,
     expiresAt,
   },
   (table) => [
-    uniqueIndex("sessions_one_active_key").on(table.playerId).where(sql`not ${table.isReplaced}`),
+    uniqueIndex("sessions_one_active_key")
+      .on(table.playerId)
+      .where(sql`not ${table.isReplaced}`),
     index().on(table.playerId),
     index().on(table.expiresAt),
   ],
@@ -148,7 +167,9 @@ export const ledger = snakeCase.table(
   "ledger",
   {
     id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     currency: currency().notNull(),
     change: integer().notNull(),
     /** What caused it, such as song:42 or pack:3. */
@@ -163,7 +184,9 @@ export const plays = snakeCase.table(
   "plays",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     songCode: integer().notNull(),
     /** The group whose cards play the song. League scores count the best song of each group. */
     groupCode: integer().notNull(),
@@ -191,7 +214,9 @@ export const plays = snakeCase.table(
 export const songStars = snakeCase.table(
   "song_stars",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     songCode: integer().notNull(),
     difficulty: smallint().$type<Difficulty>().notNull(),
     stars: smallint().$type<Stars>().notNull(),
@@ -205,7 +230,9 @@ export const songStars = snakeCase.table(
 export const monthlyScores = snakeCase.table(
   "monthly_scores",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     songCode: integer().notNull(),
     month: integer().notNull(),
     score: integer().notNull(),
@@ -225,7 +252,9 @@ export const cards = snakeCase.table(
   "cards",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     cardCode: integer().notNull(),
     /** 0 to 4 for C, B, A, S and R. */
     grade: smallint().$type<Grade>().notNull(),
@@ -244,7 +273,9 @@ export const favoriteKind = pgEnum("favorite_kind", ["song", "group", "book_grou
 export const favorites = snakeCase.table(
   "favorites",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     kind: favoriteKind().notNull(),
     code: integer().notNull(),
   },
@@ -255,7 +286,9 @@ export const favorites = snakeCase.table(
 export const cardBook = snakeCase.table(
   "card_book",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     cardCode: integer().notNull(),
     grade: smallint().$type<Grade>().notNull(),
     createdAt,
@@ -268,7 +301,9 @@ export const rolls = snakeCase.table(
   "rolls",
   {
     id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     /** Such as pack:3 or upgrade:120. */
     subject: text().notNull(),
     detail: jsonb().notNull(),
@@ -282,7 +317,9 @@ export const mail = snakeCase.table(
   "mail",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     /** Decided when the message is sent, so waiting to open it cannot change which cards are inside. */
     gift: jsonb().$type<Gift>().notNull(),
     /** Plain text, or Locale@ and the code of one of the client's own texts. */
@@ -300,7 +337,9 @@ export const missionProgress = snakeCase.table(
   "mission_progress",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     missionCode: integer().notNull(),
     /** The Korean date the mission's day or week started on. */
     period: date().notNull(),
@@ -308,14 +347,18 @@ export const missionProgress = snakeCase.table(
     claimedAt: timestamp({ withTimezone: true }),
     createdAt,
   },
-  (table) => [uniqueIndex("mission_progress_key").on(table.playerId, table.period, table.missionCode)],
+  (table) => [
+    uniqueIndex("mission_progress_key").on(table.playerId, table.period, table.missionCode),
+  ],
 );
 
 /** The Korean dates a player collected the attendance reward on. */
 export const attendance = snakeCase.table(
   "attendance",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     day: date().notNull(),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.day] })],
@@ -325,7 +368,9 @@ export const attendance = snakeCase.table(
 export const attendanceBonuses = snakeCase.table(
   "attendance_bonuses",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     month: integer().notNull(),
     streak: smallint().notNull(),
   },
@@ -336,7 +381,9 @@ export const attendanceBonuses = snakeCase.table(
 export const playTime = snakeCase.table(
   "play_time",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     day: date().notNull(),
     /** The longest this player can have been here that day counts from this moment. */
     startedAt: timestamp({ withTimezone: true }).notNull(),
@@ -350,7 +397,9 @@ export const playTime = snakeCase.table(
 export const playTimeRewards = snakeCase.table(
   "play_time_rewards",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     day: date().notNull(),
     reward: smallint().notNull(),
   },
@@ -372,9 +421,13 @@ export const leagueGroups = snakeCase.table(
 export const leagueMembers = snakeCase.table(
   "league_members",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     week: date().notNull(),
-    groupId: integer().notNull().references(() => leagueGroups.id, { onDelete: "cascade" }),
+    groupId: integer()
+      .notNull()
+      .references(() => leagueGroups.id, { onDelete: "cascade" }),
     rewardedAt: timestamp({ withTimezone: true }),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.week] }), index().on(table.groupId)],
@@ -386,7 +439,9 @@ export const collectibleKind = pgEnum("collectible_kind", ["artist_pack"]);
 export const collectibles = snakeCase.table(
   "collectibles",
   {
-    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
     kind: collectibleKind().notNull(),
     code: integer().notNull(),
     createdAt,

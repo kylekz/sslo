@@ -1,11 +1,11 @@
-import { fileURLToPath } from "node:url";
 import { PgClient } from "@effect/sql-pg";
 import { sql } from "drizzle-orm";
+import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import * as PgDrizzle from "drizzle-orm/effect-postgres";
 import { migrate } from "drizzle-orm/effect-postgres/migrator";
-import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import { Cause, Config, Context, Effect, Layer } from "effect";
 import { isSqlError } from "effect/sql/SqlError";
+import { fileURLToPath } from "node:url";
 
 const MIGRATIONS = fileURLToPath(new URL("../../migrations", import.meta.url));
 
@@ -28,7 +28,9 @@ const make = Effect.gen(function* () {
   return { db, transaction };
 });
 
-export class Database extends Context.Service<Database, Effect.Success<typeof make>>()("@sslo/server/db/Database") {
+export class Database extends Context.Service<Database, Effect.Success<typeof make>>()(
+  "@sslo/server/db/Database",
+) {
   static readonly layerNoDeps = Layer.effect(Database, make);
 
   static readonly layer = Database.layerNoDeps.pipe(

@@ -13,34 +13,34 @@ The Google, Facebook and Apple buttons are switched off by rows 50, 51 and 52 of
 
 Plain JSON over HTTP. The client reads the result from `code` in the body, so errors are HTTP 200 as well. 200 is success, with details in `data`. An exact, unscrambled password is in most requests.
 
-| Path below `/id` | Body | `data` |
-|---|---|---|
-| `/account` | `id`, `pass`, `referrer` | |
-| `/account/info` | `id`, `pass`, `email`, `birthday`, `gender`, `isMailing`, `region` | |
-| `/account/verify` | `email`, `code` | |
-| `/account/verify/refresh` | `id`, `pass`, `region` | |
-| `/account/state` | `id`, `pass` | `step` and the user fields |
-| `/token` | `id`, `pass` or `refresh_token` | `access_token`, `token_type`, `expires_in`, `refresh_token` |
-| `/user` (GET) | `access_token` in the query | the user fields |
-| `/find/id`, `/find/pwd` (GET) | `email`, `region` in the query | |
-| `/page/games` (GET) | `access_token` in the query | A web page, opened by the "My game" button |
+| Path below `/id`              | Body                                                               | `data`                                                      |
+| ----------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `/account`                    | `id`, `pass`, `referrer`                                           |                                                             |
+| `/account/info`               | `id`, `pass`, `email`, `birthday`, `gender`, `isMailing`, `region` |                                                             |
+| `/account/verify`             | `email`, `code`                                                    |                                                             |
+| `/account/verify/refresh`     | `id`, `pass`, `region`                                             |                                                             |
+| `/account/state`              | `id`, `pass`                                                       | `step` and the user fields                                  |
+| `/token`                      | `id`, `pass` or `refresh_token`                                    | `access_token`, `token_type`, `expires_in`, `refresh_token` |
+| `/user` (GET)                 | `access_token` in the query                                        | the user fields                                             |
+| `/find/id`, `/find/pwd` (GET) | `email`, `region` in the query                                     |                                                             |
+| `/page/games` (GET)           | `access_token` in the query                                        | A web page, opened by the "My game" button                  |
 
 - `step` is the next sign-up screen: 0 email, 1 code, 2 finished. The client asks for it on every sign-in.
 - User fields: `id`, `user_id`, `email`, `birth_year`, `gender`, `mailing`, `is_linked`, `enable_reward`.
 
-| Code | Message shown |
-|---|---|
-| -101, -102, -103 | Invalid ID, password or email format |
-| -104 | The ID is taken |
-| -105 | The email is taken |
-| -106 | Wrong ID or password |
-| -108 | The email could not be sent |
-| -109 | Wrong verification code |
-| -113 | Email not verified yet |
-| -114 | Access token expired. The client renews it with the refresh token. **A guest has none and loses their login**, so never use it for anything else |
-| -115, -116 | Refresh token expired. The client forgets its saved login |
-| -121 | Verification code expired |
-| -300 | Try again later |
+| Code             | Message shown                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| -101, -102, -103 | Invalid ID, password or email format                                                                                                             |
+| -104             | The ID is taken                                                                                                                                  |
+| -105             | The email is taken                                                                                                                               |
+| -106             | Wrong ID or password                                                                                                                             |
+| -108             | The email could not be sent                                                                                                                      |
+| -109             | Wrong verification code                                                                                                                          |
+| -113             | Email not verified yet                                                                                                                           |
+| -114             | Access token expired. The client renews it with the refresh token. **A guest has none and loses their login**, so never use it for anything else |
+| -115, -116       | Refresh token expired. The client forgets its saved login                                                                                        |
+| -121             | Verification code expired                                                                                                                        |
+| -300             | Try again later                                                                                                                                  |
 
 ## Game server calls
 

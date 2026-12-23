@@ -11,16 +11,33 @@ const make = Effect.gen(function* () {
   const add = (playerId: number, kind: Kind, codes: ReadonlyArray<number>) =>
     codes.length === 0
       ? Effect.void
-      : db.insert(favorites).values(codes.map((code) => ({ playerId, kind, code }))).onConflictDoNothing().pipe(Effect.asVoid, Effect.orDie);
+      : db
+          .insert(favorites)
+          .values(codes.map((code) => ({ playerId, kind, code })))
+          .onConflictDoNothing()
+          .pipe(Effect.asVoid, Effect.orDie);
 
   const remove = (playerId: number, kind: Kind, codes: ReadonlyArray<number>) =>
     db
       .delete(favorites)
-      .where(and(eq(favorites.playerId, playerId), eq(favorites.kind, kind), inArray(favorites.code, [...codes])))
+      .where(
+        and(
+          eq(favorites.playerId, playerId),
+          eq(favorites.kind, kind),
+          inArray(favorites.code, [...codes]),
+        ),
+      )
       .pipe(Effect.asVoid, Effect.orDie);
 
-  const replace = Effect.fnUntraced(function* (playerId: number, kind: Kind, codes: ReadonlyArray<number>) {
-    yield* db.delete(favorites).where(and(eq(favorites.playerId, playerId), eq(favorites.kind, kind))).pipe(Effect.orDie);
+  const replace = Effect.fnUntraced(function* (
+    playerId: number,
+    kind: Kind,
+    codes: ReadonlyArray<number>,
+  ) {
+    yield* db
+      .delete(favorites)
+      .where(and(eq(favorites.playerId, playerId), eq(favorites.kind, kind)))
+      .pipe(Effect.orDie);
     yield* add(playerId, kind, codes);
   });
 
@@ -41,6 +58,8 @@ const make = Effect.gen(function* () {
   return { add, remove, replace, list, playCounts };
 });
 
-export class Favorites extends Context.Service<Favorites, Effect.Success<typeof make>>()("@sslo/server/songs/Favorites") {
+export class Favorites extends Context.Service<Favorites, Effect.Success<typeof make>>()(
+  "@sslo/server/songs/Favorites",
+) {
   static readonly layer = Layer.effect(Favorites, make);
 }

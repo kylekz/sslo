@@ -18,10 +18,13 @@ Everything is read from `libil2cpp.so` and checked against the real files, unles
 It calls `Platform.checkAssetBundle` with `[assetVersion]`. The `result` is:
 
 ```json
-{"version": 260, "context": {
-  "CdnAddress": {"file": "http://host/cdn/", "version": 1},
-  "MusicData": {"file": "http://host/cdn/tables/msd.json.gz", "version": 229}
-}}
+{
+  "version": 260,
+  "context": {
+    "CdnAddress": { "file": "http://host/cdn/", "version": 1 },
+    "MusicData": { "file": "http://host/cdn/tables/msd.json.gz", "version": 229 }
+  }
+}
 ```
 
 - `file` is used unchanged as the download URL. `CdnAddress` is not added in front of it.
@@ -63,12 +66,12 @@ Table versions are checksums, so changing the data or the base URL makes the cli
 
 All 97 songs have their audio, preview and three charts. 1665 URLs have no file:
 
-| Table | Missing | What it is |
-| --- | --- | --- |
-| `rcs`, `sts`, `spi` | 1265 | Banners for shop offers, many of them only the Korean version |
-| `ttd` | 345 | `_Zoom` card edges |
-| `lcd` | 17 | Result and help images inside texts |
-| Others | 38 | Live theme clips and sounds, league tips, a few icons and links |
+| Table               | Missing | What it is                                                      |
+| ------------------- | ------- | --------------------------------------------------------------- |
+| `rcs`, `sts`, `spi` | 1265    | Banners for shop offers, many of them only the Korean version   |
+| `ttd`               | 345     | `_Zoom` card edges                                              |
+| `lcd`               | 17      | Result and help images inside texts                             |
+| Others              | 38      | Live theme clips and sounds, league tips, a few icons and links |
 
 Missing images and sounds are answered with a blank image or silence, because a 404 can stop the game from starting.
 The client caches these stand-ins. If a real file turns up later, its `?v=` has to change.

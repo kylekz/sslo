@@ -6,13 +6,13 @@ It works with the Android and iPhone versions. A new player can install the patc
 
 ## Layout
 
-| Path | What it is |
-|---|---|
-| `apps/server` | The game server: TypeScript on Bun with Effect, and Postgres for player data |
-| `packages/toolkit` | Python scripts that unpack, patch and analyse the game |
-| `docs` | How the original game works, from reverse engineering it |
-| `content` | The original game files. Not in git |
-| `work` | Everything generated from them. Not in git |
+| Path               | What it is                                                                   |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `apps/server`      | The game server: TypeScript on Bun with Effect, and Postgres for player data |
+| `packages/toolkit` | Python scripts that unpack, patch and analyse the game                       |
+| `docs`             | How the original game works, from reverse engineering it                     |
+| `content`          | The original game files. Not in git                                          |
+| `work`             | Everything generated from them. Not in git                                   |
 
 ## Setup
 
@@ -78,6 +78,7 @@ This needs a Mac with Apple silicon and Xcode, an Apple account that has owned t
    ```
 
    Choose **Always Allow** when macOS asks for access to the signing key.
+
 7. The first time, trust the certificate on the iPhone under **Settings > General > VPN & Device Management**.
 
 With a free Apple account the game stops opening after 7 days. Run `iphone.sh install` again to renew it.

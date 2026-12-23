@@ -18,12 +18,12 @@ Read [accounts.md](accounts.md) first for the account service, and [boot-flow.md
 
 ## Calls at a glance
 
-| Wire name | Params | `result` |
-|---|---|---|
-| `Account.conversion` | `uid, token, 3, Dalcom token` | ignored |
-| `Account.checkDalcomSSOReward` | `uid, token, Dalcom token` | `{"enable_reward":0}` |
-| `Account.disconnectDalcomSSO` | `uid, token, Dalcom token` | new guest login |
-| `Account.leave` | `uid, token, provider, userID, secret` | ignored |
+| Wire name                      | Params                                 | `result`              |
+| ------------------------------ | -------------------------------------- | --------------------- |
+| `Account.conversion`           | `uid, token, 3, Dalcom token`          | ignored               |
+| `Account.checkDalcomSSOReward` | `uid, token, Dalcom token`             | `{"enable_reward":0}` |
+| `Account.disconnectDalcomSSO`  | `uid, token, Dalcom token`             | new guest login       |
+| `Account.leave`                | `uid, token, provider, userID, secret` | ignored               |
 
 These four are all the client uses for a Dalcom ID. [Section 5](#5-calls-that-cannot-be-reached) lists the ones it never sends.
 
@@ -31,15 +31,15 @@ These four are all the client uses for a Dalcom ID. [Section 5](#5-calls-that-ca
 
 The account panel depends on the kind of account:
 
-| Panel | Button | What it does |
-|---|---|---|
-| Guest | Sign Up | Opens the Dalcom ID popup |
-| | Sign In | Opens "Select the account type", then the same popup |
-| | Delete Account | [Section 4](#4-deleting-an-account) |
-| Dalcom ID | My game | Refreshes the Dalcom token, then opens a web page |
-| | Edit Information | Newsletter switch and password reset email |
-| | Sign Out | Clears the saved login and restarts. **No server call** |
-| | (no label) | Disconnects, [section 3](#3-disconnecting-a-dalcom-id) |
+| Panel     | Button           | What it does                                            |
+| --------- | ---------------- | ------------------------------------------------------- |
+| Guest     | Sign Up          | Opens the Dalcom ID popup                               |
+|           | Sign In          | Opens "Select the account type", then the same popup    |
+|           | Delete Account   | [Section 4](#4-deleting-an-account)                     |
+| Dalcom ID | My game          | Refreshes the Dalcom token, then opens a web page       |
+|           | Edit Information | Newsletter switch and password reset email              |
+|           | Sign Out         | Clears the saved login and restarts. **No server call** |
+|           | (no label)       | Disconnects, [section 3](#3-disconnecting-a-dalcom-id)  |
 
 - The last button uses text 114004403, which is missing from `lcd`, so it is blank. Add the text in `build_assets.py`, for example "Disconnect". The matching of labels to buttons comes from the layout file and is **unconfirmed** on screen.
 - With `gcd` 50 to 52 set to false, only the Dalcom ID remains under "Select the account type".
@@ -48,12 +48,12 @@ The account panel depends on the kind of account:
 
 ### What the client saves
 
-| | Guest | Dalcom ID |
-|---|---|---|
-| Name | `userID` | **the email address** |
-| Secret | `localPassword` | the Dalcom token |
-| Type | none | 3 |
-| Also | | refresh token and expiry time |
+|            | Guest           | Dalcom ID                            |
+| ---------- | --------------- | ------------------------------------ |
+| Name       | `userID`        | **the email address**                |
+| Secret     | `localPassword` | the Dalcom token                     |
+| Type       | none            | 3                                    |
+| Also       |                 | refresh token and expiry time        |
 | Login call | `Account.login` | `GET /user`, then `Account.loginSNS` |
 
 There is one slot. Saving one kind overwrites the other, so after linking the guest login is gone from the device.
@@ -62,11 +62,11 @@ There is one slot. Saving one kind overwrites the other, so after linking the gu
 
 The popup offers three ways. All of them end in `Account.conversion`.
 
-| Choice | Calls before `conversion` | On success |
-|---|---|---|
-| Dalcom ID Sign In | `/token`, `/user` | `/token` and `/user` again |
-| Create a New Dalcom ID | `/account`, `/account/info`, `/account/verify`, `/token`, `/user` | nothing more |
-| Sign-up Check | `/token` | "It will be linked to the account you are currently accessing", then `/token` and `/user` |
+| Choice                 | Calls before `conversion`                                         | On success                                                                                |
+| ---------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Dalcom ID Sign In      | `/token`, `/user`                                                 | `/token` and `/user` again                                                                |
+| Create a New Dalcom ID | `/account`, `/account/info`, `/account/verify`, `/token`, `/user` | nothing more                                                                              |
+| Sign-up Check          | `/token`                                                          | "It will be linked to the account you are currently accessing", then `/token` and `/user` |
 
 Then, for all three:
 
@@ -79,17 +79,17 @@ On the next launch the client calls `/user`, then `Account.loginSNS`. It does no
 ### `Account.conversion`, params `[uid, token, 3, "<Dalcom token>"]`
 
 ```json
-{"code":1000,"result":null,"invoke":[]}
+{ "code": 1000, "result": null, "invoke": [] }
 ```
 
 `uid` and `token` identify the guest. The server finds the ID from the Dalcom token and links the two.
 
-| Code | Sign In, Sign-up Check | Create a New Dalcom ID |
-|---|---|---|
-| -3104 | "The account has already finished Dalcom ID signup." | "Unknown error" with the code |
-| -3123, -3124 | "Unknown error" with the code, then the text above | the same |
-| Other pass-through codes | Like -3104 | the same |
-| -3121, -3122, -1000 and others | Generic popup, then a restart as a guest | the same |
+| Code                           | Sign In, Sign-up Check                               | Create a New Dalcom ID        |
+| ------------------------------ | ---------------------------------------------------- | ----------------------------- |
+| -3104                          | "The account has already finished Dalcom ID signup." | "Unknown error" with the code |
+| -3123, -3124                   | "Unknown error" with the code, then the text above   | the same                      |
+| Other pass-through codes       | Like -3104                                           | the same                      |
+| -3121, -3122, -1000 and others | Generic popup, then a restart as a guest             | the same                      |
 
 - **Use -3104 for every refusal**, although -3124 has the better name (`DALCOM_SSO_ALREADY_CONNECTION`). It gives the cleanest message.
 - After any of these popups the player is still a guest, and can try again.
@@ -97,7 +97,7 @@ On the next launch the client calls `/user`, then `Account.loginSNS`. It does no
 ### `Account.checkDalcomSSOReward`, params `[uid, token, "<Dalcom token>"]`
 
 ```json
-{"code":1000,"result":{"enable_reward":0},"invoke":[]}
+{ "code": 1000, "result": { "enable_reward": 0 }, "invoke": [] }
 ```
 
 - 1 only puts a "new" mark on the "My game" button and the top bar.
@@ -108,10 +108,10 @@ On the next launch the client calls `/user`, then `Account.loginSNS`. It does no
 
 `is_linked` in the `/user` reply decides this. It must be true exactly when the Dalcom ID has a player.
 
-| Where | What happens |
-|---|---|
-| Sign In | "The social service account already has another game account connected. Do you wish to load the other account data? \* Current data will be removed." |
-| Sign-up Check | `conversion` is called anyway, because this way never asks for `/user`. Answer -3104 |
+| Where         | What happens                                                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign In       | "The social service account already has another game account connected. Do you wish to load the other account data? \* Current data will be removed." |
+| Sign-up Check | `conversion` is called anyway, because this way never asks for `/user`. Answer -3104                                                                  |
 
 If the player accepts the first popup:
 
@@ -138,18 +138,22 @@ The blank button shows two warnings ("Disconnecting makes your account a guest a
 ### `Account.disconnectDalcomSSO`, params `[uid, token, "<Dalcom token>"]`
 
 ```json
-{"code":1000,"result":{"provider":0,"userID":"guest00002","localPassword":"any-secret"},"invoke":[]}
+{
+  "code": 1000,
+  "result": { "provider": 0, "userID": "guest00002", "localPassword": "any-secret" },
+  "invoke": []
+}
 ```
 
 - This is a **new** login for the same player. Both strings must be set. `provider` is not read.
 - A null `result` throws, and nothing is saved.
 - The Dalcom ID itself still exists. It has no player any more, so `is_linked` becomes false.
 
-| Code | Effect |
-|---|---|
-| -3125, -3126, -3127 | "Unknown error" with the code. The player stays connected |
-| -3002 | "Your account was signed in from another device", then the saved login is cleared and the game restarts |
-| Other pass-through codes | Nothing is shown |
+| Code                     | Effect                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| -3125, -3126, -3127      | "Unknown error" with the code. The player stays connected                                               |
+| -3002                    | "Your account was signed in from another device", then the saved login is cleared and the game restarts |
+| Other pass-through codes | Nothing is shown                                                                                        |
 
 **This call can lose an account.** If the reply does not arrive, the device still has the Dalcom ID login, while the server has already removed the link. The next `loginSNS` would then find no player and create a new one.
 
@@ -164,7 +168,7 @@ Only guests see the button. The player types their nickname, and the client comp
 ### `Account.leave`, params `[uid, token, 0, "<userID>", "<localPassword>"]`
 
 ```json
-{"code":1000,"result":null,"invoke":[]}
+{ "code": 1000, "result": null, "invoke": [] }
 ```
 
 After success the client:
@@ -173,10 +177,10 @@ After success the client:
 2. Shows "The account has been deleted."
 3. Restarts, and the title offers a new guest or a Dalcom ID.
 
-| Code | Effect |
-|---|---|
-| -3002 | "Nickname information does not match.", then back to the input |
-| Other pass-through codes | No message. The settings stay hidden (**unconfirmed**) |
+| Code                     | Effect                                                         |
+| ------------------------ | -------------------------------------------------------------- |
+| -3002                    | "Nickname information does not match.", then back to the input |
+| Other pass-through codes | No message. The settings stay hidden (**unconfirmed**)         |
 
 - Check `userID` and `localPassword` as in a login. Use -3002 if they do not fit.
 - The provider is always 0. The membership form with a password exists in the code, but no account can have that type.
@@ -199,13 +203,13 @@ The page is needed anyway, because the button opens it. The token is in the addr
 
 ## 5. Calls that cannot be reached
 
-| Wire name | Params | Why |
-|---|---|---|
-| `Account.connectSNS` | `uid, token, 0 to 2, SNS token` | Google, Facebook and Apple only. Hidden by `gcd` 50 to 52 |
-| `Account.disconnectSNSBegin`, `disconnectSNSConfirm` | `uid, token` | Same |
-| `Account.checkAppleID` | `code` | Same |
-| `Account.deleteAppleTokenData` | `uid, token, code` | Same |
-| `Account.changeAuthentication` | `uid, token, authObjectID, secret, provider, new ID, new secret, device` | Old email membership. Its sign-up screen only opens from the link `ss://signup`, which no table contains. The screens to change the email and password are never opened |
+| Wire name                                            | Params                                                                   | Why                                                                                                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Account.connectSNS`                                 | `uid, token, 0 to 2, SNS token`                                          | Google, Facebook and Apple only. Hidden by `gcd` 50 to 52                                                                                                               |
+| `Account.disconnectSNSBegin`, `disconnectSNSConfirm` | `uid, token`                                                             | Same                                                                                                                                                                    |
+| `Account.checkAppleID`                               | `code`                                                                   | Same                                                                                                                                                                    |
+| `Account.deleteAppleTokenData`                       | `uid, token, code`                                                       | Same                                                                                                                                                                    |
+| `Account.changeAuthentication`                       | `uid, token, authObjectID, secret, provider, new ID, new secret, device` | Old email membership. Its sign-up screen only opens from the link `ss://signup`, which no table contains. The screens to change the email and password are never opened |
 
 **Default:** answer all of them with -1000, and never send an `ss://signup` link.
 
@@ -213,24 +217,24 @@ The page is needed anyway, because the button opens it. The token is in the addr
 
 `DalcomAccountControl.APIErrorCheck` handles the `code` of every account service reply:
 
-| Code | Message or effect |
-|---|---|
-| 200, -107 | Success |
-| -101, -102, -103 | Invalid ID, password, email format |
-| -104, -105 | ID taken, email taken |
-| -106 | "The ID or the Password is invalid, or there is no account signed up with the information." |
-| -108 | "The email cannot be sent." |
-| -109, -121 | Wrong code, expired code |
-| -112 | "Game data have been refreshed due to a login attempt from another device." |
-| **-113** | **"This account is yet to finish email verification process. Please retry the signup."** |
-| **-114** | **Dalcom token expired.** The client refreshes it and repeats the call. If it cannot, it clears the saved login and restarts |
-| **-115, -116** | **"The login information is either expired, or it failed at authorization", then it clears the saved login and restarts** |
-| -117 | "The email address cannot be found." |
-| -119 | "Dalcom ID cannot be found with the information." |
-| -120 | "The account has already finished Dalcom ID signup." |
-| -300 | "Please try again later." |
-| -100 | "Unknown error" with the address and code |
-| Others | The action fails without a message |
+| Code             | Message or effect                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 200, -107        | Success                                                                                                                      |
+| -101, -102, -103 | Invalid ID, password, email format                                                                                           |
+| -104, -105       | ID taken, email taken                                                                                                        |
+| -106             | "The ID or the Password is invalid, or there is no account signed up with the information."                                  |
+| -108             | "The email cannot be sent."                                                                                                  |
+| -109, -121       | Wrong code, expired code                                                                                                     |
+| -112             | "Game data have been refreshed due to a login attempt from another device."                                                  |
+| **-113**         | **"This account is yet to finish email verification process. Please retry the signup."**                                     |
+| **-114**         | **Dalcom token expired.** The client refreshes it and repeats the call. If it cannot, it clears the saved login and restarts |
+| **-115, -116**   | **"The login information is either expired, or it failed at authorization", then it clears the saved login and restarts**    |
+| -117             | "The email address cannot be found."                                                                                         |
+| -119             | "Dalcom ID cannot be found with the information."                                                                            |
+| -120             | "The account has already finished Dalcom ID signup."                                                                         |
+| -300             | "Please try again later."                                                                                                    |
+| -100             | "Unknown error" with the address and code                                                                                    |
+| Others           | The action fails without a message                                                                                           |
 
 "Clears the saved login" includes a **guest** login, and that guest is then lost. So:
 
@@ -240,12 +244,12 @@ The page is needed anyway, because the button opens it. The token is in the addr
 
 ### When a login expires
 
-| Expired | Reply | What the client does |
-|---|---|---|
-| Session token, in a call to the game server | -3000 | Logs in with the saved login, then repeats the call |
-| Dalcom token, in `GET /user` at launch | -114 | Refreshes it and repeats |
-| Dalcom token, in `Account.loginSNS` at launch | -3119 | Same |
-| Dalcom token, in the `loginSNS` that follows a -3000 | any | "The login information is either expired...", then a restart. The launch then refreshes the token |
+| Expired                                              | Reply | What the client does                                                                              |
+| ---------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------- |
+| Session token, in a call to the game server          | -3000 | Logs in with the saved login, then repeats the call                                               |
+| Dalcom token, in `GET /user` at launch               | -114  | Refreshes it and repeats                                                                          |
+| Dalcom token, in `Account.loginSNS` at launch        | -3119 | Same                                                                                              |
+| Dalcom token, in the `loginSNS` that follows a -3000 | any   | "The login information is either expired...", then a restart. The launch then refreshes the token |
 
 **Default:** let the Dalcom token live longer than a session token, so that the last row is rare.
 
@@ -259,14 +263,14 @@ The client stores the expiry time when a password sign-in succeeds, even if the 
 
 All are below `/id` on our server.
 
-| Request | Used by |
-|---|---|
-| `POST /account`, `/account/info`, `/account/verify`, `/account/verify/refresh`, `/account/state` | Sign-up |
-| `POST /token` | Sign-in and refresh |
-| `GET /user` | Sign-in and every launch |
-| `GET /find/id?email=&region=`, `/find/pwd?email=&region=` | Find ID and password. The second is also the reset button in "Edit Information" |
-| `POST /account/info` with `access_token` instead of `id` and `pass` | "Edit Information". The body also has `birthday`, `gender` and `isMailing` |
-| `GET /page/games` | "My game" |
+| Request                                                                                          | Used by                                                                         |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `POST /account`, `/account/info`, `/account/verify`, `/account/verify/refresh`, `/account/state` | Sign-up                                                                         |
+| `POST /token`                                                                                    | Sign-in and refresh                                                             |
+| `GET /user`                                                                                      | Sign-in and every launch                                                        |
+| `GET /find/id?email=&region=`, `/find/pwd?email=&region=`                                        | Find ID and password. The second is also the reset button in "Edit Information" |
+| `POST /account/info` with `access_token` instead of `id` and `pass`                              | "Edit Information". The body also has `birthday`, `gender` and `isMailing`      |
+| `GET /page/games`                                                                                | "My game"                                                                       |
 
 Every POST body also has `grant_type`, except `/account` and `/account/verify`.
 
@@ -276,29 +280,35 @@ Every POST body also has `grant_type`, except `/account` and `/account/verify`.
 - **`Account.getUserMusicContentsStatus` returns a list of objects**, all numbers:
 
 ```json
-{"code":1000,"result":[{"contentsCode":1,"type":1,"status":2,"tabCode":1}],"invoke":[]}
+{
+  "code": 1000,
+  "result": [{ "contentsCode": 1, "type": 1, "status": 2, "tabCode": 1 }],
+  "invoke": []
+}
 ```
 
 `contentsCode` is a row of `mc`. `type` is 1 picture or 2 video. `status` is 0 locked, 1 can be claimed, 2 owned. Both tables for it (`mc`, `mct`) are empty, so `[]` is right today. It must be an array, not null.
 
 ## 8. Other calls from settings and profile
 
-| Call | Reachable? | Smallest safe reply |
-|---|---|---|
-| `Account.searchUser` `[uid, token, nickname]` | **Yes**, the search button on the profile | `[]`, which shows "No result found." |
-| `Account.changeLanguage` `[uid, token, language]` | **Yes**, the language setting | 1000 with null. A pass-through code leaves the language as it was |
-| `Account.requestReward` `[uid, token, "sso"]` | Only from the link `ss://reward?type=sso`, which no table contains. Dalcomsoft's own "My game" page probably had it (**unconfirmed**) | -3120, nothing is shown |
-| `Account.checkQRCodeCouponUseAndProvide` `[uid, token, coupon]` | Only when the app is opened from a Firebase link with `qr_code_coupon`. Not in practice | -3120, "QR code reward acquisition failed." |
-| `Account.getUserDataWithNickname` `[uid, token, nickname]` | No. Only the gift popup uses it, and its buttons are off | -5002 |
-| `Account.unlockUserMusicContents` `[uid, token, contentsCode, type]` | No, while `mc` is empty | -1000 |
-| `loginResult`, `ResultPlayComplete` | **Not calls.** They are client functions that read the replies of `login`, `loginSNS` and the song results | |
+| Call                                                                 | Reachable?                                                                                                                            | Smallest safe reply                                               |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `Account.searchUser` `[uid, token, nickname]`                        | **Yes**, the search button on the profile                                                                                             | `[]`, which shows "No result found."                              |
+| `Account.changeLanguage` `[uid, token, language]`                    | **Yes**, the language setting                                                                                                         | 1000 with null. A pass-through code leaves the language as it was |
+| `Account.requestReward` `[uid, token, "sso"]`                        | Only from the link `ss://reward?type=sso`, which no table contains. Dalcomsoft's own "My game" page probably had it (**unconfirmed**) | -3120, nothing is shown                                           |
+| `Account.checkQRCodeCouponUseAndProvide` `[uid, token, coupon]`      | Only when the app is opened from a Firebase link with `qr_code_coupon`. Not in practice                                               | -3120, "QR code reward acquisition failed."                       |
+| `Account.getUserDataWithNickname` `[uid, token, nickname]`           | No. Only the gift popup uses it, and its buttons are off                                                                              | -5002                                                             |
+| `Account.unlockUserMusicContents` `[uid, token, contentsCode, type]` | No, while `mc` is empty                                                                                                               | -1000                                                             |
+| `loginResult`, `ResultPlayComplete`                                  | **Not calls.** They are client functions that read the replies of `login`, `loginSNS` and the song results                            |                                                                   |
 
 ### `Account.searchUser`
 
 ```json
-{"code":1000,"result":[
-  {"objectID":2,"profileImage":null,"leagueWeeklyID":null,"nickname":"OTHER"}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [{ "objectID": 2, "profileImage": null, "leagueWeeklyID": null, "nickname": "OTHER" }],
+  "invoke": []
+}
 ```
 
 - The client moves an exact match to the top. Tapping a player opens their profile with `Game.getUserInfo`, see [missions.md](missions.md).
@@ -322,15 +332,15 @@ If coupons are ever wanted: 1000 shows "QR code reward has been obtained. Please
 
 ## 10. Decisions to make
 
-| Question | Default |
-|---|---|
-| What happens to a guest abandoned for another account | Kept |
-| How long the guest login works after linking | Until the first `loginSNS` |
-| When a disconnect becomes final | When the new guest login is first used |
-| Are accounts deleted at once or after a waiting period? | At once |
-| How a player deletes the Dalcom ID itself | On the "My game" page |
-| Reward for linking | None. `enable_reward` stays 0 |
-| How the search matches names | Start of the name, 20 results |
+| Question                                                | Default                                |
+| ------------------------------------------------------- | -------------------------------------- |
+| What happens to a guest abandoned for another account   | Kept                                   |
+| How long the guest login works after linking            | Until the first `loginSNS`             |
+| When a disconnect becomes final                         | When the new guest login is first used |
+| Are accounts deleted at once or after a waiting period? | At once                                |
+| How a player deletes the Dalcom ID itself               | On the "My game" page                  |
+| Reward for linking                                      | None. `enable_reward` stays 0          |
+| How the search matches names                            | Start of the name, 20 results          |
 
 ## 11. Corrections to other documents
 

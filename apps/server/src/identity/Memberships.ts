@@ -4,7 +4,14 @@ import { Password, SecureRandom } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "../AppConfig.ts";
 import { Database, isUniqueViolation } from "../db/Database.ts";
-import { emailCodes, guestLogins, membershipTokens, memberships, players, sessions } from "../db/schema.ts";
+import {
+  emailCodes,
+  guestLogins,
+  memberships,
+  membershipTokens,
+  players,
+  sessions,
+} from "../db/schema.ts";
 import { CallerNetwork } from "../http/RateLimit.ts";
 import { Tokens } from "../Tokens.ts";
 import { EmailSender } from "./EmailSender.ts";
@@ -46,13 +53,21 @@ const make = Effect.gen(function* () {
   /** Checked when the username is unknown, so the answer takes as long and does not reveal who has an account. */
   const decoyHash = yield* passwords.hash("decoy");
 
-  const limit = Effect.fnUntraced(function* (kind: keyof typeof LIMITS, subject: string) {
-    const { perNetwork, total, window } = LIMITS[kind];
-    const key = `${kind}:${subject.toLowerCase()}`;
-    // The network goes first, so requests that it stops do not count towards the total
-    yield* limiter.consume({ limit: perNetwork, window, key: `${key}:${yield* CallerNetwork}`, onExceeded: "fail" });
-    yield* limiter.consume({ limit: total, window, key, onExceeded: "fail" });
-  }, Effect.mapError(() => IdentityError.of("TooManyRequests")));
+  const limit = Effect.fnUntraced(
+    function* (kind: keyof typeof LIMITS, subject: string) {
+      const { perNetwork, total, window } = LIMITS[kind];
+      const key = `${kind}:${subject.toLowerCase()}`;
+      // The network goes first, so requests that it stops do not count towards the total
+      yield* limiter.consume({
+        limit: perNetwork,
+        window,
+        key: `${key}:${yield* CallerNetwork}`,
+        onExceeded: "fail",
+      });
+      yield* limiter.consume({ limit: total, window, key, onExceeded: "fail" });
+    },
+    Effect.mapError(() => IdentityError.of("TooManyRequests")),
+  );
 
   const findOne = (condition: ReturnType<typeof eq>) =>
     db.select().from(memberships).where(condition).pipe(Effect.orDie, Effect.map(Array.head));
@@ -76,18 +91,27 @@ const make = Effect.gen(function* () {
     );
   });
 
-  const register = Effect.fn("Memberships.register")(function* (username: string, password: string) {
+  const register = Effect.fn("Memberships.register")(function* (
+    username: string,
+    password: string,
+  ) {
     const passwordHash = yield* Effect.orDie(passwords.hash(password));
-    yield* db.insert(memberships).values({ username, passwordHash }).pipe(
-      Effect.catchIf(isUniqueViolation, () => Effect.fail(IdentityError.of("UsernameTaken"))),
-      Effect.catchTag("EffectDrizzleQueryError", Effect.die),
-    );
+    yield* db
+      .insert(memberships)
+      .values({ username, passwordHash })
+      .pipe(
+        Effect.catchIf(isUniqueViolation, () => Effect.fail(IdentityError.of("UsernameTaken"))),
+        Effect.catchTag("EffectDrizzleQueryError", Effect.die),
+      );
   });
 
   const signIn = Effect.fn("Memberships.signIn")(function* (username: string, password: string) {
     yield* limit("signIn", username);
     const found = yield* findOne(eq(sql`lower(${memberships.username})`, username.toLowerCase()));
-    const hash = Option.match(found, { onNone: () => decoyHash, onSome: (member) => member.passwordHash });
+    const hash = Option.match(found, {
+      onNone: () => decoyHash,
+      onSome: (member) => member.passwordHash,
+    });
     const matches = yield* Effect.orDie(passwords.verify(password, hash));
     if (!matches || Option.isNone(found)) return yield* IdentityError.of("WrongCredentials");
     return found.value;
@@ -98,7 +122,10 @@ const make = Effect.gen(function* () {
     if (member.email === null) return yield* IdentityError.of("InvalidEmail");
     yield* limit("email", member.email);
     const code = `${yield* random.intBetween(0, 1_000_000, { halfOpen: true })}`.padStart(6, "0");
-    const values = { codeHash: yield* tokens.hash(code), expiresAt: yield* expiry(EMAIL_CODE_LIFETIME) };
+    const values = {
+      codeHash: yield* tokens.hash(code),
+      expiresAt: yield* expiry(EMAIL_CODE_LIFETIME),
+    };
     yield* db
       .insert(emailCodes)
       .values({ membershipId: member.id, ...values })
@@ -115,10 +142,18 @@ const make = Effect.gen(function* () {
 
   const setEmail = Effect.fn("Memberships.setEmail")(function* (member: Membership, email: string) {
     const owner = yield* findOne(
-      and(eq(sql`lower(${memberships.email})`, email.toLowerCase()), isNotNull(memberships.emailVerifiedAt)) ?? sql`false`,
+      and(
+        eq(sql`lower(${memberships.email})`, email.toLowerCase()),
+        isNotNull(memberships.emailVerifiedAt),
+      ) ?? sql`false`,
     );
-    if (Option.exists(owner, ({ id }) => id !== member.id)) return yield* IdentityError.of("EmailTaken");
-    yield* db.update(memberships).set({ email, emailVerifiedAt: null }).where(eq(memberships.id, member.id)).pipe(Effect.orDie);
+    if (Option.exists(owner, ({ id }) => id !== member.id))
+      return yield* IdentityError.of("EmailTaken");
+    yield* db
+      .update(memberships)
+      .set({ email, emailVerifiedAt: null })
+      .where(eq(memberships.id, member.id))
+      .pipe(Effect.orDie);
     yield* sendEmailCode({ ...member, email });
   });
 
@@ -151,7 +186,10 @@ const make = Effect.gen(function* () {
     if (match === undefined) return yield* IdentityError.of("WrongEmailCode");
     yield* transaction(
       Effect.gen(function* () {
-        yield* db.update(memberships).set({ emailVerifiedAt: now }).where(eq(memberships.id, match.membershipId));
+        yield* db
+          .update(memberships)
+          .set({ emailVerifiedAt: now })
+          .where(eq(memberships.id, match.membershipId));
         yield* db.delete(emailCodes).where(eq(emailCodes.membershipId, match.membershipId));
       }),
     ).pipe(
@@ -161,7 +199,10 @@ const make = Effect.gen(function* () {
   });
 
   const issueTokens = Effect.fn("Memberships.issueTokens")(function* (membershipId: number) {
-    const [access, refresh] = yield* Effect.all([issue(membershipId, "access"), issue(membershipId, "refresh")]);
+    const [access, refresh] = yield* Effect.all([
+      issue(membershipId, "access"),
+      issue(membershipId, "refresh"),
+    ]);
     return { access, refresh };
   });
 
@@ -196,7 +237,12 @@ const make = Effect.gen(function* () {
   });
 
   const findByVerifiedEmail = (email: string) =>
-    findOne(and(eq(sql`lower(${memberships.email})`, email.toLowerCase()), isNotNull(memberships.emailVerifiedAt)) ?? sql`false`);
+    findOne(
+      and(
+        eq(sql`lower(${memberships.email})`, email.toLowerCase()),
+        isNotNull(memberships.emailVerifiedAt),
+      ) ?? sql`false`,
+    );
 
   /**
    * Succeeds for unknown addresses too. The email goes to the stored
@@ -207,7 +253,11 @@ const make = Effect.gen(function* () {
     const member = Option.getOrUndefined(yield* findByVerifiedEmail(email));
     if (member?.email == null) return;
     yield* emails
-      .send({ to: member.email, subject: "Your SuperStar LOONA ID", text: `Your ID is ${member.username}.` })
+      .send({
+        to: member.email,
+        subject: "Your SuperStar LOONA ID",
+        text: `Your ID is ${member.username}.`,
+      })
       .pipe(Effect.mapError(() => IdentityError.of("EmailNotSent")));
   });
 
@@ -230,7 +280,10 @@ const make = Effect.gen(function* () {
    * Also ends every login of the player, in case someone else knew the old password. That includes a guest login that
    * was made to disconnect the member but has not been used yet.
    */
-  const resetPassword = Effect.fn("Memberships.resetPassword")(function* (token: string, password: string) {
+  const resetPassword = Effect.fn("Memberships.resetPassword")(function* (
+    token: string,
+    password: string,
+  ) {
     const usable = yield* isUsable(token, "password_reset");
     const isKnown = (yield* db.$count(membershipTokens, usable).pipe(Effect.orDie)) > 0;
     // Hashing is slow on purpose, so nobody can make the server do it with a made-up token
@@ -238,7 +291,11 @@ const make = Effect.gen(function* () {
     const passwordHash = yield* Effect.orDie(passwords.hash(password));
     yield* transaction(
       Effect.gen(function* () {
-        const [used] = yield* db.delete(membershipTokens).where(usable).returning().pipe(Effect.orDie);
+        const [used] = yield* db
+          .delete(membershipTokens)
+          .where(usable)
+          .returning()
+          .pipe(Effect.orDie);
         if (used === undefined) return yield* IdentityError.of("SessionExpired");
         const [member] = yield* db
           .update(memberships)
@@ -246,10 +303,16 @@ const make = Effect.gen(function* () {
           .where(eq(memberships.id, used.membershipId))
           .returning({ playerId: memberships.playerId })
           .pipe(Effect.orDie);
-        yield* db.delete(membershipTokens).where(eq(membershipTokens.membershipId, used.membershipId)).pipe(Effect.orDie);
+        yield* db
+          .delete(membershipTokens)
+          .where(eq(membershipTokens.membershipId, used.membershipId))
+          .pipe(Effect.orDie);
         if (member?.playerId == null) return;
         yield* db.delete(sessions).where(eq(sessions.playerId, member.playerId)).pipe(Effect.orDie);
-        yield* db.delete(guestLogins).where(eq(guestLogins.playerId, member.playerId)).pipe(Effect.orDie);
+        yield* db
+          .delete(guestLogins)
+          .where(eq(guestLogins.playerId, member.playerId))
+          .pipe(Effect.orDie);
       }),
     );
   });
@@ -259,7 +322,8 @@ const make = Effect.gen(function* () {
     transaction(
       Effect.gen(function* () {
         yield* db.delete(memberships).where(eq(memberships.id, member.id));
-        if (member.playerId !== null) yield* db.delete(players).where(eq(players.id, member.playerId));
+        if (member.playerId !== null)
+          yield* db.delete(players).where(eq(players.id, member.playerId));
       }),
     ).pipe(Effect.orDie),
   );

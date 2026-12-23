@@ -1,10 +1,13 @@
-import { join } from "node:path";
 import { Context, Effect, FileSystem, Layer, Schema } from "effect";
+import { join } from "node:path";
 import { AppConfig } from "../AppConfig.ts";
 
 const AssetContext = Schema.Struct({
   version: Schema.Int,
-  context: Schema.Record(Schema.String, Schema.Struct({ file: Schema.String, version: Schema.Int })),
+  context: Schema.Record(
+    Schema.String,
+    Schema.Struct({ file: Schema.String, version: Schema.Int }),
+  ),
 });
 
 const make = Effect.gen(function* () {
@@ -20,7 +23,9 @@ const make = Effect.gen(function* () {
 
   /** Lists every data table and where to download it. */
   const assetContext = yield* readJson("context.json", AssetContext);
-  const index = new Map(Object.entries(yield* readJson("index.json", Schema.Record(Schema.String, Schema.String))));
+  const index = new Map(
+    Object.entries(yield* readJson("index.json", Schema.Record(Schema.String, Schema.String))),
+  );
 
   return {
     readJson,
@@ -33,6 +38,8 @@ const make = Effect.gen(function* () {
   };
 });
 
-export class Content extends Context.Service<Content, Effect.Success<typeof make>>()("@sslo/server/http/Content") {
+export class Content extends Context.Service<Content, Effect.Success<typeof make>>()(
+  "@sslo/server/http/Content",
+) {
   static readonly layer = Layer.effect(Content, make);
 }

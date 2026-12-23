@@ -1,5 +1,5 @@
-import { join } from "node:path";
 import { Context, Effect, FileSystem, Layer, Schema } from "effect";
+import { join } from "node:path";
 import { AppConfig } from "../AppConfig.ts";
 
 const Song = Schema.Struct({
@@ -106,7 +106,12 @@ const AttendanceBonus = Schema.Struct({
   quantity: Schema.Int,
 });
 
-const PlayTimeReward = Schema.Struct({ code: Schema.Int, minutes: Schema.Int, icon: Schema.Int, quantity: Schema.Int });
+const PlayTimeReward = Schema.Struct({
+  code: Schema.Int,
+  minutes: Schema.Int,
+  icon: Schema.Int,
+  quantity: Schema.Int,
+});
 
 /** One class of the weekly league. */
 const LeagueClass = Schema.Struct({
@@ -151,7 +156,11 @@ const ArtistPack = Schema.Struct({ code: Schema.Int, artistPackID: Schema.Int, p
 const ProfilePicture = Schema.Struct({ code: Schema.Int, eventType: Schema.Int });
 
 /** A range of characters that nicknames may use, as hexadecimal numbers. */
-const NicknameCharacters = Schema.Struct({ code: Schema.Int, min: Schema.String, max: Schema.String });
+const NicknameCharacters = Schema.Struct({
+  code: Schema.Int,
+  min: Schema.String,
+  max: Schema.String,
+});
 
 const BlockedWord = Schema.Struct({ code: Schema.Int, keyword: Schema.String });
 
@@ -163,8 +172,9 @@ const UpgradeOdds = Schema.StructWithRest(Schema.Struct({ code: Schema.Int }), [
   Schema.Record(Schema.String, Schema.Finite),
 ]);
 
-const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>): ReadonlyMap<number, A> =>
-  new Map(rows.map((row) => [row.code, row]));
+const byCode = <A extends { readonly code: number }>(
+  rows: ReadonlyArray<A>,
+): ReadonlyMap<number, A> => new Map(rows.map((row) => [row.code, row]));
 
 const make = Effect.gen(function* () {
   const files = yield* FileSystem.FileSystem;
@@ -172,11 +182,13 @@ const make = Effect.gen(function* () {
 
   /** Tables are checked while starting, so a broken one stops the server instead of a player's game. */
   const table = <A extends { readonly code: number }, I>(name: string, row: Schema.Codec<A, I>) =>
-    files.readFileString(join(contentRoot, "work/catalog", `${name}.json`)).pipe(
-      Effect.flatMap(Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(row)))),
-      Effect.map(byCode),
-      Effect.withSpan("Catalog.load", { attributes: { table: name } }),
-    );
+    files
+      .readFileString(join(contentRoot, "work/catalog", `${name}.json`))
+      .pipe(
+        Effect.flatMap(Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(row)))),
+        Effect.map(byCode),
+        Effect.withSpan("Catalog.load", { attributes: { table: name } }),
+      );
 
   return yield* Effect.all(
     {
@@ -209,6 +221,8 @@ const make = Effect.gen(function* () {
 });
 
 /** The game's own rules and prices, from the same tables the client downloads. */
-export class Catalog extends Context.Service<Catalog, Effect.Success<typeof make>>()("@sslo/server/catalog/Catalog") {
+export class Catalog extends Context.Service<Catalog, Effect.Success<typeof make>>()(
+  "@sslo/server/catalog/Catalog",
+) {
   static readonly layer = Layer.effect(Catalog, make);
 }

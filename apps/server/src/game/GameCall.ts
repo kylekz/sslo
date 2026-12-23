@@ -1,5 +1,5 @@
 import { Context, Effect, Schema } from "effect";
-import { Players, type Player } from "../players/Players.ts";
+import { type Player, Players } from "../players/Players.ts";
 import { Sessions } from "../players/Sessions.ts";
 import type { GameError } from "./GameError.ts";
 
@@ -13,7 +13,10 @@ export type Reply = {
   readonly invoke: ReadonlyArray<Invoke>;
 };
 
-export const reply = (result: unknown = null, ...invoke: ReadonlyArray<Invoke>): Reply => ({ result, invoke });
+export const reply = (result: unknown = null, ...invoke: ReadonlyArray<Invoke>): Reply => ({
+  result,
+  invoke,
+});
 
 export class CurrentPlayer extends Context.Service<CurrentPlayer, { readonly id: number }>()(
   "@sslo/server/game/CurrentPlayer",
@@ -28,7 +31,9 @@ export type GameCall<R> = {
 };
 
 /** The player's own row, locked until the transaction ends. */
-export class LockedPlayer extends Context.Service<LockedPlayer, Player>()("@sslo/server/game/LockedPlayer") {}
+export class LockedPlayer extends Context.Service<LockedPlayer, Player>()(
+  "@sslo/server/game/LockedPlayer",
+) {}
 
 type Handler<P extends Schema.Tuple.Elements, R> = (
   params: Schema.Tuple<P>["Type"],

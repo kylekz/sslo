@@ -18,10 +18,19 @@ export const lobbyCalls = [
   ),
   playerCall("Promotion.getNewsData", [], () => Effect.succeed(reply([]))),
   playerCall("Promotion.getCollectEventInfo", [], () =>
-    Effect.succeed(reply({ ticketCount: 0, normalCreatedAt: null, premiumCreatedAt: null, premiumTodayCount: 0 })),
+    Effect.succeed(
+      reply({
+        ticketCount: 0,
+        normalCreatedAt: null,
+        premiumCreatedAt: null,
+        premiumTodayCount: 0,
+      }),
+    ),
   ),
   playerCall("LiveThemeBook.getList", [], () =>
-    Effect.succeed(reply({ liveThemeCards: [], liveThemeSounds: [], liveThemeGifs: [], liveThemeLeader: null })),
+    Effect.succeed(
+      reply({ liveThemeCards: [], liveThemeSounds: [], liveThemeGifs: [], liveThemeLeader: null }),
+    ),
   ),
   playerCall("Account.getUserMusicContentsStatus", [], () => Effect.succeed(reply([]))),
   /** An empty list shows zeros on the profile. */

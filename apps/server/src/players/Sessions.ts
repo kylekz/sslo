@@ -17,7 +17,10 @@ const make = Effect.gen(function* () {
     const now = yield* DateTime.now;
     const createdAt = DateTime.toDateUtc(now);
     const expiresAt = DateTime.toDateUtc(DateTime.addDuration(now, LIFETIME));
-    yield* db.update(sessions).set({ isReplaced: true }).where(and(eq(sessions.playerId, playerId), eq(sessions.isReplaced, false)));
+    yield* db
+      .update(sessions)
+      .set({ isReplaced: true })
+      .where(and(eq(sessions.playerId, playerId), eq(sessions.isReplaced, false)));
     yield* db.insert(sessions).values({ tokenHash: hash, playerId, createdAt, expiresAt });
     return token;
   }, Effect.orDie);
@@ -40,13 +43,18 @@ const make = Effect.gen(function* () {
     const session = Array.head(rows);
     if (Option.isNone(session)) return yield* expired;
     if (session.value.isReplaced) {
-      return yield* new GameError({ code: GameCode.LoggedInElsewhere, reason: "replaced by a newer login" });
+      return yield* new GameError({
+        code: GameCode.LoggedInElsewhere,
+        reason: "replaced by a newer login",
+      });
     }
   });
 
   return { open, require };
 });
 
-export class Sessions extends Context.Service<Sessions, Effect.Success<typeof make>>()("@sslo/server/players/Sessions") {
+export class Sessions extends Context.Service<Sessions, Effect.Success<typeof make>>()(
+  "@sslo/server/players/Sessions",
+) {
   static readonly layer = Layer.effect(Sessions, make);
 }

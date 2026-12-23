@@ -11,13 +11,13 @@ import * as KoreanTime from "../KoreanTime.ts";
 import type { Player } from "../players/Players.ts";
 import {
   countNotes,
+  type Difficulty,
   highestScore,
   isAllPerfect,
+  type Judgements,
   noteCount,
   rhythmPointsFor,
   starsFor,
-  type Difficulty,
-  type Judgements,
 } from "./scoring.ts";
 
 export type PlayResult = Judgements & { readonly score: number; readonly maxCombo: number };
@@ -50,10 +50,24 @@ const make = Effect.gen(function* () {
     const equipped = (yield* cards.list(player.id)).filter(
       (card) => card.isEquipped && catalog.cards.get(card.cardCode)?.groupID === song.groupData,
     );
-    const deck = equipped.map(({ id, cardCode, grade, level, score }) => ({ cardId: id, cardCode, grade, level, score }));
+    const deck = equipped.map(({ id, cardCode, grade, level, score }) => ({
+      cardId: id,
+      cardCode,
+      grade,
+      level,
+      score,
+    }));
     const [play] = yield* db
       .insert(plays)
-      .values({ playerId: player.id, songCode, groupCode: song.groupData, difficulty, isRehearsal, deck, startedAt: now })
+      .values({
+        playerId: player.id,
+        songCode,
+        groupCode: song.groupData,
+        difficulty,
+        isRehearsal,
+        deck,
+        startedAt: now,
+      })
       .returning({ id: plays.id })
       .pipe(Effect.orDie);
     if (play === undefined) return yield* Effect.die("insert returned nothing");
@@ -68,12 +82,18 @@ const make = Effect.gen(function* () {
     const seconds = (now.getTime() - play.startedAt.getTime()) / 1000;
     const needed = (catalog.songLengths.get(play.songCode)?.seconds ?? 0) * LENGTH_TOLERANCE;
     if (seconds < needed) return `finished ${needed}s of song in ${seconds}s`;
-    if (countNotes(result) > noteCount(song, play.difficulty)) return "more notes than the song has";
+    if (countNotes(result) > noteCount(song, play.difficulty))
+      return "more notes than the song has";
     const limit = highestScore(song, play.difficulty, play.deck, result);
     return result.score > limit ? `the score is above ${limit}` : null;
   };
 
-  const complete = Effect.fn("Songs.complete")(function* (player: Player, playId: number, result: PlayResult, leaderId: number) {
+  const complete = Effect.fn("Songs.complete")(function* (
+    player: Player,
+    playId: number,
+    result: PlayResult,
+    leaderId: number,
+  ) {
     const time = yield* KoreanTime.now;
     const now = DateTime.toDateUtc(time);
     const [play] = yield* db
@@ -86,7 +106,9 @@ const make = Effect.gen(function* () {
     // The client repeats the request if the first reply got lost. It needs the same answer, but earns nothing new
     if (play.completedAt !== null) return { play, isNew: false };
 
-    const finish = Effect.fnUntraced(function* (outcome: Pick<Play, "rhythmPoints" | "leagueBonus" | "rejection">) {
+    const finish = Effect.fnUntraced(function* (
+      outcome: Pick<Play, "rhythmPoints" | "leagueBonus" | "rejection">,
+    ) {
       const [finished = play] = yield* db
         .update(plays)
         .set({ completedAt: now, ...result, ...outcome })
@@ -99,16 +121,28 @@ const make = Effect.gen(function* () {
     const rejection = findFault(play, song, result, now);
     if (rejection !== null) {
       // Refusing it would restart the game, which is too harsh if one of our checks turns out to be wrong
-      yield* Effect.logWarning("Ignored a result that is not possible", { player: player.id, play: playId, rejection });
+      yield* Effect.logWarning("Ignored a result that is not possible", {
+        player: player.id,
+        play: playId,
+        rejection,
+      });
       return yield* finish({ rhythmPoints: 0, leagueBonus: 0, rejection });
     }
-    if (play.isRehearsal) return yield* finish({ rhythmPoints: 0, leagueBonus: 0, rejection: null });
+    if (play.isRehearsal)
+      return yield* finish({ rhythmPoints: 0, leagueBonus: 0, rejection: null });
 
     const { songCode, difficulty, deck } = play;
     const stars = starsFor(song, difficulty, result);
     yield* db
       .insert(songStars)
-      .values({ playerId: player.id, songCode, difficulty, stars, isAllPerfect: isAllPerfect(song, difficulty, result), updatedAt: now })
+      .values({
+        playerId: player.id,
+        songCode,
+        difficulty,
+        stars,
+        isAllPerfect: isAllPerfect(song, difficulty, result),
+        updatedAt: now,
+      })
       .onConflictDoUpdate({
         target: [songStars.playerId, songStars.songCode, songStars.difficulty],
         set: {
@@ -130,8 +164,14 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orDie);
 
     // Selling the card during the song leaves the player without a leader
-    const leader = (yield* cards.list(player.id)).find((card) => card.id === leaderId && card.isEquipped);
-    yield* db.update(players).set({ leaderCardId: leader?.id ?? null }).where(eq(players.id, player.id)).pipe(Effect.orDie);
+    const leader = (yield* cards.list(player.id)).find(
+      (card) => card.id === leaderId && card.isEquipped,
+    );
+    yield* db
+      .update(players)
+      .set({ leaderCardId: leader?.id ?? null })
+      .where(eq(players.id, player.id))
+      .pipe(Effect.orDie);
 
     const rhythmPoints = rhythmPointsFor(difficulty, result);
     const rate = catalog.leagueClasses.get(player.leagueClass)?.rate ?? 1;
@@ -150,7 +190,13 @@ const make = Effect.gen(function* () {
       .orderBy(monthlyScores.playerId, desc(monthlyScores.score), asc(monthlyScores.updatedAt))
       .as("best");
     return yield* db
-      .select({ player: players, leader: cardTable, score: best.score, updatedAt: best.updatedAt, deck: best.deck })
+      .select({
+        player: players,
+        leader: cardTable,
+        score: best.score,
+        updatedAt: best.updatedAt,
+        deck: best.deck,
+      })
       .from(best)
       .innerJoin(players, eq(players.id, best.playerId))
       .leftJoin(cardTable, eq(cardTable.id, players.leaderCardId))
@@ -161,6 +207,8 @@ const make = Effect.gen(function* () {
   return { start, complete, ranking };
 });
 
-export class Songs extends Context.Service<Songs, Effect.Success<typeof make>>()("@sslo/server/songs/Songs") {
+export class Songs extends Context.Service<Songs, Effect.Success<typeof make>>()(
+  "@sslo/server/songs/Songs",
+) {
   static readonly layer = Layer.effect(Songs, make);
 }

@@ -55,7 +55,9 @@ const ApiRoute = HttpRouter.use(
     /** The game sends its initialisation vector as 16 plain letters in a header. */
     const decrypt = Effect.fnUntraced(function* (iv: string, body: string) {
       const bytes = yield* Effect.fromResult(Base64.decode(body));
-      return new TextDecoder().decode(yield* cipher.decrypt(key, bytes, { iv: new TextEncoder().encode(iv) }));
+      return new TextDecoder().decode(
+        yield* cipher.decrypt(key, bytes, { iv: new TextEncoder().encode(iv) }),
+      );
     });
 
     yield* router.add(
@@ -68,7 +70,9 @@ const ApiRoute = HttpRouter.use(
           const call = yield* decodeRequest(iv === undefined ? body : yield* decrypt(iv, body));
           return HttpServerResponse.jsonUnsafe(yield* game.handle(call));
         },
-        Effect.catch((error) => Effect.as(Effect.logWarning("Unreadable game request", error), badRequest)),
+        Effect.catch((error) =>
+          Effect.as(Effect.logWarning("Unreadable game request", error), badRequest),
+        ),
       ),
     );
   }),
@@ -82,7 +86,9 @@ const ContentRoute = HttpRouter.add(
   "/cdn/*",
   Effect.fnUntraced(function* (request: HttpServerRequest.HttpServerRequest) {
     const content = yield* Content;
-    const path = Option.liftThrowable(decodeURI)(request.url.replace(/^\/cdn/, "").replace(/\?.*$/, ""));
+    const path = Option.liftThrowable(decodeURI)(
+      request.url.replace(/^\/cdn/, "").replace(/\?.*$/, ""),
+    );
     const file = Option.flatMapNullishOr(path, content.find);
     if (Option.isNone(file)) return HttpServerResponse.empty({ status: 404 });
     return yield* HttpServerResponse.file(file.value, { headers: { "cache-control": FOREVER } });

@@ -1,9 +1,15 @@
 import { Layer } from "effect";
-import { Catalog, type Achievement, type Card, type Mission } from "../src/catalog/Catalog.ts";
+import { type Achievement, type Card, Catalog, type Mission } from "../src/catalog/Catalog.ts";
 
-const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) => new Map(rows.map((row) => [row.code, row]));
+const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) =>
+  new Map(rows.map((row) => [row.code, row]));
 
-const card = (code: number, artistID: number, theme: number, options: Partial<Card> = {}): Card => ({
+const card = (
+  code: number,
+  artistID: number,
+  theme: number,
+  options: Partial<Card> = {},
+): Card => ({
   code,
   groupID: 1001,
   artistID,
@@ -59,9 +65,20 @@ export const CatalogTest = Layer.succeed(Catalog, {
     ...MEMBERS.map((member) => card(1200 + member, member, 1002)),
     card(1301, 1, 1003, { percentage: 0 }),
     card(SURE_POWER_UP, SURE_POWER_UP, SURE_POWER_UP, { percentage: 0, intensifyPercentage: 100 }),
-    card(HOPELESS_POWER_UP, HOPELESS_POWER_UP, HOPELESS_POWER_UP, { percentage: 0, intensifyPercentage: 0.0001 }),
+    card(HOPELESS_POWER_UP, HOPELESS_POWER_UP, HOPELESS_POWER_UP, {
+      percentage: 0,
+      intensifyPercentage: 0.0001,
+    }),
   ]),
-  cardStats: byCode(range(70).map((code) => ({ code, minEnergy: 10 + code, maxEnergy: 10 + code, minScore: 10 + code, maxScore: 10 + code }))),
+  cardStats: byCode(
+    range(70).map((code) => ({
+      code,
+      minEnergy: 10 + code,
+      maxEnergy: 10 + code,
+      minScore: 10 + code,
+      maxScore: 10 + code,
+    })),
+  ),
   cardPacks: byCode([
     { code: 0, price: 240, quantity: 30, bonusQuantity: 0, paymentCategory: 1 },
     { code: 5, price: 5000, quantity: 5, bonusQuantity: 0, paymentCategory: 0 },
@@ -92,9 +109,17 @@ export const CatalogTest = Layer.succeed(Catalog, {
   ]),
   // The clock of a test starts on the first of January 1970
   attendance: byCode(
-    range(31).map((index) => ({ code: index, year: 1970, month: 1, day: index + 1, rewards: [{ icon: 202, quantity: 10 }] })),
+    range(31).map((index) => ({
+      code: index,
+      year: 1970,
+      month: 1,
+      day: index + 1,
+      rewards: [{ icon: 202, quantity: 10 }],
+    })),
   ),
-  attendanceBonuses: byCode([{ code: 1, year: 1970, months: 1, consecutive: 3, icon: 201, quantity: 5000 }]),
+  attendanceBonuses: byCode([
+    { code: 1, year: 1970, months: 1, consecutive: 3, icon: 201, quantity: 5000 },
+  ]),
   playTime: byCode([
     { code: 1, minutes: 5, icon: 1509, quantity: 1 },
     { code: 2, minutes: 10, icon: 1501, quantity: 1000 },

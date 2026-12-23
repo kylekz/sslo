@@ -1,7 +1,13 @@
 import { Effect, Schema } from "effect";
-import { describeGift, mergeRewards } from "../economy/rewardView.ts";
 import { Rewards } from "../economy/Rewards.ts";
-import { CurrentPlayer, LockedPlayer, playerCall, playerTransaction, reply } from "../game/GameCall.ts";
+import { describeGift, mergeRewards } from "../economy/rewardView.ts";
+import {
+  CurrentPlayer,
+  LockedPlayer,
+  playerCall,
+  playerTransaction,
+  reply,
+} from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Mailbox } from "./Mailbox.ts";
 
@@ -12,7 +18,10 @@ const TAG = "takeAttachment";
 const CARD_ICON = 0;
 const GIFT_ICON = 3;
 
-const inventoryFull = new GameError({ code: GameCode.InventoryFull, reason: "no room for the cards" });
+const inventoryFull = new GameError({
+  code: GameCode.InventoryFull,
+  reason: "no room for the cards",
+});
 
 export const mailCalls = [
   playerCall(
@@ -81,5 +90,7 @@ export const mailCalls = [
   /** The client only offers this for messages without a reward. Ours all have one, so nothing is deleted. */
   playerCall("PostBox.delete", [Schema.Int], () => Effect.succeed(reply())),
 
-  playerCall("PostBox.pullNoticeMessage", [], () => Effect.succeed(reply({ simpleNotice: [], version: 0 }))),
+  playerCall("PostBox.pullNoticeMessage", [], () =>
+    Effect.succeed(reply({ simpleNotice: [], version: 0 })),
+  ),
 ];

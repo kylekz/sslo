@@ -21,12 +21,23 @@ const HealthRoute = HttpRouter.add(
   }).pipe(
     Effect.timeout("3 seconds"),
     Effect.catchCause((cause) =>
-      Effect.as(Effect.logError("Health check failed", cause), HttpServerResponse.empty({ status: 503 })),
+      Effect.as(
+        Effect.logError("Health check failed", cause),
+        HttpServerResponse.empty({ status: 503 }),
+      ),
     ),
   ),
 ).pipe(Layer.provide(HttpRouter.disableLogger));
 
-export const Routes = Layer.mergeAll(HealthRoute, IdentityRoutes, MemberPageRoutes, OddsRoute, RankingRoute, ResetPasswordRoutes, ...GameRoutes);
+export const Routes = Layer.mergeAll(
+  HealthRoute,
+  IdentityRoutes,
+  MemberPageRoutes,
+  OddsRoute,
+  RankingRoute,
+  ResetPasswordRoutes,
+  ...GameRoutes,
+);
 
 /**
  * Addresses inside the patched game are padded with underscores to keep their original length, so /id____/token

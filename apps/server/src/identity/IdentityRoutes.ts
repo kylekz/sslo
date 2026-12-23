@@ -2,18 +2,24 @@ import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { limitPerMinute } from "../http/RateLimit.ts";
 import { IdentityCode, IdentityError } from "./IdentityError.ts";
-import { Memberships, type Membership } from "./Memberships.ts";
+import { type Membership, Memberships } from "./Memberships.ts";
 
 /**
  * Stands in for Dalcomsoft's account service, which the game calls directly for sign-up and login.
  * The client reads the result from the code in the body, so every reply is an HTTP 200.
  */
-const respond = (code: number, data: object = {}) => HttpServerResponse.jsonUnsafe({ code, message: "", data });
+const respond = (code: number, data: object = {}) =>
+  HttpServerResponse.jsonUnsafe({ code, message: "", data });
 
 /** The rules the client itself applies, so breaking them means the request did not come from the game. */
 const Username = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9]{6,20}$/));
-export const NewPassword = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9~`!@#$%^&*()_+=[{\]};:<>|./?,-]{8,20}$/));
-const EmailAddress = Schema.String.check(Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), Schema.isMaxLength(254));
+export const NewPassword = Schema.String.check(
+  Schema.isPattern(/^[a-zA-Z0-9~`!@#$%^&*()_+=[{\]};:<>|./?,-]{8,20}$/),
+);
+const EmailAddress = Schema.String.check(
+  Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/),
+  Schema.isMaxLength(254),
+);
 
 /** Longer ones cannot belong to a member, and would only fill up memory. */
 export const Credentials = Schema.Struct({
@@ -22,8 +28,11 @@ export const Credentials = Schema.Struct({
 });
 
 /** Turns a badly formed field into the message the client has for it. */
-const parse = <A>(schema: Schema.ConstraintDecoder<A>, value: string, name: Parameters<typeof IdentityError.of>[0]) =>
-  Effect.mapError(Schema.decodeUnknownEffect(schema)(value), () => IdentityError.of(name));
+const parse = <A>(
+  schema: Schema.ConstraintDecoder<A>,
+  value: string,
+  name: Parameters<typeof IdentityError.of>[0],
+) => Effect.mapError(Schema.decodeUnknownEffect(schema)(value), () => IdentityError.of(name));
 
 const profile = (member: Membership) => ({
   id: `${member.id}`,
@@ -60,7 +69,12 @@ const post = <A, R>(
   path: `/${string}`,
   body: Schema.ConstraintDecoder<A>,
   handle: (body: A) => Effect.Effect<HttpServerResponse.HttpServerResponse, IdentityError, R>,
-) => HttpRouter.route("POST", path, guard(Effect.flatMap(HttpServerRequest.schemaBodyJson(body), handle)));
+) =>
+  HttpRouter.route(
+    "POST",
+    path,
+    guard(Effect.flatMap(HttpServerRequest.schemaBodyJson(body), handle)),
+  );
 
 const guard = <E, R>(handler: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>) =>
   handler.pipe(
@@ -90,7 +104,10 @@ export const IdentityRoutes = HttpRouter.addAll(
       post(
         "/account/info",
         // The form with a token saves a birthday and newsletter choice, which we have no use for and do not keep
-        Schema.Union([Schema.Struct({ ...Credentials.fields, email: Schema.String }), Schema.Struct({ access_token: Schema.String })]),
+        Schema.Union([
+          Schema.Struct({ ...Credentials.fields, email: Schema.String }),
+          Schema.Struct({ access_token: Schema.String }),
+        ]),
         Effect.fnUntraced(function* (body) {
           if ("access_token" in body) return respond(IdentityCode.Ok);
           const { id, pass, email } = body;
@@ -107,8 +124,10 @@ export const IdentityRoutes = HttpRouter.addAll(
           return respond(IdentityCode.Ok, { ...profile(member), step: signUpStep(member) });
         }),
       ),
-      post("/account/verify", Schema.Struct({ email: EmailAddress, code: Schema.String.check(Schema.isMaxLength(6)) }), ({ email, code }) =>
-        Effect.as(members.verifyEmail(email, code), respond(IdentityCode.Ok)),
+      post(
+        "/account/verify",
+        Schema.Struct({ email: EmailAddress, code: Schema.String.check(Schema.isMaxLength(6)) }),
+        ({ email, code }) => Effect.as(members.verifyEmail(email, code), respond(IdentityCode.Ok)),
       ),
       post(
         "/account/verify/refresh",
@@ -134,10 +153,13 @@ export const IdentityRoutes = HttpRouter.addAll(
         "/user",
         guard(
           Effect.gen(function* () {
-            const { access_token } = yield* HttpServerRequest.schemaSearchParams(Schema.Struct({ access_token: Schema.String }));
-            const member = yield* Effect.flatMap(members.findByAccessToken(access_token), Effect.fromOption).pipe(
-              Effect.mapError(() => IdentityError.of("AccessTokenExpired")),
+            const { access_token } = yield* HttpServerRequest.schemaSearchParams(
+              Schema.Struct({ access_token: Schema.String }),
             );
+            const member = yield* Effect.flatMap(
+              members.findByAccessToken(access_token),
+              Effect.fromOption,
+            ).pipe(Effect.mapError(() => IdentityError.of("AccessTokenExpired")));
             return respond(IdentityCode.Ok, profile(member));
           }),
         ),

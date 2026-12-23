@@ -12,27 +12,27 @@ The general response rules are in [boot-flow.md](boot-flow.md), and decks are in
 
 Some wire names differ from the C# names in [api.md](api.md).
 
-| Wire name | Params after `uid, token` | `result` |
-|---|---|---|
-| `Store.buyCardPack` | `code` | list of rewards |
-| `Store.buyInvenExpand` | none | ignored |
-| `Store.getStoreCardPackPoint` | `loginState` (bool) | list, `[]` today |
-| `Store.getPointReward` | `code`, `cardCode` or null | list of rewards |
-| `Store.selectItem` | `storeCode`, card code or group code | list of rewards |
-| `CardInventory.intensify` | `objectID`, `"[2,3]"`, `probabilityRate`, `priceRate` | see [Upgrading](#4-upgrading) |
-| `CardInventory.upgrade` | `objectID`, material `objectID`, `priceRate` | same |
-| `CardInventory.changeTheme` | `objectID` | `{"card":{...}}` |
-| `CardInventory.sell` | `objectID` | ignored |
-| `CardInventory.sells` | `"[1,2]"` | ignored |
-| `CardInventory.lock` | `objectID`, `isLock` (bool) | ignored |
-| `CardInventory.multiLock` | `"[1,2]"`, `isLock` (bool) | ignored |
-| `CardBook.getList` | target user ID | see [Card book](#8-card-book) |
-| `CardBook.regist` | `"[1,2]"` | list of theme points |
-| `CardBook.getReward` | achievement code, type | list of rewards |
-| `CardBook.setFavoriteGroup` | `"[1001,2001]"` | ignored |
-| `CardBook.getFavoriteGroup` | none | list of group codes |
-| `Account.changeMyInfo` | `category`, `number`, `text` | ignored |
-| `Account.getMyInfo` | target user ID | see [Profile](#13-profile-and-favourite-card) |
+| Wire name                     | Params after `uid, token`                             | `result`                                      |
+| ----------------------------- | ----------------------------------------------------- | --------------------------------------------- |
+| `Store.buyCardPack`           | `code`                                                | list of rewards                               |
+| `Store.buyInvenExpand`        | none                                                  | ignored                                       |
+| `Store.getStoreCardPackPoint` | `loginState` (bool)                                   | list, `[]` today                              |
+| `Store.getPointReward`        | `code`, `cardCode` or null                            | list of rewards                               |
+| `Store.selectItem`            | `storeCode`, card code or group code                  | list of rewards                               |
+| `CardInventory.intensify`     | `objectID`, `"[2,3]"`, `probabilityRate`, `priceRate` | see [Upgrading](#4-upgrading)                 |
+| `CardInventory.upgrade`       | `objectID`, material `objectID`, `priceRate`          | same                                          |
+| `CardInventory.changeTheme`   | `objectID`                                            | `{"card":{...}}`                              |
+| `CardInventory.sell`          | `objectID`                                            | ignored                                       |
+| `CardInventory.sells`         | `"[1,2]"`                                             | ignored                                       |
+| `CardInventory.lock`          | `objectID`, `isLock` (bool)                           | ignored                                       |
+| `CardInventory.multiLock`     | `"[1,2]"`, `isLock` (bool)                            | ignored                                       |
+| `CardBook.getList`            | target user ID                                        | see [Card book](#8-card-book)                 |
+| `CardBook.regist`             | `"[1,2]"`                                             | list of theme points                          |
+| `CardBook.getReward`          | achievement code, type                                | list of rewards                               |
+| `CardBook.setFavoriteGroup`   | `"[1001,2001]"`                                       | ignored                                       |
+| `CardBook.getFavoriteGroup`   | none                                                  | list of group codes                           |
+| `Account.changeMyInfo`        | `category`, `number`, `text`                          | ignored                                       |
+| `Account.getMyInfo`           | target user ID                                        | see [Profile](#13-profile-and-favourite-card) |
 
 Lists in quotes are JSON strings, not arrays.
 
@@ -52,33 +52,33 @@ The complete list for outcome 2:
 
 The codes that matter for cards:
 
-| Code | Name in the client | Meaning |
-|---|---|---|
-| -6001 | `NOT_ENOUGH_DIAMOND` | |
-| -6004 | `NOT_ENOUGH_RHYTHM_POINT` | |
-| -6006 | `NOT_EXIST_PRODUCT` | |
-| -6007 | `NOT_AVAILABLE_PRODUCT` | |
-| -6018 | `NOT_ENOUGH_BUY_COUNT` | Purchase limit reached |
-| -6032 | `NOT_ENOUGH_THEME_CHANGER` | |
-| -7010 | `EXCEED_MAX_CARD_INVENTORY` | |
-| -7012 | `MISS_MATCH_INTENSIFY_PRICE` | |
-| -7013 | `NO_MORE_THEME` | |
-| -7019 | `LOW_POINT_ACHIEVEMENT` | |
-| -9014 | `NOT_MATCH_EVENT_VALUE` | |
+| Code  | Name in the client           | Meaning                |
+| ----- | ---------------------------- | ---------------------- |
+| -6001 | `NOT_ENOUGH_DIAMOND`         |                        |
+| -6004 | `NOT_ENOUGH_RHYTHM_POINT`    |                        |
+| -6006 | `NOT_EXIST_PRODUCT`          |                        |
+| -6007 | `NOT_AVAILABLE_PRODUCT`      |                        |
+| -6018 | `NOT_ENOUGH_BUY_COUNT`       | Purchase limit reached |
+| -6032 | `NOT_ENOUGH_THEME_CHANGER`   |                        |
+| -7010 | `EXCEED_MAX_CARD_INVENTORY`  |                        |
+| -7012 | `MISS_MATCH_INTENSIFY_PRICE` |                        |
+| -7013 | `NO_MORE_THEME`              |                        |
+| -7019 | `LOW_POINT_ACHIEVEMENT`      |                        |
+| -9014 | `NOT_MATCH_EVENT_VALUE`      |                        |
 
 Which code to send, per call:
 
-| Call | Sensible message | Other codes from the list |
-|---|---|---|
-| `buyCardPack` | -6001, -6004: the shop switches to its "not enough" state. -6007: "The Shop is updated with new offers" | "The purchase could not be completed" |
-| `buyInvenExpand` | -6006: "The card inventory cannot be expanded anymore" | "The purchase could not be completed", including -6001 |
-| `intensify`, `upgrade` | -7012, -9014: "Event period is refreshed", then back to the title | **Hangs**, including -6004. Use -1000 |
-| `changeTheme` | -6032, -7013 | Nothing is shown |
-| `sell`, `sells`, `lock` | none | Nothing is shown |
-| `multiLock` | any: "Failed to lock/unlock Card" | |
-| `getReward` | none | Nothing is shown |
-| `getPointReward` | -7010: inventory full | Nothing is shown |
-| `regist` | none | A purchase that worked is reported as failed. **Never fail this call** |
+| Call                    | Sensible message                                                                                        | Other codes from the list                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `buyCardPack`           | -6001, -6004: the shop switches to its "not enough" state. -6007: "The Shop is updated with new offers" | "The purchase could not be completed"                                  |
+| `buyInvenExpand`        | -6006: "The card inventory cannot be expanded anymore"                                                  | "The purchase could not be completed", including -6001                 |
+| `intensify`, `upgrade`  | -7012, -9014: "Event period is refreshed", then back to the title                                       | **Hangs**, including -6004. Use -1000                                  |
+| `changeTheme`           | -6032, -7013                                                                                            | Nothing is shown                                                       |
+| `sell`, `sells`, `lock` | none                                                                                                    | Nothing is shown                                                       |
+| `multiLock`             | any: "Failed to lock/unlock Card"                                                                       |                                                                        |
+| `getReward`             | none                                                                                                    | Nothing is shown                                                       |
+| `getPointReward`        | -7010: inventory full                                                                                   | Nothing is shown                                                       |
+| `regist`                | none                                                                                                    | A purchase that worked is reported as failed. **Never fail this call** |
 
 The client checks balances, locks and space before it calls. A refusal therefore means either a modified client or state that has drifted, and -1000 is a good answer to both: the restart fetches the real state.
 
@@ -96,13 +96,13 @@ After a timeout the client offers to send the same call again. The body is ident
 
 ## 2. Grades, levels and stats
 
-| Grade | Levels | `cbd` row | Next grade |
-|---|---|---|---|
-| 0 C | 1 to 5 | 0 to 4 | B |
-| 1 B | 1 to 5 | 5 to 9 | A |
-| 2 A | 1 to 5 | 10 to 14 | S |
-| 3 S | 1 to 5 | 15 to 19 | R |
-| 4 R | **1 to 50** | 20 to 69 | none |
+| Grade | Levels      | `cbd` row | Next grade |
+| ----- | ----------- | --------- | ---------- |
+| 0 C   | 1 to 5      | 0 to 4    | B          |
+| 1 B   | 1 to 5      | 5 to 9    | A          |
+| 2 A   | 1 to 5      | 10 to 14  | S          |
+| 3 S   | 1 to 5      | 15 to 19  | R          |
+| 4 R   | **1 to 50** | 20 to 69  | none       |
 
 - The row is `grade * 5 + level - 1` for every grade.
 - The R limit is `gcd` 10102. The help text says 50 too. `cbd` has rows up to R99, but they repeat R50.
@@ -120,16 +120,16 @@ After a timeout the client offers to send the same call again. The body is ident
 
 `cds` has eight rows. None has a start date, an end date or a purchase limit (`buyCount` 0).
 
-| `code` | Name | Cards | Price | `paymentCategory` | Text in the shop |
-|---|---|---|---|---|---|
-| 0 | Premium Pack 30 | 30 | 240 diamonds | 1 | At least one R. B to R |
-| 1 | Premium Pack 10 | 10 | 90 diamonds | 1 | At least one S. B to R |
-| 2 | Premium Pack 5 | 5 | 50 diamonds | 1 | At least one A. B to R |
-| 3 | Card Pack 30 | 30 | 30,000 RP | 0 | C to S |
-| 4 | Card Pack 10 | 10 | 10,000 RP | 0 | C to S |
-| 5 | Card Pack 5 | 5 | 5,000 RP | 0 | C to S |
-| 900 | Free Card Pack 1 | 1 | ad | 0 | Once a day |
-| 901 | Free Premium Pack 1 | 1 | ad | 1 | Once a day |
+| `code` | Name                | Cards | Price        | `paymentCategory` | Text in the shop       |
+| ------ | ------------------- | ----- | ------------ | ----------------- | ---------------------- |
+| 0      | Premium Pack 30     | 30    | 240 diamonds | 1                 | At least one R. B to R |
+| 1      | Premium Pack 10     | 10    | 90 diamonds  | 1                 | At least one S. B to R |
+| 2      | Premium Pack 5      | 5     | 50 diamonds  | 1                 | At least one A. B to R |
+| 3      | Card Pack 30        | 30    | 30,000 RP    | 0                 | C to S                 |
+| 4      | Card Pack 10        | 10    | 10,000 RP    | 0                 | C to S                 |
+| 5      | Card Pack 5         | 5     | 5,000 RP     | 0                 | C to S                 |
+| 900    | Free Card Pack 1    | 1     | ad           | 0                 | Once a day             |
+| 901    | Free Premium Pack 1 | 1     | ad           | 1                 | Once a day             |
 
 - A free player can buy all of 0 to 5. The client picks the currency from `paymentCategory`: RP for normal packs, diamonds for premium and prism ones. It ignores `paymentIcon`.
 - The shop texts are `lcd` 181610008 to 181610014.
@@ -138,15 +138,75 @@ After a timeout the client offers to send the same call again. The body is ident
 ### `Store.buyCardPack`, params `[uid, token, code]`
 
 ```json
-{"code":1000,"result":[
-  {"tag":"normalCardPack","item":0,"quantity":5,"providableItemCode":0,"context":[
-    {"objectID":101,"cardID":1001,"grade":0,"level":1,"energy":11,"score":10,"isEquip":false,"isLock":false,"isPrism":false},
-    {"objectID":102,"cardID":2003,"grade":0,"level":1,"energy":12,"score":12,"isEquip":false,"isLock":false,"isPrism":false},
-    {"objectID":103,"cardID":1012,"grade":0,"level":1,"energy":11,"score":13,"isEquip":false,"isLock":false,"isPrism":true},
-    {"objectID":104,"cardID":7002,"grade":1,"level":1,"energy":26,"score":25,"isEquip":false,"isLock":false,"isPrism":false},
-    {"objectID":105,"cardID":5004,"grade":0,"level":1,"energy":10,"score":11,"isEquip":false,"isLock":false,"isPrism":false}
-  ]}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    {
+      "tag": "normalCardPack",
+      "item": 0,
+      "quantity": 5,
+      "providableItemCode": 0,
+      "context": [
+        {
+          "objectID": 101,
+          "cardID": 1001,
+          "grade": 0,
+          "level": 1,
+          "energy": 11,
+          "score": 10,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": false
+        },
+        {
+          "objectID": 102,
+          "cardID": 2003,
+          "grade": 0,
+          "level": 1,
+          "energy": 12,
+          "score": 12,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": false
+        },
+        {
+          "objectID": 103,
+          "cardID": 1012,
+          "grade": 0,
+          "level": 1,
+          "energy": 11,
+          "score": 13,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true
+        },
+        {
+          "objectID": 104,
+          "cardID": 7002,
+          "grade": 1,
+          "level": 1,
+          "energy": 26,
+          "score": 25,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": false
+        },
+        {
+          "objectID": 105,
+          "cardID": 5004,
+          "grade": 0,
+          "level": 1,
+          "energy": 10,
+          "score": 11,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": false
+        }
+      ]
+    }
+  ],
+  "invoke": []
+}
 ```
 
 - One reward holds the whole pack. `item` is the row's `paymentCategory` and `quantity` the pack size, which selects the pack picture (1, 5, 10 or 30).
@@ -180,21 +240,21 @@ ARTMS (24001) and Chuu (22001) are in the list, but the fan build added them (se
 
 What the shop texts do publish:
 
-| Source | Published |
-|---|---|
-| Starter packs (`lcd` 63214001 to 63214003) | 75% / 20% / 5% for the lowest, middle and highest of three grades |
-| Premium packs | One guaranteed card, by size: R, S or A |
-| Special offers | "2x", "3x", "5x" or "10x" chance for prism, compared to the default pack |
-| Special offers | "Prism Cards have a 33% chance", "50% chance" |
+| Source                                     | Published                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| Starter packs (`lcd` 63214001 to 63214003) | 75% / 20% / 5% for the lowest, middle and highest of three grades        |
+| Premium packs                              | One guaranteed card, by size: R, S or A                                  |
+| Special offers                             | "2x", "3x", "5x" or "10x" chance for prism, compared to the default pack |
+| Special offers                             | "Prism Cards have a 33% chance", "50% chance"                            |
 
 `gcd` 2001 is `[0.6,0.3,0.1]` and the client never reads it. Its purpose is unknown, so do not treat it as pack odds.
 
 **Default odds:**
 
-| | C | B | A | S | R |
-|---|---|---|---|---|---|
-| Normal pack | 75% | 20% | 4.5% | 0.5% | 0 |
-| Premium pack | 0 | 75% | 20% | 4.5% | 0.5% |
+|              | C   | B   | A    | S    | R    |
+| ------------ | --- | --- | ---- | ---- | ---- |
+| Normal pack  | 75% | 20% | 4.5% | 0.5% | 0    |
+| Premium pack | 0   | 75% | 20%  | 4.5% | 0.5% |
 
 - Reasoning: the official 75 / 20 / 5 split, with the last 5% shared between the two best grades.
 - These packs cannot be sold back at a profit: a card costs 1,000 RP, and sells for 333 RP on average.
@@ -214,9 +274,20 @@ If the odds are published to players, `ProbabilityUrl` can point to a page of ou
 - `Store.getStoreCardPackPoint` runs at login with `true`, and with `false` in the shop. Answer `[]`. An active row would look like this:
 
 ```json
-{"code":1000,"result":[
-  {"pointDataCode":60,"point":120,"isAvailable":false,"grade":4,"themeList":["2007"],"category":62}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    {
+      "pointDataCode": 60,
+      "point": 120,
+      "isAvailable": false,
+      "grade": 4,
+      "themeList": ["2007"],
+      "category": 62
+    }
+  ],
+  "invoke": []
+}
 ```
 
 - When `isAvailable` is true, the client opens the choice and calls `getPointReward`, with null instead of a card if there is nothing to choose. While no row is active, refuse `getPointReward`.
@@ -229,24 +300,24 @@ If the odds are published to players, `ProbabilityUrl` can point to a page of ou
 
 The client decides by the level of the target:
 
-| Target | Call | Effect | Chance |
-|---|---|---|---|
+| Target                  | Call                              | Effect               | Chance     |
+| ----------------------- | --------------------------------- | -------------------- | ---------- |
 | Below its maximum level | `intensify` with 1 to 5 materials | +1 level per success | from `cid` |
-| C, B, A or S at level 5 | `upgrade` with 1 material | next grade, level 1 | 100% |
-| R at level 50 | none | | |
+| C, B, A or S at level 5 | `upgrade` with 1 material         | next grade, level 1  | 100%       |
+| R at level 50           | none                              |                      |            |
 
 The maximum of 5 materials is `gcd` 11001.
 
 ### Materials
 
-| Rule | `intensify` | `upgrade` |
-|---|---|---|
-| Not the target itself | yes | yes |
-| Not equipped, not locked | yes | yes |
-| Not the player's favourite card | yes | yes |
-| Same member (`artistID`) | no, any card works | **yes** |
-| Same grade and level | no | **yes** |
-| Power-up cards allowed | yes | no |
+| Rule                            | `intensify`        | `upgrade` |
+| ------------------------------- | ------------------ | --------- |
+| Not the target itself           | yes                | yes       |
+| Not equipped, not locked        | yes                | yes       |
+| Not the player's favourite card | yes                | yes       |
+| Same member (`artistID`)        | no, any card works | **yes**   |
+| Same grade and level            | no                 | **yes**   |
+| Power-up cards allowed          | yes                | no        |
 
 - `artistID` is unique to one member of one group, so "same member" also means the same group. The theme can differ, and so can prism.
 - The favourite card is set with `Account.changeMyInfo` category 2, see [Profile](#13-profile-and-favourite-card). It is not the leader card of the last song.
@@ -256,15 +327,15 @@ The maximum of 5 materials is `gcd` 11001.
 
 `cid` is a grid. The **row is the target** and the **column is the material**, both as the `cbd` row number. Each cell has a chance in percent (`C1`) and a price in RP (`C1Price`).
 
-| Target | Material C1 | B1 | A1 | S1 | R1 | Price with C1 | with S1 |
-|---|---|---|---|---|---|---|---|
-| C1 | 100 | 100 | 100 | 100 | 100 | 93 | 154 |
-| C4 | 83.74 | 92.74 | 100 | 100 | 100 | 93 | 154 |
-| B4 | 63.86 | 72.86 | 81.86 | 90.86 | 98.24 | 283 | 449 |
-| A4 | 43.88 | 52.88 | 61.88 | 70.88 | 78.26 | 589 | 926 |
-| S4 | 23.70 | 32.70 | 41.70 | 50.70 | 58.08 | 1,510 | 2,362 |
-| R1 | 15.48 | 24.48 | 33.48 | 42.48 | 49.86 | 2,400 | 3,748 |
-| R49 | 1.00 | 3.40 | 12.40 | 21.40 | 28.78 | 15,702 | 24,473 |
+| Target | Material C1 | B1    | A1    | S1    | R1    | Price with C1 | with S1 |
+| ------ | ----------- | ----- | ----- | ----- | ----- | ------------- | ------- |
+| C1     | 100         | 100   | 100   | 100   | 100   | 93            | 154     |
+| C4     | 83.74       | 92.74 | 100   | 100   | 100   | 93            | 154     |
+| B4     | 63.86       | 72.86 | 81.86 | 90.86 | 98.24 | 283           | 449     |
+| A4     | 43.88       | 52.88 | 61.88 | 70.88 | 78.26 | 589           | 926     |
+| S4     | 23.70       | 32.70 | 41.70 | 50.70 | 58.08 | 1,510         | 2,362   |
+| R1     | 15.48       | 24.48 | 33.48 | 42.48 | 49.86 | 2,400         | 3,748   |
+| R49    | 1.00        | 3.40  | 12.40 | 21.40 | 28.78 | 15,702        | 24,473  |
 
 - Load the file rather than copying numbers. Rows for C5, B5, A5 and S5 have chance -1, and anything past R50 has -2: both mean "not allowed".
 - The R50 row has normal chances, but the client never offers it. Refuse it by level, not by the table.
@@ -279,12 +350,12 @@ The maximum of 5 materials is `gcd` 11001.
 
 These come from an event that the server announces with `Promotion.getGMEventInfo` (type 1 is chance, type 2 is price). Without one, both are `1.0`.
 
-| | Value | Effect |
-|---|---|---|
-| `probabilityRate` | 1 | none |
-| | above 1, such as 200 | `1 - (1 - p) ^ (rate / 100)`, so 200 is like trying twice. Not for power-up cards |
-| `priceRate` | 1 | none |
-| | any other, such as 50 | `trunc(price - price * rate / 100)`, so 50 is half price |
+|                   | Value                 | Effect                                                                            |
+| ----------------- | --------------------- | --------------------------------------------------------------------------------- |
+| `probabilityRate` | 1                     | none                                                                              |
+|                   | above 1, such as 200  | `1 - (1 - p) ^ (rate / 100)`, so 200 is like trying twice. Not for power-up cards |
+| `priceRate`       | 1                     | none                                                                              |
+|                   | any other, such as 50 | `trunc(price - price * rate / 100)`, so 50 is half price                          |
 
 **The server must not use the values it receives.** Compute from its own event settings, and answer -9014 if they differ. The client then shows "Event period is refreshed" and restarts, which fetches the current event.
 
@@ -293,18 +364,32 @@ While no event runs, expect exactly 1 and 1. The number may arrive as `1` or `1.
 ### `CardInventory.intensify`, params `[uid, token, objectID, "[2,3]", probabilityRate, priceRate]`
 
 ```json
-{"code":1000,"result":{
-  "intensifyResult":[0,1],
-  "card":{"objectID":101,"cardID":1001,"grade":0,"level":2,"energy":14,"score":13,"isEquip":true,"isLock":false,"isPrism":false},
-  "provide":null
-},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "intensifyResult": [0, 1],
+    "card": {
+      "objectID": 101,
+      "cardID": 1001,
+      "grade": 0,
+      "level": 2,
+      "energy": 14,
+      "score": 13,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false
+    },
+    "provide": null
+  },
+  "invoke": []
+}
 ```
 
-| Key | Notes |
-|---|---|
-| `intensifyResult` | One entry per material used: 0 success, 1 failed. 2 means "aborted" |
-| `card` | The target after all attempts. **Required**, with the same `objectID` and `cardID` |
-| `provide` | Never read. Keep null |
+| Key               | Notes                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `intensifyResult` | One entry per material used: 0 success, 1 failed. 2 means "aborted"                |
+| `card`            | The target after all attempts. **Required**, with the same `objectID` and `cardID` |
+| `provide`         | Never read. Keep null                                                              |
 
 What the client does on success, for each entry of `intensifyResult`:
 
@@ -318,11 +403,25 @@ So failed attempts cost the material and the RP, and the number of entries decid
 ### `CardInventory.upgrade`, params `[uid, token, objectID, materialObjectID, priceRate]`
 
 ```json
-{"code":1000,"result":{
-  "intensifyResult":[0],
-  "card":{"objectID":101,"cardID":1001,"grade":1,"level":1,"energy":25,"score":27,"isEquip":true,"isLock":false,"isPrism":false},
-  "provide":null
-},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "intensifyResult": [0],
+    "card": {
+      "objectID": 101,
+      "cardID": 1001,
+      "grade": 1,
+      "level": 1,
+      "energy": 25,
+      "score": 27,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false
+    },
+    "provide": null
+  },
+  "invoke": []
+}
 ```
 
 - The screen always promises 100%, so never return a failure. An empty `intensifyResult` would leave the material and the RP on the client.
@@ -339,9 +438,23 @@ So failed attempts cost the material and the RP, and the number of entries decid
 Turns a card into another random theme of the same member, for one theme changer.
 
 ```json
-{"code":1000,"result":{
-  "card":{"objectID":101,"cardID":1111,"grade":3,"level":4,"energy":90,"score":88,"isEquip":true,"isLock":false,"isPrism":false}
-},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "card": {
+      "objectID": 101,
+      "cardID": 1111,
+      "grade": 3,
+      "level": 4,
+      "energy": 90,
+      "score": 88,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false
+    }
+  },
+  "invoke": []
+}
 ```
 
 - The client takes 1 from `themeChanger`, removes the old card and adds the new one. The same `objectID` works, and keeps the deck and the favourite intact.
@@ -358,8 +471,8 @@ Turns a card into another random theme of the same member, for one theme changer
 
 `csd` has one price per grade. **Level, stats, theme and prism do not matter.**
 
-| C | B | A | S | R |
-|---|---|---|---|---|
+| C   | B   | A     | S     | R     |
+| --- | --- | ----- | ----- | ----- |
 | 200 | 600 | 1,200 | 1,800 | 2,400 |
 
 The money goes to `freeRhythmPoint`.
@@ -369,18 +482,18 @@ The money goes to `freeRhythmPoint`.
 ### `CardInventory.sells`, params `[uid, token, "[1,2,3]"]`
 
 ```json
-{"code":1000,"result":null,"invoke":[]}
+{ "code": 1000, "result": null, "invoke": [] }
 ```
 
 The client removes the cards and adds the total by itself.
 
-| Restriction | `sell` | `sells` |
-|---|---|---|
-| Locked | refused | skipped |
-| Equipped | no button | skipped |
-| Favourite card | refused | skipped |
-| Power-up card | cannot be opened | skipped |
-| Cards per call | 1 | up to 100 |
+| Restriction    | `sell`           | `sells`   |
+| -------------- | ---------------- | --------- |
+| Locked         | refused          | skipped   |
+| Equipped       | no button        | skipped   |
+| Favourite card | refused          | skipped   |
+| Power-up card  | cannot be opened | skipped   |
+| Cards per call | 1                | up to 100 |
 
 The bundle filters (highest grade, highest level, prism, limited themes) are applied on the client only. The server just receives the list, so it must check every card and refuse the whole call if one is not allowed. Selling part of the list would leave the client with the wrong balance.
 
@@ -391,7 +504,7 @@ Selling does not remove anything from the card book.
 ### `CardInventory.multiLock`, params `[uid, token, "[1,2,3]", isLock]`
 
 ```json
-{"code":1000,"result":null,"invoke":[]}
+{ "code": 1000, "result": null, "invoke": [] }
 ```
 
 The client sets `isLock` on the listed cards. `multiLock` is used from the theme screen. Both calls set a state, so repeating them is harmless.
@@ -407,19 +520,19 @@ The client sets `isLock` on the listed cards. `multiLock` is used from the theme
 ### `Store.buyInvenExpand`, params `[uid, token]`
 
 ```json
-{"code":1000,"result":null,"invoke":[]}
+{ "code": 1000, "result": null, "invoke": [] }
 ```
 
 The price comes from the `ces` row whose `currentExpandCount` equals the player's `cardInvenExpandCount`. Each purchase adds 20 to both numbers, and takes the diamonds.
 
 | Slots already bought | Price |
-|---|---|
-| 0 to 60 | 5 |
-| 80 to 140 | 10 |
-| 160 to 220 | 20 |
-| 240 to 300 | 30 |
-| 320 to 380 | 40 |
-| 400 to 1,680 | 50 |
+| -------------------- | ----- |
+| 0 to 60              | 5     |
+| 80 to 140            | 10    |
+| 160 to 220           | 20    |
+| 240 to 300           | 30    |
+| 320 to 380           | 40    |
+| 400 to 1,680         | 50    |
 
 After 1,700 bought slots there is no row: answer -6006. That is 1,900 cards in total, and 3,670 diamonds. The shop shows a higher maximum of 2,700, from `gcd` 5, which cannot be reached.
 
@@ -429,10 +542,14 @@ After 1,700 bought slots there is no row: answer -6006. That is 1,900 cards in t
 - **Rewards:** they cannot be refused, so the cards go to the message box. Leave them out of the reply and push two messages:
 
 ```json
-{"code":1000,"result":[],"invoke":[
-  {"method":"exceedMaxCardInventory","params":[]},
-  {"method":"sendCardPackInPostBox","params":[]}
-]}
+{
+  "code": 1000,
+  "result": [],
+  "invoke": [
+    { "method": "exceedMaxCardInventory", "params": [] },
+    { "method": "sendCardPackInPostBox", "params": [] }
+  ]
+}
 ```
 
 `exceedMaxCardInventory` shows "The new cards are moved to your message inbox" when the reward popups close. `sendCardPackInPostBox` marks the message box as new. Whether the first also shows with an empty reward list is **unconfirmed**.
@@ -440,7 +557,19 @@ After 1,700 bought slots there is no row: answer -6006. That is 1,900 cards in t
 The entry in `PostBox.getMessageList`, whose `result` is a bare array:
 
 ```json
-{"objectID":1,"provideItem":1,"quantity":10,"sender":"SUPERSTAR","type":0,"subject":"Locale@1","description":"Locale@1","status":0,"expiredAt":1769126400000,"provideItemSub":null,"isLimited":false}
+{
+  "objectID": 1,
+  "provideItem": 1,
+  "quantity": 10,
+  "sender": "SUPERSTAR",
+  "type": 0,
+  "subject": "Locale@1",
+  "description": "Locale@1",
+  "status": 0,
+  "expiredAt": 1769126400000,
+  "provideItemSub": null,
+  "isLimited": false
+}
 ```
 
 - `Locale@1` is text 1 of `lcd`: "This card has been moved to message box, because there's no slot left". The client treats that exact subject as an overflow message.
@@ -457,22 +586,26 @@ The book remembers the best grade ever owned of each card code. Normal and prism
 Called at login for the player, and later for other players.
 
 ```json
-{"code":1000,"result":{
-  "card":[{"cardID":1001,"grade":0,"createdAt":1766534400000}],
-  "themePointList":[{"groupID":1001,"themeID":1001,"themePoint":0}],
-  "cardRewardCode":0,
-  "themeRewardCode":1000,
-  "totalBuff":0
-},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "card": [{ "cardID": 1001, "grade": 0, "createdAt": 1766534400000 }],
+    "themePointList": [{ "groupID": 1001, "themeID": 1001, "themePoint": 0 }],
+    "cardRewardCode": 0,
+    "themeRewardCode": 1000,
+    "totalBuff": 0
+  },
+  "invoke": []
+}
 ```
 
-| Key | Meaning |
-|---|---|
-| `card` | One entry per card code, with the best grade |
-| `themePointList` | Points of each theme. The client does not calculate them |
-| `cardRewardCode` | Code of the **next** card achievement to claim. Starts at 0 |
-| `themeRewardCode` | Code of the next theme achievement. **Starts at 1000**, not 0 |
-| `totalBuff` | Shown as "Total Buff Score Obtained". No row of `cac` grants any, so send 0 |
+| Key               | Meaning                                                                     |
+| ----------------- | --------------------------------------------------------------------------- |
+| `card`            | One entry per card code, with the best grade                                |
+| `themePointList`  | Points of each theme. The client does not calculate them                    |
+| `cardRewardCode`  | Code of the **next** card achievement to claim. Starts at 0                 |
+| `themeRewardCode` | Code of the next theme achievement. **Starts at 1000**, not 0               |
+| `totalBuff`       | Shown as "Total Buff Score Obtained". No row of `cac` grants any, so send 0 |
 
 A code that is not in `cac` for that type means "everything claimed", so send 100 and 1100 after the last ones. Sending 0 for `themeRewardCode` therefore hides all theme rewards.
 
@@ -481,7 +614,7 @@ A code that is not in `cac` for that type means "everything claimed", so send 10
 The client sends the `objectID`s of cards that are new to its book or have a better grade. It does so after a pack, an upgrade, a theme change and any reward, and at login for cards the book lacks.
 
 ```json
-{"code":1000,"result":[{"groupID":1001,"themeID":1001,"themePoint":3}],"invoke":[]}
+{ "code": 1000, "result": [{ "groupID": 1001, "themeID": 1001, "themePoint": 3 }], "invoke": [] }
 ```
 
 - `themePoint` **replaces** the old value. Send the new total of each theme involved.
@@ -490,9 +623,9 @@ The client sends the `objectID`s of cards that are new to its book or have a bet
 
 ### Points
 
-| | Rule |
-|---|---|
-| Card points | 1 per entry in the book (`cap` code 0). The client counts them itself |
+|              | Rule                                                                              |
+| ------------ | --------------------------------------------------------------------------------- |
+| Card points  | 1 per entry in the book (`cap` code 0). The client counts them itself             |
 | Theme points | For each complete theme, by grade: C 3, B 5, A 7, S 10, R 15 (`cap` codes 1 to 5) |
 
 - The client sums those five to get the most a theme can give, which is **40**. So the grades add up: a theme complete in B gives 3 + 5 = 8, and one complete in R gives 40.
@@ -504,15 +637,19 @@ The client sends the `objectID`s of cards that are new to its book or have a bet
 
 `type` is 0 for cards and 1 for themes. `cac` has 100 levels of each:
 
-| Type | Codes | Points needed | Reward |
-|---|---|---|---|
-| 0 cards | 0 to 99 | 20, 40, ... 2,000 | 10 to 109 diamonds |
+| Type     | Codes        | Points needed            | Reward             |
+| -------- | ------------ | ------------------------ | ------------------ |
+| 0 cards  | 0 to 99      | 20, 40, ... 2,000        | 10 to 109 diamonds |
 | 1 themes | 1000 to 1099 | 40, 120, 240, ... 11,880 | 2,000 to 40,000 RP |
 
 ```json
-{"code":1000,"result":[
-  {"tag":"cardBook","item":9,"quantity":10,"context":[],"providableItemCode":0}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    { "tag": "cardBook", "item": 9, "quantity": 10, "context": [], "providableItemCode": 0 }
+  ],
+  "invoke": []
+}
 ```
 
 - Type 0 pays free diamonds (`item` 9) and type 1 free RP (`item` 10). `cac.rewardItem` uses its own numbers for these, 2 and 4, so do not send it as `item`.
@@ -527,41 +664,41 @@ The client sends the `objectID`s of cards that are new to its book or have a bet
 
 Every call that gives something returns a list of these.
 
-| Key | Type | Meaning |
-|---|---|---|
-| `tag` | string | Some screens only show certain tags. The shop shows all |
-| `item` | int | What it is, from `PaymentCategory` below |
-| `quantity` | int | The amount. For packs, the pack size |
-| `context` | array | Details, by category. **Must be an array** |
-| `providableItemCode` | int | Only read for `item` 95. Send 0 otherwise |
+| Key                  | Type   | Meaning                                                 |
+| -------------------- | ------ | ------------------------------------------------------- |
+| `tag`                | string | Some screens only show certain tags. The shop shows all |
+| `item`               | int    | What it is, from `PaymentCategory` below                |
+| `quantity`           | int    | The amount. For packs, the pack size                    |
+| `context`            | array  | Details, by category. **Must be an array**              |
+| `providableItemCode` | int    | Only read for `item` 95. Send 0 otherwise               |
 
-| `item` | Reward | `context` | Client credits it |
-|---|---|---|---|
-| 4, 9 | Diamonds, paid and free | `[]` | when the popup closes |
-| 5, 10 | RP, paid and free | `[]` | when the popup closes |
-| 6, 11 | Headphones, paid and free | `[]` | when the popup closes |
-| 12, 13 | Dalcom coins, paid and free | `[]` | when the popup closes |
-| 7 | Nickname change | `[]` | when the popup closes |
-| 14 | Theme changer | `[]` | when the popup closes |
-| 3 | Inventory slots | `[]` | when the popup closes, limit only |
-| 0, 92 to 94 | Normal pack | cards | at once |
-| 1, 29 to 31, 69 to 80, 85 to 88, 101 to 104 | Premium pack | cards | at once |
-| 64 to 67, 97 to 100 | Prism pack | cards | at once |
-| 18 to 21, 39 to 50 | Year pack | cards | at once |
-| 2, 8, 17, 54, 55, 63, 68, 81, 82, 84 | Single or special cards | cards | at once |
-| 15 | Power-up cards | cards | at once |
-| 89, 90 | Free pack from an ad | cards | at once |
-| 16, 32, 33 | Card, artist and group tickets | `{"category":16,"code":0,"count":1}` | at once |
-| 25 | Jump-up ticket | same | at once |
-| 27 | Profile picture | `{"objectID":1,"owner":1,"profileCode":1001,"createdAt":1766534400000}` | at once |
-| 56 | Lobby background | `{"bgCode":1}` | at once |
-| 57 | Live theme card | `{"code":1,"objectID":1}` | at once |
-| 58, 59 | Video, sound | `{"code":1}` | at once |
-| 60 | Star pass points | not traced | |
-| 62 | Choice of a limited card | `{"grade":4,"themeList":["2007"],"isLimited":false}` | opens the choice |
-| 83, 91 | Artist pack, and package | `{"owner":1,"artistPackCode":1,"createdAt":1766534400000}` | at once |
-| 95 | Event card choice | uses `providableItemCode` | opens the choice |
-| 26, 28 | Membership, random box | | **ignored** |
+| `item`                                      | Reward                         | `context`                                                               | Client credits it                 |
+| ------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------- | --------------------------------- |
+| 4, 9                                        | Diamonds, paid and free        | `[]`                                                                    | when the popup closes             |
+| 5, 10                                       | RP, paid and free              | `[]`                                                                    | when the popup closes             |
+| 6, 11                                       | Headphones, paid and free      | `[]`                                                                    | when the popup closes             |
+| 12, 13                                      | Dalcom coins, paid and free    | `[]`                                                                    | when the popup closes             |
+| 7                                           | Nickname change                | `[]`                                                                    | when the popup closes             |
+| 14                                          | Theme changer                  | `[]`                                                                    | when the popup closes             |
+| 3                                           | Inventory slots                | `[]`                                                                    | when the popup closes, limit only |
+| 0, 92 to 94                                 | Normal pack                    | cards                                                                   | at once                           |
+| 1, 29 to 31, 69 to 80, 85 to 88, 101 to 104 | Premium pack                   | cards                                                                   | at once                           |
+| 64 to 67, 97 to 100                         | Prism pack                     | cards                                                                   | at once                           |
+| 18 to 21, 39 to 50                          | Year pack                      | cards                                                                   | at once                           |
+| 2, 8, 17, 54, 55, 63, 68, 81, 82, 84        | Single or special cards        | cards                                                                   | at once                           |
+| 15                                          | Power-up cards                 | cards                                                                   | at once                           |
+| 89, 90                                      | Free pack from an ad           | cards                                                                   | at once                           |
+| 16, 32, 33                                  | Card, artist and group tickets | `{"category":16,"code":0,"count":1}`                                    | at once                           |
+| 25                                          | Jump-up ticket                 | same                                                                    | at once                           |
+| 27                                          | Profile picture                | `{"objectID":1,"owner":1,"profileCode":1001,"createdAt":1766534400000}` | at once                           |
+| 56                                          | Lobby background               | `{"bgCode":1}`                                                          | at once                           |
+| 57                                          | Live theme card                | `{"code":1,"objectID":1}`                                               | at once                           |
+| 58, 59                                      | Video, sound                   | `{"code":1}`                                                            | at once                           |
+| 60                                          | Star pass points               | not traced                                                              |                                   |
+| 62                                          | Choice of a limited card       | `{"grade":4,"themeList":["2007"],"isLimited":false}`                    | opens the choice                  |
+| 83, 91                                      | Artist pack, and package       | `{"owner":1,"artistPackCode":1,"createdAt":1766534400000}`              | at once                           |
+| 95                                          | Event card choice              | uses `providableItemCode`                                               | opens the choice                  |
+| 26, 28                                      | Membership, random box         |                                                                         | **ignored**                       |
 
 - Several entries of the same currency add up and show as one total.
 - **Cards** are the full object from [song-loop.md](song-loop.md), as in the pack example. An unknown `cardID` throws. An empty `context` shows nothing, even with a `quantity`.
@@ -614,21 +751,21 @@ The client is never trusted with a price, a chance or a result.
 
 The original values are unknown. Each has a default above.
 
-| Question | Default |
-|---|---|
-| Grade odds of normal packs | 75 / 20 / 4.5 / 0.5 |
-| Grade odds of premium packs | 75 / 20 / 4.5 / 0.5 |
-| How the guarantee works | Raise one card if none reaches it |
-| Prism chance | 5% per card |
-| Do the fan-made ARTMS and Chuu cards appear in packs? | Yes, as the table says |
-| Does anything bring limited themes back? They are 1,068 of the 1,504 cards, and no open pack has them | Not decided |
-| Are energy and score rolled separately? | Yes, uniform |
-| Chance for later attempts in one `intensify` call | From the starting level |
-| Materials left over at the maximum level | Kept |
-| Weights, prism and stats in a theme change | By `themePercentage`, kept, kept |
-| Which cards complete a theme | Normal or prism, one per member |
-| How long cards wait in the message box | 30 days |
-| Repeated purchase after a timeout | Send the stored reply again |
+| Question                                                                                              | Default                           |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Grade odds of normal packs                                                                            | 75 / 20 / 4.5 / 0.5               |
+| Grade odds of premium packs                                                                           | 75 / 20 / 4.5 / 0.5               |
+| How the guarantee works                                                                               | Raise one card if none reaches it |
+| Prism chance                                                                                          | 5% per card                       |
+| Do the fan-made ARTMS and Chuu cards appear in packs?                                                 | Yes, as the table says            |
+| Does anything bring limited themes back? They are 1,068 of the 1,504 cards, and no open pack has them | Not decided                       |
+| Are energy and score rolled separately?                                                               | Yes, uniform                      |
+| Chance for later attempts in one `intensify` call                                                     | From the starting level           |
+| Materials left over at the maximum level                                                              | Kept                              |
+| Weights, prism and stats in a theme change                                                            | By `themePercentage`, kept, kept  |
+| Which cards complete a theme                                                                          | Normal or prism, one per member   |
+| How long cards wait in the message box                                                                | 30 days                           |
+| Repeated purchase after a timeout                                                                     | Send the stored reply again       |
 
 ## 12. Corrections to other documents
 
@@ -643,29 +780,29 @@ The favourite card is part of the profile. The client calls it "Favorite Card" o
 
 `category` is an int, `number` a long and `text` a string or null.
 
-| `category` | Name in the client | `number` | `text` |
-|---|---|---|---|
-| 0 | `InfoPopupTopColor` | -2 | colour as `rrggbb`, lower case, or `""` |
-| 1 | `InfoPopupBottomColor` | -2 | same |
-| 2 | `LeaderCard` | `objectID` of the card, **-1 to clear** | null |
-| 3 | `LeaderTheme` | theme code, -1 to clear | null |
-| 4 | `LeaderBackground` | background code, -1 to clear | null |
-| 5 | `StatusMsg` | -2 | 1 to 40 characters |
+| `category` | Name in the client     | `number`                                | `text`                                  |
+| ---------- | ---------------------- | --------------------------------------- | --------------------------------------- |
+| 0          | `InfoPopupTopColor`    | -2                                      | colour as `rrggbb`, lower case, or `""` |
+| 1          | `InfoPopupBottomColor` | -2                                      | same                                    |
+| 2          | `LeaderCard`           | `objectID` of the card, **-1 to clear** | null                                    |
+| 3          | `LeaderTheme`          | theme code, -1 to clear                 | null                                    |
+| 4          | `LeaderBackground`     | background code, -1 to clear            | null                                    |
+| 5          | `StatusMsg`            | -2                                      | 1 to 40 characters                      |
 
 - -2 only means "not used".
 - Confirming the colour popup sends category 0 and then 1, even if only one changed. A colour that was never chosen is sent as `""`, so accept that.
 
 ```json
-{"code":1000,"result":null,"invoke":[]}
+{ "code": 1000, "result": null, "invoke": [] }
 ```
 
 `result` is never read. The code must be exactly 1000. The client then changes its own copy: for a card it takes the code, grade and level from its inventory.
 
-| Category | -5116 | Other codes from the list in section 1 |
-|---|---|---|
-| 0, 1, 2 | as other codes | error popup, then the game restarts |
-| 3, 4 | as other codes | nothing is shown, and the setting stays as it was |
-| 5 | "Please try again after removing any filtered words" | error popup, then the game restarts |
+| Category | -5116                                                | Other codes from the list in section 1            |
+| -------- | ---------------------------------------------------- | ------------------------------------------------- |
+| 0, 1, 2  | as other codes                                       | error popup, then the game restarts               |
+| 3, 4     | as other codes                                       | nothing is shown, and the setting stays as it was |
+| 5        | "Please try again after removing any filtered words" | error popup, then the game restarts               |
 
 None of them hang. The client also defines -5112 (wrong type), -5113 (wrong value), -5114 (same value) and -5115 (not owned), but treats them like any other. They fit well for refusing a request.
 
@@ -674,25 +811,29 @@ None of them hang. The client also defines -5112 (wrong type), -5113 (wrong valu
 The same reply is used at login for the player, and later for other players.
 
 ```json
-{"code":1000,"result":{
-  "uiColorTop":"1a2b3c",
-  "uiColorBottom":null,
-  "repCardInfo":{"cardObejctID":101,"cardID":1001,"cardGrade":0,"cardLevel":2},
-  "repThemeCode":1001,
-  "repThemeCardList":[{"cardObejctID":101,"cardID":1001,"cardGrade":0,"cardLevel":2}],
-  "repLobbyBgCode":null,
-  "stateMsg":"Hello"
-},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "uiColorTop": "1a2b3c",
+    "uiColorBottom": null,
+    "repCardInfo": { "cardObejctID": 101, "cardID": 1001, "cardGrade": 0, "cardLevel": 2 },
+    "repThemeCode": 1001,
+    "repThemeCardList": [{ "cardObejctID": 101, "cardID": 1001, "cardGrade": 0, "cardLevel": 2 }],
+    "repLobbyBgCode": null,
+    "stateMsg": "Hello"
+  },
+  "invoke": []
+}
 ```
 
-| Key | Type | Own profile | Other players |
-|---|---|---|---|
-| `repCardInfo` | object or null | **only `cardObejctID` is used**, and the card comes from the inventory | only `cardID`, `cardGrade` and `cardLevel` are used |
-| `repThemeCode` | int or null | theme shown | same |
-| `repThemeCardList` | list or null | not used, the inventory is | best cards of that theme |
-| `repLobbyBgCode` | short or null | background shown | same |
-| `uiColorTop`, `uiColorBottom` | string or null | black if empty | same |
-| `stateMsg` | string or null | empty if null | same |
+| Key                           | Type           | Own profile                                                            | Other players                                       |
+| ----------------------------- | -------------- | ---------------------------------------------------------------------- | --------------------------------------------------- |
+| `repCardInfo`                 | object or null | **only `cardObejctID` is used**, and the card comes from the inventory | only `cardID`, `cardGrade` and `cardLevel` are used |
+| `repThemeCode`                | int or null    | theme shown                                                            | same                                                |
+| `repThemeCardList`            | list or null   | not used, the inventory is                                             | best cards of that theme                            |
+| `repLobbyBgCode`              | short or null  | background shown                                                       | same                                                |
+| `uiColorTop`, `uiColorBottom` | string or null | black if empty                                                         | same                                                |
+| `stateMsg`                    | string or null | empty if null                                                          | same                                                |
 
 - **`cardObejctID` is spelled that way.** It is a long. The other three are ints.
 - Every key can be null or missing, so `{}` is the smallest valid result. A null `result` throws, and login hangs.

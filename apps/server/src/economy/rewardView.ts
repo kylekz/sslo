@@ -52,7 +52,10 @@ export const rewardView = (
 export const mergeRewards = (rewards: ReadonlyArray<RewardView>): ReadonlyArray<RewardView> => {
   const currencies = new Map<number, RewardView>();
   for (const reward of rewards.filter(({ context }) => context.length === 0)) {
-    currencies.set(reward.item, { ...reward, quantity: reward.quantity + (currencies.get(reward.item)?.quantity ?? 0) });
+    currencies.set(reward.item, {
+      ...reward,
+      quantity: reward.quantity + (currencies.get(reward.item)?.quantity ?? 0),
+    });
   }
   return [...currencies.values(), ...rewards.filter(({ context }) => context.length > 0)];
 };

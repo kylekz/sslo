@@ -1,9 +1,9 @@
 import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
 import { limitPerMinute } from "../http/RateLimit.ts";
 import { NewPassword } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
-import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
 
 /** The reset token is in the part of the address after #, which browsers never send, so it stays out of all logs. */
 const page = `<!doctype html>
@@ -39,10 +39,17 @@ ${PAGE_STYLE}
 </script>
 </html>`;
 
-const Body = Schema.Struct({ token: Schema.String.check(Schema.isMaxLength(128)), password: NewPassword });
+const Body = Schema.Struct({
+  token: Schema.String.check(Schema.isMaxLength(128)),
+  password: NewPassword,
+});
 
 export const ResetPasswordRoutes = Layer.mergeAll(
-  HttpRouter.add("GET", "/reset", HttpServerResponse.html(page).pipe(HttpServerResponse.setHeaders(PAGE_HEADERS))),
+  HttpRouter.add(
+    "GET",
+    "/reset",
+    HttpServerResponse.html(page).pipe(HttpServerResponse.setHeaders(PAGE_HEADERS)),
+  ),
   HttpRouter.add(
     "POST",
     "/reset",
@@ -51,7 +58,9 @@ export const ResetPasswordRoutes = Layer.mergeAll(
       yield* (yield* Memberships).resetPassword(token, password);
       return HttpServerResponse.empty();
     }).pipe(
-      Effect.catchTag("IdentityError", () => Effect.succeed(HttpServerResponse.empty({ status: 410 }))),
+      Effect.catchTag("IdentityError", () =>
+        Effect.succeed(HttpServerResponse.empty({ status: 410 })),
+      ),
       Effect.catch(() => Effect.succeed(HttpServerResponse.empty({ status: 400 }))),
     ),
   ),

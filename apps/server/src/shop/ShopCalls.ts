@@ -1,7 +1,14 @@
 import { Effect, Schema } from "effect";
 import type { collectibles } from "../db/schema.ts";
 import { RewardItem, rewardView } from "../economy/rewardView.ts";
-import { CurrentPlayer, LockedPlayer, playerCall, playerTransaction, publicCall, reply } from "../game/GameCall.ts";
+import {
+  CurrentPlayer,
+  LockedPlayer,
+  playerCall,
+  playerTransaction,
+  publicCall,
+  reply,
+} from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Shop } from "./Shop.ts";
 
@@ -27,7 +34,8 @@ const REAL_MONEY = [
   "StarPass.buyPremiumPass",
 ].flatMap((name) => [`${name}Begin`, `${name}Check`]);
 
-const notForSale = () => Effect.fail(new GameError({ code: GameCode.ProductUnavailable, reason: "not for sale" }));
+const notForSale = () =>
+  Effect.fail(new GameError({ code: GameCode.ProductUnavailable, reason: "not for sale" }));
 
 export const shopCalls = [
   ...REAL_MONEY.map((name) => publicCall(name, [], notForSale)),
@@ -58,7 +66,9 @@ export const shopCalls = [
     "Store.getMyArtistPack",
     [],
     Effect.fnUntraced(function* () {
-      return reply((yield* (yield* Shop).artistPacks((yield* CurrentPlayer).id)).map(artistPackView));
+      return reply(
+        (yield* (yield* Shop).artistPacks((yield* CurrentPlayer).id)).map(artistPackView),
+      );
     }),
   ),
   playerTransaction(
@@ -67,7 +77,9 @@ export const shopCalls = [
     Effect.fnUntraced(function* ([code]) {
       const owned = yield* (yield* Shop).buyArtistPack(yield* LockedPlayer, code);
       // The client ignores a pack with any other tag until the next login
-      return reply([rewardView("buyArtistPack", RewardItem.ArtistPack, 1, [artistPackView(owned)])]);
+      return reply([
+        rewardView("buyArtistPack", RewardItem.ArtistPack, 1, [artistPackView(owned)]),
+      ]);
     }),
   ),
   playerTransaction(
@@ -93,7 +105,9 @@ export const shopCalls = [
   playerCall("Store.getStoreCardPackPoint", [], () => Effect.succeed(reply([]))),
   playerCall("Store.isAvailablePopupStore", [], () => Effect.succeed(reply([]))),
   playerCall("Store.getMyStoreInfo", [], () =>
-    Effect.fail(new GameError({ code: GameCode.NoDailyOffers, reason: "the daily shop is closed" })),
+    Effect.fail(
+      new GameError({ code: GameCode.NoDailyOffers, reason: "the daily shop is closed" }),
+    ),
   ),
   /** The one shop call that does not say who is asking. */
   publicCall("Store.getLimitedBuyCount", [], () => Effect.succeed(reply())),

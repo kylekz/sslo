@@ -19,9 +19,17 @@ const make = Effect.gen(function* () {
   const rewards = yield* Rewards;
 
   /** The client takes the table price from its own copy of the balance, so we have to charge exactly that. */
-  const buy = Effect.fnUntraced(function* (player: Player, tag: string, code: number, product: Product | undefined) {
+  const buy = Effect.fnUntraced(function* (
+    player: Player,
+    tag: string,
+    code: number,
+    product: Product | undefined,
+  ) {
     if (product === undefined) {
-      return yield* new GameError({ code: GameCode.ProductUnavailable, reason: `${tag} ${code} is not on sale` });
+      return yield* new GameError({
+        code: GameCode.ProductUnavailable,
+        reason: `${tag} ${code} is not on sale`,
+      });
     }
     const reason = `${tag}:${code}`;
     yield* wallet.charge(player, "diamond", product.price, reason);
@@ -30,28 +38,55 @@ const make = Effect.gen(function* () {
 
   const buyHeadphones = Effect.fn("Shop.buyHeadphones")((player: Player, code: number) => {
     const row = catalog.headphoneProducts.get(code);
-    return buy(player, "buyHeadphone", code, row && {
-      price: row.price,
-      prize: { kind: "currency", currency: "headphone", quantity: row.quantity + row.bonusQuantity },
-    });
+    return buy(
+      player,
+      "buyHeadphone",
+      code,
+      row && {
+        price: row.price,
+        prize: {
+          kind: "currency",
+          currency: "headphone",
+          quantity: row.quantity + row.bonusQuantity,
+        },
+      },
+    );
   });
 
   const buyRhythmPoints = Effect.fn("Shop.buyRhythmPoints")((player: Player, code: number) => {
     const row = catalog.rhythmPointProducts.get(code);
-    return buy(player, "buyRhythmPoint", code, row && {
-      price: row.price,
-      prize: { kind: "currency", currency: "rhythm_point", quantity: row.quantity + row.bonusQuantity },
-    });
+    return buy(
+      player,
+      "buyRhythmPoint",
+      code,
+      row && {
+        price: row.price,
+        prize: {
+          kind: "currency",
+          currency: "rhythm_point",
+          quantity: row.quantity + row.bonusQuantity,
+        },
+      },
+    );
   });
 
   /** Only the theme changer is on sale. The table keeps the others from being shown by starting them in the future. */
   const buySpecial = Effect.fn("Shop.buySpecial")(function* (player: Player, code: number) {
     const row = catalog.specialProducts.get(code);
-    const isOnSale = row?.itemCategory === RewardItem.ThemeChanger && (row.sellStartAt ?? 0) <= (yield* Clock.currentTimeMillis);
-    return yield* buy(player, "buySpecialItem", code, isOnSale ? {
-      price: row.price1,
-      prize: { kind: "theme_changer", quantity: row.quantity + row.bonusQuantity },
-    } : undefined);
+    const isOnSale =
+      row?.itemCategory === RewardItem.ThemeChanger &&
+      (row.sellStartAt ?? 0) <= (yield* Clock.currentTimeMillis);
+    return yield* buy(
+      player,
+      "buySpecialItem",
+      code,
+      isOnSale
+        ? {
+            price: row.price1,
+            prize: { kind: "theme_changer", quantity: row.quantity + row.bonusQuantity },
+          }
+        : undefined,
+    );
   });
 
   const artistPacks = Effect.fn("Shop.artistPacks")((playerId: number) =>
@@ -65,7 +100,10 @@ const make = Effect.gen(function* () {
   const buyArtistPack = Effect.fn("Shop.buyArtistPack")(function* (player: Player, code: number) {
     const pack = catalog.artistPacks.get(code);
     if (pack === undefined) {
-      return yield* new GameError({ code: GameCode.ProductUnavailable, reason: `artist pack ${code} does not exist` });
+      return yield* new GameError({
+        code: GameCode.ProductUnavailable,
+        reason: `artist pack ${code} does not exist`,
+      });
     }
     const [owned] = yield* db
       .insert(collectibles)
@@ -74,15 +112,25 @@ const make = Effect.gen(function* () {
       .returning()
       .pipe(Effect.orDie);
     if (owned === undefined) {
-      return yield* new GameError({ code: GameCode.AlreadyOwned, reason: `artist pack ${code} is already owned` });
+      return yield* new GameError({
+        code: GameCode.AlreadyOwned,
+        reason: `artist pack ${code} is already owned`,
+      });
     }
     yield* wallet.charge(player, "diamond", pack.price, `buyArtistPack:${code}`);
     return owned;
   });
 
-  const equipArtistPack = Effect.fn("Shop.equipArtistPack")(function* (player: Player, id: number, isEquipped: boolean) {
+  const equipArtistPack = Effect.fn("Shop.equipArtistPack")(function* (
+    player: Player,
+    id: number,
+    isEquipped: boolean,
+  ) {
     if (!(yield* artistPacks(player.id)).some((pack) => pack.code === id)) {
-      return yield* new GameError({ code: GameCode.NotOwned, reason: `artist pack ${id} is not owned` });
+      return yield* new GameError({
+        code: GameCode.NotOwned,
+        reason: `artist pack ${id} is not owned`,
+      });
     }
     yield* db
       .update(players)
@@ -91,9 +139,18 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orDie);
   });
 
-  return { buyHeadphones, buyRhythmPoints, buySpecial, artistPacks, buyArtistPack, equipArtistPack };
+  return {
+    buyHeadphones,
+    buyRhythmPoints,
+    buySpecial,
+    artistPacks,
+    buyArtistPack,
+    equipArtistPack,
+  };
 });
 
-export class Shop extends Context.Service<Shop, Effect.Success<typeof make>>()("@sslo/server/shop/Shop") {
+export class Shop extends Context.Service<Shop, Effect.Success<typeof make>>()(
+  "@sslo/server/shop/Shop",
+) {
   static readonly layer = Layer.effect(Shop, make);
 }

@@ -15,7 +15,8 @@ layer(TestApp)("Accounts", (it) => {
     Effect.gen(function* () {
       yield* newPlayer("Yves");
       const other = yield* createGuest;
-      const rename = (nickname: string) => call("Account.createAccount", 0, other.userID, other.localPassword, nickname, 1, 2);
+      const rename = (nickname: string) =>
+        call("Account.createAccount", 0, other.userID, other.localPassword, nickname, 1, 2);
       assert.strictEqual((yield* rename("YVES")).code, GameCode.NicknameTaken);
       assert.strictEqual((yield* rename("a")).code, GameCode.NicknameNotAllowed);
       assert.strictEqual((yield* rename("<b>hi</b>")).code, GameCode.NicknameNotAllowed);
@@ -26,8 +27,14 @@ layer(TestApp)("Accounts", (it) => {
   it.effect("refuses a wrong guest secret and a malformed guest ID the same way", () =>
     Effect.gen(function* () {
       const { guest } = yield* newPlayer("Chuu");
-      assert.strictEqual((yield* login({ ...guest, localPassword: "wrong" })).code, GameCode.UnknownCredentials);
-      assert.strictEqual((yield* login({ ...guest, userID: "' or 1=1 --" })).code, GameCode.UnknownCredentials);
+      assert.strictEqual(
+        (yield* login({ ...guest, localPassword: "wrong" })).code,
+        GameCode.UnknownCredentials,
+      );
+      assert.strictEqual(
+        (yield* login({ ...guest, userID: "' or 1=1 --" })).code,
+        GameCode.UnknownCredentials,
+      );
     }),
   );
 
@@ -38,7 +45,10 @@ layer(TestApp)("Accounts", (it) => {
       const status = "Game.getStageStatus";
       assert.strictEqual((yield* olivia.call(status)).code, GameCode.Ok);
       assert.strictEqual((yield* call(status, olivia.id, null)).code, GameCode.SessionExpired);
-      assert.strictEqual((yield* call(status, olivia.id, gowon.token)).code, GameCode.SessionExpired);
+      assert.strictEqual(
+        (yield* call(status, olivia.id, gowon.token)).code,
+        GameCode.SessionExpired,
+      );
 
       yield* login(olivia.guest);
       assert.strictEqual((yield* olivia.call(status)).code, GameCode.LoggedInElsewhere);

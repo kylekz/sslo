@@ -6,7 +6,10 @@ import { deckView } from "./scoring.ts";
 import { Songs } from "./Songs.ts";
 
 /** The number of the season is always -1, because the ones the game had have ended. */
-const Path = Schema.Struct({ season: Schema.Literal("-1"), song: Schema.FiniteFromString.check(Schema.isInt()) });
+const Path = Schema.Struct({
+  season: Schema.Literal("-1"),
+  song: Schema.FiniteFromString.check(Schema.isInt()),
+});
 
 /** The client fetches the ranking twice for every song it starts, so players share an answer for a moment. */
 export const RankingRoute = HttpRouter.use(
@@ -39,7 +42,11 @@ export const RankingRoute = HttpRouter.use(
         const { song } = yield* HttpRouter.schemaPathParams(Path);
         if (!known.has(song)) return HttpServerResponse.empty({ status: 404 });
         return HttpServerResponse.jsonUnsafe(yield* Cache.get(rankings, song));
-      }).pipe(Effect.catchTag("SchemaError", () => Effect.succeed(HttpServerResponse.empty({ status: 404 })))),
+      }).pipe(
+        Effect.catchTag("SchemaError", () =>
+          Effect.succeed(HttpServerResponse.empty({ status: 404 })),
+        ),
+      ),
     );
   }),
 ).pipe(Layer.provide(HttpRouter.disableLogger));

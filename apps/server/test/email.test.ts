@@ -20,7 +20,11 @@ const Inbox = Schema.Struct({
 it.live("sends emails through SES", () =>
   Effect.gen(function* () {
     const to = `${crypto.randomUUID()}@example.com`;
-    yield* (yield* EmailSender).send({ to, subject: "비밀번호 Reset", text: "Your code is 123456" });
+    yield* (yield* EmailSender).send({
+      to,
+      subject: "비밀번호 Reset",
+      text: "Your code is 123456",
+    });
     const { messages } = yield* HttpClient.get(`${MAILPIT}/search?query=to:${to}`).pipe(
       Effect.flatMap(HttpClientResponse.schemaBodyJson(Inbox)),
       Effect.filterOrFail(({ messages }) => messages.length > 0),

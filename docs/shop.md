@@ -18,41 +18,41 @@ Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards
 
 ## Calls at a glance
 
-| Wire name | Params after `uid, token` | `result` |
-|---|---|---|
-| `Store.buyHeadphone` | `code` | rewards |
-| `Store.buyRhythmPoint` | `code` | rewards |
-| `Store.buySpecialItem` | `code` | rewards |
-| `Store.buyRecommendItem` | `code`, stock the client last saw (int) | rewards |
-| `Store.checkDuplicateItem` | shop type (short), `code` (int) | object |
-| `Store.selectItem` | `storeCode` (long), card or group code (int) | rewards |
-| `Store.buyLobbyBgItem` | `code` | ignored |
-| `Store.buyArtistPack` | `code` | rewards |
-| `Store.getMyArtistPack` | none | list |
-| `Store.equipArtistPack` | `artistPackID`, `isEquip` (bool) | ignored |
-| `Store.getMyStoreInfo` | none | object |
-| `Store.buyMyStore` | `objectID` (long) | rewards |
-| `Store.resetMyStoreList` | resets already used (int) | object |
-| `Store.getBuyCount` | none | list |
-| `Store.getLimitedBuyCount` | **no params at all: `[]`** | ignored, uses a push |
-| `Store.getConsumableItemCount` | none | list |
-| `Store.getPurchaseEvent`, `getMembership` | none | `[]` |
-| `Store.isAvailablePopupStore` | `"[1,2]"` | list |
-| `PostBox.pullNoticeMessage` | notice version | object |
-| `PostBox.getMessageList` | none | list |
-| `PostBox.takeAttachment` | message ID (long), `isLimited` (bool) | rewards |
-| `PostBox.takeAttachmentAll` | none | rewards |
-| `PostBox.takeAttachmentSelectItem` | message ID, card code (int), `isLimited` | rewards |
-| `PostBox.delete` | message ID | ignored |
-| `Account.getUserData` | none | object |
-| `Account.isValidNickname`, `changeNickname` | nickname | ignored |
-| `Account.changeProfileImage`, `buyProfileImage` | profile code (int) | ignored |
-| `Account.getBuyProfileImage` | none | list of profile codes |
-| `Account.getMyLobbyBgList` | none | list |
-| `Account.changeLobbyBgList` | background code (int), `equip` (bool) | ignored |
-| `Account.changeMyLobbyBg` | background code (short) | ignored |
-| `Account.getMyInfo` | target user ID (long) | object |
-| `Account.changeMyInfo` | category (int), number (long), text | ignored |
+| Wire name                                       | Params after `uid, token`                    | `result`              |
+| ----------------------------------------------- | -------------------------------------------- | --------------------- |
+| `Store.buyHeadphone`                            | `code`                                       | rewards               |
+| `Store.buyRhythmPoint`                          | `code`                                       | rewards               |
+| `Store.buySpecialItem`                          | `code`                                       | rewards               |
+| `Store.buyRecommendItem`                        | `code`, stock the client last saw (int)      | rewards               |
+| `Store.checkDuplicateItem`                      | shop type (short), `code` (int)              | object                |
+| `Store.selectItem`                              | `storeCode` (long), card or group code (int) | rewards               |
+| `Store.buyLobbyBgItem`                          | `code`                                       | ignored               |
+| `Store.buyArtistPack`                           | `code`                                       | rewards               |
+| `Store.getMyArtistPack`                         | none                                         | list                  |
+| `Store.equipArtistPack`                         | `artistPackID`, `isEquip` (bool)             | ignored               |
+| `Store.getMyStoreInfo`                          | none                                         | object                |
+| `Store.buyMyStore`                              | `objectID` (long)                            | rewards               |
+| `Store.resetMyStoreList`                        | resets already used (int)                    | object                |
+| `Store.getBuyCount`                             | none                                         | list                  |
+| `Store.getLimitedBuyCount`                      | **no params at all: `[]`**                   | ignored, uses a push  |
+| `Store.getConsumableItemCount`                  | none                                         | list                  |
+| `Store.getPurchaseEvent`, `getMembership`       | none                                         | `[]`                  |
+| `Store.isAvailablePopupStore`                   | `"[1,2]"`                                    | list                  |
+| `PostBox.pullNoticeMessage`                     | notice version                               | object                |
+| `PostBox.getMessageList`                        | none                                         | list                  |
+| `PostBox.takeAttachment`                        | message ID (long), `isLimited` (bool)        | rewards               |
+| `PostBox.takeAttachmentAll`                     | none                                         | rewards               |
+| `PostBox.takeAttachmentSelectItem`              | message ID, card code (int), `isLimited`     | rewards               |
+| `PostBox.delete`                                | message ID                                   | ignored               |
+| `Account.getUserData`                           | none                                         | object                |
+| `Account.isValidNickname`, `changeNickname`     | nickname                                     | ignored               |
+| `Account.changeProfileImage`, `buyProfileImage` | profile code (int)                           | ignored               |
+| `Account.getBuyProfileImage`                    | none                                         | list of profile codes |
+| `Account.getMyLobbyBgList`                      | none                                         | list                  |
+| `Account.changeLobbyBgList`                     | background code (int), `equip` (bool)        | ignored               |
+| `Account.changeMyLobbyBg`                       | background code (short)                      | ignored               |
+| `Account.getMyInfo`                             | target user ID (long)                        | object                |
+| `Account.changeMyInfo`                          | category (int), number (long), text          | ignored               |
 
 "Rewards" is a list of the reward objects in [cards.md](cards.md). Where the result is ignored, send `{"code":1000,"result":null,"invoke":[]}`.
 
@@ -60,12 +60,12 @@ Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards
 
 ### Balances in the login `user` object
 
-| Currency | Paid key | Free key | Top bar limit |
-|---|---|---|---|
-| Diamonds | `diamond` | `freeDiamond` | 9,999,999 |
-| Rhythm points (RP) | `rhythmPoint` | `freeRhythmPoint` | 999,999,999 |
-| Headphones | `headphone` | `freeHeadphone` | 99,999 |
-| Dalcom coins | `dalcomCoin` | `freeDalcomCoin` | 9,999,999 |
+| Currency           | Paid key      | Free key          | Top bar limit |
+| ------------------ | ------------- | ----------------- | ------------- |
+| Diamonds           | `diamond`     | `freeDiamond`     | 9,999,999     |
+| Rhythm points (RP) | `rhythmPoint` | `freeRhythmPoint` | 999,999,999   |
+| Headphones         | `headphone`   | `freeHeadphone`   | 99,999        |
+| Dalcom coins       | `dalcomCoin`  | `freeDalcomCoin`  | 9,999,999     |
 
 Three counters have no paid and free halves: `nicknameChanger`, `themeChanger` and the inventory pair `cardInvenExpandCount` and `maxCardInvenCount`.
 
@@ -83,7 +83,14 @@ Two things do replace the client's numbers:
 - `Account.getUserData`, which the client calls when it opens the link `ss://userinfo`. The link can be on a mailbox message or a news banner.
 
 ```json
-{"code":1000,"result":{"nickname":"PLAYER","user":{"objectID":1,"userType":1,"specialUserCode":0}},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "nickname": "PLAYER",
+    "user": { "objectID": 1, "userType": 1, "specialUserCode": 0 }
+  },
+  "invoke": []
+}
 ```
 
 `user` is shortened here. It must be the complete login object, because it replaces the old one. Put `userType` and `specialUserCode` inside it, since this call does not copy them from the outside. Never answer it with an error: the client reads `result` without checking the code and hangs.
@@ -133,11 +140,11 @@ When a song starts (`UserControl.UseHeadphone`): if the total is **exactly 20**,
 s = score / 15000 + 165 + weight * bonus
 ```
 
-| Part | Value | `gcd` |
-|---|---|---|
-| 165 | base | 15401 |
-| 15000 | score divisor | 15402 |
-| `bonus` | 18 easy, 45 normal, 90 hard | 15403 to 15405 |
+| Part     | Value                                | `gcd`          |
+| -------- | ------------------------------------ | -------------- |
+| 165      | base                                 | 15401          |
+| 15000    | score divisor                        | 15402          |
+| `bonus`  | 18 easy, 45 normal, 90 hard          | 15403 to 15405 |
 | `weight` | 0.5 good, 1 perfect, 2 super perfect | 15002 to 15004 |
 
 - `weight` belongs to the most common judgement. In a tie, the better one wins. Misses are not compared.
@@ -149,21 +156,29 @@ s = score / 15000 + 165 + weight * bonus
 
 ### Bonuses
 
-| Tag | Rule |
-|---|---|
-| `clearReward` | The amount above |
-| `leagueBonus` | `lwi.rate` of the player's weekly league class: 1.0 for class 0, up to 1.8 for class 8. The texts say 10% to 80%. **Default:** `floor(clearReward * (rate - 1))` |
-| `anniversaryBonus` | Not used. The table is set to raise the score instead, see below |
-| `burningTime`, `combackBonus` | Old server events. The rules are not in any table, so leave them out |
+| Tag                           | Rule                                                                                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clearReward`                 | The amount above                                                                                                                                                 |
+| `leagueBonus`                 | `lwi.rate` of the player's weekly league class: 1.0 for class 0, up to 1.8 for class 8. The texts say 10% to 80%. **Default:** `floor(clearReward * (rate - 1))` |
+| `anniversaryBonus`            | Not used. The table is set to raise the score instead, see below                                                                                                 |
+| `burningTime`, `combackBonus` | Old server events. The rules are not in any table, so leave them out                                                                                             |
 
 ```json
-{"code":1000,"result":{
-  "firstClearReward":null,"gotchaCardObjectID":0,"challenge":null,"transactionID":1,"ticketCount":0,
-  "reward":[
-    {"tag":"clearReward","item":10,"quantity":479,"context":[],"providableItemCode":0},
-    {"tag":"leagueBonus","item":10,"quantity":47,"context":[],"providableItemCode":0}
-  ]
-},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "firstClearReward": null,
+    "gotchaCardObjectID": 0,
+    "challenge": null,
+    "transactionID": 1,
+    "ticketCount": 0,
+    "reward": [
+      { "tag": "clearReward", "item": 10, "quantity": 479, "context": [], "providableItemCode": 0 },
+      { "tag": "leagueBonus", "item": 10, "quantity": 47, "context": [], "providableItemCode": 0 }
+    ]
+  },
+  "invoke": []
+}
 ```
 
 Send a bonus tag only together with `clearReward`, because the client adds it to that entry. It credits the sum of all of them when the popup closes.
@@ -178,13 +193,13 @@ score = start + sum over hit notes of note * (weight + rave)
 total = score + floor(score * anniversary / 100)
 ```
 
-| Part | Value |
-|---|---|
-| `cardScore` | `score` of the card being used for that note, 0 for an empty slot |
-| `difficulty` | 0.8 easy, 0.9 normal, 1.0 hard (`gcd` 15103 to 15105) |
-| `weight` | 0 miss, 0.5 good, 1 perfect, 2 super perfect |
-| `rave` | 0, 0.3, 0.5, 0.7 or 0.9 (`gcd` 15201 to 15204) |
-| `start` | Deck bonus, below |
+| Part          | Value                                                                           |
+| ------------- | ------------------------------------------------------------------------------- |
+| `cardScore`   | `score` of the card being used for that note, 0 for an empty slot               |
+| `difficulty`  | 0.8 easy, 0.9 normal, 1.0 hard (`gcd` 15103 to 15105)                           |
+| `weight`      | 0 miss, 0.5 good, 1 perfect, 2 super perfect                                    |
+| `rave`        | 0, 0.3, 0.5, 0.7 or 0.9 (`gcd` 15201 to 15204)                                  |
+| `start`       | Deck bonus, below                                                               |
 | `anniversary` | 3 around the song's release date, plus 2 for each member whose birthday is near |
 
 - The window is 3 days before the date to the end of the third day after it, in Korean time (`gcd` 40 to 43).
@@ -198,14 +213,14 @@ total = score + floor(score * anniversary / 100)
 
 The song and difficulty come from the stored session, never from the client. With `miss`, `good`, `perfect`, `super` and `score` from the request:
 
-| Check | Rule |
-|---|---|
-| Session | Exists, belongs to the player, and is not finished |
-| Time | At least the chart's `secLength` since `stageStart`, less a few seconds |
-| Counts | None negative, and `miss + good + perfect + super <= noteCount` |
-| Upper bound | `score <= 1.1 * (start + 10000 * (3 + best) / noteCount * difficulty * (0.5 * good + perfect + 2 * super + 0.9 * hits)) + 1` |
-| Cards | `best` is the highest `score` among the cards equipped at `stageStart`. Every `o` in the last parameter is one of them, or -1 |
-| Sum | `start` plus all `s` in the last parameter equals the score, within 2 points, when no anniversary applies |
+| Check       | Rule                                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Session     | Exists, belongs to the player, and is not finished                                                                            |
+| Time        | At least the chart's `secLength` since `stageStart`, less a few seconds                                                       |
+| Counts      | None negative, and `miss + good + perfect + super <= noteCount`                                                               |
+| Upper bound | `score <= 1.1 * (start + 10000 * (3 + best) / noteCount * difficulty * (0.5 * good + perfect + 2 * super + 0.9 * hits)) + 1`  |
+| Cards       | `best` is the highest `score` among the cards equipped at `stageStart`. Every `o` in the last parameter is one of them, or -1 |
+| Sum         | `start` plus all `s` in the last parameter equals the score, within 2 points, when no anniversary applies                     |
 
 - `hits` is good plus perfect plus super. The factor 1.1 covers an anniversary and several birthdays. Drop it to 1 when none applies.
 - With every note super perfect and full rave on hard, a normal S5 deck of one theme reaches about 3.3 million, a normal R50 deck 6.5 million and a prism R50 deck 7.0 million.
@@ -220,13 +235,13 @@ This proves a score is possible, not that it was played. A modified client can s
 
 ### How it opens
 
-| From | Tab |
-|---|---|
-| Lobby shop button | Home |
+| From                                        | Tab                               |
+| ------------------------------------------- | --------------------------------- |
+| Lobby shop button                           | Home                              |
 | "+" next to headphones, RP, diamonds, coins | Headphones, RP, Diamonds, Special |
-| Card book, inventory | Card packs |
-| "Not enough" popups | The matching currency |
-| Links such as `ss://store?menu=2000` | That tab |
+| Card book, inventory                        | Card packs                        |
+| "Not enough" popups                         | The matching currency             |
+| Links such as `ss://store?menu=2000`        | That tab                          |
 
 Opening makes these calls: `Account.getMyLobbyBgList`, `Store.getStoreCardPackPoint` `false`, then `Store.getLimitedBuyCount`. None of them can block the shop by failing.
 
@@ -234,20 +249,20 @@ Opening makes these calls: `Account.getMyLobbyBgList`, `Store.getStoreCardPackPo
 
 The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), which only affect banners. A tab shows if `smp.unLock` is true and, for four kinds, if it has items on sale.
 
-| Tab | Kind | Today |
-|---|---|---|
-| 0 Home | 0 | Shows, but empty: its only banner (`shomep`) has ended |
-| 101 to 103 Recommended | 1 | Hidden, all 1,856 offers have ended |
-| 2000 Premium packs, 2001 Card packs | 3 | Works, see [cards.md](cards.md) |
-| 3000 Diamonds | 2 | **Locked** (`unLock` false) |
-| 3001 RP, 3002 Headphones | 4, 5 | Works |
-| 4000 to 4003 Special | 7 | **Locked** |
-| 6000 My Store | 8 | Locked, and its event ended in 2021 |
-| 7000 Free wallpaper | 9 | Works, 11 free backgrounds |
-| 7001 Event wallpaper | 9 | Shows 65 ended backgrounds that cannot be bought |
-| 8000 Artist pack | 10 | Works, 11 packs |
-| 9000 Inventory | 6 | Works, see [cards.md](cards.md) |
-| 10000 Pop-up shop | 11 | Shows, but tapping it does nothing |
+| Tab                                 | Kind | Today                                                  |
+| ----------------------------------- | ---- | ------------------------------------------------------ |
+| 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended |
+| 101 to 103 Recommended              | 1    | Hidden, all 1,856 offers have ended                    |
+| 2000 Premium packs, 2001 Card packs | 3    | Works, see [cards.md](cards.md)                        |
+| 3000 Diamonds                       | 2    | **Locked** (`unLock` false)                            |
+| 3001 RP, 3002 Headphones            | 4, 5 | Works                                                  |
+| 4000 to 4003 Special                | 7    | **Locked**                                             |
+| 6000 My Store                       | 8    | Locked, and its event ended in 2021                    |
+| 7000 Free wallpaper                 | 9    | Works, 11 free backgrounds                             |
+| 7001 Event wallpaper                | 9    | Shows 65 ended backgrounds that cannot be bought       |
+| 8000 Artist pack                    | 10   | Works, 11 packs                                        |
+| 9000 Inventory                      | 6    | Works, see [cards.md](cards.md)                        |
+| 10000 Pop-up shop                   | 11   | Shows, but tapping it does nothing                     |
 
 ### Real money
 
@@ -260,7 +275,7 @@ These six calls start a real purchase:
 The client contacts Google or Apple only if the reply succeeds **and** contains a purchase ID (`StoreControl.IAP_StartPurchase`). So:
 
 ```json
-{"code":-6007,"result":null,"invoke":[]}
+{ "code": -6007, "result": null, "invoke": [] }
 ```
 
 - This shows a "purchase failed" popup and goes no further. It works whatever the tables say, so it is the rule that must never break.
@@ -273,14 +288,14 @@ The tables only decide what players see. Change them in the build of the data fi
 
 **Why the locked diamond tab hangs:** `StoreAssist.Start` first shows the loading indicator, then looks up the tab for the requested kind. A locked tab is not in that lookup, so it throws and the indicator stays. The Special kind has the same problem, and the "+" for coins and the "not enough theme changers" popup use it. Inside the shop there is a fallback to Home, so only opening it from outside hangs. This is read from the code and should be tried once on a device.
 
-| Table | Change | Effect |
-|---|---|---|
-| `smp` 3000 | `unLock` true | The "+" opens the shop instead of hanging |
-| `dis`, all rows | `sellStartAt` in the far future, `sellEndAt` null | No diamond product is ever shown |
-| `smp` 4000 | `unLock` true | Same, for the coins "+" |
-| `dcs`, all rows | `sellStartAt` in the far future | Nothing special is on sale. Leave out rows you do want |
-| `smp` 10000 | `unLock` false | Removes the dead pop-up tab. Nothing opens it by kind |
-| `rcs`, `sts`, `spi` | none needed | All have ended. Never extend a row that has a `sku` |
+| Table               | Change                                            | Effect                                                 |
+| ------------------- | ------------------------------------------------- | ------------------------------------------------------ |
+| `smp` 3000          | `unLock` true                                     | The "+" opens the shop instead of hanging              |
+| `dis`, all rows     | `sellStartAt` in the far future, `sellEndAt` null | No diamond product is ever shown                       |
+| `smp` 4000          | `unLock` true                                     | Same, for the coins "+"                                |
+| `dcs`, all rows     | `sellStartAt` in the far future                   | Nothing special is on sale. Leave out rows you do want |
+| `smp` 10000         | `unLock` false                                    | Removes the dead pop-up tab. Nothing opens it by kind  |
+| `rcs`, `sts`, `spi` | none needed                                       | All have ended. Never extend a row that has a `sku`    |
 
 - Opening an empty tab this way should show the shop with an empty page, and the other tabs still work (**unconfirmed**).
 - Do not serve `dis` as `[]`. The rows' product names are also sent to the billing library at login, and login waits for its answer. What it does with no products at all is **unconfirmed**. Rows with a future start keep that step as it is now.
@@ -298,13 +313,13 @@ So the server must use the same table version, charge exactly that price and ret
 
 What the shop does with a refusal (`StoreAssist.OpenBuyResultPopup`):
 
-| Code | Effect |
-|---|---|
-| -6001, -6004 | Goes to the diamond or RP tab |
-| -6031 | Returns to the shop |
-| -6007 | "The Shop is updated with new offers" |
+| Code                                                                | Effect                                |
+| ------------------------------------------------------------------- | ------------------------------------- |
+| -6001, -6004                                                        | Goes to the diamond or RP tab         |
+| -6031                                                               | Returns to the shop                   |
+| -6007                                                               | "The Shop is updated with new offers" |
 | -6006, -6009, -6011, -6018 and other codes of the pass-through list | "The purchase could not be completed" |
-| Codes outside that list, such as -1000 | Generic popup, then a restart |
+| Codes outside that list, such as -1000                              | Generic popup, then a restart         |
 
 None of these hangs.
 
@@ -312,22 +327,26 @@ None of these hangs.
 
 ### `Store.buyHeadphone` and `Store.buyRhythmPoint`, params `[uid, token, code]`
 
-| `hps` code | Headphones | Diamonds | | `rps` code | RP | Diamonds |
-|---|---|---|---|---|---|---|
-| 0 | 10 | 5 | | 0 | 5,000 | 10 |
-| 1 | 20 | 10 | | 1 | 10,000 | 20 |
-| 2 | 40 | 20 | | 2 | 25,000 | 50 |
-| 3 | 60 + 10 | 30 | | 3 | 50,000 + 2,500 | 100 |
-| 4 | 100 + 20 | 50 | | 4 | 150,000 + 11,250 | 300 |
-| 5 | 200 + 75 | 100 | | 5 | 250,000 + 25,000 | 500 |
+| `hps` code | Headphones | Diamonds |     | `rps` code | RP               | Diamonds |
+| ---------- | ---------- | -------- | --- | ---------- | ---------------- | -------- |
+| 0          | 10         | 5        |     | 0          | 5,000            | 10       |
+| 1          | 20         | 10       |     | 1          | 10,000           | 20       |
+| 2          | 40         | 20       |     | 2          | 25,000           | 50       |
+| 3          | 60 + 10    | 30       |     | 3          | 50,000 + 2,500   | 100      |
+| 4          | 100 + 20   | 50       |     | 4          | 150,000 + 11,250 | 300      |
+| 5          | 200 + 75   | 100      |     | 5          | 250,000 + 25,000 | 500      |
 
 No row has a limit or an end date.
 
 ```json
-{"code":1000,"result":[
-  {"tag":"buyHeadphone","item":6,"quantity":60,"context":[],"providableItemCode":0},
-  {"tag":"buyHeadphone","item":11,"quantity":10,"context":[],"providableItemCode":0}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    { "tag": "buyHeadphone", "item": 6, "quantity": 60, "context": [], "providableItemCode": 0 },
+    { "tag": "buyHeadphone", "item": 11, "quantity": 10, "context": [], "providableItemCode": 0 }
+  ],
+  "invoke": []
+}
 ```
 
 - `[]` is the smallest valid result. The player pays and gets nothing on screen.
@@ -343,7 +362,7 @@ No row has a limit or an end date.
 `Account.getMyLobbyBgList`:
 
 ```json
-{"code":1000,"result":[{"bgCode":1001},{"bgCode":1002}],"invoke":[]}
+{ "code": 1000, "result": [{ "bgCode": 1001 }, { "bgCode": 1002 }], "invoke": [] }
 ```
 
 - **Default:** always include all 11 codes in `gcd` 60007 (`DEFAULT_BG_LIST`), plus any the player was given.
@@ -361,10 +380,19 @@ No row has a limit or an end date.
 `Store.buyArtistPack` `[uid, token, code]`:
 
 ```json
-{"code":1000,"result":[
-  {"tag":"buyArtistPack","item":83,"quantity":1,"providableItemCode":0,
-   "context":[{"owner":1,"artistPackCode":0,"createdAt":1766534400000}]}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    {
+      "tag": "buyArtistPack",
+      "item": 83,
+      "quantity": 1,
+      "providableItemCode": 0,
+      "context": [{ "owner": 1, "artistPackCode": 0, "createdAt": 1766534400000 }]
+    }
+  ],
+  "invoke": []
+}
 ```
 
 - **The tag must be exactly `buyArtistPack`.** Others are ignored, and the pack shows as not owned until the next login.
@@ -379,12 +407,12 @@ No row has a limit or an end date.
 
 All 17 rows of `dcs` are on tabs that are locked, so no call arrives today. To sell them, unlock a tab and keep the row's dates open.
 
-| `dcs` | Item | Reward `item` | Diamonds |
-|---|---|---|---|
-| 0 | Theme exchanger | 14 | 1,800 |
-| 1 | 100% power-up card, once a day | 15 | 2,500 |
-| 2 to 6 | Card selector R, S, A, B, C, once a day | 16 | 2,700, 1,400, 800, 400, 200 |
-| 7 to 16 | Artist and group vouchers | 32, 33 | Not sold, they are spent here |
+| `dcs`   | Item                                    | Reward `item` | Diamonds                      |
+| ------- | --------------------------------------- | ------------- | ----------------------------- |
+| 0       | Theme exchanger                         | 14            | 1,800                         |
+| 1       | 100% power-up card, once a day          | 15            | 2,500                         |
+| 2 to 6  | Card selector R, S, A, B, C, once a day | 16            | 2,700, 1,400, 800, 400, 200   |
+| 7 to 16 | Artist and group vouchers               | 32, 33        | Not sold, they are spent here |
 
 - `payment2` and `price2` are a second price paid **on top of** the first. No row uses them.
 - "Once a day" is `onedaySell`. But `buyCount` is 0 in every row, which means no limit. The two contradict each other, so choose a limit before selling these.
@@ -404,7 +432,7 @@ All have ended. If we add our own, these are the rules:
 Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code]`:
 
 ```json
-{"code":1000,"result":{"isAvailableToPurchase":true,"items":[]},"invoke":[]}
+{ "code": 1000, "result": { "isAvailableToPurchase": true, "items": [] }, "invoke": [] }
 ```
 
 Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number the client last saw, and 0 for offers without one. Treat it as a hint only.
@@ -412,7 +440,13 @@ Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number
 The stock comes from a push, sent with the reply to `Store.getLimitedBuyCount`. That call has an empty parameter list, so it cannot identify the player:
 
 ```json
-{"code":1000,"result":null,"invoke":[{"method":"limitedRecommendStore","params":[{"storeCode":1,"remainCount":250}]}]}
+{
+  "code": 1000,
+  "result": null,
+  "invoke": [
+    { "method": "limitedRecommendStore", "params": [{ "storeCode": 1, "remainCount": 250 }] }
+  ]
+}
 ```
 
 ### Purchase counts and resets
@@ -420,9 +454,21 @@ The stock comes from a push, sent with the reply to `Store.getLimitedBuyCount`. 
 `Store.getBuyCount` at login:
 
 ```json
-{"code":1000,"result":[
-  {"cardpackStoreCode":-1,"hpStoreCode":-1,"diamondStoreCode":-1,"rpStoreCode":-1,"specialStoreCode":1,"recommendStoreCode":-1,"buyCnt":1}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    {
+      "cardpackStoreCode": -1,
+      "hpStoreCode": -1,
+      "diamondStoreCode": -1,
+      "rpStoreCode": -1,
+      "specialStoreCode": 1,
+      "recommendStoreCode": -1,
+      "buyCnt": 1
+    }
+  ],
+  "invoke": []
+}
 ```
 
 - One row for each product. **Set the five codes that do not apply to -1.** A missing key is read as 0, which is a real product in every shop, and the first row for a code wins.
@@ -437,9 +483,17 @@ The stock comes from a push, sent with the reply to `Store.getLimitedBuyCount`. 
 A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.getMyStoreInfo` is not called. To bring it back, unlock `smp` 6000 and extend `msI` 0.
 
 ```json
-{"code":1000,"result":{"infoDataCode":0,"resetCount":0,"storeList":[
-  {"objectID":1,"cardID":1001,"availableCount":1,"goodsType":0,"myStoreDataCode":0}
-]},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "infoDataCode": 0,
+    "resetCount": 0,
+    "storeList": [
+      { "objectID": 1, "cardID": 1001, "availableCount": 1, "goodsType": 0, "myStoreDataCode": 0 }
+    ]
+  },
+  "invoke": []
+}
 ```
 
 - `myStoreDataCode` is the row in `mse`, with price and grade. `cardID` is null for anything but a card.
@@ -455,10 +509,14 @@ A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.
 `MessageAssist` reads the ad settings without a null check. If `Promotion.getAdminInfo` had no entry with code 2, opening the mailbox throws. Send all nine, switched off:
 
 ```json
-{"code":1000,"result":[
-  {"code":1,"isEnable":false,"dateTime":0,"coolTimeHour":0},
-  {"code":2,"isEnable":false,"dateTime":0,"coolTimeHour":0}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    { "code": 1, "isEnable": false, "dateTime": 0, "coolTimeHour": 0 },
+    { "code": 2, "isEnable": false, "dateTime": 0, "coolTimeHour": 0 }
+  ],
+  "invoke": []
+}
 ```
 
 Codes: 1 lobby, 2 mailbox, 3 song reward, 4 schedule, 5 offer wall, 6 and 7 free packs, 8 free play, 9 card refresh. The example is shortened to two.
@@ -466,7 +524,7 @@ Codes: 1 lobby, 2 mailbox, 3 song reward, 4 schedule, 5 offer wall, 6 and 7 free
 The client then calls `PostBox.pullNoticeMessage` `[uid, token, version]`, and after it succeeds, `PostBox.getMessageList`. It refreshes at most every 300 seconds (`gcd` 21001) unless the player opens the box or takes something.
 
 ```json
-{"code":1000,"result":{"simpleNotice":[],"version":0},"invoke":[]}
+{ "code": 1000, "result": { "simpleNotice": [], "version": 0 }, "invoke": [] }
 ```
 
 A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTime":60,"isEnable":true,"startAt":null,"endAt":null}`. It is applied only when `version` differs from the client's.
@@ -474,21 +532,37 @@ A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTim
 ### `PostBox.getMessageList`, params `[uid, token]`
 
 ```json
-{"code":1000,"result":[
-  {"objectID":2,"provideItem":9,"quantity":50,"sender":null,"type":2,"subject":"Welcome gift","description":"{\"text\":\"Thanks for playing!\"}","status":0,"expiredAt":1769126400000,"provideItemSub":null,"isLimited":true}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    {
+      "objectID": 2,
+      "provideItem": 9,
+      "quantity": 50,
+      "sender": null,
+      "type": 2,
+      "subject": "Welcome gift",
+      "description": "{\"text\":\"Thanks for playing!\"}",
+      "status": 0,
+      "expiredAt": 1769126400000,
+      "provideItemSub": null,
+      "isLimited": true
+    }
+  ],
+  "invoke": []
+}
 ```
 
-| Key | Meaning |
-|---|---|
-| `objectID` | Unique ID. Newest first by this number |
+| Key                       | Meaning                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `objectID`                | Unique ID. Newest first by this number                                                        |
 | `provideItem`, `quantity` | The reward, by category. **Both must be set** for the "take" button. Null for a plain message |
-| `provideItemSub` | Extra text for the item name, such as a grade letter for tickets |
-| `sender` | Null shows the operator's name |
-| `type` | Icon: 0 card, 1 notice, 2 event, 3 gift |
-| `subject`, `description` | **Never null.** Plain text, or `Locale@<lcd code>`. If one uses `Locale@`, the other must too |
-| `status` | 0 new, 1 opened, 2 deleted, 3 expired. The client never uses it |
-| `expiredAt` | Shown, and checked, **only if `isLimited` is true** |
+| `provideItemSub`          | Extra text for the item name, such as a grade letter for tickets                              |
+| `sender`                  | Null shows the operator's name                                                                |
+| `type`                    | Icon: 0 card, 1 notice, 2 event, 3 gift                                                       |
+| `subject`, `description`  | **Never null.** Plain text, or `Locale@<lcd code>`. If one uses `Locale@`, the other must too |
+| `status`                  | 0 new, 1 opened, 2 deleted, 3 expired. The client never uses it                               |
+| `expiredAt`               | Shown, and checked, **only if `isLimited` is true**                                           |
 
 - `description` can be JSON with `text`, `image` (a URL) and `href`. The link opens when the image is tapped, and can be an `ss://` link.
 - One message carries one kind of reward. Send several messages for several rewards.
@@ -500,9 +574,13 @@ A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTim
 `PostBox.takeAttachment` `[uid, token, messageID, isLimited]`:
 
 ```json
-{"code":1000,"result":[
-  {"tag":"takeAttachment","item":9,"quantity":50,"context":[],"providableItemCode":0}
-],"invoke":[]}
+{
+  "code": 1000,
+  "result": [
+    { "tag": "takeAttachment", "item": 9, "quantity": 50, "context": [], "providableItemCode": 0 }
+  ],
+  "invoke": []
+}
 ```
 
 - **The tag must contain `takeAttachment` or `duplicateItemReward`.** Everything else is dropped, and a null tag throws.
@@ -519,7 +597,7 @@ A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTim
 **Choice messages:** taking a card selector returns the usual reply plus a push, then the client opens the card list and calls `PostBox.takeAttachmentSelectItem` `[uid, token, messageID, cardCode, isLimited]`. That reply is not filtered by tag.
 
 ```json
-{"method":"selectCardAvailable","params":["{\"itemCode\":16,\"code\":0}"]}
+{ "method": "selectCardAvailable", "params": ["{\"itemCode\":16,\"code\":0}"] }
 ```
 
 The parameter is a JSON string. Whether the first call should already remove the message is **unconfirmed**. Keep it until the choice is made.
@@ -566,22 +644,30 @@ The parameter is a JSON string. Whether the first call should already remove the
 
 `Account.changeMyInfo` `[uid, token, category, number, text]`:
 
-| Category | Meaning | `number` | `text` |
-|---|---|---|---|
-| 0, 1 | Top and bottom colour | -2 | colour |
-| 2 | Leader card | card `objectID`, -1 to clear | null |
-| 3 | Leader theme | theme code, -1 to clear | null |
-| 4 | Background | background code, -1 to clear | null |
-| 5 | Status message | -2 | 1 to 40 characters |
+| Category | Meaning               | `number`                     | `text`             |
+| -------- | --------------------- | ---------------------------- | ------------------ |
+| 0, 1     | Top and bottom colour | -2                           | colour             |
+| 2        | Leader card           | card `objectID`, -1 to clear | null               |
+| 3        | Leader theme          | theme code, -1 to clear      | null               |
+| 4        | Background            | background code, -1 to clear | null               |
+| 5        | Status message        | -2                           | 1 to 40 characters |
 
 `Account.getMyInfo` `[uid, token, targetUserID]` returns it, for the player and for others:
 
 ```json
-{"code":1000,"result":{
-  "uiColorTop":null,"uiColorBottom":null,
-  "repCardInfo":{"cardObejctID":101,"cardID":1001,"cardGrade":0,"cardLevel":1},
-  "repThemeCode":1001,"repThemeCardList":[],"repLobbyBgCode":1001,"stateMsg":"Hello"
-},"invoke":[]}
+{
+  "code": 1000,
+  "result": {
+    "uiColorTop": null,
+    "uiColorBottom": null,
+    "repCardInfo": { "cardObejctID": 101, "cardID": 1001, "cardGrade": 0, "cardLevel": 1 },
+    "repThemeCode": 1001,
+    "repThemeCardList": [],
+    "repLobbyBgCode": 1001,
+    "stateMsg": "Hello"
+  },
+  "invoke": []
+}
 ```
 
 - `cardObejctID` is spelled that way. `{}` is the smallest result.
@@ -631,36 +717,36 @@ The general rules in [cards.md](cards.md) apply here too: ownership, exact param
 
 After a timeout the client sends the same call again, with nothing to mark it as a repeat.
 
-| Call | Second run |
-|---|---|
-| `takeAttachment`, `takeAttachmentAll`, `delete` | Safe, the message is gone |
-| `buyLobbyBgItem`, `buyArtistPack` | Safe, already owned |
-| `buyMyStore`, `resetMyStoreList` | Safe, the offer or the reset number no longer matches |
-| `changeNickname` | Same name again: answer 1000 and charge nothing |
-| `stageComplete` | Safe with a stored reply |
-| `stageStart` | Costs a second headphone, and the first session never completes |
+| Call                                                                   | Second run                                                             |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `takeAttachment`, `takeAttachmentAll`, `delete`                        | Safe, the message is gone                                              |
+| `buyLobbyBgItem`, `buyArtistPack`                                      | Safe, already owned                                                    |
+| `buyMyStore`, `resetMyStoreList`                                       | Safe, the offer or the reset number no longer matches                  |
+| `changeNickname`                                                       | Same name again: answer 1000 and charge nothing                        |
+| `stageComplete`                                                        | Safe with a stored reply                                               |
+| `stageStart`                                                           | Costs a second headphone, and the first session never completes        |
 | `buyHeadphone`, `buyRhythmPoint`, `buySpecialItem`, `buyRecommendItem` | **Buys twice.** Use the stored reply described in [cards.md](cards.md) |
 
 A refused repeat of a call that worked leaves the player without the popup, and their screen shows the old balance until the next login. Sending the stored reply is better wherever it is possible.
 
 ## 9. Decisions to make
 
-| Question | Default |
-|---|---|
-| RP for a song: `s` or `2 * s` | `ceil(s)` |
-| League bonus rounding | Down |
-| Burning time and comeback bonus | Off |
-| Is there any way to get diamonds other than free rewards? | No. Nothing is sold |
-| Unlock the diamond and Special tabs to avoid the hang | Yes, with empty contents |
-| Sell the theme exchanger, selectors and power-up card | No. If yes, choose a daily limit |
-| Bring back My Store | No. Its odds are unknown |
-| Paid or free kind for bought headphones and RP | Quantity paid, bonus free |
-| Balance caps | The top bar limits |
-| Free backgrounds owned from the start | Yes, all 11 |
-| How players get the 642 locked pictures and 65 event backgrounds | Not decided. Mailbox gifts work |
-| What to do with an impossible score | Accept, pay nothing, log it |
-| How long mail is kept | 30 days |
-| Can a player delete an unclaimed reward? | No |
+| Question                                                         | Default                          |
+| ---------------------------------------------------------------- | -------------------------------- |
+| RP for a song: `s` or `2 * s`                                    | `ceil(s)`                        |
+| League bonus rounding                                            | Down                             |
+| Burning time and comeback bonus                                  | Off                              |
+| Is there any way to get diamonds other than free rewards?        | No. Nothing is sold              |
+| Unlock the diamond and Special tabs to avoid the hang            | Yes, with empty contents         |
+| Sell the theme exchanger, selectors and power-up card            | No. If yes, choose a daily limit |
+| Bring back My Store                                              | No. Its odds are unknown         |
+| Paid or free kind for bought headphones and RP                   | Quantity paid, bonus free        |
+| Balance caps                                                     | The top bar limits               |
+| Free backgrounds owned from the start                            | Yes, all 11                      |
+| How players get the 642 locked pictures and 65 event backgrounds | Not decided. Mailbox gifts work  |
+| What to do with an impossible score                              | Accept, pay nothing, log it      |
+| How long mail is kept                                            | 30 days                          |
+| Can a player delete an unclaimed reward?                         | No                               |
 
 ## 10. Corrections to other documents
 

@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { PgClient } from "@effect/sql-pg";
+import { eq } from "drizzle-orm";
 import { Context, Effect, Layer, Option, Redacted, Ref, Schema } from "effect";
 import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
@@ -10,11 +10,11 @@ import { AppConfig } from "../src/AppConfig.ts";
 import { Database } from "../src/db/Database.ts";
 import { players } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
-import { GameServer, type GameResponse } from "../src/game/GameServer.ts";
+import { type GameResponse, GameServer } from "../src/game/GameServer.ts";
 import { gameCalls } from "../src/gameCalls.ts";
 import { GameServicesLive } from "../src/GameServices.ts";
 import { Content } from "../src/http/Content.ts";
-import { EmailSender, type Email } from "../src/identity/EmailSender.ts";
+import { type Email, EmailSender } from "../src/identity/EmailSender.ts";
 import { Tokens } from "../src/Tokens.ts";
 import { CatalogTest } from "./CatalogTest.ts";
 
@@ -35,7 +35,9 @@ const DatabaseTest = Layer.unwrap(
     );
     const url = new URL(ADMIN_URL);
     url.pathname = `/${name}`;
-    return Database.layerNoDeps.pipe(Layer.provide(PgClient.layer({ url: Redacted.make(url.href) })));
+    return Database.layerNoDeps.pipe(
+      Layer.provide(PgClient.layer({ url: Redacted.make(url.href) })),
+    );
   }),
 );
 
@@ -53,7 +55,9 @@ const ConfigTest = Layer.succeed(AppConfig, {
 });
 
 /** The emails the server would have sent, newest last. */
-export class Outbox extends Context.Service<Outbox, Ref.Ref<ReadonlyArray<Email>>>()("@sslo/server/test/Outbox") {
+export class Outbox extends Context.Service<Outbox, Ref.Ref<ReadonlyArray<Email>>>()(
+  "@sslo/server/test/Outbox",
+) {
   static readonly layer = Layer.effect(Outbox, Ref.make<ReadonlyArray<Email>>([]));
 
   static readonly last = Effect.gen(function* () {
@@ -64,7 +68,9 @@ export class Outbox extends Context.Service<Outbox, Ref.Ref<ReadonlyArray<Email>
 
 const EmailTest = Layer.effect(
   EmailSender,
-  Effect.map(Outbox, (outbox) => EmailSender.of({ send: (email) => Ref.update(outbox, (sent) => [...sent, email]) })),
+  Effect.map(Outbox, (outbox) =>
+    EmailSender.of({ send: (email) => Ref.update(outbox, (sent) => [...sent, email]) }),
+  ),
 ).pipe(Layer.provideMerge(Outbox.layer));
 
 /** Game files are not in the repository, so tests that need them use small stand-ins. */
@@ -75,7 +81,9 @@ const ContentTest = Layer.succeed(Content, {
 });
 
 /** Real password hashing would only slow the tests down. */
-const FastPasswords = Password.layer({ algorithm: Kdf.argon2id({ memory: 8, passes: 1, parallelism: 1 }) });
+const FastPasswords = Password.layer({
+  algorithm: Kdf.argon2id({ memory: 8, passes: 1, parallelism: 1 }),
+});
 
 export const TestApp = GameServer.layer(gameCalls).pipe(
   Layer.provideMerge(GameServicesLive),
@@ -92,26 +100,45 @@ export const TestApp = GameServer.layer(gameCalls).pipe(
 );
 
 /** Sends a call the way the game does. */
-export const call = (name: string, ...params: ReadonlyArray<unknown>): Effect.Effect<GameResponse, never, GameServer> => {
+export const call = (
+  name: string,
+  ...params: ReadonlyArray<unknown>
+): Effect.Effect<GameResponse, never, GameServer> => {
   const [className = "", method = ""] = name.split(".");
-  return Effect.flatMap(GameServer, (server) => server.handle({ class: className, method, params }));
+  return Effect.flatMap(GameServer, (server) =>
+    server.handle({ class: className, method, params }),
+  );
 };
 
-const Guest = Schema.Struct({ userObjectID: Schema.Int, userID: Schema.String, localPassword: Schema.String });
-const Login = Schema.Struct({ invoke: Schema.Tuple([Schema.Struct({ params: Schema.Tuple([Schema.String]) })]) });
+const Guest = Schema.Struct({
+  userObjectID: Schema.Int,
+  userID: Schema.String,
+  localPassword: Schema.String,
+});
+const Login = Schema.Struct({
+  invoke: Schema.Tuple([Schema.Struct({ params: Schema.Tuple([Schema.String]) })]),
+});
 
 /** A new guest that has not chosen a nickname. */
 export const createGuest = Effect.flatMap(call("Account.createAuthentication"), ({ result }) =>
   Effect.orDie(Schema.decodeUnknownEffect(Guest)(result)),
 );
 
-export const login = (guest: typeof Guest.Type) => call("Account.login", 0, guest.userID, guest.localPassword, 2, "3.12.4", true);
+export const login = (guest: typeof Guest.Type) =>
+  call("Account.login", 0, guest.userID, guest.localPassword, 2, "3.12.4", true);
 
 /** Reads the session from a login, and returns a function that makes calls with it. */
-export const playerFrom = Effect.fnUntraced(function* <E, R>(loggedIn: Effect.Effect<GameResponse, E, R>, id: number) {
+export const playerFrom = Effect.fnUntraced(function* <E, R>(
+  loggedIn: Effect.Effect<GameResponse, E, R>,
+  id: number,
+) {
   const { invoke } = yield* Effect.orDie(Schema.decodeUnknownEffect(Login)(yield* loggedIn));
   const [token] = invoke[0].params;
-  return { id, token, call: (name: string, ...params: ReadonlyArray<unknown>) => call(name, id, token, ...params) };
+  return {
+    id,
+    token,
+    call: (name: string, ...params: ReadonlyArray<unknown>) => call(name, id, token, ...params),
+  };
 });
 
 const enter = (guest: typeof Guest.Type) => playerFrom(login(guest), guest.userObjectID);
@@ -131,26 +158,59 @@ export const getPlayer = Effect.fnUntraced(function* (id: number) {
   return player ?? (yield* Effect.die("no such player"));
 });
 
-export const setPlayer = Effect.fnUntraced(function* (id: number, values: Partial<typeof players.$inferInsert>) {
+export const setPlayer = Effect.fnUntraced(function* (
+  id: number,
+  values: Partial<typeof players.$inferInsert>,
+) {
   const { db } = yield* Database;
   yield* db.update(players).set(values).where(eq(players.id, id));
 });
 
-export const codeOf = <E, R>(response: Effect.Effect<GameResponse, E, R>) => Effect.map(response, ({ code }) => code);
+export const codeOf = <E, R>(response: Effect.Effect<GameResponse, E, R>) =>
+  Effect.map(response, ({ code }) => code);
 
 /** Makes a call that has to succeed, and reads its result. */
-export const resultOf = <A, I, E, R>(response: Effect.Effect<GameResponse, E, R>, schema: Schema.Codec<A, I>) =>
+export const resultOf = <A, I, E, R>(
+  response: Effect.Effect<GameResponse, E, R>,
+  schema: Schema.Codec<A, I>,
+) =>
   Effect.flatMap(response, ({ code, result }) =>
-    code === GameCode.Ok ? Schema.decodeUnknownEffect(schema)(result) : Effect.die(`refused with ${code}`),
+    code === GameCode.Ok
+      ? Schema.decodeUnknownEffect(schema)(result)
+      : Effect.die(`refused with ${code}`),
   );
 
 export const RewardList = Schema.Array(
-  Schema.Struct({ tag: Schema.String, item: Schema.Int, quantity: Schema.Int, context: Schema.Array(Schema.Unknown) }),
+  Schema.Struct({
+    tag: Schema.String,
+    item: Schema.Int,
+    quantity: Schema.Int,
+    context: Schema.Array(Schema.Unknown),
+  }),
 );
 
 /** Plays the test song from start to finish. The clock moves on by its length. */
 export const playSong = Effect.fnUntraced(function* (player: TestPlayer, score = 900_000) {
-  const { musicID } = yield* resultOf(player.call("Game.stageStart", 1, 0, 0, false), Schema.Struct({ musicID: Schema.Int }));
+  const { musicID } = yield* resultOf(
+    player.call("Game.stageStart", 1, 0, 0, false),
+    Schema.Struct({ musicID: Schema.Int }),
+  );
   yield* TestClock.adjust("60 seconds");
-  return yield* player.call("Game.stageComplete", musicID, score, 0, 0, 0, 100, 100, 0, false, 0, 0, 0, 0, "[]");
+  return yield* player.call(
+    "Game.stageComplete",
+    musicID,
+    score,
+    0,
+    0,
+    0,
+    100,
+    100,
+    0,
+    false,
+    0,
+    0,
+    0,
+    0,
+    "[]",
+  );
 });

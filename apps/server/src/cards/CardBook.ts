@@ -35,12 +35,18 @@ const make = Effect.gen(function* () {
     const members = membersByTheme.get(card.theme) ?? new Set();
     membersByTheme.set(card.theme, members.add(card.artistID));
   }
-  const groupByTheme = new Map(Array.from(catalog.cards.values(), (card) => [card.theme, card.groupID]));
+  const groupByTheme = new Map(
+    Array.from(catalog.cards.values(), (card) => [card.theme, card.groupID]),
+  );
 
-  const isCollectable = (cardCode: number) => catalog.cards.get(cardCode)?.intensifyPercentage === 0;
+  const isCollectable = (cardCode: number) =>
+    catalog.cards.get(cardCode)?.intensifyPercentage === 0;
 
   /** Remembers the best grade of each card. The client reports new cards too, but the server already knows them. */
-  const record = Effect.fn("CardBook.record")(function* (playerId: number, added: ReadonlyArray<Entry>) {
+  const record = Effect.fn("CardBook.record")(function* (
+    playerId: number,
+    added: ReadonlyArray<Entry>,
+  ) {
     const best = new Map<number, Entry>();
     for (const { cardCode, grade } of added) {
       if (!isCollectable(cardCode)) continue;
@@ -73,23 +79,38 @@ const make = Effect.gen(function* () {
     return Array.from(bestByTheme, ([themeID, best]) => {
       const isComplete = best.size === membersByTheme.get(themeID)?.size;
       const lowest = isComplete ? Math.min(...best.values()) : -1;
-      const themePoint = THEME_POINTS.filter(({ grade }) => grade <= lowest).reduce((sum, { points }) => sum + points, 0);
+      const themePoint = THEME_POINTS.filter(({ grade }) => grade <= lowest).reduce(
+        (sum, { points }) => sum + points,
+        0,
+      );
       return { groupID: groupByTheme.get(themeID), themeID, themePoint };
     });
   };
 
   /** Achievements pay once each, in order, for the number of cards or for theme points. */
-  const claim = Effect.fn("CardBook.claim")(function* (player: Player, code: number, type: AchievementType) {
+  const claim = Effect.fn("CardBook.claim")(function* (
+    player: Player,
+    code: number,
+    type: AchievementType,
+  ) {
     const isForThemes = type === FOR_THEMES;
     const next = isForThemes ? player.nextThemeAchievement : player.nextCardAchievement;
     const achievement = catalog.achievements.get(code);
     if (code !== next || achievement?.collectionPointType !== type) {
-      return yield* new GameError({ code: GameCode.Generic, reason: `achievement ${code} is not the next one` });
+      return yield* new GameError({
+        code: GameCode.Generic,
+        reason: `achievement ${code} is not the next one`,
+      });
     }
     const owned = yield* entries(player.id);
-    const points = isForThemes ? themePoints(owned).reduce((sum, { themePoint }) => sum + themePoint, 0) : owned.length;
+    const points = isForThemes
+      ? themePoints(owned).reduce((sum, { themePoint }) => sum + themePoint, 0)
+      : owned.length;
     if (points < achievement.pointValue) {
-      return yield* new GameError({ code: GameCode.AchievementLocked, reason: `${points} points are not enough` });
+      return yield* new GameError({
+        code: GameCode.AchievementLocked,
+        reason: `${points} points are not enough`,
+      });
     }
     yield* db
       .update(players)
@@ -97,13 +118,20 @@ const make = Effect.gen(function* () {
       .where(eq(players.id, player.id))
       .pipe(Effect.orDie);
     const quantity = achievement.rewardQuantity;
-    yield* wallet.grant(player.id, isForThemes ? "rhythm_point" : "diamond", quantity, `achievement:${code}`);
+    yield* wallet.grant(
+      player.id,
+      isForThemes ? "rhythm_point" : "diamond",
+      quantity,
+      `achievement:${code}`,
+    );
     return { item: isForThemes ? RewardItem.RhythmPoints : RewardItem.Diamonds, quantity };
   });
 
   return { record, entries, themePoints, claim };
 });
 
-export class CardBook extends Context.Service<CardBook, Effect.Success<typeof make>>()("@sslo/server/cards/CardBook") {
+export class CardBook extends Context.Service<CardBook, Effect.Success<typeof make>>()(
+  "@sslo/server/cards/CardBook",
+) {
   static readonly layer = Layer.effect(CardBook, make);
 }

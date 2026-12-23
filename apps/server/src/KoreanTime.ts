@@ -5,7 +5,8 @@ const SEOUL = DateTime.zoneMakeNamedUnsafe("Asia/Seoul");
 
 export const now: Effect.Effect<DateTime.Zoned> = Effect.map(DateTime.now, DateTime.setZone(SEOUL));
 
-export const fromMillis = (millis: number): DateTime.Zoned => DateTime.makeZonedUnsafe(millis, { timeZone: SEOUL });
+export const fromMillis = (millis: number): DateTime.Zoned =>
+  DateTime.makeZonedUnsafe(millis, { timeZone: SEOUL });
 
 /** Formatted as YYYY-MM-DD. */
 export const day = (time: DateTime.Zoned): string => DateTime.formatIsoDate(time);
@@ -20,20 +21,30 @@ export const month = (time: DateTime.Zoned): number => {
 const RESET_HOUR = 2;
 
 /** The day a mission belongs to, which is still yesterday until two in the morning. */
-export const missionDay = (time: DateTime.Zoned): string => day(DateTime.subtract(time, { hours: RESET_HOUR }));
+export const missionDay = (time: DateTime.Zoned): string =>
+  day(DateTime.subtract(time, { hours: RESET_HOUR }));
 
 /** The Monday that the current mission and league week started on. */
 export const week = (time: DateTime.Zoned): string =>
-  day(DateTime.startOf(DateTime.subtract(time, { hours: RESET_HOUR }), "week", { weekStartsOn: 1 }));
+  day(
+    DateTime.startOf(DateTime.subtract(time, { hours: RESET_HOUR }), "week", { weekStartsOn: 1 }),
+  );
 
 /** When a league week starts and ends, from the date of its Monday. */
 export const weekBounds = (monday: string): { readonly start: Date; readonly end: Date } => {
-  const midnight = DateTime.makeZonedUnsafe(`${monday}T00:00:00`, { timeZone: SEOUL, adjustForTimeZone: true });
+  const midnight = DateTime.makeZonedUnsafe(`${monday}T00:00:00`, {
+    timeZone: SEOUL,
+    adjustForTimeZone: true,
+  });
   const start = DateTime.add(midnight, { hours: RESET_HOUR });
-  return { start: DateTime.toDateUtc(start), end: DateTime.toDateUtc(DateTime.add(start, { days: 7 })) };
+  return {
+    start: DateTime.toDateUtc(start),
+    end: DateTime.toDateUtc(DateTime.add(start, { days: 7 })),
+  };
 };
 
-export const startOfDay = (time: DateTime.Zoned): Date => DateTime.toDateUtc(DateTime.startOf(time, "day"));
+export const startOfDay = (time: DateTime.Zoned): Date =>
+  DateTime.toDateUtc(DateTime.startOf(time, "day"));
 
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 

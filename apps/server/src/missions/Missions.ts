@@ -47,7 +47,12 @@ const make = Effect.gen(function* () {
   const rewards = yield* Rewards;
 
   // Looked up while starting, so a reward we do not know stops the server instead of a player's claim
-  const prizes = new Map(Array.from(missions.values(), (mission) => [mission.code, prizeByItem(mission.item, mission.rewardQuantity)]));
+  const prizes = new Map(
+    Array.from(missions.values(), (mission) => [
+      mission.code,
+      prizeByItem(mission.item, mission.rewardQuantity),
+    ]),
+  );
 
   const songList = [...songs.values()].sort((a, b) => a.code - b.code);
   const groups = [...new Set(songList.map((song) => song.groupData))].sort((a, b) => a - b);
@@ -56,10 +61,17 @@ const make = Effect.gen(function* () {
   const picks = (day: string) => {
     const index = Date.parse(day) / MS_PER_DAY;
     const song = songList[(index * 37) % songList.length];
-    return { group: groups[(index * 5) % groups.length], song: song?.code, songGroup: song?.groupData };
+    return {
+      group: groups[(index * 5) % groups.length],
+      song: song?.code,
+      songGroup: song?.groupData,
+    };
   };
 
-  const periods = Effect.map(KoreanTime.now, (now) => ({ day: KoreanTime.missionDay(now), week: KoreanTime.week(now) }));
+  const periods = Effect.map(KoreanTime.now, (now) => ({
+    day: KoreanTime.missionDay(now),
+    week: KoreanTime.week(now),
+  }));
 
   const periodOf = (mission: Mission, now: { readonly day: string; readonly week: string }) =>
     mission.type === DAILY ? now.day : now.week;
@@ -73,7 +85,12 @@ const make = Effect.gen(function* () {
     const find = db
       .select()
       .from(missionProgress)
-      .where(and(eq(missionProgress.playerId, playerId), inArray(missionProgress.period, [now.day, now.week])));
+      .where(
+        and(
+          eq(missionProgress.playerId, playerId),
+          inArray(missionProgress.period, [now.day, now.week]),
+        ),
+      );
     const found = yield* find;
     const known = new Set(found.map((row) => `${row.period}:${row.missionCode}`));
     const createdAt = DateTime.toDateUtc(yield* DateTime.now);
@@ -88,7 +105,9 @@ const make = Effect.gen(function* () {
     return rows.flatMap((row) => {
       const mission = missions.get(row.missionCode);
       // On Mondays the day and the week share a date
-      return mission !== undefined && row.period === periodOf(mission, now) ? [{ row, mission }] : [];
+      return mission !== undefined && row.period === periodOf(mission, now)
+        ? [{ row, mission }]
+        : [];
     });
   }, Effect.orDie);
 
@@ -98,7 +117,8 @@ const make = Effect.gen(function* () {
     return {
       code: mission.code,
       category: mission.type,
-      status: row.claimedAt !== null ? Status.Claimed : isComplete ? Status.Complete : Status.InProgress,
+      status:
+        row.claimedAt !== null ? Status.Claimed : isComplete ? Status.Complete : Status.InProgress,
       progress: row.progress,
       progressId: row.id,
       createdAt: row.createdAt.getTime(),
@@ -137,42 +157,63 @@ const make = Effect.gen(function* () {
     const all = yield* current(playerId);
     const progress = new Map(all.map(({ row }) => [row.missionCode, row.progress]));
     const isDone = (mission: Mission) => (progress.get(mission.code) ?? 0) >= mission.value;
-    const set = (mission: Mission, value: number) => progress.set(mission.code, Math.min(value, mission.value));
+    const set = (mission: Mission, value: number) =>
+      progress.set(mission.code, Math.min(value, mission.value));
 
-    for (const { row, mission } of all) set(mission, row.progress + steps(mission.code, row.period, deed));
+    for (const { row, mission } of all)
+      set(mission, row.progress + steps(mission.code, row.period, deed));
 
-    const wasDailyDone = all.some(({ row, mission }) => mission.code === MissionCode.AllDaily && row.progress >= mission.value);
+    const wasDailyDone = all.some(
+      ({ row, mission }) => mission.code === MissionCode.AllDaily && row.progress >= mission.value,
+    );
     const countDone = (type: number, except: number) =>
-      all.filter(({ mission }) => mission.type === type && mission.code !== except && isDone(mission)).length;
+      all.filter(
+        ({ mission }) => mission.type === type && mission.code !== except && isDone(mission),
+      ).length;
     const find = (code: number) => all.find(({ mission }) => mission.code === code);
 
     const daily = find(MissionCode.AllDaily);
     if (daily !== undefined) set(daily.mission, countDone(DAILY, MissionCode.AllDaily));
     const sets = find(MissionCode.DailySets);
-    if (sets !== undefined && daily !== undefined && isDone(daily.mission) && !wasDailyDone) set(sets.mission, sets.row.progress + 1);
+    if (sets !== undefined && daily !== undefined && isDone(daily.mission) && !wasDailyDone)
+      set(sets.mission, sets.row.progress + 1);
     const weekly = find(MissionCode.AllWeekly);
-    if (weekly !== undefined) set(weekly.mission, countDone(weekly.mission.type, MissionCode.AllWeekly));
+    if (weekly !== undefined)
+      set(weekly.mission, countDone(weekly.mission.type, MissionCode.AllWeekly));
 
     const changed = all.flatMap(({ row, mission }) => {
       const value = progress.get(row.missionCode) ?? row.progress;
       return value === row.progress ? [] : [{ row: { ...row, progress: value }, mission }];
     });
     yield* Effect.forEach(changed, ({ row }) =>
-      db.update(missionProgress).set({ progress: row.progress }).where(eq(missionProgress.id, row.id)).pipe(Effect.orDie),
+      db
+        .update(missionProgress)
+        .set({ progress: row.progress })
+        .where(eq(missionProgress.id, row.id))
+        .pipe(Effect.orDie),
     );
     if (changed.length > 0) yield* push("updateMissionProgress", ...changed.map(view));
   });
 
-  const list = Effect.fn("Missions.list")((playerId: number) => Effect.map(current(playerId), (all) => all.map(view)));
+  const list = Effect.fn("Missions.list")((playerId: number) =>
+    Effect.map(current(playerId), (all) => all.map(view)),
+  );
 
   const claim = Effect.fn("Missions.claim")(function* (player: Player, progressId: number) {
     const found = (yield* current(player.id)).find(({ row }) => row.id === progressId);
     const prize = found && prizes.get(found.mission.code);
     if (found === undefined || prize === undefined || view(found).status !== Status.Complete) {
-      return yield* new GameError({ code: GameCode.MissionUnavailable, reason: `mission ${progressId} cannot be claimed` });
+      return yield* new GameError({
+        code: GameCode.MissionUnavailable,
+        reason: `mission ${progressId} cannot be claimed`,
+      });
     }
     const claimedAt = DateTime.toDateUtc(yield* DateTime.now);
-    yield* db.update(missionProgress).set({ claimedAt }).where(eq(missionProgress.id, progressId)).pipe(Effect.orDie);
+    yield* db
+      .update(missionProgress)
+      .set({ claimedAt })
+      .where(eq(missionProgress.id, progressId))
+      .pipe(Effect.orDie);
     yield* push("updateMissionProgress", view({ ...found, row: { ...found.row, claimedAt } }));
     return yield* rewards.give(player, "missionReward", [prize], `mission:${progressId}`);
   });
@@ -180,6 +221,8 @@ const make = Effect.gen(function* () {
   return { list, record, claim };
 });
 
-export class Missions extends Context.Service<Missions, Effect.Success<typeof make>>()("@sslo/server/missions/Missions") {
+export class Missions extends Context.Service<Missions, Effect.Success<typeof make>>()(
+  "@sslo/server/missions/Missions",
+) {
   static readonly layer = Layer.effect(Missions, make);
 }

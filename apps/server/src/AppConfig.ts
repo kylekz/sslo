@@ -1,6 +1,6 @@
-import { fileURLToPath } from "node:url";
 import { Config, Context, Effect, Layer, Schema } from "effect";
 import { IpNetwork } from "effect/net";
+import { fileURLToPath } from "node:url";
 
 const REPOSITORY = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -21,12 +21,17 @@ const settings = Config.unwrap({
   ),
   /** Set both to serve HTTPS directly instead of through a proxy. */
   tls: Config.option(
-    Config.all({ certFile: Config.NonEmptyString("TLS_CERT_FILE"), keyFile: Config.NonEmptyString("TLS_KEY_FILE") }),
+    Config.all({
+      certFile: Config.NonEmptyString("TLS_CERT_FILE"),
+      keyFile: Config.NonEmptyString("TLS_KEY_FILE"),
+    }),
   ),
   /** A sender address that Amazon SES has verified. Without one, emails are only written to the log. */
   emailFrom: Config.option(Config.NonEmptyString("EMAIL_FROM")),
 });
 
-export class AppConfig extends Context.Service<AppConfig, Config.Success<typeof settings>>()("@sslo/server/AppConfig") {
+export class AppConfig extends Context.Service<AppConfig, Config.Success<typeof settings>>()(
+  "@sslo/server/AppConfig",
+) {
   static readonly layer = Layer.effect(AppConfig, Effect.map(settings, AppConfig.of));
 }
