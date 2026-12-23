@@ -1,8 +1,10 @@
 import { eq, sql } from "drizzle-orm";
-import { Context, Effect, Layer, Schema } from "effect";
+import { Context, DateTime, Effect, Layer, Schema } from "effect";
 import { Database } from "../db/Database.ts";
 import { ledger, players } from "../db/schema.ts";
+import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
+import { refill } from "./headphones.ts";
 
 export type Currency = (typeof ledger.$inferSelect)["currency"];
 
@@ -41,12 +43,27 @@ const make = Effect.gen(function* () {
     yield* change(player.id, currency, { paid: -fromPaid, free: fromPaid - amount }, reason);
   });
 
+  /** Spends in the shop, which tells the player what they are short of. Other screens cannot handle these codes. */
+  const charge = (player: Player, currency: Currency, amount: number, reason: string) =>
+    Effect.mapError(spend(player, currency, amount, reason), () => {
+      const code = currency === "diamond" ? GameCode.NotEnoughDiamonds : GameCode.NotEnoughRhythmPoints;
+      return new GameError({ code, reason: `not enough for ${reason}` });
+    });
+
   /** Everything the server gives away is free currency. */
   const grant = Effect.fn("Wallet.grant")((playerId: number, currency: Currency, amount: number, reason: string) =>
     change(playerId, currency, { paid: 0, free: amount }, reason),
   );
 
-  return { spend, grant };
+  /** Adds the headphones that refilled since the last time, and returns the player as they are now. */
+  const refillHeadphones = Effect.fn("Wallet.refillHeadphones")(function* (player: Player) {
+    const { gained, chargedAt } = refill(player, DateTime.toDateUtc(yield* DateTime.now));
+    if (gained > 0) yield* grant(player.id, "headphone", gained, "refill");
+    yield* db.update(players).set({ headphoneChargedAt: chargedAt }).where(eq(players.id, player.id)).pipe(Effect.orDie);
+    return { ...player, headphoneFree: player.headphoneFree + gained, headphoneChargedAt: chargedAt };
+  });
+
+  return { spend, charge, grant, refillHeadphones };
 });
 
 /** Changes balances. Callers must hold the player's row, which every player transaction does. */

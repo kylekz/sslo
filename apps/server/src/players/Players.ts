@@ -48,6 +48,12 @@ const make = Effect.gen(function* () {
     return player ?? (yield* Effect.die(`player ${id} does not exist`));
   }, Effect.orDie);
 
+  /** For IDs that come from the client, such as another player's. */
+  const find = Effect.fn("Players.find")(function* (id: number) {
+    const [player] = yield* db.select().from(players).where(eq(players.id, id)).pipe(Effect.orDie);
+    return player ?? (yield* new GameError({ code: GameCode.Generic, reason: `player ${id} does not exist` }));
+  });
+
   const setNickname = Effect.fn("Players.setNickname")((id: number, nickname: string) =>
     db
       .update(players)
@@ -66,7 +72,7 @@ const make = Effect.gen(function* () {
     db.update(players).set({ language }).where(eq(players.id, id)).pipe(Effect.asVoid, Effect.orDie),
   );
 
-  return { createGuest, findGuest, get, setNickname, setLanguage };
+  return { createGuest, findGuest, get, find, setNickname, setLanguage };
 });
 
 const GuestId = Schema.String.check(Schema.isUUID());

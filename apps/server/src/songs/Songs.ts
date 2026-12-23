@@ -2,8 +2,8 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Database } from "../db/Database.ts";
-import { monthlyScores, players, plays, songStars } from "../db/schema.ts";
-import { refill, SONG_COST } from "../economy/headphones.ts";
+import { monthlyScores, plays, songStars } from "../db/schema.ts";
+import { SONG_COST } from "../economy/headphones.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
@@ -30,18 +30,14 @@ const make = Effect.gen(function* () {
     isRehearsal: boolean,
   ) {
     if (!songs.has(songCode)) return yield* refuse(`song ${songCode} does not exist`);
+    const refilled = yield* wallet.refillHeadphones(player);
     const now = DateTime.toDateUtc(yield* DateTime.now);
-    const { gained, chargedAt } = refill(player, now);
-    if (gained > 0) yield* wallet.grant(player.id, "headphone", gained, "refill");
-    yield* db.update(players).set({ headphoneChargedAt: chargedAt }).where(eq(players.id, player.id)).pipe(Effect.orDie);
-
     const [play] = yield* db
       .insert(plays)
       .values({ playerId: player.id, songCode, difficulty, isRehearsal, startedAt: now })
       .returning({ id: plays.id })
       .pipe(Effect.orDie);
     if (play === undefined) return yield* Effect.die("insert returned nothing");
-    const refilled = { ...player, headphoneFree: player.headphoneFree + gained };
     yield* wallet
       .spend(refilled, "headphone", SONG_COST, `song:${play.id}`)
       .pipe(Effect.catchTag("InsufficientFunds", () => refuse("no headphones left")));

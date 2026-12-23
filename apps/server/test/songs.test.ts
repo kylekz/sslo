@@ -48,7 +48,7 @@ layer(TestApp)("Songs", (it) => {
       yield* TestClock.adjust("60 seconds");
       assert.strictEqual((yield* finish(player, play)).code, GameCode.Ok);
       // 900,000 / 15,000 + 165 + 2 * 18
-      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 261);
+      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 10_261);
     }),
   );
 
@@ -65,7 +65,7 @@ layer(TestApp)("Songs", (it) => {
       assert.strictEqual((yield* finish(player, play, { superPerfect: 999 })).code, GameCode.Generic);
       assert.strictEqual((yield* finish(player, play, { miss: 10, maxCombo: 100 })).code, GameCode.Generic);
       assert.strictEqual((yield* finish(player, play, { score: -1 })).code, GameCode.Generic);
-      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 0);
+      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 10_000);
 
       // A refused result does not use up the play, so the real one still counts
       assert.strictEqual((yield* finish(player, play)).code, GameCode.Ok);
@@ -83,7 +83,7 @@ layer(TestApp)("Songs", (it) => {
 
       const codes = yield* Effect.all(Array.from({ length: 8 }, () => finish(player, play)), { concurrency: "unbounded" });
       assert.strictEqual(codes.filter(({ code }) => code === GameCode.Ok).length, 1);
-      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 261);
+      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 10_261);
     }),
   );
 

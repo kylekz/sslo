@@ -5,18 +5,14 @@ import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { SqlClient } from "effect/sql";
 import { AppConfig } from "../src/AppConfig.ts";
-import { Catalog } from "../src/catalog/Catalog.ts";
 import { Database } from "../src/db/Database.ts";
-import { Wallet } from "../src/economy/Wallet.ts";
 import { GameServer, type GameResponse } from "../src/game/GameServer.ts";
 import { gameCalls } from "../src/gameCalls.ts";
+import { GameServices } from "../src/GameServices.ts";
 import { Content } from "../src/http/Content.ts";
 import { EmailSender, type Email } from "../src/identity/EmailSender.ts";
-import { Memberships } from "../src/identity/Memberships.ts";
-import { Players } from "../src/players/Players.ts";
-import { Sessions } from "../src/players/Sessions.ts";
-import { Songs } from "../src/songs/Songs.ts";
 import { Tokens } from "../src/Tokens.ts";
+import { CatalogTest } from "./CatalogTest.ts";
 
 const ADMIN_URL = process.env.DATABASE_URL ?? "postgres://sslo:sslo@127.0.0.1:5442/sslo";
 
@@ -72,30 +68,12 @@ const ContentTest = Layer.succeed(Content, {
   find: () => undefined,
 });
 
-const byCode = <A extends { readonly code: number }>(...rows: ReadonlyArray<A>) => new Map(rows.map((row) => [row.code, row]));
-
-/** One short song and a few cards, with round numbers. */
-const CatalogTest = Layer.succeed(Catalog, {
-  songs: byCode({
-    code: 1,
-    groupData: 100,
-    easyPatternCount: 100,
-    normalPatternCount: 200,
-    hardPatternCount: 300,
-    twoStarMaxMiss: 5,
-    threeStarMaxMiss: 0,
-  }),
-  songLengths: byCode({ code: 1, seconds: 60 }),
-  cards: byCode({ code: 101, groupID: 100, artistID: 1, theme: 100 }),
-});
-
 /** Real password hashing would only slow the tests down. */
 const FastPasswords = Password.layer({ algorithm: Kdf.argon2id({ memory: 8, passes: 1, parallelism: 1 }) });
 
 export const TestApp = GameServer.layer(gameCalls).pipe(
-  Layer.provideMerge(Layer.mergeAll(Memberships.layer, Songs.layer)),
-  Layer.provideMerge(Layer.mergeAll(Wallet.layer, CatalogTest)),
-  Layer.provideMerge(Layer.mergeAll(Players.layer, Sessions.layer, EmailTest, ContentTest)),
+  Layer.provideMerge(GameServices),
+  Layer.provideMerge(Layer.mergeAll(CatalogTest, ContentTest, EmailTest)),
   Layer.provideMerge(
     Layer.mergeAll(
       FastPasswords,

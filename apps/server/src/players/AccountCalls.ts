@@ -5,17 +5,9 @@ import { Memberships } from "../identity/Memberships.ts";
 import { Players, type Player } from "./Players.ts";
 import { playerView } from "./PlayerView.ts";
 import { Sessions } from "./Sessions.ts";
+import { SignUp } from "./SignUp.ts";
 
 const GUEST_PROVIDER = 0;
-
-const Nickname = Schema.Trim.check(Schema.isBetweenCodePoints(2, 12), Schema.isPattern(/^[\p{L}\p{N}]+$/u));
-
-/** Allows letters and digits of any alphabet. The client applies its own list of characters and blocked words. */
-const checkNickname = (nickname: string) =>
-  Effect.mapError(
-    Schema.decodeUnknownEffect(Nickname)(nickname),
-    () => new GameError({ code: GameCode.NicknameNotAllowed, reason: "nickname has the wrong length or characters" }),
-  );
 
 const loggedIn = Effect.fnUntraced(function* (player: Player, device: number) {
   if (player.nickname === null) {
@@ -66,10 +58,8 @@ export const accountCalls = [
     "Account.createAccount",
     [...guestLogin, Schema.String, Schema.Int],
     Effect.fnUntraced(function* ([, guestId, secret, nickname, language]) {
-      const players = yield* Players;
-      const player = yield* players.findGuest(guestId, secret);
-      yield* players.setNickname(player.id, yield* checkNickname(nickname));
-      yield* players.setLanguage(player.id, language);
+      const player = yield* (yield* Players).findGuest(guestId, secret);
+      yield* (yield* SignUp).finish(player.id, nickname, language);
       return reply();
     }),
   ),
@@ -97,11 +87,9 @@ export const accountCalls = [
     "Account.createSNSAccount",
     [...guestLogin, ...memberLogin, Schema.String, Schema.Int],
     Effect.fnUntraced(function* ([, guestId, secret, , token, nickname, language]) {
-      const players = yield* Players;
       const member = yield* findMember(token);
-      const player = yield* players.findGuest(guestId, secret);
-      yield* players.setNickname(player.id, yield* checkNickname(nickname));
-      yield* players.setLanguage(player.id, language);
+      const player = yield* (yield* Players).findGuest(guestId, secret);
+      yield* (yield* SignUp).finish(player.id, nickname, language);
       yield* (yield* Memberships).linkPlayer(member.id, player.id);
       return reply();
     }),

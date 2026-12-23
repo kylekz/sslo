@@ -12,6 +12,18 @@ export const GameCode = {
   /** The client forgets its saved login. */
   UnknownCredentials: -3001,
   LoggedInElsewhere: -3009,
+  NotEnoughDiamonds: -6001,
+  NotEnoughRhythmPoints: -6004,
+  /** The shop has nothing more to offer, such as inventory slots past the maximum. */
+  ProductMissing: -6006,
+  /** The client reloads the shop. */
+  ProductUnavailable: -6007,
+  NoThemeChanger: -6032,
+  InventoryFull: -7010,
+  NoOtherTheme: -7013,
+  AchievementLocked: -7019,
+  /** The client believes in an event that is not running. It logs in again to find out. */
+  EventMismatch: -9014,
   NicknameTaken: -5000,
   NicknameNotAllowed: -5001,
   /** The client asks for a nickname. */

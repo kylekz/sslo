@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "a0cdca46-6b27-4007-a77d-05c213e9fbfb",
+  "id": "fefc3781-f22c-4c24-8f61-382629f7f0b4",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -19,6 +19,23 @@
         "n|enum|public.currency",
         "e|enum|public.currency",
         "n|type|public.currency"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "favorite_kind"
+      ],
+      "writes": [
+        "s|enum|public.favorite_kind",
+        "n|enum|public.favorite_kind",
+        "e|enum|public.favorite_kind",
+        "n|type|public.favorite_kind"
       ],
       "reads": [
         "n|sch|public"
@@ -46,6 +63,44 @@
       "statementTarget": [
         "table",
         "public",
+        "card_book"
+      ],
+      "writes": [
+        "s|tbl|public.card_book",
+        "n|tbl|public.card_book",
+        "e|tbl|public.card_book",
+        "n|rel|public.card_book",
+        "n|type|public.card_book",
+        "n|rel|public.card_book_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "cards"
+      ],
+      "writes": [
+        "s|tbl|public.cards",
+        "n|tbl|public.cards",
+        "e|tbl|public.cards",
+        "n|rel|public.cards",
+        "n|type|public.cards",
+        "n|rel|public.cards_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "email_codes"
       ],
       "writes": [
@@ -58,6 +113,26 @@
       ],
       "reads": [
         "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "favorites"
+      ],
+      "writes": [
+        "s|tbl|public.favorites",
+        "n|tbl|public.favorites",
+        "e|tbl|public.favorites",
+        "n|rel|public.favorites",
+        "n|type|public.favorites",
+        "n|rel|public.favorites_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.favorite_kind"
       ]
     },
     {
@@ -202,6 +277,25 @@
       "statementTarget": [
         "table",
         "public",
+        "rolls"
+      ],
+      "writes": [
+        "s|tbl|public.rolls",
+        "n|tbl|public.rolls",
+        "e|tbl|public.rolls",
+        "n|rel|public.rolls",
+        "n|type|public.rolls",
+        "n|rel|public.rolls_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "sessions"
       ],
       "writes": [
@@ -233,6 +327,26 @@
       ],
       "reads": [
         "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "cards",
+        "cards_player_id_index"
+      ],
+      "writes": [
+        "s|idx|public.cards_player_id_index",
+        "n|idx|public.cards_player_id_index",
+        "e|idx|public.cards_player_id_index",
+        "n|rel|public.cards_player_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.cards",
+        "n|sch|public",
+        "n|col|public.cards.player_id"
       ]
     },
     {
@@ -401,6 +515,27 @@
       "statementTarget": [
         "index",
         "public",
+        "rolls",
+        "rolls_player_id_id_index"
+      ],
+      "writes": [
+        "s|idx|public.rolls_player_id_id_index",
+        "n|idx|public.rolls_player_id_id_index",
+        "e|idx|public.rolls_player_id_id_index",
+        "n|rel|public.rolls_player_id_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.rolls",
+        "n|sch|public",
+        "n|col|public.rolls.player_id",
+        "n|col|public.rolls.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "sessions",
         "sessions_one_active_key"
       ],
@@ -441,6 +576,52 @@
       "statementTarget": [
         "table",
         "public",
+        "card_book"
+      ],
+      "writes": [
+        "s|fk|public.card_book.card_book_player_id_players_id_fkey",
+        "n|fk|public.card_book.card_book_player_id_players_id_fkey",
+        "e|fk|public.card_book.card_book_player_id_players_id_fkey",
+        "n|con|public.card_book.card_book_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.card_book",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.card_book.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cards"
+      ],
+      "writes": [
+        "s|fk|public.cards.cards_player_id_players_id_fkey",
+        "n|fk|public.cards.cards_player_id_players_id_fkey",
+        "e|fk|public.cards.cards_player_id_players_id_fkey",
+        "n|con|public.cards.cards_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cards",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.cards.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "email_codes"
       ],
       "writes": [
@@ -457,6 +638,29 @@
         "n|col|public.email_codes.membership_id",
         "n|col|public.memberships.id",
         "e|uniqueness|public.memberships.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "favorites"
+      ],
+      "writes": [
+        "s|fk|public.favorites.favorites_player_id_players_id_fkey",
+        "n|fk|public.favorites.favorites_player_id_players_id_fkey",
+        "e|fk|public.favorites.favorites_player_id_players_id_fkey",
+        "n|con|public.favorites.favorites_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.favorites",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.favorites.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
       ]
     },
     {
@@ -602,6 +806,29 @@
       "statementTarget": [
         "table",
         "public",
+        "rolls"
+      ],
+      "writes": [
+        "s|fk|public.rolls.rolls_player_id_players_id_fkey",
+        "n|fk|public.rolls.rolls_player_id_players_id_fkey",
+        "e|fk|public.rolls.rolls_player_id_players_id_fkey",
+        "n|con|public.rolls.rolls_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rolls",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.rolls.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "sessions"
       ],
       "writes": [
@@ -647,7 +874,25 @@
   "ddl": [
     {
       "schema": "public",
+      "name": "card_book",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "cards",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "email_codes",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "favorites",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -695,6 +940,12 @@
     },
     {
       "schema": "public",
+      "name": "rolls",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "sessions",
       "isRlsEnabled": false,
       "entityType": "tables"
@@ -717,6 +968,16 @@
     },
     {
       "schema": "public",
+      "name": "favorite_kind",
+      "values": [
+        "song",
+        "group",
+        "book_group"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
       "name": "membership_token_kind",
       "values": [
         "access",
@@ -724,6 +985,197 @@
         "password_reset"
       ],
       "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "card_book",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "card_book",
+      "name": "card_code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "card_book",
+      "name": "grade",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "card_book",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "cards_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "card_code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "grade",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "level",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "energy",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "score",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "is_equipped",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "is_locked",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
       "schema": "public",
@@ -769,6 +1221,45 @@
       "table": "email_codes",
       "name": "expires_at",
       "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "favorites",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "favorites",
+      "name": "kind",
+      "type": "favorite_kind",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "favorites",
+      "name": "code",
+      "type": "integer",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -1301,6 +1792,84 @@
     {
       "schema": "public",
       "table": "players",
+      "name": "card_slots_bought",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "card_slots_granted",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "theme_changers",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "favorite_card_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "next_card_achievement",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "next_theme_achievement",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1000",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
       "name": "headphone_charged_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -1504,6 +2073,80 @@
     },
     {
       "schema": "public",
+      "table": "rolls",
+      "name": "id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "rolls_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rolls",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rolls",
+      "name": "subject",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rolls",
+      "name": "detail",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "rolls",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "sessions",
       "name": "token_hash",
       "type": "text",
@@ -1631,6 +2274,26 @@
       "generated": null,
       "identity": null,
       "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "cards_player_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "player_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
     },
     {
       "schema": "public",
@@ -1822,6 +2485,33 @@
     },
     {
       "schema": "public",
+      "table": "rolls",
+      "name": "rolls_player_id_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "player_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "sessions",
       "name": "sessions_one_active_key",
       "nameExplicit": true,
@@ -1862,6 +2552,40 @@
     },
     {
       "schema": "public",
+      "table": "card_book",
+      "name": "card_book_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "cards_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "email_codes",
       "name": "email_codes_membership_id_memberships_id_fkey",
       "nameExplicit": false,
@@ -1870,6 +2594,23 @@
       ],
       "schemaTo": "public",
       "tableTo": "memberships",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "favorites",
+      "name": "favorites_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
       "columnsTo": [
         "id"
       ],
@@ -1981,6 +2722,23 @@
     },
     {
       "schema": "public",
+      "table": "rolls",
+      "name": "rolls_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "sessions",
       "name": "sessions_player_id_players_id_fkey",
       "nameExplicit": false,
@@ -2015,6 +2773,29 @@
     },
     {
       "schema": "public",
+      "table": "card_book",
+      "name": "card_book_pkey",
+      "columns": [
+        "player_id",
+        "card_code"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "favorites",
+      "name": "favorites_pkey",
+      "columns": [
+        "player_id",
+        "kind",
+        "code"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "monthly_scores",
       "name": "monthly_scores_pkey",
       "columns": [
@@ -2033,6 +2814,16 @@
         "player_id",
         "song_code",
         "difficulty"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "cards",
+      "name": "cards_pkey",
+      "columns": [
+        "id"
       ],
       "nameExplicit": false,
       "entityType": "pks"
@@ -2101,6 +2892,16 @@
       "schema": "public",
       "table": "plays",
       "name": "plays_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "rolls",
+      "name": "rolls_pkey",
       "columns": [
         "id"
       ],

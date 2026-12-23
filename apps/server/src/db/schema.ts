@@ -15,6 +15,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { Grade } from "../cards/grades.ts";
 import type { Difficulty, Stars } from "../songs/scoring.ts";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -37,6 +38,15 @@ export const players = snakeCase.table(
     rhythmPointFree: integer().notNull().default(0),
     headphonePaid: integer().notNull().default(0),
     headphoneFree: integer().notNull().default(0),
+    /** Extra room for cards, bought with diamonds or received as a reward. */
+    cardSlotsBought: integer().notNull().default(0),
+    cardSlotsGranted: integer().notNull().default(0),
+    themeChangers: integer().notNull().default(0),
+    /** The card shown on the profile, which cannot be sold or used up. */
+    favoriteCardId: integer(),
+    /** The next card book achievements to claim. The client numbers the ones for themes from 1000. */
+    nextCardAchievement: integer().notNull().default(0),
+    nextThemeAchievement: integer().notNull().default(1000),
     /** Free headphones refill over time from this moment, up to a limit. */
     headphoneChargedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt,
@@ -183,4 +193,61 @@ export const monthlyScores = snakeCase.table(
     primaryKey({ columns: [table.playerId, table.songCode, table.month] }),
     index().on(table.songCode, table.month, table.score.desc()),
   ],
+);
+
+/** Cards players own. Several copies of the same card are separate rows with their own grade and level. */
+export const cards = snakeCase.table(
+  "cards",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    cardCode: integer().notNull(),
+    /** 0 to 4 for C, B, A, S and R. */
+    grade: smallint().$type<Grade>().notNull(),
+    level: smallint().notNull(),
+    energy: smallint().notNull(),
+    score: smallint().notNull(),
+    isEquipped: boolean().notNull().default(false),
+    isLocked: boolean().notNull().default(false),
+    createdAt,
+  },
+  (table) => [index().on(table.playerId)],
+);
+
+export const favoriteKind = pgEnum("favorite_kind", ["song", "group", "book_group"]);
+
+export const favorites = snakeCase.table(
+  "favorites",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    kind: favoriteKind().notNull(),
+    code: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.kind, table.code] })],
+);
+
+/** The best grade a player has ever owned of each card. Selling a card does not remove it. */
+export const cardBook = snakeCase.table(
+  "card_book",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    cardCode: integer().notNull(),
+    grade: smallint().$type<Grade>().notNull(),
+    createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.cardCode] })],
+);
+
+/** Every random result with the odds it was drawn at, to answer complaints and to tune the odds. */
+export const rolls = snakeCase.table(
+  "rolls",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    /** Such as pack:3 or upgrade:120. */
+    subject: text().notNull(),
+    detail: jsonb().notNull(),
+    createdAt,
+  },
+  (table) => [index().on(table.playerId, table.id)],
 );
