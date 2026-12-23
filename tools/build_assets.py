@@ -238,6 +238,8 @@ def read_tables(key: str) -> dict[str, str]:
     for name, short in TABLES.items():
         file = context[name]["file"].rsplit("/", 1)[-1] if name in context else ""
         tables[short] = source(key, short, FAN / "cache/data" / file)
+    # The only copy is the fan build's, which names this column differently from the client
+    tables["mgd"] = tables["mgd"].replace('"localeName"', '"integrateLocale"')
     return tables
 
 
@@ -296,22 +298,25 @@ def restore(file: Path) -> Path:
 
 def resolve(tables: dict[str, str], files: dict[str, Path]) -> tuple[dict[str, int], dict[str, list[str]]]:
     """Completes `files`, and returns the size of each download and the URLs we have nothing for."""
-    sizes: dict[str, int] = {}
+    wanted = [download for short, text in tables.items() for download in downloads(short, json.loads(text))]
+
+    # Rows often share a URL while the cache holds it under only one of their names, so try every row first
+    for _, url, cache_name in wanted:
+        if cache_name and (file := in_cache(cache_name)):
+            files.setdefault(cdn_path(url), file)
+
     missing: dict[str, set[str]] = defaultdict(set)
-    absent: set[str] = set()
-    for short, text in tables.items():
-        for category, url, cache_name in downloads(short, json.loads(text)):
-            path = cdn_path(url)
-            if path not in files and cache_name and (file := in_cache(cache_name)):
-                files[path] = file
-            if path not in files or path in absent:
-                missing[category].add(url)
-                absent.add(path)
-                stand_in = STAND_INS.get(Path(path).suffix.lower())
-                if stand_in and CDN_HOST.match(url):
-                    files[path] = stand_in
-            if path in files:
-                sizes[url] = files[path].stat().st_size
+    stand_ins: dict[str, Path] = {}
+    for category, url, _ in wanted:
+        path = cdn_path(url)
+        if path not in files:
+            missing[category].add(url)
+            stand_in = STAND_INS.get(Path(path).suffix.lower())
+            if stand_in and CDN_HOST.match(url):
+                stand_ins[path] = stand_in
+    files |= stand_ins
+
+    sizes = {url: files[path].stat().st_size for _, url, _ in wanted if (path := cdn_path(url)) in files}
     return sizes, {category: sorted(urls) for category, urls in sorted(missing.items())}
 
 

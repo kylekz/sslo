@@ -1,0 +1,81 @@
+# Data tables and CDN files
+
+How 3.12.4 gets its data tables and media, and how `tools/build_assets.py` recreates them from the fan build in `work/fan`.
+Everything is read from `libil2cpp.so` and checked against the real files, unless marked **unconfirmed**.
+
+## Table file format
+
+`gzip( base64( AES-256-ECB, PKCS7 ( UTF-8 JSON ) ) )`
+
+- The JSON is an array of row objects. Missing keys keep their default, unknown keys are ignored, names are case-insensitive.
+- ECB has no IV. The key is a 32-character string in `CipherSimple.open`, not one of the four in `libssnative.so`. The build tool finds it in the game's metadata, so it is not recorded here.
+- `AssetURLData` is the exception: no gzip, and the JSON is one object of `{url: size in bytes}`. The client only uses it to show download sizes.
+- Send `.json.gz` files as they are. A `Content-Encoding: gzip` header would make Unity unpack them a second time (**unconfirmed**).
+- All 7 tables in `work/fan/cache/data` decode this way.
+
+## How the client finds the tables
+
+It calls `Platform.checkAssetBundle` with `[assetVersion]`. The `result` is:
+
+```json
+{"version": 260, "context": {
+  "CdnAddress": {"file": "http://host/cdn/", "version": 1},
+  "MusicData": {"file": "http://host/cdn/tables/msd.json.gz", "version": 229}
+}}
+```
+
+- `file` is used unchanged as the download URL. `CdnAddress` is not added in front of it.
+- A table is downloaded again whenever its `version` differs from the cached one. Newer or older does not matter.
+- The top-level `version` is then sent as `X-SuperStar-Asset-Version`.
+- Keys are class names. `TABLES` in `tools/build_assets.py` maps all of them to the client's short file names. Other keys, such as `URLs`, are ignored.
+
+## What stops the game from starting
+
+- A listed table that fails to download, decode or parse.
+- `null` in a number or boolean column. The real tables have none.
+- No `AssetPackData` entry. On a first start the client looks up `<file>/common/download.json` and `<file>/en/download.json` (or `kr`). `{"PackFileCount":0,"PackFileSize":0,"UrlMap":{}}` means there are no zip packs.
+- A failed `Promotion.getUpdateNoticeData`. The loading screen waits for a successful `{"noticeInfo":[],"version":0}`.
+- Any image, sound or video in the startup list that fails to download.
+
+A table left out of the context is not fatal by itself, but looking something up in it throws. An empty `[]` is safer, so eight tables with no data are served that way.
+
+## Media
+
+- Tables hold full URLs. `?v=` is the file's version, and the server can ignore it.
+- The client changes some image URLs before asking for them:
+  - Shop and event images get `_enUS` or `_koKR` before `.png`.
+  - Card edges (`ThemeTypeData`) get `_Large`, `_Small`, `_Collection` or `_Zoom`.
+- Cached files are named after the row's code, for example `dslkjfsdalhh/1001.a.bytes` for a song. `COLUMNS` in the build tool lists these rules.
+- Live theme images are stored byte-reversed in the cache but served normally.
+
+## Building the CDN
+
+`python3 tools/build_assets.py http://10.0.2.2:8080/cdn` takes about 3 seconds and writes `work/cdn/`:
+
+- `context.json` is the `result` for `checkAssetBundle`.
+- `index.json` maps a path below the base URL to a file in this repository.
+- `tables/` and `media/` hold generated files.
+- `missing.json` lists every original URL we have no file for.
+
+Table versions are checksums, so changing the data or the base URL makes the client download again.
+
+## What is missing
+
+All 97 songs have their audio, preview and three charts. 1665 URLs have no file:
+
+| Table | Missing | What it is |
+| --- | --- | --- |
+| `rcs`, `sts`, `spi` | 1265 | Banners for shop offers, many of them only the Korean version |
+| `ttd` | 345 | `_Zoom` card edges |
+| `lcd` | 17 | Result and help images inside texts |
+| Others | 38 | Live theme clips and sounds, league tips, a few icons and links |
+
+Missing images and sounds are answered with a blank image or silence, because a 404 can stop the game from starting.
+The client caches these stand-ins. If a real file turns up later, its `?v=` has to change.
+
+## About the data
+
+- The tables come from a 3.12.3 build. Every column type fits the 3.12.4 classes.
+- `MajorGroupData` looks like the fan build's own work (**unconfirmed**), and the build tool renames one of its columns to what the client reads. The rest matches what its client had cached, plus the ARTMS and Chuu songs, cards and themes that were added to it.
+- The fan build's changes to event dates (`*_patched.json`) and to one setting (`GameConfigData` 60010) are not used.
+- Every event and shop offer has ended. One attendance schedule (`AttendanceManagementData` code 2) and 10 shop tabs are still open.

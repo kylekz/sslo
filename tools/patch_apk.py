@@ -12,38 +12,54 @@ from pathlib import Path
 
 BASE_APK = "com.dalcomsoft.sslo.apk"
 GAME_DATA = "assets/bin/Data/"
-# Original address -> path on the replacement server, and how often the 3.12.4 build uses it
-ADDRESSES = {
-    b"https://s3.ap-northeast-2.amazonaws.com/superstar-loona/version/": (b"/version/", 1),
-    b"https://d3exy8s96shf22.cloudfront.net/": (b"/cdn/", 5),
-    b"http://d3exy8s96shf22.cloudfront.net/": (b"/cdn/", 12),
+# Original address -> path on the replacement server
+SERVED = {
+    b"https://s3.ap-northeast-2.amazonaws.com/superstar-loona/version/": b"/version/",
+    b"https://d3exy8s96shf22.cloudfront.net/": b"/cdn/",
+    b"http://d3exy8s96shf22.cloudfront.net/": b"/cdn/",
+    b"https://sslo-login.dalcomsoft.net/": b"/queue/",
 }
+# Dalcomsoft's live services. The revived game must never contact them.
+BLOCKED = [
+    b"https://fb.dalcomsoft.net/",
+    b"https://failedsong.dalcomsoft.net/",
+    b"https://oauth.dalcomsoft.net/",
+    b"https://oauth-dev.dalcomsoft.net/",
+]
 KEYSTORE_PASSWORD = "android"
 
 
-def replacement(original: bytes, server_url: str, path: bytes) -> bytes:
-    """Unity stores string lengths, so the new address is padded to the old one's length."""
-    url = server_url.rstrip("/").encode() + path
-    padding = len(original) - len(url)
+def pad(original: bytes, start: bytes, end: bytes) -> bytes:
+    """Unity stores string lengths, so every new address must be exactly as long as the old one."""
+    padding = len(original) - len(start) - len(end)
     if padding < 0:
-        sys.exit(f"server URL is {-padding} characters too long")
-    return url[:-1] + b"_" * padding + b"/"
+        sys.exit(f"{start.decode()} is {-padding} characters too long")
+    return start + b"_" * padding + end
+
+
+def replacements(server_url: str) -> dict[bytes, bytes]:
+    server = server_url.rstrip("/").encode()
+    served = {original: pad(original, server + path[:-1], b"/") for original, path in SERVED.items()}
+    # The .invalid domain is reserved, so these can never resolve
+    return served | {original: pad(original, b"https://", b".invalid/") for original in BLOCKED}
 
 
 def patch(source: Path, target: Path, server_url: str) -> None:
-    seen = dict.fromkeys(ADDRESSES, 0)
+    addresses = replacements(server_url)
+    unseen = set(addresses)
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w") as new:
         for entry in old.infolist():
             if entry.filename.startswith("META-INF/") and entry.filename.endswith((".SF", ".RSA", ".MF")):
                 continue
             data = old.read(entry)
             if entry.filename.startswith(GAME_DATA):
-                for original, (path, _) in ADDRESSES.items():
-                    seen[original] += data.count(original)
-                    data = data.replace(original, replacement(original, server_url, path))
+                for original, address in addresses.items():
+                    if original in data:
+                        unseen.discard(original)
+                        data = data.replace(original, address)
             new.writestr(entry, data, compress_type=entry.compress_type)
-    if seen != {original: count for original, (_, count) in ADDRESSES.items()}:
-        sys.exit(f"unexpected addresses in the game, is this version 3.12.4? {seen}")
+    if unseen:
+        sys.exit(f"addresses not found, is this version 3.12.4? {unseen}")
 
 
 def sign(unsigned: Path, signed: Path, keystore: Path, build_tools: Path) -> None:

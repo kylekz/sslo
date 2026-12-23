@@ -4,7 +4,7 @@ import { Code, fail, ok, route, type Handlers } from "../protocol";
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-/** The rest of the login sequence. The client calls these one by one and stops if any of them fails. */
+/** Everything the client loads around login. It makes these calls one by one and stops if any of them fails. */
 export const session: Handlers = {
   "CardInventory.getCardList": () => ok([]),
   "LiveThemeBook.getList": () => ok({ liveThemeCards: [], liveThemeSounds: [], liveThemeGifs: [], liveThemeLeader: null }),
@@ -46,6 +46,7 @@ export const session: Handlers = {
   "Store.getMyStoreInfo": () => fail(Code.NoActiveStore),
   "Store.getMyArtistPack": () => ok([]),
 
+  "Promotion.getNoticePopupData": () => ok([]),
   "Promotion.getCollectEventInfo": () =>
     ok({ ticketCount: 0, normalCreatedAt: null, premiumCreatedAt: null, premiumTodayCount: 0 }),
   "Mission.getEventMissionList": () => ok([]),

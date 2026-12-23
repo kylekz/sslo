@@ -25,7 +25,8 @@ const server = Bun.serve({
       return Response.json(manifest(version));
     }
     if (request.method === "POST" && pathname === "/api") return gameCall(request);
-    // The patched address is padded with underscores to keep its original length
+    // Patched addresses are padded with underscores to keep their original length
+    if (/^\/queue_*\//.test(pathname)) return Response.json({ id: 1, wait_milliseconds: 0, count: 0 });
     const asset = pathname.match(/^\/cdn_*(\/.+)$/)?.[1];
     if (asset !== undefined) return cdnFile(asset);
     console.log("unhandled", request.method, request.url);
