@@ -2,7 +2,7 @@
 
 A replacement server for SuperStar LOONA 3.12.4, plus the tools to point the original game at it.
 
-It works with the Android version and, tested as far as the lobby, the iPhone version. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, reach the lobby, download any of the 97 songs, play it and have the result saved.
+It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, reach the lobby, download any of the 97 songs, play it and have the result saved.
 
 ## Layout
 
