@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalPassThroughEnv": ["PUBLIC_URL", "PORT", "SSLO_AES_KEY", "ANDROID_HOME", "JAVA_HOME"],
+  "globalPassThroughEnv": ["PUBLIC_URL", "HOST", "PORT", "SSLO_AES_KEY", "ANDROID_HOME", "JAVA_HOME"],
   "tasks": {
     "unpack": { "cache": false },
     "assets": { "cache": false },

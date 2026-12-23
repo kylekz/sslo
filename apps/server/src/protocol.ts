@@ -15,6 +15,8 @@ export const Code = {
   Ok: 1000,
   /** Always shows an error popup. Many other codes are left to the screen that made the call, which may just hang. */
   Generic: -1000,
+  /** The client logs in again and repeats the call. */
+  SessionExpired: -3000,
   UnknownCredentials: -3001,
   NicknameTaken: -5000,
   UserNotFound: -5002,
@@ -42,4 +44,4 @@ export function route<Schema extends z.ZodType>(schema: Schema, run: (params: z.
 }
 
 /** Calls made after login start with the player's account ID and access token. */
-export const playerCall = z.tuple([z.number(), z.unknown()]).rest(z.unknown());
+export const playerCall = z.tuple([z.number(), z.string().nullable()]).rest(z.unknown());

@@ -190,6 +190,9 @@ CDN_HOST = re.compile(
 )
 URL = re.compile(r'https?://[^\s"\\]+')
 
+# Rows of the config table that show the Google, Facebook and Apple sign-in buttons, which our server cannot support
+SOCIAL_LOGIN_SETTINGS = {50, 51, 52}
+
 CALENDAR_LAST_YEAR = 2024
 CALENDAR_EXTENDED_TO = 2030
 
@@ -244,6 +247,7 @@ def read_tables(key: str) -> dict[str, str]:
         tables[short] = source(key, short, FAN / "cache/data" / file)
     # The only copy is the fan build's, which names this column differently from the client
     tables["mgd"] = tables["mgd"].replace('"localeName"', '"integrateLocale"')
+    tables["gcd"] = hide_social_login(tables["gcd"])
     tables["add"] = extend_calendar(tables["add"], "years")
     tables["acd"] = extend_calendar(tables["acd"], "year")
     return tables
@@ -257,6 +261,12 @@ def extend_calendar(table: str, year_column: str) -> str:
     years = range(CALENDAR_LAST_YEAR + 1, CALENDAR_EXTENDED_TO + 1)
     copies = [row | {year_column: year} for year in years for row in last_year]
     return json.dumps(rows + [row | {"code": code} for code, row in enumerate(copies, next_code)], ensure_ascii=False)
+
+
+def hide_social_login(config: str) -> str:
+    rows = json.loads(config)
+    hidden = [row | {"booleanValue": False} if row["code"] in SOCIAL_LOGIN_SETTINGS else row for row in rows]
+    return json.dumps(hidden, ensure_ascii=False)
 
 
 def cdn_path(url: str) -> str:

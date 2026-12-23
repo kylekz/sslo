@@ -17,6 +17,10 @@ An overview of how the original game works. The patched game runs in an Android 
 2. The manifest supplies `ServerUrl`, `Cryption`, `ActiveVersion_Android`, `ActiveVersion_IOS`, `MusicRankServerUrl`, `TermsVersion`, `MaintenanceUrl` and others.
 3. The client talks to `ServerUrl`, then downloads data tables and media from a CDN. The original CDN hostname no longer resolves.
 
+### Updating a patched game
+
+Android copies `global-metadata.dat`, which holds most of the game's text, to storage on first launch. It only does it again when `buildDate` in `boot.config` changes. A patched build that keeps the original date goes on using the old text, so newly redirected or blocked addresses have no effect and the game contacts Dalcomsoft's live servers. `patch_apk.py` gives every build a new date. iOS reads the file from the app itself.
+
 ## Game server protocol
 
 - Every call is an HTTP `POST` to `ServerUrl` with a JSON body of `class`, `method` and `params`.

@@ -7,23 +7,26 @@ Reads the original XAPK from content/ and writes work/patched. Source env.sh fir
 import os
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
 BASE_APK = "com.dalcomsoft.sslo.apk"
 GAME_DATA = "assets/bin/Data/"
+BOOT_CONFIG = GAME_DATA + "boot.config"
+BUILD_DATE = b"buildDate=638451425768180790"
 # Original address -> path on the replacement server
 SERVED = {
     b"https://s3.ap-northeast-2.amazonaws.com/superstar-loona/version/": b"/version/",
     b"https://d3exy8s96shf22.cloudfront.net/": b"/cdn/",
     b"http://d3exy8s96shf22.cloudfront.net/": b"/cdn/",
     b"https://sslo-login.dalcomsoft.net/": b"/queue/",
+    b"https://oauth.dalcomsoft.net/v1/": b"/id/",
 }
 # Dalcomsoft's live services. The revived game must never contact them.
 BLOCKED = [
     b"https://fb.dalcomsoft.net/",
     b"https://failedsong.dalcomsoft.net/",
-    b"https://oauth.dalcomsoft.net/",
     b"https://oauth-dev.dalcomsoft.net/",
 ]
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +49,16 @@ def replacements(server_url: str) -> dict[bytes, bytes]:
     return served | {original: pad(original, b"https://", b".invalid/") for original in BLOCKED}
 
 
+def renew_build_date(boot_config: bytes) -> bytes:
+    """
+    Android copies the game's text data to storage on first launch, and only does it again when this date changes.
+    With the original date, an updated game keeps using old addresses, including Dalcomsoft's live servers.
+    """
+    if boot_config.count(BUILD_DATE) != 1:
+        sys.exit("build date not found, is this version 3.12.4?")
+    return boot_config.replace(BUILD_DATE, b"buildDate=%d" % time.time_ns())
+
+
 def patch(source: Path, target: Path, server_url: str) -> None:
     addresses = replacements(server_url)
     unseen = set(addresses)
@@ -54,6 +67,8 @@ def patch(source: Path, target: Path, server_url: str) -> None:
             if entry.filename.startswith("META-INF/") and entry.filename.endswith((".SF", ".RSA", ".MF")):
                 continue
             data = old.read(entry)
+            if entry.filename == BOOT_CONFIG:
+                data = renew_build_date(data)
             if entry.filename.startswith(GAME_DATA):
                 for original, address in addresses.items():
                     if original in data:

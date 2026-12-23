@@ -57,3 +57,28 @@ db.run(`
     maxCombo INTEGER
   )
 `);
+/** A username and password. It gets a game account once the player picks a nickname. */
+db.run(`
+  CREATE TABLE IF NOT EXISTS memberships (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    passwordHash TEXT NOT NULL,
+    email TEXT UNIQUE COLLATE NOCASE,
+    isVerified INTEGER NOT NULL DEFAULT 0,
+    accountId INTEGER UNIQUE REFERENCES accounts (id)
+  )
+`);
+db.run(`
+  CREATE TABLE IF NOT EXISTS membershipTokens (
+    token TEXT PRIMARY KEY,
+    membershipId INTEGER NOT NULL REFERENCES memberships (id),
+    kind TEXT NOT NULL CHECK (kind IN ('access', 'refresh')),
+    expiresAt INTEGER NOT NULL
+  )
+`);
+db.run(`
+  CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,
+    accountId INTEGER NOT NULL REFERENCES accounts (id)
+  )
+`);
