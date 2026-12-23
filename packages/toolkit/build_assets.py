@@ -7,8 +7,9 @@ Reads work/fan and work/app, writes work/cdn:
   media/        files the client stores byte-reversed, turned back around
   index.json    path below the base URL -> file in this repository
   context.json  the `result` of Platform.checkAssetBundle
-  cards.json    card code -> the deck slot it fills, for the server
   missing.json  URLs the tables lead to that we have no file for
+
+Also writes work/catalog, the same tables as plain JSON for the server to read its rules from.
 """
 
 import base64
@@ -25,9 +26,12 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
+import seq
+
 ROOT = Path(__file__).resolve().parents[2]
 FAN = ROOT / "work/fan"
 CDN = ROOT / "work/cdn"
+CATALOG = ROOT / "work/catalog"
 METADATA = ROOT / "work/app/base/assets/bin/Data/Managed/Metadata/global-metadata.dat"
 MASTER = FAN / "bundle/master"
 RESOURCES = FAN / "bundle/resources"
@@ -193,6 +197,10 @@ URL = re.compile(r'https?://[^\s"\\]+')
 # Rows of the config table that show the Google, Facebook and Apple sign-in buttons, which our server cannot support
 SOCIAL_LOGIN_SETTINGS = {50, 51, 52}
 
+# The kind of chart -> the channels it draws as lanes. Notes on other channels are never shown.
+LANES = {104: range(0, 13, 4), 107: range(0, 13, 2), 113: range(13)}
+CHARTS = {"seqEasy": "easyPatternCount", "seqNormal": "normalPatternCount", "seqHard": "hardPatternCount"}
+
 CALENDAR_LAST_YEAR = 2024
 CALENDAR_EXTENDED_TO = 2030
 
@@ -346,9 +354,27 @@ def resolve(tables: dict[str, str], files: dict[str, Path]) -> tuple[dict[str, i
     return sizes, {category: sorted(urls) for category, urls in sorted(missing.items())}
 
 
-def card_slots(cards: str) -> dict[int, str]:
-    """A deck holds one card per member and group, so cards sharing a slot replace each other."""
-    return {row["code"]: f"{row['groupID']}-{row['artistID']}" for row in json.loads(cards)}
+def count_notes(chart: Path) -> int:
+    parsed = seq.parse(chart.read_bytes())
+    lanes = LANES[parsed.info[12]]
+    return sum(channel in lanes for _, _, channel, *_ in parsed.events)
+
+
+def correct_note_counts(songs: str, files: dict[str, Path]) -> str:
+    """Stars depend on these, and the songs that the fan build added have made-up numbers."""
+    rows = json.loads(songs)
+    for row in rows:
+        for chart, count in CHARTS.items():
+            row[count] = count_notes(files[cdn_path(row[chart])])
+    return json.dumps(rows, ensure_ascii=False)
+
+
+def song_lengths(songs: str, files: dict[str, Path]) -> list[dict]:
+    """Lets the server refuse results that arrive sooner than the song could have been played."""
+    return [
+        {"code": row["code"], "seconds": min(seq.parse(files[cdn_path(row[chart])].read_bytes()).info[2] for chart in CHARTS)}
+        for row in json.loads(songs)
+    ]
 
 
 def version(content: bytes) -> int:
@@ -395,11 +421,15 @@ def main() -> None:
     tables = read_tables(key)
     files = known_files(key)
     sizes, missing = resolve(tables, files)
+    tables["msd"] = correct_note_counts(tables["msd"], files)
     files = {path: restore(file) for path, file in files.items()} | write_files(key, tables, sizes, base)
 
     index = {path: str(file.relative_to(ROOT)) for path, file in sorted(files.items())}
     (CDN / "index.json").write_text(json.dumps(index, indent=0, ensure_ascii=False))
-    (CDN / "cards.json").write_text(json.dumps(card_slots(tables["cdd"])))
+    CATALOG.mkdir(parents=True, exist_ok=True)
+    for short, text in tables.items():
+        (CATALOG / f"{short}.json").write_text(text)
+    (CATALOG / "song_lengths.json").write_text(json.dumps(song_lengths(tables["msd"], files)))
     (CDN / "missing.json").write_text(json.dumps(missing, indent=1, ensure_ascii=False))
 
     print(f"{len(tables)} tables, {len(index)} paths, {sum(map(len, missing.values()))} URLs without a file:")

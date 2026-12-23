@@ -2,11 +2,28 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "d4217854-d51c-4b12-b82a-0f8f98878268",
+  "id": "a0cdca46-6b27-4007-a77d-05c213e9fbfb",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
   "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "currency"
+      ],
+      "writes": [
+        "s|enum|public.currency",
+        "n|enum|public.currency",
+        "e|enum|public.currency",
+        "n|type|public.currency"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
     {
       "statementType": "create_enum",
       "statementTarget": [
@@ -68,6 +85,26 @@
       "statementTarget": [
         "table",
         "public",
+        "ledger"
+      ],
+      "writes": [
+        "s|tbl|public.ledger",
+        "n|tbl|public.ledger",
+        "e|tbl|public.ledger",
+        "n|rel|public.ledger",
+        "n|type|public.ledger",
+        "n|rel|public.ledger_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.currency"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "membership_tokens"
       ],
       "writes": [
@@ -108,6 +145,25 @@
       "statementTarget": [
         "table",
         "public",
+        "monthly_scores"
+      ],
+      "writes": [
+        "s|tbl|public.monthly_scores",
+        "n|tbl|public.monthly_scores",
+        "e|tbl|public.monthly_scores",
+        "n|rel|public.monthly_scores",
+        "n|type|public.monthly_scores",
+        "n|rel|public.monthly_scores_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "players"
       ],
       "writes": [
@@ -117,6 +173,25 @@
         "n|rel|public.players",
         "n|type|public.players",
         "n|rel|public.players_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "plays"
+      ],
+      "writes": [
+        "s|tbl|public.plays",
+        "n|tbl|public.plays",
+        "e|tbl|public.plays",
+        "n|rel|public.plays",
+        "n|type|public.plays",
+        "n|rel|public.plays_pkey"
       ],
       "reads": [
         "n|sch|public"
@@ -139,6 +214,46 @@
       ],
       "reads": [
         "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "song_stars"
+      ],
+      "writes": [
+        "s|tbl|public.song_stars",
+        "n|tbl|public.song_stars",
+        "e|tbl|public.song_stars",
+        "n|rel|public.song_stars",
+        "n|type|public.song_stars",
+        "n|rel|public.song_stars_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ledger",
+        "ledger_player_id_id_index"
+      ],
+      "writes": [
+        "s|idx|public.ledger_player_id_id_index",
+        "n|idx|public.ledger_player_id_id_index",
+        "e|idx|public.ledger_player_id_id_index",
+        "n|rel|public.ledger_player_id_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.ledger",
+        "n|sch|public",
+        "n|col|public.ledger.player_id",
+        "n|col|public.ledger.id"
       ]
     },
     {
@@ -224,6 +339,28 @@
       "statementTarget": [
         "index",
         "public",
+        "monthly_scores",
+        "monthly_scores_song_code_month_score_index"
+      ],
+      "writes": [
+        "s|idx|public.monthly_scores_song_code_month_score_index",
+        "n|idx|public.monthly_scores_song_code_month_score_index",
+        "e|idx|public.monthly_scores_song_code_month_score_index",
+        "n|rel|public.monthly_scores_song_code_month_score_index"
+      ],
+      "reads": [
+        "n|tbl|public.monthly_scores",
+        "n|sch|public",
+        "n|col|public.monthly_scores.song_code",
+        "n|col|public.monthly_scores.month",
+        "n|col|public.monthly_scores.score"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "players",
         "players_nickname_key"
       ],
@@ -236,6 +373,27 @@
       "reads": [
         "n|tbl|public.players",
         "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "plays",
+        "plays_player_id_started_at_index"
+      ],
+      "writes": [
+        "s|idx|public.plays_player_id_started_at_index",
+        "n|idx|public.plays_player_id_started_at_index",
+        "e|idx|public.plays_player_id_started_at_index",
+        "n|rel|public.plays_player_id_started_at_index"
+      ],
+      "reads": [
+        "n|tbl|public.plays",
+        "n|sch|public",
+        "n|col|public.plays.player_id",
+        "n|col|public.plays.started_at"
       ]
     },
     {
@@ -329,6 +487,29 @@
       "statementTarget": [
         "table",
         "public",
+        "ledger"
+      ],
+      "writes": [
+        "s|fk|public.ledger.ledger_player_id_players_id_fkey",
+        "n|fk|public.ledger.ledger_player_id_players_id_fkey",
+        "e|fk|public.ledger.ledger_player_id_players_id_fkey",
+        "n|con|public.ledger.ledger_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ledger",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.ledger.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "membership_tokens"
       ],
       "writes": [
@@ -375,6 +556,52 @@
       "statementTarget": [
         "table",
         "public",
+        "monthly_scores"
+      ],
+      "writes": [
+        "s|fk|public.monthly_scores.monthly_scores_player_id_players_id_fkey",
+        "n|fk|public.monthly_scores.monthly_scores_player_id_players_id_fkey",
+        "e|fk|public.monthly_scores.monthly_scores_player_id_players_id_fkey",
+        "n|con|public.monthly_scores.monthly_scores_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.monthly_scores",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.monthly_scores.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plays"
+      ],
+      "writes": [
+        "s|fk|public.plays.plays_player_id_players_id_fkey",
+        "n|fk|public.plays.plays_player_id_players_id_fkey",
+        "e|fk|public.plays.plays_player_id_players_id_fkey",
+        "n|con|public.plays.plays_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.plays",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.plays.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "sessions"
       ],
       "writes": [
@@ -389,6 +616,29 @@
         "n|tbl|public.players",
         "n|sch|public",
         "n|col|public.sessions.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "song_stars"
+      ],
+      "writes": [
+        "s|fk|public.song_stars.song_stars_player_id_players_id_fkey",
+        "n|fk|public.song_stars.song_stars_player_id_players_id_fkey",
+        "e|fk|public.song_stars.song_stars_player_id_players_id_fkey",
+        "n|con|public.song_stars.song_stars_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.song_stars",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.song_stars.player_id",
         "n|col|public.players.id",
         "e|uniqueness|public.players.id"
       ]
@@ -409,6 +659,12 @@
     },
     {
       "schema": "public",
+      "name": "ledger",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "membership_tokens",
       "isRlsEnabled": false,
       "entityType": "tables"
@@ -421,7 +677,19 @@
     },
     {
       "schema": "public",
+      "name": "monthly_scores",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "players",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "plays",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -430,6 +698,22 @@
       "name": "sessions",
       "isRlsEnabled": false,
       "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "song_stars",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "currency",
+      "values": [
+        "diamond",
+        "rhythm_point",
+        "headphone"
+      ],
+      "entityType": "enums"
     },
     {
       "schema": "public",
@@ -528,6 +812,106 @@
       "notNull": true,
       "dimensions": 0,
       "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "ledger_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "currency",
+      "type": "currency",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "paid_change",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "free_change",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "reason",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -686,6 +1070,110 @@
     },
     {
       "schema": "public",
+      "table": "monthly_scores",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "song_code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "month",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "score",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "difficulty",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "stars",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "cards",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "players",
       "name": "id",
       "type": "integer",
@@ -838,6 +1326,184 @@
     },
     {
       "schema": "public",
+      "table": "plays",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "plays_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "song_code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "difficulty",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "is_rehearsal",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "started_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "completed_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "score",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "miss",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "good",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "perfect",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "super_perfect",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "max_combo",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "sessions",
       "name": "token_hash",
       "type": "text",
@@ -887,6 +1553,111 @@
       "generated": null,
       "identity": null,
       "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "song_stars",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "song_stars",
+      "name": "song_code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "song_stars",
+      "name": "difficulty",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "song_stars",
+      "name": "stars",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "song_stars",
+      "name": "is_all_perfect",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "song_stars",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "ledger_player_id_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "player_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
     },
     {
       "schema": "public",
@@ -970,6 +1741,40 @@
     },
     {
       "schema": "public",
+      "table": "monthly_scores",
+      "name": "monthly_scores_song_code_month_score_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "song_code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "month",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "score",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "players",
       "name": "players_nickname_key",
       "nameExplicit": true,
@@ -983,6 +1788,33 @@
         }
       ],
       "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "plays_player_id_started_at_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "player_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "started_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
       "where": null,
       "with": "",
       "method": "btree",
@@ -1064,6 +1896,23 @@
     },
     {
       "schema": "public",
+      "table": "ledger",
+      "name": "ledger_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "membership_tokens",
       "name": "membership_tokens_membership_id_memberships_id_fkey",
       "nameExplicit": false,
@@ -1098,6 +1947,40 @@
     },
     {
       "schema": "public",
+      "table": "monthly_scores",
+      "name": "monthly_scores_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "plays_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "sessions",
       "name": "sessions_player_id_players_id_fkey",
       "nameExplicit": false,
@@ -1115,6 +1998,47 @@
     },
     {
       "schema": "public",
+      "table": "song_stars",
+      "name": "song_stars_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "monthly_scores",
+      "name": "monthly_scores_pkey",
+      "columns": [
+        "player_id",
+        "song_code",
+        "month"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "song_stars",
+      "name": "song_stars_pkey",
+      "columns": [
+        "player_id",
+        "song_code",
+        "difficulty"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "email_codes",
       "name": "email_codes_pkey",
       "columns": [
@@ -1127,6 +2051,16 @@
       "schema": "public",
       "table": "guest_logins",
       "name": "guest_logins_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "ledger",
+      "name": "ledger_pkey",
       "columns": [
         "id"
       ],
@@ -1157,6 +2091,16 @@
       "schema": "public",
       "table": "players",
       "name": "players_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "plays_pkey",
       "columns": [
         "id"
       ],

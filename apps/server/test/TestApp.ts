@@ -1,11 +1,13 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { PgClient } from "@effect/sql-pg";
-import { Context, Effect, Layer, Option, Redacted, Ref } from "effect";
+import { Context, Effect, Layer, Option, Redacted, Ref, Schema } from "effect";
 import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { SqlClient } from "effect/sql";
 import { AppConfig } from "../src/AppConfig.ts";
+import { Catalog } from "../src/catalog/Catalog.ts";
 import { Database } from "../src/db/Database.ts";
+import { Wallet } from "../src/economy/Wallet.ts";
 import { GameServer, type GameResponse } from "../src/game/GameServer.ts";
 import { gameCalls } from "../src/gameCalls.ts";
 import { Content } from "../src/http/Content.ts";
@@ -13,6 +15,7 @@ import { EmailSender, type Email } from "../src/identity/EmailSender.ts";
 import { Memberships } from "../src/identity/Memberships.ts";
 import { Players } from "../src/players/Players.ts";
 import { Sessions } from "../src/players/Sessions.ts";
+import { Songs } from "../src/songs/Songs.ts";
 import { Tokens } from "../src/Tokens.ts";
 
 const ADMIN_URL = process.env.DATABASE_URL ?? "postgres://sslo:sslo@127.0.0.1:5442/sslo";
@@ -69,11 +72,29 @@ const ContentTest = Layer.succeed(Content, {
   find: () => undefined,
 });
 
+const byCode = <A extends { readonly code: number }>(...rows: ReadonlyArray<A>) => new Map(rows.map((row) => [row.code, row]));
+
+/** One short song and a few cards, with round numbers. */
+const CatalogTest = Layer.succeed(Catalog, {
+  songs: byCode({
+    code: 1,
+    groupData: 100,
+    easyPatternCount: 100,
+    normalPatternCount: 200,
+    hardPatternCount: 300,
+    twoStarMaxMiss: 5,
+    threeStarMaxMiss: 0,
+  }),
+  songLengths: byCode({ code: 1, seconds: 60 }),
+  cards: byCode({ code: 101, groupID: 100, artistID: 1, theme: 100 }),
+});
+
 /** Real password hashing would only slow the tests down. */
 const FastPasswords = Password.layer({ algorithm: Kdf.argon2id({ memory: 8, passes: 1, parallelism: 1 }) });
 
 export const TestApp = GameServer.layer(gameCalls).pipe(
-  Layer.provideMerge(Memberships.layer),
+  Layer.provideMerge(Layer.mergeAll(Memberships.layer, Songs.layer)),
+  Layer.provideMerge(Layer.mergeAll(Wallet.layer, CatalogTest)),
   Layer.provideMerge(Layer.mergeAll(Players.layer, Sessions.layer, EmailTest, ContentTest)),
   Layer.provideMerge(
     Layer.mergeAll(
@@ -91,3 +112,23 @@ export const call = (name: string, ...params: ReadonlyArray<unknown>): Effect.Ef
   const [className = "", method = ""] = name.split(".");
   return Effect.flatMap(GameServer, (server) => server.handle({ class: className, method, params }));
 };
+
+const Guest = Schema.Struct({ userObjectID: Schema.Int, userID: Schema.String, localPassword: Schema.String });
+const Login = Schema.Struct({ invoke: Schema.Tuple([Schema.Struct({ params: Schema.Tuple([Schema.String]) })]) });
+
+/** A new guest that has not chosen a nickname. */
+export const createGuest = Effect.flatMap(call("Account.createAuthentication"), ({ result }) =>
+  Effect.orDie(Schema.decodeUnknownEffect(Guest)(result)),
+);
+
+export const login = (guest: typeof Guest.Type) => call("Account.login", 0, guest.userID, guest.localPassword, 2, "3.12.4", true);
+
+/** Signs up, logs in, and returns a function that makes calls as that player. */
+export const newPlayer = Effect.fnUntraced(function* (nickname: string) {
+  const guest = yield* createGuest;
+  yield* call("Account.createAccount", 0, guest.userID, guest.localPassword, nickname, 1, 2);
+  const { invoke } = yield* Effect.orDie(Schema.decodeUnknownEffect(Login)(yield* login(guest)));
+  const [token] = invoke[0].params;
+  const id = guest.userObjectID;
+  return { id, guest, token, call: (name: string, ...params: ReadonlyArray<unknown>) => call(name, id, token, ...params) };
+});

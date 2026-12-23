@@ -1,5 +1,21 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, pgEnum, smallint, snakeCase, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  primaryKey,
+  smallint,
+  snakeCase,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import type { Difficulty, Stars } from "../songs/scoring.ts";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 const expiresAt = timestamp({ withTimezone: true }).notNull();
@@ -93,5 +109,78 @@ export const sessions = snakeCase.table(
   (table) => [
     uniqueIndex("sessions_one_active_key").on(table.playerId).where(sql`not ${table.isReplaced}`),
     index().on(table.expiresAt),
+  ],
+);
+
+export const currency = pgEnum("currency", ["diamond", "rhythm_point", "headphone"]);
+
+/** Every change to a balance, so any amount can be explained or undone later. Rows are never changed. */
+export const ledger = snakeCase.table(
+  "ledger",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    currency: currency().notNull(),
+    paidChange: integer().notNull(),
+    freeChange: integer().notNull(),
+    /** What caused it, such as song:42 or pack:3. */
+    reason: text().notNull(),
+    createdAt,
+  },
+  (table) => [index().on(table.playerId, table.id)],
+);
+
+/** A song someone started. The client only sends this ID with the result, so the rest has to be remembered. */
+export const plays = snakeCase.table(
+  "plays",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    songCode: integer().notNull(),
+    difficulty: smallint().$type<Difficulty>().notNull(),
+    isRehearsal: boolean().notNull(),
+    startedAt: timestamp({ withTimezone: true }).notNull(),
+    completedAt: timestamp({ withTimezone: true }),
+    score: integer(),
+    miss: smallint(),
+    good: smallint(),
+    perfect: smallint(),
+    superPerfect: smallint(),
+    maxCombo: smallint(),
+  },
+  (table) => [index().on(table.playerId, table.startedAt)],
+);
+
+/** The best stars a player ever got for a song. */
+export const songStars = snakeCase.table(
+  "song_stars",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    songCode: integer().notNull(),
+    difficulty: smallint().$type<Difficulty>().notNull(),
+    stars: smallint().$type<Stars>().notNull(),
+    isAllPerfect: boolean().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.songCode, table.difficulty] })],
+);
+
+/** A player's best score for a song in one month. The month is the number YYYYMM in Korean time. */
+export const monthlyScores = snakeCase.table(
+  "monthly_scores",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    songCode: integer().notNull(),
+    month: integer().notNull(),
+    score: integer().notNull(),
+    difficulty: smallint().$type<Difficulty>().notNull(),
+    stars: smallint().$type<Stars>().notNull(),
+    /** The cards used, as the client shows them next to the record. */
+    cards: jsonb().$type<ReadonlyArray<{ readonly c: number; readonly g: number; readonly l: number }>>().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.songCode, table.month] }),
+    index().on(table.songCode, table.month, table.score.desc()),
   ],
 );

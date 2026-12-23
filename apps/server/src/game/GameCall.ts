@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { Context, Effect, Schema } from "effect";
 import { Database } from "../db/Database.ts";
 import { players } from "../db/schema.ts";
+import type { Player } from "../players/Players.ts";
 import { Sessions } from "../players/Sessions.ts";
 import type { GameError } from "./GameError.ts";
 
@@ -23,6 +24,9 @@ export type GameCall<R> = {
   readonly name: string;
   readonly run: (params: ReadonlyArray<unknown>) => Effect.Effect<Reply, Failure, R>;
 };
+
+/** The player's own row, locked until the transaction ends. */
+export class LockedPlayer extends Context.Service<LockedPlayer, Player>()("@sslo/server/game/LockedPlayer") {}
 
 type Handler<P extends Schema.Tuple.Elements, R> = (
   params: Schema.Tuple<P>["Type"],
@@ -77,7 +81,12 @@ export const playerTransaction = <const P extends Schema.Tuple.Elements, R>(
     Effect.fnUntraced(function* (decoded: Schema.Tuple<P>["Type"]) {
       const { db, transaction } = yield* Database;
       const { id } = yield* CurrentPlayer;
-      const lock = db.select({ id: players.id }).from(players).where(eq(players.id, id)).for("update");
-      return yield* lock.pipe(Effect.orDie, Effect.andThen(handle(decoded)), transaction);
+      return yield* transaction(
+        Effect.gen(function* () {
+          const [player] = yield* Effect.orDie(db.select().from(players).where(eq(players.id, id)).for("update"));
+          if (player === undefined) return yield* Effect.die(`player ${id} does not exist`);
+          return yield* handle(decoded).pipe(Effect.provideService(LockedPlayer, player));
+        }),
+      );
     }),
   );

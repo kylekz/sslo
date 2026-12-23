@@ -1,0 +1,55 @@
+import { eq, sql } from "drizzle-orm";
+import { Context, Effect, Layer, Schema } from "effect";
+import { Database } from "../db/Database.ts";
+import { ledger, players } from "../db/schema.ts";
+import type { Player } from "../players/Players.ts";
+
+export type Currency = (typeof ledger.$inferSelect)["currency"];
+
+const COLUMNS = {
+  diamond: { paid: "diamondPaid", free: "diamondFree" },
+  rhythm_point: { paid: "rhythmPointPaid", free: "rhythmPointFree" },
+  headphone: { paid: "headphonePaid", free: "headphoneFree" },
+} as const;
+
+export class InsufficientFunds extends Schema.TaggedError<InsufficientFunds>()("InsufficientFunds", {
+  currency: Schema.Literals(["diamond", "rhythm_point", "headphone"]),
+}) {}
+
+const make = Effect.gen(function* () {
+  const { db } = yield* Database;
+
+  const change = Effect.fnUntraced(function* (
+    playerId: number,
+    currency: Currency,
+    amount: { readonly paid: number; readonly free: number },
+    reason: string,
+  ) {
+    const { paid, free } = COLUMNS[currency];
+    yield* db
+      .update(players)
+      .set({ [paid]: sql`${players[paid]} + ${amount.paid}`, [free]: sql`${players[free]} + ${amount.free}` })
+      .where(eq(players.id, playerId));
+    yield* db.insert(ledger).values({ playerId, currency, paidChange: amount.paid, freeChange: amount.free, reason });
+  }, Effect.orDie);
+
+  /** Takes paid currency first, which is the order the client uses for its own copy of the balance. */
+  const spend = Effect.fn("Wallet.spend")(function* (player: Player, currency: Currency, amount: number, reason: string) {
+    const { paid, free } = COLUMNS[currency];
+    if (player[paid] + player[free] < amount) return yield* new InsufficientFunds({ currency });
+    const fromPaid = Math.min(player[paid], amount);
+    yield* change(player.id, currency, { paid: -fromPaid, free: fromPaid - amount }, reason);
+  });
+
+  /** Everything the server gives away is free currency. */
+  const grant = Effect.fn("Wallet.grant")((playerId: number, currency: Currency, amount: number, reason: string) =>
+    change(playerId, currency, { paid: 0, free: amount }, reason),
+  );
+
+  return { spend, grant };
+});
+
+/** Changes balances. Callers must hold the player's row, which every player transaction does. */
+export class Wallet extends Context.Service<Wallet, Effect.Success<typeof make>>()("@sslo/server/economy/Wallet") {
+  static readonly layer = Layer.effect(Wallet, make);
+}

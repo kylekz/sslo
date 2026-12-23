@@ -1,0 +1,31 @@
+import { and, isNull, lt, notExists, sql } from "drizzle-orm";
+import { DateTime, Effect, Layer, Schedule } from "effect";
+import { Database } from "./db/Database.ts";
+import { emailCodes, memberships, membershipTokens, players, sessions } from "./db/schema.ts";
+
+/** The game creates a guest as soon as someone taps the button, and many never choose a nickname. */
+const ABANDONED_AFTER = { days: 7 };
+
+const run = Effect.fn("Cleanup.run")(function* () {
+  const { db } = yield* Database;
+  const now = yield* DateTime.now;
+  const today = DateTime.toDateUtc(now);
+  const abandoned = DateTime.toDateUtc(DateTime.subtractDuration(now, ABANDONED_AFTER));
+  yield* db.delete(membershipTokens).where(lt(membershipTokens.expiresAt, today));
+  yield* db.delete(emailCodes).where(lt(emailCodes.expiresAt, today));
+  yield* db.delete(sessions).where(lt(sessions.expiresAt, today));
+  yield* db
+    .delete(players)
+    .where(
+      and(
+        isNull(players.nickname),
+        lt(players.createdAt, abandoned),
+        notExists(db.select({ one: sql`1` }).from(memberships).where(sql`${memberships.playerId} = ${players.id}`)),
+      ),
+    );
+}, Effect.catchCause((cause) => Effect.logError("Cleanup failed, trying again next time", cause)));
+
+/** Removes data nobody can use any more. Safe to run on several servers at once. */
+export const CleanupLive = Layer.effectDiscard(
+  Effect.forkScoped(run().pipe(Effect.repeat(Schedule.jittered(Schedule.spaced("1 hour"))))),
+);

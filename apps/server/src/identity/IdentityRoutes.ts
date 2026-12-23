@@ -127,6 +127,7 @@ export const IdentityRoutes = HttpRouter.addAll(
             return respond(IdentityCode.Ok, profile(member));
           }),
         ),
+        { redactedParams: ["access_token"] },
       ),
       HttpRouter.route(
         "GET",
@@ -138,6 +139,7 @@ export const IdentityRoutes = HttpRouter.addAll(
             return respond(IdentityCode.Ok);
           }),
         ),
+        { redactedParams: ["email"] },
       ),
       HttpRouter.route(
         "GET",
@@ -149,6 +151,7 @@ export const IdentityRoutes = HttpRouter.addAll(
             return respond(IdentityCode.Ok);
           }),
         ),
+        { redactedParams: ["email"] },
       ),
     ];
   }),

@@ -1,17 +1,22 @@
 import { BunCrypto, BunHttpServer, BunRuntime, BunServices } from "@effect/platform-bun";
-import { Config, Effect, Layer, Logger, Option } from "effect";
+import { Effect, Layer, Option } from "effect";
 import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "./AppConfig.ts";
+import { Catalog } from "./catalog/Catalog.ts";
+import { CleanupLive } from "./Cleanup.ts";
 import { Database } from "./db/Database.ts";
+import { Wallet } from "./economy/Wallet.ts";
 import { GameServer } from "./game/GameServer.ts";
 import { gameCalls } from "./gameCalls.ts";
 import { App } from "./http/App.ts";
 import { Content } from "./http/Content.ts";
 import { EmailSender } from "./identity/EmailSender.ts";
 import { Memberships } from "./identity/Memberships.ts";
+import { ObservabilityLive } from "./Observability.ts";
 import { Players } from "./players/Players.ts";
 import { Sessions } from "./players/Sessions.ts";
+import { Songs } from "./songs/Songs.ts";
 import { Tokens } from "./Tokens.ts";
 
 const HttpServerLive = Layer.unwrap(
@@ -25,17 +30,11 @@ const HttpServerLive = Layer.unwrap(
   }),
 );
 
-/** Readable lines while developing, and one JSON object per line for log collectors in production. */
-const LoggerLive = Layer.unwrap(
-  Effect.map(Config.String("NODE_ENV").pipe(Config.withDefault("development")), (environment) =>
-    Logger.layer([environment === "production" ? Logger.consoleJson : Logger.consolePretty()]),
-  ),
-);
-
-const Main = App.pipe(
+const Main = Layer.merge(App, CleanupLive).pipe(
   Layer.provide(GameServer.layer(gameCalls)),
   Layer.provide(HttpServerLive),
-  Layer.provide(Memberships.layer),
+  Layer.provide([Memberships.layer, Songs.layer]),
+  Layer.provide([Wallet.layer, Catalog.layer]),
   Layer.provide([Players.layer, Sessions.layer, EmailSender.layer, Content.layer]),
   Layer.provide([
     Password.layer({ algorithm: Kdf.argon2id() }),
@@ -44,7 +43,7 @@ const Main = App.pipe(
     Layer.effectDiscard(Database.migrate),
   ]),
   Layer.provide([Database.layer, BunCrypto.layer, BunServices.layer, AppConfig.layer]),
-  Layer.provide(LoggerLive),
+  Layer.provide(ObservabilityLive),
 );
 
 BunRuntime.runMain(Layer.launch(Main));
