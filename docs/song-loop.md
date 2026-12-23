@@ -128,7 +128,7 @@ Called once, at login. `result` is a bare array.
 | `objectID` | long | Unique for each card owned. Use 1 or more: 0 means "no card" elsewhere |
 | `cardID` | int | `code` in `cdd`. **An unknown code throws during login** |
 | `grade` | int | 0 C, 1 B, 2 A, 3 S, 4 R |
-| `level` | short | 1 to 5, or 1 to 99 for R |
+| `level` | short | 1 to 5, or 1 to 50 for R |
 | `energy`, `score` | short | Used as sent. Ranges are in `cbd` |
 | `isEquip` | bool | In the deck |
 | `isLock` | bool | Protected from selling |
@@ -143,7 +143,6 @@ The `cbd` row is `grade * 5 + level - 1`:
 | A1 | 10 | 40 to 44 | 40 to 44 |
 | S5 | 19 | 93 to 99 | 93 to 99 |
 | R1 | 20 | 100 | 101 |
-| R99 | 118 | 100 | 199 |
 
 ### Decks
 
@@ -367,7 +366,7 @@ Send one entry per song played. This is where stars and high scores come from.
 | more | 1 | 0 | 3 | 6 |
 
 - The limits are `threeStarMaxMiss`, `twoStarMaxMiss` and `oneStarMaxMiss` in `msd`. All songs share the same values.
-- The client divides by the chart's note count. `easyPatternCount`, `normalPatternCount` and `hardPatternCount` in `msd` should match it (**unconfirmed**).
+- The client divides by the chart's note count. `easyPatternCount`, `normalPatternCount` and `hardPatternCount` in `msd` are wrong for 23 charts, mostly of songs the fan build added. `build_assets.py` counts them again.
 - The `AllPerfect` flags mean every judged note was super perfect.
 
 ### Balances in `Account.login`

@@ -31,6 +31,9 @@ const MissionCode = {
   AllWeekly: 15,
 } as const;
 
+/** Watching an ad, which the patched game cannot do. The client only shows the missions it receives. */
+const AD_MISSIONS: ReadonlySet<number> = new Set([0, 10]);
+
 const DAILY = 0;
 
 const Status = { InProgress: 0, Complete: 1, Claimed: 2 } as const;
@@ -39,7 +42,8 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
-  const { missions, songs } = yield* Catalog;
+  const { missions: all, songs } = yield* Catalog;
+  const missions = new Map([...all].filter(([code]) => !AD_MISSIONS.has(code)));
   const rewards = yield* Rewards;
 
   // Looked up while starting, so a reward we do not know stops the server instead of a player's claim
@@ -98,7 +102,7 @@ const make = Effect.gen(function* () {
     };
   };
 
-  /** How far one deed moves a mission. Watching ads is not possible any more, so those missions never move. */
+  /** How far one deed moves a mission. */
   const steps = (code: number, period: string, deed: Deed): number => {
     switch (code) {
       case MissionCode.SongOfGroup:

@@ -113,7 +113,7 @@ export const accountCalls = [
       const member = yield* findMember(token);
       const player = yield* (yield* Players).findGuest(guestId, secret);
       yield* (yield* SignUp).finish(player.id, nickname, language);
-      yield* (yield* AccountLinks).link(player, member);
+      yield* (yield* Database).transaction((yield* AccountLinks).link(player, member));
       return reply();
     }),
   ),

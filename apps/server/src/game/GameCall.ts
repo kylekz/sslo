@@ -1,9 +1,8 @@
-import { Context, Effect, Ref, Schema } from "effect";
+import { Context, Effect, Schema } from "effect";
 import { Database } from "../db/Database.ts";
 import { Players, type Player } from "../players/Players.ts";
 import { Sessions } from "../players/Sessions.ts";
 import type { GameError } from "./GameError.ts";
-import { Pushes } from "./Pushes.ts";
 
 /** A message for one of the client's own listeners, delivered alongside a normal reply. */
 export type Invoke = { readonly method: string; readonly params: ReadonlyArray<unknown> };
@@ -89,12 +88,7 @@ export const playerTransaction = <const P extends Schema.Tuple.Elements, R>(
       return yield* transaction(
         Effect.gen(function* () {
           const player = yield* accounts.lock(id);
-          const pushes = yield* Ref.make<ReadonlyArray<Invoke>>([]);
-          const answer = yield* handle(decoded).pipe(
-            Effect.provideService(LockedPlayer, player),
-            Effect.provideService(Pushes, pushes),
-          );
-          return { ...answer, invoke: [...answer.invoke, ...(yield* Ref.get(pushes))] };
+          return yield* handle(decoded).pipe(Effect.provideService(LockedPlayer, player));
         }),
       );
     }),

@@ -1,0 +1,80 @@
+# The game server
+
+How `apps/server` is built, and what to know before running it for real players.
+
+It is written in TypeScript on Bun, with [Effect](https://effect.website) for everything that can fail or needs something else, and [Drizzle](https://orm.drizzle.team) with Postgres for the data.
+
+## How a call is answered
+
+1. `http/GameRoutes.ts` decrypts the request and reads its class, method and parameters.
+2. `game/GameServer.ts` finds the call by name. Unknown calls are logged and refused with -1000, which restarts the game instead of leaving a screen waiting.
+3. The helpers in `game/GameCall.ts` check the session and the parameters:
+   - `publicCall` needs no login.
+   - `playerCall` only reads.
+   - `playerTransaction` changes something. It locks the player's row until the end, so one player's calls run one after another and a failure undoes everything.
+4. The handler, in a file such as `cards/CardCalls.ts`, calls a service such as `cards/Upgrades.ts`, which holds the rules.
+
+`gameCalls.ts` lists every call, and `GameServices.ts` every service.
+
+## Rules to keep
+
+- **Never trust the client.** It is easy to modify, and nothing it sends is signed. Prices, odds, rewards and dates come from the server's tables and clock.
+- **Charge exactly the table price.** No reply carries a balance. The client changes its own copy, and only a new login corrects it.
+- **Change balances through `Wallet`.** It writes each change to the `ledger` table with a reason.
+- **Roll with `Dice`.** It uses a secure generator. Every pack and upgrade is stored in the `rolls` table with its odds.
+- **Pick error codes carefully.** Many leave a screen waiting forever. Use `GameCode.Generic` unless [cards.md](cards.md) or [shop.md](shop.md) says what another one does.
+- **Never let a real purchase begin.** `shop/ShopCalls.ts` refuses all of them, and a test checks each one.
+
+## Values we chose
+
+The original server's values are lost, so these are ours:
+
+| What | Value | Where |
+|---|---|---|
+| New players get | 300 diamonds, 10,000 RP, 20 headphones and a [+ +] deck | `players/SignUp.ts` |
+| Pack odds | 75 / 20 / 4.5 / 0.5%, 5% prism | `cards/odds.ts` |
+| RP for a song | The client's own formula, about 200 to 500 | `songs/scoring.ts` |
+| Streak bonuses | A missed day starts the streak again. Each bonus pays once a month | `attendance/Attendance.ts` |
+| Group and song of the day | From the date, the same for everyone | `missions/Missions.ts` |
+| Mail | Kept for 30 days | `mail/Mailbox.ts` |
+
+`/odds` shows the pack odds. The "Drop Rate" button in the shop opens it.
+
+## Not included
+
+- Events, passes, limited themes and recommended offers. All of them ended before the game closed, and no pack contains the limited cards.
+- The superstar league and the arena, ads and their rewards, and gifts to friends.
+- Jump up tickets, headphone gifts in the league, and rewards for monthly and world records.
+- Statistics on the profile, which show zeros.
+
+## Configuration
+
+`apps/server/.env.example` lists every setting. The server checks its settings and all tables when it starts, and stops if something is missing.
+
+## Emails
+
+Emails go through Amazon SES. For development, `compose.yaml` runs [floci](https://github.com/floci-io/floci), which stands in for SES, and Mailpit, which shows the emails at <http://localhost:8035>. The code is the same for both. Only `AWS_ENDPOINT_URL_SESV2` differs, and production leaves it out.
+
+A new SES account can only send to addresses it has verified, until Amazon lifts that limit.
+
+## Database
+
+`db/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `apps/server` and commit the new migration. The server applies migrations when it starts, one server at a time.
+
+## Running it for real
+
+```bash
+docker build -f apps/server/Dockerfile -t sslo-server .
+```
+
+- Mount the repository's `work` folder at `/content/work`. The image does not contain the game's files, because they are copyrighted.
+- Serve HTTPS, either with `TLS_CERT_FILE` and `TLS_KEY_FILE` or with a proxy in front. Name the proxy's network in `TRUSTED_PROXIES`, or all players share one rate limit.
+- `PUBLIC_URL` must be 27 characters or shorter, and the same one that `assets` and `patch` were run with.
+- `/health` answers 200 when the server and its database work.
+- Rate limits and short caches live in memory. With several servers, each one counts for itself.
+- Logs are JSON when `NODE_ENV` is `production`. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces, metrics and logs to a collector.
+
+### Known limits
+
+- A result can be checked for being possible, not for having been played. A modified client can wait for the length of a song and send a perfect score.
+- If the reply to a purchase gets lost after the server sent it, the client offers to send it again, and that buys a second one. The client sends nothing that would tell the two apart.

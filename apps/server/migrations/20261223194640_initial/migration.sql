@@ -164,6 +164,7 @@ CREATE TABLE "players" (
 	"status_message" text,
 	"equipped_backgrounds" integer[] DEFAULT '{}'::integer[] NOT NULL,
 	"equipped_artist_pack" integer,
+	"has_member_gift" boolean DEFAULT false NOT NULL,
 	"league_class" smallint DEFAULT 0 NOT NULL,
 	"next_card_achievement" integer DEFAULT 0 NOT NULL,
 	"next_theme_achievement" integer DEFAULT 1000 NOT NULL,

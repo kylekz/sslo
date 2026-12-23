@@ -39,12 +39,14 @@ const DatabaseTest = Layer.unwrap(
   }),
 );
 
+export const GAME_KEY = "0".repeat(32);
+
 const ConfigTest = Layer.succeed(AppConfig, {
   host: "127.0.0.1",
   port: 0,
   publicUrl: "http://game.test",
   contentRoot: "",
-  gameKey: "0".repeat(32),
+  gameKey: GAME_KEY,
   trustedProxies: [],
   tls: Option.none(),
   emailFrom: Option.none(),

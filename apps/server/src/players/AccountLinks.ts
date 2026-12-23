@@ -4,7 +4,15 @@ import { Database, isUniqueViolation } from "../db/Database.ts";
 import { guestLogins, memberships, players } from "../db/schema.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Membership } from "../identity/Memberships.ts";
+import { Mailbox, type Message } from "../mail/Mailbox.ts";
 import { Players, type Player } from "./Players.ts";
+
+/** The amount is part of a picture the game shows to guests. */
+const MEMBER_GIFT: Message = {
+  gift: { kind: "currency", currency: "diamond", quantity: 50 },
+  subject: "Sign-up gift",
+  description: "Thank you for signing up with an ID.",
+};
 
 /**
  * Turns guests into members and back. The device only saves its new login after the reply arrives, so the old login
@@ -13,6 +21,7 @@ import { Players, type Player } from "./Players.ts";
 const make = Effect.gen(function* () {
   const { db, transaction } = yield* Database;
   const accounts = yield* Players;
+  const mailbox = yield* Mailbox;
 
   const unlink = (playerId: number) =>
     db.update(memberships).set({ playerId: null }).where(eq(memberships.playerId, playerId)).pipe(Effect.orDie);
@@ -42,6 +51,9 @@ const make = Effect.gen(function* () {
         Effect.catchTag("EffectDrizzleQueryError", Effect.die),
       );
     if (linked.length === 0) return yield* refused;
+    if (player.hasMemberGift) return;
+    yield* db.update(players).set({ hasMemberGift: true }).where(eq(players.id, player.id)).pipe(Effect.orDie);
+    yield* mailbox.send(player.id, MEMBER_GIFT);
   });
 
   /** Gives the player a new guest login. The link itself only ends when that login is used. */

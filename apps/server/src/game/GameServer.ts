@@ -1,6 +1,7 @@
-import { Cause, Context, Effect, Layer, Metric, Schema } from "effect";
-import type { GameCall } from "./GameCall.ts";
+import { Cause, Context, Effect, Layer, Metric, Ref, Schema } from "effect";
+import type { GameCall, Invoke } from "./GameCall.ts";
 import { GameCode } from "./GameError.ts";
+import { Pushes } from "./Pushes.ts";
 
 export const GameRequest = Schema.Struct({
   class: Schema.String,
@@ -18,7 +19,7 @@ const failed = (code: number): GameResponse => ({ code, result: null, invoke: []
 
 const calls = Metric.counter("game_calls", { description: "Game calls by name and result code" });
 
-const make = <R>(all: ReadonlyArray<GameCall<R>>) =>
+const make = <R>(all: ReadonlyArray<GameCall<R | Pushes>>) =>
   Effect.gen(function* () {
     const context = yield* Effect.context<R>();
     const byName = new Map(all.map((call) => [call.name, call]));
@@ -31,8 +32,14 @@ const make = <R>(all: ReadonlyArray<GameCall<R>>) =>
         yield* Effect.logWarning("The game made a call we do not support");
         return failed(GameCode.Generic);
       }
+      const pushes = yield* Ref.make<ReadonlyArray<Invoke>>([]);
       return yield* call.run(request.params).pipe(
-        Effect.map((reply): GameResponse => ({ code: GameCode.Ok, ...reply })),
+        Effect.zipWith(Ref.get(pushes), (reply, pushed): GameResponse => ({
+          code: GameCode.Ok,
+          ...reply,
+          invoke: [...reply.invoke, ...pushed],
+        })),
+        Effect.provideService(Pushes, pushes),
         Effect.catchTags({
           GameError: (error) => Effect.as(Effect.logInfo("Refused", error.reason), failed(error.code)),
           SchemaError: (error) => Effect.as(Effect.logWarning("Unexpected parameters", error.message), failed(GameCode.Generic)),
@@ -56,5 +63,5 @@ export class GameServer extends Context.Service<
   GameServer,
   { readonly handle: (request: typeof GameRequest.Type) => Effect.Effect<GameResponse> }
 >()("@sslo/server/game/GameServer") {
-  static readonly layer = <R>(all: ReadonlyArray<GameCall<R>>) => Layer.effect(GameServer, make(all));
+  static readonly layer = <R>(all: ReadonlyArray<GameCall<R | Pushes>>) => Layer.effect(GameServer, make(all));
 }

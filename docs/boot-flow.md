@@ -247,7 +247,7 @@ All params start with `[userObjectID, accessToken]`; extra ones are listed. The 
 | 1 | `CardInventory.getCardList` | | `[]` |
 | 2 | `LiveThemeBook.getList` | | `{"liveThemeCards":[],"liveThemeSounds":[],"liveThemeGifs":[],"liveThemeLeader":null}` |
 | 3 | `Game.getStageStatus` | | `{"musicList":[],"challenge":null,"yearMonth":202512}` (`yyyyMM`) |
-| 4 | `CardBook.getList` | target user ID | `{"card":[],"themePointList":[],"cardRewardCode":0,"themeRewardCode":0,"totalBuff":0}` |
+| 4 | `CardBook.getList` | target user ID | `{"card":[],"themePointList":[],"cardRewardCode":0,"themeRewardCode":1000,"totalBuff":0}` |
 | 5 | In-app purchase setup | | no server call, see risks |
 | 6 | `LeagueWeekly.getRank` | | see below |
 | 7 | `StarLeague.getRank` | | `{"yearWeek":202552,"curDay":1,"rank":0,"totalScore":0,"rate":0,"isReceived":false,"rankList":[]}` |
@@ -287,7 +287,7 @@ Two calls can stall login silently:
 
 - **`StarPass.getPassStatus` must not return `[]`.** With an empty list the client never calls back and login hangs. `{"code":-15001,"result":null,"invoke":[]}` is accepted as "no pass running".
 
-Other pushes the client understands, all optional: `sendCardPackInPostBox`, `exceedMaxCardInventory`, `comebackAttendanceAvailable`, `diamondStatus` `[paid, free]`, `selectCardAvailable`, `limitedSelectCard`, `eventSelectCard`, `limitedRecommendStore`, `updateMissionProgress`, `duplidateBg`, `duplidateProfile` (spelled that way).
+Other pushes the client understands, all optional: `sendCardPackInPostBox`, `exceedMaxCardInventory`, `comebackAttendanceAvailable`, `diamondStatus` `[paid, free]` (does not change the balance), `selectCardAvailable`, `limitedSelectCard`, `eventSelectCard`, `limitedRecommendStore`, `updateMissionProgress`, `duplidateBg`, `duplidateProfile` (spelled that way).
 
 ## 6. Lobby tutorial
 

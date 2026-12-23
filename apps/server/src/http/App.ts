@@ -3,10 +3,12 @@ import { Effect, flow, Layer, Option } from "effect";
 import { HttpMiddleware, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "../AppConfig.ts";
+import { OddsRoute } from "../cards/OddsPage.ts";
 import { Database } from "../db/Database.ts";
 import { IdentityRoutes } from "../identity/IdentityRoutes.ts";
 import { MemberPageRoutes } from "../identity/MemberPage.ts";
 import { ResetPasswordRoutes } from "../identity/ResetPasswordPage.ts";
+import { RankingRoute } from "../songs/RankingRoute.ts";
 import { GameRoutes } from "./GameRoutes.ts";
 
 /** Load balancers use this to decide whether the server can take players. */
@@ -25,7 +27,7 @@ const HealthRoute = HttpRouter.add(
   ),
 ).pipe(Layer.provide(HttpRouter.disableLogger));
 
-export const Routes = Layer.mergeAll(HealthRoute, IdentityRoutes, MemberPageRoutes, ...ResetPasswordRoutes, ...GameRoutes);
+export const Routes = Layer.mergeAll(HealthRoute, IdentityRoutes, MemberPageRoutes, OddsRoute, RankingRoute, ...ResetPasswordRoutes, ...GameRoutes);
 
 /**
  * Addresses inside the patched game are padded with underscores to keep their original length, so /id____/token

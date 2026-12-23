@@ -35,7 +35,7 @@ Every note is one event with a tick, a channel and a property. The property give
 - A hold must not start on the tick where another hold of the same group ends, because the new hold would take the old one's last joint. Leave a few ticks, or use the other group. Neighbouring ticks can merge when the client applies the player's sync setting.
 - The code also supports slides: several joints of one group on the same tick, on different lanes, linked in ascending property order (12, 13, 14...). No chart we have uses this.
 - `duration` is not used for notes. It is 0 except in the two ARTMS songs.
-- `objectId` must be 0 for notes.
+- `objectId` is 0 for almost all notes. Four songs also use 2, 7, 12 or 14, and the client counts those like any other.
 - The note count is taps + hold starts + joints.
 - Combo during a hold rises six times per beat, so the BPM affects scoring as well as looks.
 

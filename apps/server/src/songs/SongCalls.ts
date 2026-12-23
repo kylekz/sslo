@@ -10,7 +10,7 @@ import * as KoreanTime from "../KoreanTime.ts";
 import { Missions } from "../missions/Missions.ts";
 import { Favorites } from "./Favorites.ts";
 import { Songs } from "./Songs.ts";
-import { starGrade, type Difficulty } from "./scoring.ts";
+import { deckView, starGrade, type Difficulty } from "./scoring.ts";
 
 const Difficulty = Schema.Literals([0, 1, 2]);
 const FavoriteCodes = Schema.fromJsonString(Schema.Array(Schema.Int).check(Schema.isMaxLength(1_000)));
@@ -130,7 +130,7 @@ export const songCalls = [
           hardScoreGrade: row.difficulty === 2 ? starGrade(2, row.stars) : null,
           updatedAt: row.updatedAt.getTime(),
           yearMonth: `${row.month}`,
-          cards: row.deck.map(({ cardCode, grade, level }) => ({ c: cardCode, g: grade, l: level })),
+          cards: deckView(row.deck),
         }));
       return reply({ myRecordList });
     }),

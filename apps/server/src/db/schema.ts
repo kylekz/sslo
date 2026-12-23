@@ -51,6 +51,8 @@ export const players = snakeCase.table(
     /** Lobby backgrounds shown one after another. */
     equippedBackgrounds: integer().array().notNull().default([]),
     equippedArtistPack: integer(),
+    /** The game promises diamonds for signing up with an ID, once. */
+    hasMemberGift: boolean().notNull().default(false),
     /** The weekly league the player is in, from 0 for Bronze I to 8 for Gold III. */
     leagueClass: smallint().notNull().default(0),
     /** The next card book achievements to claim. The client numbers the ones for themes from 1000. */

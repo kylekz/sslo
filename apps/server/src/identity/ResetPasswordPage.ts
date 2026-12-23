@@ -2,7 +2,7 @@ import { Effect, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { NewPassword } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
-import { PAGE_HEADERS, PAGE_STYLE } from "./page.ts";
+import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
 
 /** The reset token is in the part of the address after #, which browsers never send, so it stays out of all logs. */
 const page = `<!doctype html>

@@ -22,6 +22,8 @@ Plain JSON over HTTP. The client reads the result from `code` in the body, so er
 | `/account/state` | `id`, `pass` | `step` and the user fields |
 | `/token` | `id`, `pass` or `refresh_token` | `access_token`, `token_type`, `expires_in`, `refresh_token` |
 | `/user` (GET) | `access_token` in the query | the user fields |
+| `/find/id`, `/find/pwd` (GET) | `email`, `region` in the query | |
+| `/page/games` (GET) | `access_token` in the query | A web page, opened by the "My game" button |
 
 - `step` is the next sign-up screen: 0 email, 1 code, 2 finished. The client asks for it on every sign-in.
 - User fields: `id`, `user_id`, `email`, `birth_year`, `gender`, `mailing`, `is_linked`, `enable_reward`.
@@ -32,10 +34,13 @@ Plain JSON over HTTP. The client reads the result from `code` in the body, so er
 | -104 | The ID is taken |
 | -105 | The email is taken |
 | -106 | Wrong ID or password |
+| -108 | The email could not be sent |
 | -109 | Wrong verification code |
-| -114 | Email not verified yet |
-| -116 | Session expired |
+| -113 | Email not verified yet |
+| -114 | Access token expired. The client renews it with the refresh token. **A guest has none and loses their login**, so never use it for anything else |
+| -115, -116 | Refresh token expired. The client forgets its saved login |
 | -121 | Verification code expired |
+| -300 | Try again later |
 
 ## Game server calls
 
@@ -45,14 +50,20 @@ The service number for Dalcom ID is 3. `token` is the `access_token` from above.
 2. If not, the client creates a guest and turns it into this player's account: `Account.createSNSAccount` `[provider, userID, secret, 3, token, nickname, language, device]`.
 3. `Account.loginSNS` `[3, token, device, version]` has the same result as `Account.login`.
 
-`device` is 2 for Android, and 1 for iOS going by the order of the values (**unconfirmed**).
+`device` is 1 for iOS and 2 for Android, from the client's own list. The iOS value has not been seen live.
 
 Both logins push a session token with `refreshAccessToken`. The client sends it as the second parameter of every later call. The server answers -3000 if it does not match the player, and the client then logs in again.
 
-## Shortcuts to replace later
+The client can also link a guest to an ID, disconnect it again and delete the account. See [account-linking.md](account-linking.md).
 
-- Any verification code is accepted, and no email is sent.
-- Password recovery, turning a guest into a Dalcom ID and changing account details are not supported.
-- Session tokens never expire.
-- Passwords travel unencrypted, because the server has no HTTPS. They are stored as Argon2 hashes.
-- The screens still say "Dalcom ID", and the privacy links open Dalcomsoft's website.
+## What our server does
+
+- **Emails** go through Amazon SES. A sign-up needs the six-digit code, which works for 15 minutes and five guesses. Only confirmed addresses are exclusive, so nobody can block an address they do not own.
+- **Passwords** are stored as Argon2id hashes. Tokens, codes and guest secrets are stored as SHA-256 hashes, so a copy of the database cannot be used to log in.
+- **Lifetimes**: access tokens 31 days, refresh tokens 90 days and one use, sessions 30 days. A new login replaces the previous session.
+- **Password reset** sends a link to a page at `/reset`. Using it ends every session and token of the player.
+- **Linking** keeps the old login working until the new one is used for the first time, so a lost reply cannot lose an account.
+- **Deleting** a guest happens in the game. Members delete their ID and game on the "My game" page.
+- **Limits**: 60 account requests a minute for each address, 30 sign-ins in 15 minutes for each username, and 5 emails an hour for each address. They are counted in memory, so several servers would each count for themselves.
+
+The screens still say "Dalcom ID", and the privacy links open Dalcomsoft's website.

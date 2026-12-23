@@ -27,6 +27,9 @@ export type Deck = ReadonlyArray<{
   readonly score: number;
 }>;
 
+/** The short form the client shows next to a record. */
+export const deckView = (deck: Deck) => deck.map(({ cardCode, grade, level }) => ({ c: cardCode, g: grade, l: level }));
+
 /** 1 to 3 stars, by the share of notes missed. Finishing a song always earns one. */
 export const starsFor = (song: Song, difficulty: Difficulty, judgements: Judgements): Stars => {
   const notes = noteCount(song, difficulty);

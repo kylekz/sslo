@@ -2,13 +2,13 @@
 
 A replacement server for SuperStar LOONA 3.12.4, plus the tools to point the original game at it.
 
-It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, reach the lobby, download any of the 97 songs, play it and have the result saved.
+It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, and play any of the 97 songs. Scores, currency, cards, card packs, upgrades, the shop, missions, attendance rewards and the weekly league all work and are saved.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `apps/server` | The game server: TypeScript on Bun, with SQLite for player data |
+| `apps/server` | The game server: TypeScript on Bun with Effect, and Postgres for player data |
 | `packages/toolkit` | Python scripts that unpack, patch and analyse the game |
 | `docs` | How the original game works, from reverse engineering it |
 | `content` | The original game files. Not in git |
@@ -16,7 +16,7 @@ It works with the Android and iPhone versions. A new player can install the patc
 
 ## Setup
 
-You need Bun, Python 3, a JDK, Xcode's command line tools, and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. `packages/toolkit/env.sh` holds the paths.
+You need Bun, Docker, Python 3, a JDK, Xcode's command line tools, and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. `packages/toolkit/env.sh` holds the paths.
 
 1. Put these in `content/`:
    - The original game, `SUPERSTAR+LOONA_3.12.4.xapk`.
@@ -30,11 +30,14 @@ You need Bun, Python 3, a JDK, Xcode's command line tools, and an Android SDK wi
    bun run patch
    ```
 
-3. Start the server:
+3. Start the database and the email stand-ins, then the server:
 
    ```bash
+   docker compose up -d
    bun run dev
    ```
+
+   Emails with sign-up codes arrive at <http://localhost:8035>.
 
 4. Create an emulator called `sslo` once, then start it, and install and open the game:
 
@@ -87,19 +90,25 @@ An ID can only be registered by one Apple account. If `org.sslorevival.game` is 
 
 ## Documentation
 
+- [server.md](docs/server.md): how our server works, the values we chose, and running it for real
 - [findings.md](docs/findings.md): overview of the package, protocol and encryption
 - [boot-flow.md](docs/boot-flow.md): every request from launch to the lobby
 - [accounts.md](docs/accounts.md): guest accounts, usernames and passwords, and sessions
+- [account-linking.md](docs/account-linking.md): turning a guest into a member and back, and deleting accounts
 - [song-loop.md](docs/song-loop.md): song select, cards, playing and results
+- [cards.md](docs/cards.md): packs, upgrades, selling and the card book
+- [shop.md](docs/shop.md): currencies, the shop, the mailbox and the profile
+- [missions.md](docs/missions.md): missions, attendance, the weekly league and records
 - [asset-tables.md](docs/asset-tables.md): the data tables and the CDN
 - [charts.md](docs/charts.md): the `.seq` chart format
 - [api.md](docs/api.md): every call the client can make
 
 ## What is missing
 
-- Shop, card packs, upgrades, missions, league, arena, mail and events. The server sends empty replies for the ones the game asks about.
-- High scores and stars are stored but not sent back at login, so they disappear from song select after a restart.
-- Balances never change, and rewards are not granted.
-- Sign-in is a proof of concept. Passwords travel unencrypted and email addresses are not checked, so do not expose the server to the internet. See [accounts.md](docs/accounts.md).
+- Anything that cost real money. The server refuses to start such a purchase.
+- Events, passes, limited cards, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
+- The new server has not been tried with an iPhone yet.
+
+Before opening the server to other people, read [Running it for real](docs/server.md#running-it-for-real). Running the game for the public also needs permission from the owners of its music and artwork.
 
 The music, artwork and code of the game belong to their owners. This repository contains none of them.

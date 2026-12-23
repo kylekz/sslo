@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "58e0cc47-9819-46b3-8495-9e1aacdc1819",
+  "id": "dd3d4dc6-f287-4ad7-9ff5-736afbc9a41f",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -2949,6 +2949,19 @@
       "notNull": false,
       "dimensions": 0,
       "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "has_member_gift",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
       "generated": null,
       "identity": null,
       "entityType": "columns"

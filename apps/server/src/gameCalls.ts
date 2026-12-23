@@ -5,6 +5,7 @@ import type { Database } from "./db/Database.ts";
 import type { GameCall } from "./game/GameCall.ts";
 import { lobbyCalls } from "./game/LobbyCalls.ts";
 import { platformCalls } from "./game/PlatformCalls.ts";
+import type { Pushes } from "./game/Pushes.ts";
 import type { GameServices } from "./GameServices.ts";
 import type { Content } from "./http/Content.ts";
 import { leagueCalls } from "./league/LeagueCalls.ts";
@@ -18,7 +19,7 @@ import { songCalls } from "./songs/SongCalls.ts";
 type Services = Catalog | Content | Database | GameServices;
 
 /** Everything the game can ask for. */
-export const gameCalls: ReadonlyArray<GameCall<Services>> = [
+export const gameCalls: ReadonlyArray<GameCall<Services | Pushes>> = [
   ...platformCalls,
   ...accountCalls,
   ...lobbyCalls,

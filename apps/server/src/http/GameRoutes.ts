@@ -21,7 +21,7 @@ const manifest = (publicUrl: string, version: string) => ({
   OfferwallSuffix: "",
   /** Any value here puts the game into maintenance mode. */
   MaintenanceUrl: "",
-  ProbabilityUrl: "",
+  ProbabilityUrl: `${publicUrl}/odds`,
   DateOfBirth: "0",
   TesterIp: [],
   TitleBackgroundUrl: "",

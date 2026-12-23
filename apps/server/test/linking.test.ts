@@ -39,6 +39,9 @@ layer(TestApp)("Account linking", (it) => {
       const player = yield* newPlayer("HeeJin");
       const member = yield* newMember("HeeJin01");
       assert.strictEqual(yield* link(player, member.token), GameCode.Ok);
+      const Gifts = Schema.Array(Schema.Struct({ provideItem: Schema.Int, quantity: Schema.Int }));
+      assert.deepStrictEqual(yield* resultOf(player.call("PostBox.getMessageList"), Gifts), [{ provideItem: 9, quantity: 50 }]);
+
       // The client repeats the request if the reply got lost
       assert.strictEqual(yield* link(player, member.token), GameCode.Ok);
       assert.strictEqual(yield* codeOf(login(player.guest)), GameCode.Ok);
