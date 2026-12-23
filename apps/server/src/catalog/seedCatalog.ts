@@ -13,7 +13,7 @@ import {
   themeReleases,
   themes,
 } from "@sslo/database/schema";
-import { and, asc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { Effect, FileSystem, Schema } from "effect";
 import { join } from "node:path";
 import { AppConfig } from "../AppConfig.ts";
@@ -85,6 +85,9 @@ const MIXED_UP_MEMBERS: ReadonlyArray<readonly [member: number, artist: string]>
   [24005, "Choerry"],
 ];
 
+/** The groups it added show names as on solo cards, such as "HeeJin Vocal". */
+const GROUPS_WITH_SOLO_NAMES = [23001, 24001];
+
 /** It gave Chuu the dates of HeeJin. */
 const CHUU = { birthday: "1999-10-20", debutedOn: "2017-12-28", debutAlbum: "Chuu" };
 
@@ -116,6 +119,17 @@ const prepareDraft = Effect.gen(function* () {
       .set({ artistCode: people.find((artist) => artist.name === name)?.code })
       .where(eq(groupMembers.code, member));
   }
+
+  yield* db
+    .update(groupMembers)
+    .set({ lettering: artists.lettering })
+    .from(artists)
+    .where(
+      and(
+        eq(artists.code, groupMembers.artistCode),
+        inArray(groupMembers.groupCode, GROUPS_WITH_SOLO_NAMES),
+      ),
+    );
 
   const [artms] = yield* db.select().from(groups).where(eq(groups.code, ARTMS));
   if (artms !== undefined) {

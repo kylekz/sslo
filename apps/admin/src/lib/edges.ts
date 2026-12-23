@@ -15,10 +15,16 @@ export const CARD = {
   smallEdge: { x: 15.5, y: 18, width: 85, height: 120 },
 } as const satisfies Record<string, Box>;
 
-/** Where the original edges have the letter of the grade, together with its glow. */
+/** Where the original edges have the letter of the grade. */
 const LETTER = {
   largeEdge: { x: 20, y: 17, width: 100, height: 92 },
   smallEdge: { x: 10, y: 11, width: 48, height: 44 },
+} as const satisfies Record<string, Box>;
+
+/** The part of the photo that the letter and its glow are on. No original border reaches this far in. */
+const GLOW_AREA = {
+  largeEdge: { x: 38, y: 38, width: 132, height: 92 },
+  smallEdge: { x: 24, y: 27, width: 56, height: 39 },
 } as const satisfies Record<string, Box>;
 
 /** The first of five empty stars. The game fills them as the card levels up. */
@@ -34,8 +40,8 @@ const GOLD_STAR = {
 
 /** Dark bands behind the stars and the names, so that both are readable on any photo. */
 const BANDS = {
-  largeEdge: { top: 66, bottom: 84 },
-  smallEdge: { top: 0, bottom: 31 },
+  largeEdge: { top: 66, bottom: 84, darkness: 0.8 },
+  smallEdge: { top: 0, bottom: 23, darkness: 0.6 },
 };
 
 /** The light that rises from the bottom of better cards. */
@@ -61,8 +67,44 @@ const loadPixels = async (address: string, kind: Kind): Promise<Uint8ClampedArra
   return context.getImageData(0, 0, width, height).data;
 };
 
+type Pixel = readonly [red: number, green: number, blue: number, alpha: number];
+
 const median = (values: ReadonlyArray<number>): number =>
   values.toSorted((one, other) => one - other)[Math.floor(values.length / 2)] ?? 0;
+
+/** Transparent pixels can have any colour, so each colour counts by how visible it is. */
+const visiblePixel = (pixels: Uint8ClampedArray, index: number): Pixel => {
+  const [red = 0, green = 0, blue = 0, alpha = 0] = pixels.subarray(index, index + 4);
+  return [(red * alpha) / 255, (green * alpha) / 255, (blue * alpha) / 255, alpha];
+};
+
+const middleOf = (pixels: ReadonlyArray<Pixel>): Pixel => [
+  median(pixels.map(([red]) => red)),
+  median(pixels.map(([, green]) => green)),
+  median(pixels.map(([, , blue]) => blue)),
+  median(pixels.map(([, , , alpha]) => alpha)),
+];
+
+/** Builds a picture from one pixel at a time, within a box. Pixels without a value stay empty. */
+const buildPart = (kind: Kind, box: Box, pixelAt: (index: number) => Pixel | undefined) => {
+  const { width, height } = PICTURE_SIZES[kind];
+  const image = new ImageData(width, height);
+  for (let y = box.y; y < box.y + box.height; y++) {
+    for (let x = box.x; x < box.x + box.width; x++) {
+      const index = (y * width + x) * 4;
+      const pixel = pixelAt(index);
+      if (pixel === undefined || pixel[3] === 0) continue;
+      const [red, green, blue, alpha] = pixel;
+      image.data.set(
+        [(red * 255) / alpha, (green * 255) / alpha, (blue * 255) / alpha, alpha],
+        index,
+      );
+    }
+  }
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext("2d")?.putImageData(image, 0, 0);
+  return canvas;
+};
 
 /** How far a pixel can be from the median and still count as the same, out of 255. */
 const TOLERANCE = 28;
@@ -71,52 +113,78 @@ const TOLERANCE = 28;
  * Finds what several edges have in common within a box: a letter or a star, which are the same in all of them. Their
  * borders differ, so those disappear.
  */
-const commonPart = (pictures: ReadonlyArray<Uint8ClampedArray>, kind: Kind, box: Box) => {
-  const { width, height } = PICTURE_SIZES[kind];
-  const common = new ImageData(width, height);
-  for (let y = box.y; y < box.y + box.height; y++) {
-    for (let x = box.x; x < box.x + box.width; x++) {
-      const index = (y * width + x) * 4;
-      // Transparent pixels can have any colour, so each one counts by how visible it is
-      const visible = pictures.map((pixels) => {
-        const alpha = pixels[index + 3] ?? 0;
-        return [0, 1, 2]
-          .map((channel) => ((pixels[index + channel] ?? 0) * alpha) / 255)
-          .concat(alpha);
-      });
-      const middle = [0, 1, 2, 3].map((channel) =>
-        median(visible.map((pixel) => pixel[channel] ?? 0)),
-      );
-      const alpha = middle[3] ?? 0;
-      const agreeing = visible.filter((pixel) =>
-        middle.every((value, channel) => Math.abs((pixel[channel] ?? 0) - value) < TOLERANCE),
-      ).length;
-      if (alpha === 0 || agreeing <= pictures.length * 0.6) continue;
-      for (const channel of [0, 1, 2])
-        common.data[index + channel] = ((middle[channel] ?? 0) * 255) / alpha;
-      common.data[index + 3] = alpha;
-    }
-  }
-  const canvas = new OffscreenCanvas(width, height);
-  canvas.getContext("2d")?.putImageData(common, 0, 0);
-  return canvas;
-};
+const commonPart = (pictures: ReadonlyArray<Uint8ClampedArray>, kind: Kind, box: Box) =>
+  buildPart(kind, box, (index) => {
+    const pixels = pictures.map((picture) => visiblePixel(picture, index));
+    const middle = middleOf(pixels);
+    const agreeing = pixels.filter((pixel) =>
+      pixel.every((value, channel) => Math.abs(value - (middle[channel] ?? 0)) < TOLERANCE),
+    );
+    return agreeing.length > pictures.length * 0.6 ? middle : undefined;
+  });
 
-/** The dark band behind a letter is also the same everywhere, but every edge gets a band of its own. */
-const withoutShade = (part: OffscreenCanvas) => {
+const SOLID = 200;
+
+/** Stars are brighter than the dark band behind them, which is just as solid. */
+const STAR_BRIGHTNESS = 120;
+
+/** Keeps something with its smooth rim, without the glow around it. */
+const solidPart = (part: OffscreenCanvas, brightness = 0) => {
   const context = part.getContext("2d");
   if (context === null) return part;
-  const pixels = context.getImageData(0, 0, part.width, part.height);
-  for (let index = 0; index < pixels.data.length; index += 4) {
-    const [red = 0, green = 0, blue = 0, alpha = 0] = pixels.data.subarray(index, index + 4);
-    if (alpha < 130 && Math.max(red, green, blue) < 70) pixels.data[index + 3] = 0;
+  const { width, height } = part;
+  const before = context.getImageData(0, 0, width, height).data;
+  const after = context.getImageData(0, 0, width, height);
+  const isSolid = (x: number, y: number) => {
+    const index = (y * width + x) * 4;
+    const [red = 0, green = 0, blue = 0, alpha = 0] = before.subarray(index, index + 4);
+    return alpha >= SOLID && Math.max(red, green, blue) >= brightness;
+  };
+  const beside = [-1, 0, 1];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!beside.some((down) => beside.some((right) => isSolid(x + right, y + down))))
+        after.data[(y * width + x) * 4 + 3] = 0;
+    }
   }
-  context.putImageData(pixels, 0, 0);
+  context.putImageData(after, 0, 0);
   return part;
 };
 
+/** How many pictures decide what a glow looks like, so that a single unusual one does not. */
+const CLEAREST = 5;
+
+/**
+ * Finds the letter with its glow and shade. Everything a border adds makes a pixel less transparent, so what all edges
+ * share is where there is the least.
+ */
+const glowPart = (pictures: ReadonlyArray<Uint8ClampedArray>, kind: Kind) =>
+  buildPart(kind, GLOW_AREA[kind], (index) =>
+    middleOf(
+      pictures
+        .map((picture) => visiblePixel(picture, index))
+        .toSorted((one, other) => one[3] - other[3])
+        .slice(0, CLEAREST),
+    ),
+  );
+
+/** The light around the star of grade R. */
+const STAR_LIGHT = {
+  largeEdge: { x: 64, y: 260, radius: 22 },
+  smallEdge: { x: 31, y: 122, radius: 10 },
+};
+
+const paintStarLight = (context: CanvasRenderingContext2D, kind: Kind) => {
+  const { x, y, radius } = STAR_LIGHT[kind];
+  const light = context.createRadialGradient(x, y, 0, x, y, radius);
+  light.addColorStop(0, "rgb(255 150 40 / 70%)");
+  light.addColorStop(1, "rgb(255 150 40 / 0%)");
+  context.fillStyle = light;
+  context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+};
+
 /** Original edges whose borders leave the letters and stars free. */
-const SAMPLES = [10, 12, 13, 22, 26, 29, 40];
+const SAMPLES = [9, 14, 17, 20, 23, 29, 48, 57, 67];
 
 export type EdgeSource = {
   readonly code: number;
@@ -136,8 +204,12 @@ export const loadLetters = async (edges: ReadonlyArray<EdgeSource>) => {
           addresses.map((address) => loadPixels(address.replace("_Large", `_${size}`), kind)),
         );
         return {
-          letter: withoutShade(commonPart(pixels, kind, LETTER[kind])),
-          star: commonPart(pixels, kind, grade === "R" ? GOLD_STAR[kind] : EMPTY_STAR),
+          glow: glowPart(pixels, kind),
+          letter: solidPart(commonPart(pixels, kind, LETTER[kind])),
+          star:
+            grade === "R"
+              ? solidPart(commonPart(pixels, kind, GOLD_STAR[kind]), STAR_BRIGHTNESS)
+              : commonPart(pixels, kind, EMPTY_STAR),
         };
       };
       const [largeEdge, smallEdge] = await Promise.all([
@@ -210,16 +282,20 @@ const paintEdge =
     context.beginPath();
     context.roundRect(card.x, card.y, card.width, card.height, card.width / 20);
     context.clip();
+    const area = GLOW_AREA[kind];
     if (size !== "Collection") {
-      const { top, bottom: band } = BANDS[kind];
+      const { top, bottom: band, darkness } = BANDS[kind];
       const shade = context.createLinearGradient(card.x, 0, card.x + card.width, 0);
-      shade.addColorStop(0, "rgb(0 0 0 / 15%)");
-      shade.addColorStop(1, "rgb(0 0 0 / 50%)");
+      shade.addColorStop(0, "rgb(0 0 0 / 2%)");
+      shade.addColorStop(1, "rgb(0 0 0 / 53%)");
       context.fillStyle = shade;
-      context.fillRect(card.x, card.y, card.width, top);
-      context.fillStyle = "rgb(0 0 0 / 80%)";
+      // Next to the letter, the band is already part of its glow
+      context.fillRect(card.x, card.y, card.width, Math.min(top, area.y - card.y));
+      context.fillRect(area.x + area.width, area.y, card.width, top - (area.y - card.y));
+      context.fillStyle = `rgb(0 0 0 / ${darkness})`;
       context.fillRect(card.x, bottom - band, card.width, band);
     }
+    copy(context, parts.glow, area);
     const glow = context.createLinearGradient(0, bottom - card.height / 2, 0, bottom);
     glow.addColorStop(0, "rgb(0 0 0 / 0%)");
     glow.addColorStop(1, GLOW[grade]);
@@ -230,7 +306,10 @@ const paintEdge =
     paintBorder(context, border, card);
     copy(context, parts.letter, LETTER[kind]);
     if (grade === "R") {
-      if (size !== "Collection") copy(context, parts.star, GOLD_STAR[kind]);
+      if (size !== "Collection") {
+        paintStarLight(context, kind);
+        copy(context, parts.star, GOLD_STAR[kind]);
+      }
     } else if (kind === "largeEdge") {
       for (let star = 0; star < STARS; star++)
         copy(context, parts.star, EMPTY_STAR, EMPTY_STAR.y + star * STAR_DISTANCE);
