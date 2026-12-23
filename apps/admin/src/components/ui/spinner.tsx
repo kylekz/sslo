@@ -1,9 +1,12 @@
-import { IconLoader } from "@tabler/icons-react";
+import { Loading03Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+function Spinner({ className, ...props }: Omit<React.ComponentProps<"svg">, "strokeWidth">) {
   return (
-    <IconLoader
+    <HugeiconsIcon
+      icon={Loading03Icon}
+      strokeWidth={2}
       data-slot="spinner"
       role="status"
       aria-label="Loading"
