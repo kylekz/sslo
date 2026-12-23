@@ -10,7 +10,9 @@ const page = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your ID</title>
 ${PAGE_STYLE}
-<h1>Delete your ID</h1>
+<h1>Your ID</h1>
+<p>The gift for signing up is in the game: open Message at the top of the lobby.</p>
+<h2>Delete your ID</h2>
 <p>This deletes your ID, your email address and everything in your game: cards, scores and currency. Nobody can bring it back.</p>
 <form>
   <label for="id">ID</label>

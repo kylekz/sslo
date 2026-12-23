@@ -15,6 +15,9 @@ import { EmailSender } from "./identity/EmailSender.ts";
 import { ObservabilityLive } from "./Observability.ts";
 import { Tokens } from "./Tokens.ts";
 
+/** In bytes. The longest request the game makes is a list of all cards a player owns, at a tenth of this. */
+const LARGEST_REQUEST = 256 * 1024;
+
 const HttpServerLive = Layer.unwrap(
   Effect.gen(function* () {
     const { host, port, tls } = yield* AppConfig;
@@ -22,7 +25,7 @@ const HttpServerLive = Layer.unwrap(
       onNone: () => ({}),
       onSome: ({ certFile, keyFile }) => ({ tls: { cert: Bun.file(certFile), key: Bun.file(keyFile) } }),
     });
-    return BunHttpServer.layer({ hostname: host, port, ...encryption });
+    return BunHttpServer.layer({ hostname: host, port, maxRequestBodySize: LARGEST_REQUEST, ...encryption });
   }),
 );
 

@@ -1,19 +1,25 @@
-import { and, isNull, lt, notExists, sql } from "drizzle-orm";
+import { and, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import { DateTime, Effect, Layer, Schedule } from "effect";
 import { Database } from "./db/Database.ts";
-import { emailCodes, memberships, membershipTokens, players, sessions } from "./db/schema.ts";
+import { emailCodes, mail, memberships, membershipTokens, missionProgress, players, sessions } from "./db/schema.ts";
 
 /** The game creates a guest as soon as someone taps the button, and many never choose a nickname. */
 const ABANDONED_AFTER = { days: 7 };
 
-const run = Effect.fn("Cleanup.run")(function* () {
+/** How long finished missions and opened mail stay, in case a player asks about them. */
+const HISTORY = { days: 30 };
+
+export const cleanUp = Effect.fn("cleanUp")(function* () {
   const { db } = yield* Database;
   const now = yield* DateTime.now;
   const today = DateTime.toDateUtc(now);
   const abandoned = DateTime.toDateUtc(DateTime.subtractDuration(now, ABANDONED_AFTER));
+  const old = DateTime.toDateUtc(DateTime.subtractDuration(now, HISTORY));
   yield* db.delete(membershipTokens).where(lt(membershipTokens.expiresAt, today));
   yield* db.delete(emailCodes).where(lt(emailCodes.expiresAt, today));
   yield* db.delete(sessions).where(lt(sessions.expiresAt, today));
+  yield* db.delete(mail).where(or(lt(mail.expiresAt, today), lt(mail.takenAt, old)));
+  yield* db.delete(missionProgress).where(lt(missionProgress.createdAt, old));
   yield* db
     .delete(players)
     .where(
@@ -27,5 +33,5 @@ const run = Effect.fn("Cleanup.run")(function* () {
 
 /** Removes data nobody can use any more. Safe to run on several servers at once. */
 export const CleanupLive = Layer.effectDiscard(
-  Effect.forkScoped(run().pipe(Effect.repeat(Schedule.jittered(Schedule.spaced("1 hour"))))),
+  Effect.forkScoped(cleanUp().pipe(Effect.repeat(Schedule.jittered(Schedule.spaced("1 hour"))))),
 );

@@ -67,9 +67,12 @@ const make = Effect.gen(function* () {
   /** The player's current missions. A new day or week starts them again the first time they are needed. */
   const current = Effect.fn("Missions.current")(function* (playerId: number) {
     const now = yield* periods;
+    const createdAt = DateTime.toDateUtc(yield* DateTime.now);
     yield* db
       .insert(missionProgress)
-      .values(Array.from(missions.values(), (mission) => ({ playerId, missionCode: mission.code, period: periodOf(mission, now) })))
+      .values(
+        Array.from(missions.values(), (mission) => ({ playerId, missionCode: mission.code, period: periodOf(mission, now), createdAt })),
+      )
       .onConflictDoNothing();
     const rows = yield* db
       .select()
