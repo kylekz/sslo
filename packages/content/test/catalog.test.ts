@@ -203,6 +203,22 @@ describe("Moving a theme to another group", () => {
 });
 
 describe("Catalogue changes", () => {
+  it("notice when only the small picture of a card is another one", () => {
+    const changes = findCatalogChanges(LIVE, {
+      ...LIVE,
+      releases: LIVE.releases.map((old) => ({
+        ...old,
+        themes: old.themes.map((theme) => ({
+          ...theme,
+          cards: theme.cards.map((row) => (row.code === 1 ? { ...row, small: "/new.png" } : row)),
+        })),
+      })),
+    });
+    assert.deepStrictEqual(changes, [
+      { kind: "cards_changed", theme: "Theme 10", members: ["HeeJin"] },
+    ]);
+  });
+
   it("name the members whose pictures were replaced", () => {
     const replaced = release(10, 1, false, [card(1, 101, "/new.png"), card(2, 102), card(3, 103)]);
     const changes = findCatalogChanges(LIVE, {

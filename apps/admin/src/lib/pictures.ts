@@ -46,6 +46,30 @@ export const withPicture = async <A>(file: Blob, use: (picture: ImageBitmap) => 
   }
 };
 
+/** How much a pixel stands out from the four around it. This looks like the small cards of the original game. */
+const SHARPNESS = 0.17;
+
+/** Shrinking a photo this much makes it soft, so the original small cards were sharpened as well. */
+const sharpen = (context: CanvasRenderingContext2D) => {
+  const { width, height } = context.canvas;
+  const image = context.getImageData(0, 0, width, height);
+  const before = Uint8ClampedArray.from(image.data);
+  const around = [-4, 4, -width * 4, width * 4];
+  for (let index = 0; index < before.length; index += 4) {
+    // Next to the round corners is nothing to compare with
+    if (around.some((step) => before[index + step + 3] !== 255)) continue;
+    for (const channel of [index, index + 1, index + 2]) {
+      const value = before[channel] ?? 0;
+      const difference = around.reduce(
+        (sum, step) => sum + value - (before[channel + step] ?? 0),
+        0,
+      );
+      image.data[channel] = value + difference * SHARPNESS;
+    }
+  }
+  context.putImageData(image, 0, 0);
+};
+
 /** Card edges have round corners, which square pictures would stick out of. */
 const drawCard = async (paint: (context: CanvasRenderingContext2D) => void) => {
   const paintRounded = (context: CanvasRenderingContext2D, width: number, height: number) => {
@@ -55,7 +79,10 @@ const drawCard = async (paint: (context: CanvasRenderingContext2D) => void) => {
     paint(context);
   };
   const [small, large] = await Promise.all([
-    draw("smallCard", paintRounded),
+    draw("smallCard", (context, width, height) => {
+      paintRounded(context, width, height);
+      sharpen(context);
+    }),
     draw("largeCard", paintRounded),
   ]);
   return { small, large };

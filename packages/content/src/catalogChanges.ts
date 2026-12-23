@@ -1,5 +1,6 @@
 import {
   type Artist,
+  type CardDesign,
   type CardEdges,
   type GameCatalog,
   GRADE_LETTERS,
@@ -48,6 +49,9 @@ const isSameArtist = (one: Artist, other: Artist) =>
   one.debutedOn === other.debutedOn &&
   one.debutAlbum === other.debutAlbum;
 
+export const hasSamePictures = (one: CardDesign, other: CardDesign): boolean =>
+  one.small === other.small && one.large === other.large;
+
 const isSameEdges = (one: CardEdges, other: CardEdges) =>
   GRADE_LETTERS.every((grade) => one.pictures[grade] === other.pictures[grade]);
 
@@ -66,6 +70,7 @@ const isSameGroup = (before: Group, after: Group) => {
         old.artist === member.artist &&
         old.lettering === member.lettering &&
         old.portrait === member.portrait &&
+        old.smallPlaceholder === member.smallPlaceholder &&
         old.largePlaceholder === member.largePlaceholder
       );
     })
@@ -121,7 +126,7 @@ const themeChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<Catalog
       ];
       const added = membersOf(cards.filter(({ code }) => !known.has(code)));
       const changed = membersOf(
-        cards.filter((card) => (known.get(card.code)?.large ?? card.large) !== card.large),
+        cards.filter((card) => !hasSamePictures(known.get(card.code) ?? card, card)),
       );
       const kept = new Set(cards.map(({ code }) => code));
       const replaced = membersOf(old.cards.filter(({ code }) => !kept.has(code)));

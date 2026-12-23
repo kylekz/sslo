@@ -8,6 +8,7 @@ import {
   memberNames,
   themesIn,
 } from "@sslo/content/catalog";
+import { hasSamePictures } from "@sslo/content/catalogChanges";
 import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
 import { cardDesigns, contentDraft, themeReleases, themes } from "@sslo/database/schema";
@@ -116,7 +117,8 @@ const make = Effect.gen(function* () {
     const slotOf = (card: CardDesign | undefined) => {
       if (card === undefined) return null;
       const before = liveCards.get(card.code);
-      const state = before === undefined ? "new" : before.large === card.large ? "live" : "changed";
+      const state =
+        before === undefined ? "new" : hasSamePictures(before, card) ? "live" : "changed";
       return { picture: addressOf(card.large), state } as const;
     };
     return {
