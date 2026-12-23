@@ -33,7 +33,7 @@ const stageResult = z
 
 const complete: Handler = route(stageResult, (params) => {
   const [id, , session, score, miss, good, perfect, superPerfect, maxCombo] = params;
-  if (!completePlay(id, session, { score, miss, good, perfect, superPerfect, maxCombo })) return fail(Code.UnknownPlay);
+  if (!completePlay(id, session, { score, miss, good, perfect, superPerfect, maxCombo })) return fail(Code.Generic);
   return ok({
     firstClearReward: null,
     gotchaCardObjectID: 0,

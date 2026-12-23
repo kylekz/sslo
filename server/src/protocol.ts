@@ -13,10 +13,11 @@ export type Invoke = { method: string; params: unknown[] };
 
 export const Code = {
   Ok: 1000,
+  /** Always shows an error popup. Many other codes are left to the screen that made the call, which may just hang. */
+  Generic: -1000,
   UnknownCredentials: -3001,
   NicknameTaken: -5000,
   UserNotFound: -5002,
-  UnknownPlay: -6000,
   NoActiveStore: -6050,
   NoActivePass: -15001,
 } as const;

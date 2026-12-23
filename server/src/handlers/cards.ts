@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cardsOf, setEquipped } from "../cards";
+import { cardsOf, equip, unequip } from "../cards";
 import { ok, playerCall, route, type Handler, type Handlers } from "../protocol";
 
 const singleCard = z.tuple([z.number(), z.unknown(), z.number()]);
@@ -8,16 +8,18 @@ const singleCard = z.tuple([z.number(), z.unknown(), z.number()]);
 const cardList = z.string().transform((text) => z.array(z.number()).parse(JSON.parse(text)));
 const severalCards = z.tuple([z.number(), z.unknown(), cardList]);
 
-function equipOne(isEquipped: boolean): Handler {
+type Change = (accountId: number, cardIds: number[]) => void;
+
+function one(change: Change): Handler {
   return route(singleCard, ([id, , card]) => {
-    setEquipped(id, [card], isEquipped);
+    change(id, [card]);
     return ok();
   });
 }
 
-function equipMany(isEquipped: boolean): Handler {
+function many(change: Change): Handler {
   return route(severalCards, ([id, , cards]) => {
-    setEquipped(id, cards, isEquipped);
+    change(id, cards);
     return ok();
   });
 }
@@ -38,8 +40,8 @@ export const cards: Handlers = {
       })),
     ),
   ),
-  "CardInventory.equip": equipOne(true),
-  "CardInventory.unequip": equipOne(false),
-  "CardInventory.multiEquip": equipMany(true),
-  "CardInventory.multiUnequip": equipMany(false),
+  "CardInventory.equip": one(equip),
+  "CardInventory.unequip": one(unequip),
+  "CardInventory.multiEquip": many(equip),
+  "CardInventory.multiUnequip": many(unequip),
 };

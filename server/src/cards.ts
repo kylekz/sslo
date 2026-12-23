@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardSlots } from "./assets";
 import { db } from "./db";
 
 /** One card of each member from the Hi High theme. */
@@ -32,7 +33,22 @@ export function cardsOf(accountId: number): Card[] {
   return z.array(card).parse(db.query("SELECT * FROM cards WHERE accountId = $accountId").all({ accountId }));
 }
 
-export function setEquipped(accountId: number, cardIds: number[], isEquipped: boolean): void {
-  const update = db.query("UPDATE cards SET isEquipped = $isEquipped WHERE id = $id AND accountId = $accountId");
-  db.transaction(() => cardIds.forEach((id) => update.run({ id, accountId, isEquipped })))();
+function setEquipped(ids: number[], isEquipped: boolean): void {
+  const update = db.query("UPDATE cards SET isEquipped = $isEquipped WHERE id = $id");
+  db.transaction(() => ids.forEach((id) => update.run({ id, isEquipped })))();
+}
+
+/** The client only sends the new cards, so the ones they replace have to be taken off here. */
+export function equip(accountId: number, ids: number[]): void {
+  const owned = cardsOf(accountId);
+  const added = owned.filter((card) => ids.includes(card.id));
+  const slots = new Set(added.map((card) => cardSlots[card.cardCode]));
+  const replaced = owned.filter((card) => card.isEquipped && slots.has(cardSlots[card.cardCode]));
+  setEquipped(replaced.map((card) => card.id), false);
+  setEquipped(added.map((card) => card.id), true);
+}
+
+export function unequip(accountId: number, ids: number[]): void {
+  const removed = cardsOf(accountId).filter((card) => ids.includes(card.id));
+  setEquipped(removed.map((card) => card.id), false);
 }

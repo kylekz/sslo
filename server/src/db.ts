@@ -2,10 +2,14 @@ import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const DATA = resolve(import.meta.dir, "../data");
-mkdirSync(DATA, { recursive: true });
+function open(): Database {
+  if (process.env.NODE_ENV === "test") return new Database(":memory:", { strict: true });
+  const directory = resolve(import.meta.dir, "../data");
+  mkdirSync(directory, { recursive: true });
+  return new Database(`${directory}/sslo.sqlite`, { strict: true });
+}
 
-export const db = new Database(`${DATA}/sslo.sqlite`, { strict: true });
+export const db = open();
 
 db.run(`
   CREATE TABLE IF NOT EXISTS accounts (

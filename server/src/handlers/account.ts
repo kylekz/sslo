@@ -17,7 +17,7 @@ function player(account: Account) {
     language: account.language,
     tutorialStep: TUTORIAL_DONE,
     cardInvenExpandCount: 0,
-    maxCardInvenCount: 100,
+    maxCardInvenCount: 200,
     diamond: 0,
     freeDiamond: 10_000,
     rhythmPoint: 0,
@@ -82,6 +82,7 @@ export const account: Handlers = {
   }),
 
   "Account.changeADID": () => ok(),
+  "Account.changeLobbyBgList": () => ok(),
   "Account.getBuyProfileImage": () => ok([]),
   "Account.getMyInfo": () => ok({}),
   "Account.getUserMusicContentsStatus": () => ok([]),

@@ -7,6 +7,7 @@ Reads work/fan and work/app, writes work/cdn:
   media/        files the client stores byte-reversed, turned back around
   index.json    path below the base URL -> file in this repository
   context.json  the `result` of Platform.checkAssetBundle
+  cards.json    card code -> the deck slot it fills, for the server
   missing.json  URLs the tables lead to that we have no file for
 """
 
@@ -335,6 +336,11 @@ def resolve(tables: dict[str, str], files: dict[str, Path]) -> tuple[dict[str, i
     return sizes, {category: sorted(urls) for category, urls in sorted(missing.items())}
 
 
+def card_slots(cards: str) -> dict[int, str]:
+    """A deck holds one card per member and group, so cards sharing a slot replace each other."""
+    return {row["code"]: f"{row['groupID']}-{row['artistID']}" for row in json.loads(cards)}
+
+
 def version(content: bytes) -> int:
     """Derived from the content, so the client downloads a table again exactly when it changed."""
     return zlib.crc32(content) & 0x7FFFFFFF
@@ -383,6 +389,7 @@ def main() -> None:
 
     index = {path: str(file.relative_to(ROOT)) for path, file in sorted(files.items())}
     (CDN / "index.json").write_text(json.dumps(index, indent=0, ensure_ascii=False))
+    (CDN / "cards.json").write_text(json.dumps(card_slots(tables["cdd"])))
     (CDN / "missing.json").write_text(json.dumps(missing, indent=1, ensure_ascii=False))
 
     print(f"{len(tables)} tables, {len(index)} paths, {sum(map(len, missing.values()))} URLs without a file:")
