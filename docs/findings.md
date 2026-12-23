@@ -26,7 +26,9 @@ The game was built with the iOS 17.2 SDK, so iOS 27 treats it as an old app and 
 
 The adapter also hides side margins that differ from each other. The Duo's camera only adds one on its own side, which pushed dialogs off the other edge. The camera can now cover a little of the interface.
 
-Seen working on both screens, in both landscape directions, and while opening the phone.
+Unity also sizes its window to `UIScreen.mainScreen` whenever the game locks or unlocks rotation, such as when a song starts. On an open iPhone Duo that is still the size of the outer screen, so the adapter corrects the window afterwards.
+
+Seen working on both screens, in both landscape directions, when closing the phone or switching apps during a paused song, and when opening the phone in the lobby.
 
 ## Startup
 
