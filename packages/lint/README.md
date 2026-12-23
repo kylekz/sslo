@@ -1,6 +1,6 @@
 # @sslo/lint
 
-The base lint config every workspace extends (`oxlint.config.ts`, in oxlint's format, which `bun lint` reads), and `anti-slop`, a local JS plugin of type-evidence rules (`anti-slop/`). How workspaces extend the base, suppress a rule and run lint is in [`docs/tooling.md`](../../docs/tooling.md#lint).
+The base lint config every workspace extends (`oxlint.config.ts`, in oxlint's format, which `bun lint` reads), and `anti-slop`, a local JS plugin of type-evidence rules (`anti-slop/`). How workspaces extend the base, suppress a rule and run lint is in [`docs/tooling.md`](../../docs/tooling.md).
 
 ## Why anti-slop exists
 
@@ -28,14 +28,14 @@ Every rule is an error. `bun lint --explain` only knows built-in rules; these ru
 | `no-shape-in-symbol-names`                  | "shape" anywhere in a symbol name, any case                                                                | name it for its domain role                                                                       |
 
 - A genuinely unavoidable case, such as an injected page global or a thrown value, gets a suppression comment naming the rule and the reason: `// oxlint-disable-next-line anti-slop/no-runtime-typeof -- grecaptcha is an injected page global`.
-- A vendored directory is exempted through an `overrides` entry in the workspace config, as `apps/web` does for `src/components/ui/**`.
+- A vendored directory is exempted through an `overrides` entry in the workspace config, as `apps/admin` does for `src/components/ui/**`.
 
 ## Adding a rule
 
 1. Write it in `anti-slop/rules/<name>.ts` with `defineRule()` from `@oxlint/plugins`, with a `docs.description` and a message that says what to do instead.
 2. Register it in the plugin in `anti-slop/index.ts`.
 3. Turn it on under `rules` in `oxlint.config.ts`.
-4. Add it to the `src/components/ui/**` override in `apps/web/oxlint.config.ts`.
+4. Add it to the `src/components/ui/**` override in `apps/admin/oxlint.config.ts`.
 5. Run `turbo lint` and fix or suppress what it finds.
 
 - Nothing lints the rules themselves: this package has no `lint` script, and the base config ignores `anti-slop/**`.

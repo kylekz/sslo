@@ -1,5 +1,7 @@
 import { assert, layer } from "@effect/vitest";
 import { CallerNetwork } from "@sslo/auth/CallerNetwork";
+import { Database } from "@sslo/database/Database";
+import { adminSessions } from "@sslo/database/schema";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { IdentityCode } from "../src/identity/IdentityError.ts";
@@ -107,7 +109,14 @@ layer(TestApp)("Memberships", (it) => {
       yield* members.sendPasswordReset(email);
       const token = /reset#(\S+)/.exec((yield* Outbox.last).text)?.[1] ?? "";
 
+      yield* (yield* Database).db.insert(adminSessions).values({
+        tokenHash: "admin",
+        membershipId: member.id,
+        expiresAt: new Date(Date.UTC(2100, 0)),
+      });
       yield* members.resetPassword(token, "New-password9");
+      const { db } = yield* Database;
+      assert.strictEqual(yield* db.$count(adminSessions), 0);
       yield* failsWith(members.resetPassword(token, "Another-one9"), "SessionExpired");
       yield* failsWith(members.signIn("JinSoul1", PASSWORD), "WrongCredentials");
       yield* members.signIn("JinSoul1", "New-password9");

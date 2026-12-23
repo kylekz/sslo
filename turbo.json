@@ -44,6 +44,9 @@
     },
     "format": {
       "cache": false
+    },
+    "build": {
+      "outputs": ["dist/**"]
     }
   }
 }

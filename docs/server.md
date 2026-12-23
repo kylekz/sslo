@@ -61,7 +61,7 @@ A new SES account can only send to addresses it has verified, until Amazon lifts
 
 ## Database
 
-`db/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `apps/server` and commit the new migration. The server applies migrations when it starts, one server at a time.
+`packages/database/src/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `packages/database` and commit the new migration. The server applies migrations when it starts, one server at a time. `bun run db:migrate` does the same without starting it.
 
 ## Running it for real
 

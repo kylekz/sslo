@@ -6,17 +6,21 @@ It works with the Android and iPhone versions. A new player can install the patc
 
 ## Layout
 
-| Path               | What it is                                                                   |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `apps/server`      | The game server: TypeScript on Bun with Effect, and Postgres for player data |
-| `packages/toolkit` | Python scripts that unpack, patch and analyse the game                       |
-| `docs`             | How the original game works, from reverse engineering it                     |
-| `content`          | The original game files. Not in git                                          |
-| `work`             | Everything generated from them. Not in git                                   |
+| Path                                   | What it is                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------- |
+| `apps/server`                          | The game server: TypeScript on Bun with Effect, and Postgres for player data |
+| `apps/admin`                           | The admin panel, built with TanStack Start                                   |
+| `packages/database`                    | The database schema and its migrations                                       |
+| `packages/auth`                        | Sign-in checks for the game and the admin panel                              |
+| `packages/lint`, `packages/typescript` | Settings every package shares                                                |
+| `packages/toolkit`                     | Python scripts that unpack, patch and analyse the game                       |
+| `docs`                                 | How the original game works, from reverse engineering it                     |
+| `content`                              | The original game files. Not in git                                          |
+| `work`                                 | Everything generated from them. Not in git                                   |
 
 ## Setup
 
-You need Bun, Docker, Python 3, a JDK, Xcode's command line tools, and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. `packages/toolkit/env.sh` holds the paths.
+You need Bun 1.5 or later, Docker, Python 3, a JDK, Xcode's command line tools, and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. `packages/toolkit/env.sh` holds the paths.
 
 1. Put these in `content/`:
    - The original game, `SUPERSTAR+LOONA_3.12.4.xapk`.
@@ -92,6 +96,8 @@ An ID can only be registered by one Apple account. If `org.sslorevival.game` is 
 ## Documentation
 
 - [server.md](docs/server.md): how our server works, the values we chose, and running it for real
+- [admin.md](docs/admin.md): the admin panel, who can sign in, and running it
+- [tooling.md](docs/tooling.md): linting, formatting and type checks
 - [findings.md](docs/findings.md): overview of the package, protocol and encryption
 - [boot-flow.md](docs/boot-flow.md): every request from launch to the lobby
 - [accounts.md](docs/accounts.md): guest accounts, usernames and passwords, and sessions

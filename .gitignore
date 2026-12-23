@@ -2,6 +2,8 @@
 __pycache__/
 node_modules/
 .turbo/
+.tanstack/
+dist/
 *.pkl
 
 # Original and patched game files are copyrighted and stay local

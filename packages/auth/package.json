@@ -10,7 +10,8 @@
     "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "bun run lint --fix",
     "format": "bun fmt",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "test": "bun --bun vitest run"
   },
   "dependencies": {
     "@sslo/database": "workspace:*",
@@ -18,9 +19,12 @@
     "effect": "catalog:"
   },
   "devDependencies": {
+    "@effect/platform-bun": "catalog:",
+    "@effect/vitest": "catalog:",
     "@sslo/lint": "workspace:*",
     "@sslo/typescript": "workspace:*",
     "@types/bun": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
