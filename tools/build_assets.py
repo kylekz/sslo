@@ -294,7 +294,7 @@ def restore(file: Path) -> Path:
     return target
 
 
-def resolve(tables: dict[str, str], files: dict[str, Path], base: str) -> tuple[dict[str, int], dict[str, list[str]]]:
+def resolve(tables: dict[str, str], files: dict[str, Path]) -> tuple[dict[str, int], dict[str, list[str]]]:
     """Completes `files`, and returns the size of each download and the URLs we have nothing for."""
     sizes: dict[str, int] = {}
     missing: dict[str, set[str]] = defaultdict(set)
@@ -308,7 +308,7 @@ def resolve(tables: dict[str, str], files: dict[str, Path], base: str) -> tuple[
                 missing[category].add(url)
                 absent.add(path)
                 stand_in = STAND_INS.get(Path(path).suffix.lower())
-                if stand_in and url.startswith(base):
+                if stand_in and CDN_HOST.match(url):
                     files[path] = stand_in
             if path in files:
                 sizes[url] = files[path].stat().st_size
@@ -333,9 +333,10 @@ def write_files(key: str, tables: dict[str, str], sizes: dict[str, int], base: s
         context[name] = {"file": f"{base}/{path}", "version": version(content)}
 
     # The only table the client reads without decompressing
-    add("AssetURLData", "tables/url2.json", encode(key, json.dumps(sizes)))
+    add("AssetURLData", "tables/url2.json", encode(key, CDN_HOST.sub(base, json.dumps(sizes))))
     for name, short in TABLES.items():
-        add(name, f"tables/{short}.json.gz", gzip.compress(encode(key, tables[short]), 1, mtime=0))
+        text = encode(key, CDN_HOST.sub(base, tables[short]))
+        add(name, f"tables/{short}.json.gz", gzip.compress(text, 1, mtime=0))
 
     # A first start looks for zip packs below this address. We offer none, so it downloads single files.
     context["AssetPackData"] = {"file": f"{base}/pack", "version": 1}
@@ -355,9 +356,9 @@ def main() -> None:
     (CDN / "media").mkdir(parents=True, exist_ok=True)
 
     key = find_key(gzip.decompress((TABLE_CACHE / "msd.bin").read_bytes()))
-    tables = {short: CDN_HOST.sub(base, text) for short, text in read_tables(key).items()}
+    tables = read_tables(key)
     files = known_files(key)
-    sizes, missing = resolve(tables, files, base)
+    sizes, missing = resolve(tables, files)
     files = {path: restore(file) for path, file in files.items()} | write_files(key, tables, sizes, base)
 
     index = {path: str(file.relative_to(ROOT)) for path, file in sorted(files.items())}

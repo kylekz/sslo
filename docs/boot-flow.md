@@ -5,7 +5,7 @@ Everything here is read from `libil2cpp.so`. **Seen live** means the running cli
 
 There are two tutorials:
 
-- **In-game tutorial**: offered on the title screen, before asset loading and login. It makes no server calls.
+- **In-game tutorial**: offered on the title screen, before asset loading and login. It makes no game server calls, but it does download 12 images from the old CDN.
 - **Lobby tutorial**: runs after login while `tutorialStep` is 0 or less. It calls `Game.tutorialStepComplete`.
 
 ## Rules for every response
@@ -17,6 +17,7 @@ There are two tutorials:
 - An empty body is treated as code -2003 and shows the "client updated" popup.
 - Lists must be `[]`, not null, unless stated. Do not send null for a number or bool field.
 - All times are Unix milliseconds in UTC. The client adds 9 hours itself, so in-game dates are Korean time.
+- Dates in the examples are placeholders. Send the real current time, and keep `endAt` in the future.
 
 ### Codes worth knowing
 
@@ -123,10 +124,25 @@ The terms buttons only open web pages when tapped. The network check asks Androi
 
 - `TutorialControl.InGameTutorialDone` is a local flag (`INGAME_TUTORIAL_DONE` in PlayerPrefs).
 - It opens `IngameLoading` in `Tutorial` mode, which marks the network step as done without calling the server.
-- The song comes from `KeyVault.InGameTutorialInfo.musicCode`, using bundled music, chart and card data.
+- The song (code 5001) and its chart are bundled in `assets/tutorial/`.
+- **The 12 images are not bundled.** Their URLs are hardcoded in the built-in tables, on the CDN host that no longer resolves.
+- If any image fails, a "network not connected" popup appears and the game returns to the title, which offers the tutorial again.
 - Finishing or skipping sets the flag and returns to the title, which continues with Loading.
 
-**So the minimum to reach the first tutorial is the manifest, `getTimestamp` and `getRegion`.** That the bundled data is complete is **unconfirmed** until it is played.
+| Image | URL path on `http://d3exy8s96shf22.cloudfront.net` | Size |
+|---|---|---|
+| 11 cards | `/resources/images/card/[&]/c_s_and_<name>_em.png?v=22083001` | exactly 85 x 120, PNG |
+| Background | `/resources/images/music_background_image/ingame_bg_and.png?v=22083001` | any size, PNG |
+
+`<name>` is heejin, hyunjin, haseul, yeojin, vivi, kimlip, jinsoul, choerry, yves, gowon and oliviahye.
+How `[&]` is sent on the wire is **unconfirmed**, so match on the file name. Card pixels are copied into a fixed 85 x 120 slot, so other sizes may corrupt the texture or crash.
+
+The URLs are in two files under `assets/bin/Data/`: `51d5b7dfb9dd37b4c95665fbe670d077` (cards) and `3e1581403ba906648b8de058d3f694c3` (background). Two ways to serve them:
+
+- Patch the host with one of the same length (36 characters), such as `http://10.0.2.2:8080/aaaaaaaaaaaaaaa`.
+- Point that hostname at your server in the device's hosts file or DNS, on port 80.
+
+**So the minimum to play the first tutorial is the manifest, `getTimestamp`, `getRegion` and these 12 images.** This is **unconfirmed** until it is played.
 
 ## 4. Assets and CDN address
 
@@ -294,6 +310,7 @@ With -1 or 0, the lobby makes these calls:
 
 ## Risks
 
+- **The first tutorial loops back to the title if its 12 images do not load.** See section 3.
 - **Firebase can block SDKInitialize forever.** The client continues only if Google Play services reports as available, and there is no timeout. Use an emulator image with Google Play services, or patch `FirebaseControl.<>c__DisplayClass11_0::<Initialize>b__0`. This does not affect the in-game tutorial.
 - **In-app purchase setup can stall login.** If Unity Gaming Services throws, the callback never runs, and the timeout argument is unused. A missing Play Store reports failure normally, which is fine.
 - **Tables come before login.** The title loads every data table before the login button appears, so guest login cannot be tested without section 4.

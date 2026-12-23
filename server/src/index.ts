@@ -1,4 +1,4 @@
-import { cdnFile } from "./cdn";
+import { cdnFile } from "./assets";
 import { decrypt } from "./cipher";
 import { config } from "./config";
 import { handle } from "./handlers";
