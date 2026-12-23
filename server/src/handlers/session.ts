@@ -6,12 +6,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 /** Everything the client loads around login. It makes these calls one by one and stops if any of them fails. */
 export const session: Handlers = {
-  "CardInventory.getCardList": () => ok([]),
   "LiveThemeBook.getList": () => ok({ liveThemeCards: [], liveThemeSounds: [], liveThemeGifs: [], liveThemeLeader: null }),
-  "Game.getStageStatus": () => {
-    const now = new Date();
-    return ok({ musicList: [], challenge: null, yearMonth: now.getFullYear() * 100 + now.getMonth() + 1 });
-  },
   "CardBook.getList": () => ok({ card: [], themePointList: [], cardRewardCode: 0, themeRewardCode: 0, totalBuff: 0 }),
   "CardBook.regist": () => ok([]),
   "CardBook.getFavoriteGroup": () => ok([]),

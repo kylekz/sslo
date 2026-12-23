@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { giveStarterDeck } from "./cards";
 import { db } from "./db";
 
 const account = z.object({
@@ -17,7 +18,9 @@ export function createGuest(): Account {
   const row = db
     .query("INSERT INTO accounts (userId, secret, createdAt) VALUES ($userId, $secret, $createdAt) RETURNING *")
     .get({ userId: `guest-${crypto.randomUUID()}`, secret: crypto.randomUUID(), createdAt: Date.now() });
-  return account.parse(row);
+  const guest = account.parse(row);
+  giveStarterDeck(guest.id);
+  return guest;
 }
 
 export function findByCredentials(userId: string, secret: string): Account | null {

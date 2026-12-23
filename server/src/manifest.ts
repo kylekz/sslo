@@ -8,7 +8,7 @@ export function manifest(version: string) {
     ServerUrl: `${config.publicUrl}/api`,
     /** Raising this makes the game show its terms screen again. */
     TermsVersion: "1",
-    MusicRankServerUrl: `${config.publicUrl}/ranking`,
+    MusicRankServerUrl: `${config.publicUrl}/ranking/`,
     /** Tells the client our replies are plain JSON. */
     Cryption: "0",
     OfferwallSuffix: "",

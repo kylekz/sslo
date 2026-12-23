@@ -24,3 +24,32 @@ db.run(`
     PRIMARY KEY (accountId, date)
   )
 `);
+db.run(`
+  CREATE TABLE IF NOT EXISTS cards (
+    id INTEGER PRIMARY KEY,
+    accountId INTEGER NOT NULL REFERENCES accounts (id),
+    cardCode INTEGER NOT NULL,
+    grade INTEGER NOT NULL DEFAULT 0,
+    level INTEGER NOT NULL DEFAULT 1,
+    energy INTEGER NOT NULL,
+    score INTEGER NOT NULL,
+    isEquipped INTEGER NOT NULL DEFAULT 0,
+    isLocked INTEGER NOT NULL DEFAULT 0
+  )
+`);
+db.run(`
+  CREATE TABLE IF NOT EXISTS plays (
+    id INTEGER PRIMARY KEY,
+    accountId INTEGER NOT NULL REFERENCES accounts (id),
+    musicCode INTEGER NOT NULL,
+    difficulty INTEGER NOT NULL,
+    startedAt INTEGER NOT NULL,
+    completedAt INTEGER,
+    score INTEGER,
+    miss INTEGER,
+    good INTEGER,
+    perfect INTEGER,
+    superPerfect INTEGER,
+    maxCombo INTEGER
+  )
+`);

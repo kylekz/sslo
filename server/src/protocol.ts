@@ -16,6 +16,7 @@ export const Code = {
   UnknownCredentials: -3001,
   NicknameTaken: -5000,
   UserNotFound: -5002,
+  UnknownPlay: -6000,
   NoActiveStore: -6050,
   NoActivePass: -15001,
 } as const;
@@ -38,3 +39,6 @@ export function fail(code: Exclude<GameResponse["code"], typeof Code.Ok>): GameR
 export function route<Schema extends z.ZodType>(schema: Schema, run: (params: z.output<Schema>) => GameResponse): Handler {
   return (params) => run(schema.parse(params));
 }
+
+/** Calls made after login start with the player's account ID and access token. */
+export const playerCall = z.tuple([z.number(), z.unknown()]).rest(z.unknown());
