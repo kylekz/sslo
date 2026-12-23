@@ -257,7 +257,8 @@ const make = Effect.gen(function* () {
     draft.change(
       Effect.gen(function* () {
         const { theme } = yield* locate(code);
-        const names = yield* saveNames(look);
+        // The original themes have their own lettering, which stays until the name changes
+        const names = look.name === theme.name ? {} : yield* saveNames(look);
         yield* db
           .update(themes)
           .set({ name: look.name, edgesCode: look.edges, ...names })

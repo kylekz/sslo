@@ -188,6 +188,8 @@ layer(TestPanel)("Themes", (it) => {
       assert.strictEqual(yield* stateOf, "live");
       assert.deepStrictEqual(yield* changesNow, []);
 
+      yield* library.change(admin, theme, look(`Theme ${theme}`));
+      assert.deepStrictEqual(yield* changesNow, []);
       yield* library.change(admin, theme, look("Another name"));
       assert.deepStrictEqual(yield* changesNow, ["theme_changed"]);
       yield* publish(admin);
