@@ -14,6 +14,11 @@ export type NewCard = { readonly cardCode: number; readonly grade: Grade; readon
 
 const PRISM = 1;
 
+const BASE_SLOTS = 200;
+
+/** How many cards a player can own, including the ones in decks. */
+export const inventoryLimit = (player: Player): number => BASE_SLOTS + player.cardSlotsBought;
+
 /** Prism cards are 10% stronger. Whole numbers keep the rounding exact. */
 const withPrismBonus = (stat: number): number => Math.floor((stat * 11) / 10);
 
@@ -107,7 +112,9 @@ const make = Effect.gen(function* () {
     isPrism: isPrism(card.cardCode),
   });
 
-  const count = Effect.fn("Cards.count")((playerId: number) => db.$count(cards, eq(cards.playerId, playerId)).pipe(Effect.orDie));
+  const hasRoom = Effect.fn("Cards.hasRoom")(function* (player: Player, added: number) {
+    return (yield* db.$count(cards, eq(cards.playerId, player.id))) + added <= inventoryLimit(player);
+  }, Effect.orDie);
 
   /** Cards the player can give up. Decks, locks and the favourite card protect the rest. */
   const findSpendable = Effect.fn("Cards.findSpendable")(function* (player: Player, ids: ReadonlyArray<number>) {
@@ -140,7 +147,10 @@ const make = Effect.gen(function* () {
     return changed;
   });
 
-  return { create, list, count, find, findSpendable, remove, transform, equip, unequip, setLocked, isPrism, isPowerUp, slotOf, view };
+  /** The short form next to a player's name. */
+  const leaderView = (card: Card | null) => (card === null ? null : { c: card.cardCode, g: card.grade, l: card.level });
+
+  return { create, list, hasRoom, find, findSpendable, remove, transform, equip, unequip, setLocked, isPrism, isPowerUp, slotOf, view, leaderView };
 });
 
 export class Cards extends Context.Service<Cards, Effect.Success<typeof make>>()("@sslo/server/cards/Cards") {

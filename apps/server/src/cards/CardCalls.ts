@@ -1,9 +1,10 @@
 import { Effect, Schema } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
-import { rewardView } from "../economy/rewards.ts";
+import { rewardView } from "../economy/rewardView.ts";
 import { CurrentPlayer, LockedPlayer, playerCall, playerTransaction, reply } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { IntList } from "../game/params.ts";
+import { Missions } from "../missions/Missions.ts";
 import { Players } from "../players/Players.ts";
 import { Favorites } from "../songs/Favorites.ts";
 import { CardBook } from "./CardBook.ts";
@@ -74,7 +75,9 @@ export const cardCalls = [
     [Schema.Int, IntList(MATERIAL_LIMIT), Schema.Finite, Schema.Finite],
     Effect.fnUntraced(function* ([targetId, materialIds, chanceRate, priceRate]) {
       yield* requireNoEvent(chanceRate, priceRate);
-      const { card, attempts } = yield* (yield* Upgrades).levelUp(yield* LockedPlayer, targetId, materialIds);
+      const player = yield* LockedPlayer;
+      const { card, attempts } = yield* (yield* Upgrades).levelUp(player, targetId, materialIds);
+      yield* (yield* Missions).record(player.id, { kind: "cards_upgraded", count: attempts.length });
       const intensifyResult = attempts.map(({ isSuccess }) => (isSuccess ? SUCCESS : FAILURE));
       return reply({ intensifyResult, card: (yield* Cards).view(card), provide: null });
     }),
@@ -84,7 +87,9 @@ export const cardCalls = [
     [Schema.Int, Schema.Int, Schema.Finite],
     Effect.fnUntraced(function* ([targetId, materialId, priceRate]) {
       yield* requireNoEvent(priceRate);
-      const card = yield* (yield* Upgrades).gradeUp(yield* LockedPlayer, targetId, materialId);
+      const player = yield* LockedPlayer;
+      const card = yield* (yield* Upgrades).gradeUp(player, targetId, materialId);
+      yield* (yield* Missions).record(player.id, { kind: "cards_upgraded", count: 1 });
       return reply({ intensifyResult: [SUCCESS], card: (yield* Cards).view(card), provide: null });
     }),
   ),
@@ -102,7 +107,9 @@ export const cardCalls = [
     // A longer form sends the pack to a friend. The client has that button switched off
     [Schema.Int, Schema.optionalKey(Schema.Never)],
     Effect.fnUntraced(function* ([code]) {
-      const { category, size, cards } = yield* (yield* CardPacks).buy(yield* LockedPlayer, code);
+      const player = yield* LockedPlayer;
+      const { category, size, cards } = yield* (yield* CardPacks).buy(player, code);
+      yield* (yield* Missions).record(player.id, { kind: "cards_bought", count: size });
       return reply([rewardView("cardPack", category, size, cards.map((yield* Cards).view))]);
     }),
   ),

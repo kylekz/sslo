@@ -3,7 +3,7 @@ import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Database } from "../db/Database.ts";
 import { cardBook, players } from "../db/schema.ts";
-import { RewardItem } from "../economy/rewards.ts";
+import { RewardItem } from "../economy/rewardView.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";

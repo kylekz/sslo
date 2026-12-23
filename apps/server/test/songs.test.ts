@@ -3,25 +3,12 @@ import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { Database } from "../src/db/Database.ts";
-import { ledger, players } from "../src/db/schema.ts";
+import { ledger, plays } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
-import { newPlayer, TestApp } from "./TestApp.ts";
+import { codeOf, getPlayer, newPlayer, resultOf, RewardList, setPlayer, TestApp, type TestPlayer } from "./TestApp.ts";
 
 const SONG = 1;
 const EASY = 0;
-
-type TestPlayer = Effect.Success<ReturnType<typeof newPlayer>>;
-
-const balance = Effect.fnUntraced(function* (id: number) {
-  const { db } = yield* Database;
-  const [player] = yield* db.select().from(players).where(eq(players.id, id));
-  return player ?? (yield* Effect.die("no such player"));
-});
-
-const giveHeadphones = Effect.fnUntraced(function* (id: number, headphoneFree: number) {
-  const { db } = yield* Database;
-  yield* db.update(players).set({ headphoneFree, headphoneChargedAt: new Date(0) }).where(eq(players.id, id));
-});
 
 const start = Effect.fnUntraced(function* (player: TestPlayer) {
   const { code, result } = yield* player.call("Game.stageStart", SONG, EASY, 0, false);
@@ -37,72 +24,89 @@ const finish = (player: TestPlayer, play: number, result: Result = {}) => {
   return player.call("Game.stageComplete", play, score, miss, good, perfect, superPerfect, maxCombo, 0, false, 0, 0, 0, 0, "[]");
 };
 
+const StageStatus = Schema.Struct({
+  musicList: Schema.Array(Schema.Struct({ highscore: Schema.Int, easyScoreGrade: Schema.Int })),
+});
+
 layer(TestApp)("Songs", (it) => {
   it.effect("takes a headphone to play, and pays rhythm points for finishing", () =>
     Effect.gen(function* () {
       const player = yield* newPlayer("HeeJin");
-      yield* giveHeadphones(player.id, 30);
+      yield* setPlayer(player.id, { headphones: 30, headphoneChargedAt: new Date(0) });
       const play = yield* start(player);
-      assert.strictEqual((yield* balance(player.id)).headphoneFree, 29);
+      assert.strictEqual((yield* getPlayer(player.id)).headphones, 29);
 
       yield* TestClock.adjust("60 seconds");
       assert.strictEqual((yield* finish(player, play)).code, GameCode.Ok);
       // 900,000 / 15,000 + 165 + 2 * 18
-      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 10_261);
+      assert.strictEqual((yield* getPlayer(player.id)).rhythmPoints, 10_261);
     }),
   );
 
-  it.effect("refuses results that the song does not allow", () =>
+  it.effect("pays nothing for results that the song does not allow", () =>
     Effect.gen(function* () {
       const player = yield* newPlayer("HyunJin");
-      yield* giveHeadphones(player.id, 30);
-      const tooFast = yield* start(player);
-      yield* TestClock.adjust("20 seconds");
-      assert.strictEqual((yield* finish(player, tooFast)).code, GameCode.Generic);
+      const cheat = Effect.fnUntraced(function* (seconds: number, result: Result) {
+        const play = yield* start(player);
+        yield* TestClock.adjust(`${seconds} seconds`);
+        const { reward } = yield* resultOf(finish(player, play, result), Schema.Struct({ reward: RewardList }));
+        assert.deepStrictEqual(reward, []);
+      });
+      yield* cheat(20, {});
+      yield* cheat(60, { superPerfect: 999 });
+      yield* cheat(60, { score: 5_000_000 });
+      assert.strictEqual(yield* codeOf(finish(player, yield* start(player), { score: -1 })), GameCode.Generic);
 
-      const play = yield* start(player);
-      yield* TestClock.adjust("60 seconds");
-      assert.strictEqual((yield* finish(player, play, { superPerfect: 999 })).code, GameCode.Generic);
-      assert.strictEqual((yield* finish(player, play, { miss: 10, maxCombo: 100 })).code, GameCode.Generic);
-      assert.strictEqual((yield* finish(player, play, { score: -1 })).code, GameCode.Generic);
-      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 10_000);
-
-      // A refused result does not use up the play, so the real one still counts
-      assert.strictEqual((yield* finish(player, play)).code, GameCode.Ok);
+      assert.strictEqual((yield* getPlayer(player.id)).rhythmPoints, 10_000);
+      assert.deepStrictEqual(yield* resultOf(player.call("Game.getStageStatus"), StageStatus), { musicList: [] });
+      const { db } = yield* Database;
+      const rejected = yield* db.select().from(plays).where(eq(plays.playerId, player.id));
+      assert.strictEqual(rejected.filter((play) => play.rejection !== null).length, 3);
     }),
   );
 
-  it.effect("pays for a play once, and only to the player who started it", () =>
+  it.effect("counts notes that are left out of a result as missed", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("Omit");
+      const play = yield* start(player);
+      yield* TestClock.adjust("60 seconds");
+      yield* finish(player, play, { superPerfect: 50, score: 1000 });
+      const { musicList } = yield* resultOf(player.call("Game.getStageStatus"), StageStatus);
+      assert.deepStrictEqual(musicList, [{ highscore: 1000, easyScoreGrade: 0 }]);
+    }),
+  );
+
+  it.effect("pays for a play once, repeats the answer, and only to the player who started it", () =>
     Effect.gen(function* () {
       const player = yield* newPlayer("HaSeul");
       const thief = yield* newPlayer("Thief");
-      yield* giveHeadphones(player.id, 30);
       const play = yield* start(player);
       yield* TestClock.adjust("60 seconds");
-      assert.strictEqual((yield* finish(thief, play)).code, GameCode.Generic);
+      assert.strictEqual(yield* codeOf(finish(thief, play)), GameCode.Generic);
 
-      const codes = yield* Effect.all(Array.from({ length: 8 }, () => finish(player, play)), { concurrency: "unbounded" });
-      assert.strictEqual(codes.filter(({ code }) => code === GameCode.Ok).length, 1);
-      assert.strictEqual((yield* balance(player.id)).rhythmPointFree, 10_261);
+      const Reply = Schema.Struct({ reward: RewardList });
+      const replies = Array.from({ length: 8 }, () => resultOf(finish(player, play), Reply));
+      const rewards = yield* Effect.all(replies, { concurrency: "unbounded" });
+      assert.isTrue(rewards.every(({ reward }) => reward[0]?.quantity === 261));
+      assert.strictEqual((yield* getPlayer(player.id)).rhythmPoints, 10_261);
     }),
   );
 
   it.effect("never spends more headphones than the player has, even in parallel", () =>
     Effect.gen(function* () {
       const player = yield* newPlayer("YeoJin");
-      const { db } = yield* Database;
-      yield* db.update(players).set({ headphoneFree: 3, headphoneChargedAt: new Date(0) }).where(eq(players.id, player.id));
+      yield* setPlayer(player.id, { headphones: 3 });
       const starts = Array.from({ length: 10 }, () => player.call("Game.stageStart", SONG, EASY, 0, false));
       const codes = yield* Effect.all(starts, { concurrency: "unbounded" });
       assert.strictEqual(codes.filter(({ code }) => code === GameCode.Ok).length, 3);
-      assert.strictEqual((yield* balance(player.id)).headphoneFree, 0);
+      assert.strictEqual((yield* getPlayer(player.id)).headphones, 0);
     }),
   );
 
   it.effect("keeps the best stars and score, and explains every balance in the ledger", () =>
     Effect.gen(function* () {
       const player = yield* newPlayer("ViVi");
-      yield* giveHeadphones(player.id, 30);
+      yield* setPlayer(player.id, { headphones: 30, headphoneChargedAt: new Date(0) });
       for (const result of [{ miss: 3, score: 500 }, { score: 900 }, { miss: 50, score: 100 }]) {
         const play = yield* start(player);
         yield* TestClock.adjust("60 seconds");
@@ -116,8 +120,8 @@ layer(TestApp)("Songs", (it) => {
 
       const { db } = yield* Database;
       const entries = yield* db.select().from(ledger).where(eq(ledger.playerId, player.id));
-      const earned = entries.filter((entry) => entry.currency === "rhythm_point").reduce((sum, entry) => sum + entry.freeChange, 0);
-      assert.strictEqual(earned, (yield* balance(player.id)).rhythmPointFree);
+      const earned = entries.filter((entry) => entry.currency === "rhythm_point").reduce((sum, entry) => sum + entry.change, 0);
+      assert.strictEqual(earned, (yield* getPlayer(player.id)).rhythmPoints);
     }),
   );
 });

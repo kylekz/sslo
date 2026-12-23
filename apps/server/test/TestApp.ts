@@ -1,14 +1,18 @@
+import { eq } from "drizzle-orm";
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { PgClient } from "@effect/sql-pg";
 import { Context, Effect, Layer, Option, Redacted, Ref, Schema } from "effect";
 import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { SqlClient } from "effect/sql";
+import { TestClock } from "effect/testing";
 import { AppConfig } from "../src/AppConfig.ts";
 import { Database } from "../src/db/Database.ts";
+import { players } from "../src/db/schema.ts";
+import { GameCode } from "../src/game/GameError.ts";
 import { GameServer, type GameResponse } from "../src/game/GameServer.ts";
 import { gameCalls } from "../src/gameCalls.ts";
-import { GameServices } from "../src/GameServices.ts";
+import { GameServicesLive } from "../src/GameServices.ts";
 import { Content } from "../src/http/Content.ts";
 import { EmailSender, type Email } from "../src/identity/EmailSender.ts";
 import { Tokens } from "../src/Tokens.ts";
@@ -72,7 +76,7 @@ const ContentTest = Layer.succeed(Content, {
 const FastPasswords = Password.layer({ algorithm: Kdf.argon2id({ memory: 8, passes: 1, parallelism: 1 }) });
 
 export const TestApp = GameServer.layer(gameCalls).pipe(
-  Layer.provideMerge(GameServices),
+  Layer.provideMerge(GameServicesLive),
   Layer.provideMerge(Layer.mergeAll(CatalogTest, ContentTest, EmailTest)),
   Layer.provideMerge(
     Layer.mergeAll(
@@ -101,12 +105,48 @@ export const createGuest = Effect.flatMap(call("Account.createAuthentication"), 
 
 export const login = (guest: typeof Guest.Type) => call("Account.login", 0, guest.userID, guest.localPassword, 2, "3.12.4", true);
 
-/** Signs up, logs in, and returns a function that makes calls as that player. */
-export const newPlayer = Effect.fnUntraced(function* (nickname: string) {
-  const guest = yield* createGuest;
-  yield* call("Account.createAccount", 0, guest.userID, guest.localPassword, nickname, 1, 2);
+const enter = Effect.fnUntraced(function* (guest: typeof Guest.Type) {
   const { invoke } = yield* Effect.orDie(Schema.decodeUnknownEffect(Login)(yield* login(guest)));
   const [token] = invoke[0].params;
   const id = guest.userObjectID;
   return { id, guest, token, call: (name: string, ...params: ReadonlyArray<unknown>) => call(name, id, token, ...params) };
+});
+
+/** Signs up, logs in, and returns a function that makes calls as that player. */
+export const newPlayer = Effect.fnUntraced(function* (nickname: string) {
+  const guest = yield* createGuest;
+  yield* call("Account.createAccount", 0, guest.userID, guest.localPassword, nickname, 1, 2);
+  return { ...(yield* enter(guest)), relogin: enter(guest) };
+});
+
+export type TestPlayer = Effect.Success<ReturnType<typeof enter>>;
+
+export const getPlayer = Effect.fnUntraced(function* (id: number) {
+  const { db } = yield* Database;
+  const [player] = yield* db.select().from(players).where(eq(players.id, id));
+  return player ?? (yield* Effect.die("no such player"));
+});
+
+export const setPlayer = Effect.fnUntraced(function* (id: number, values: Partial<typeof players.$inferInsert>) {
+  const { db } = yield* Database;
+  yield* db.update(players).set(values).where(eq(players.id, id));
+});
+
+export const codeOf = <E, R>(response: Effect.Effect<GameResponse, E, R>) => Effect.map(response, ({ code }) => code);
+
+/** Makes a call that has to succeed, and reads its result. */
+export const resultOf = <A, I, E, R>(response: Effect.Effect<GameResponse, E, R>, schema: Schema.Codec<A, I>) =>
+  Effect.flatMap(response, ({ code, result }) =>
+    code === GameCode.Ok ? Schema.decodeUnknownEffect(schema)(result) : Effect.die(`refused with ${code}`),
+  );
+
+export const RewardList = Schema.Array(
+  Schema.Struct({ tag: Schema.String, item: Schema.Int, quantity: Schema.Int, context: Schema.Array(Schema.Unknown) }),
+);
+
+/** Plays the test song from start to finish. The clock moves on by its length. */
+export const playSong = Effect.fnUntraced(function* (player: TestPlayer, score = 900_000) {
+  const { musicID } = yield* resultOf(player.call("Game.stageStart", 1, 0, 0, false), Schema.Struct({ musicID: Schema.Int }));
+  yield* TestClock.adjust("60 seconds");
+  return yield* player.call("Game.stageComplete", musicID, score, 0, 0, 0, 100, 100, 0, false, 0, 0, 0, 0, "[]");
 });

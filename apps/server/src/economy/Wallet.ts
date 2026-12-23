@@ -8,11 +8,7 @@ import { refill } from "./headphones.ts";
 
 export type Currency = (typeof ledger.$inferSelect)["currency"];
 
-const COLUMNS = {
-  diamond: { paid: "diamondPaid", free: "diamondFree" },
-  rhythm_point: { paid: "rhythmPointPaid", free: "rhythmPointFree" },
-  headphone: { paid: "headphonePaid", free: "headphoneFree" },
-} as const;
+const COLUMNS = { diamond: "diamonds", rhythm_point: "rhythmPoints", headphone: "headphones" } as const;
 
 export class InsufficientFunds extends Schema.TaggedError<InsufficientFunds>()("InsufficientFunds", {
   currency: Schema.Literals(["diamond", "rhythm_point", "headphone"]),
@@ -21,26 +17,19 @@ export class InsufficientFunds extends Schema.TaggedError<InsufficientFunds>()("
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
 
-  const change = Effect.fnUntraced(function* (
-    playerId: number,
-    currency: Currency,
-    amount: { readonly paid: number; readonly free: number },
-    reason: string,
-  ) {
-    const { paid, free } = COLUMNS[currency];
+  const change = Effect.fnUntraced(function* (playerId: number, currency: Currency, amount: number, reason: string) {
+    if (amount === 0) return;
+    const column = COLUMNS[currency];
     yield* db
       .update(players)
-      .set({ [paid]: sql`${players[paid]} + ${amount.paid}`, [free]: sql`${players[free]} + ${amount.free}` })
+      .set({ [column]: sql`${players[column]} + ${amount}` })
       .where(eq(players.id, playerId));
-    yield* db.insert(ledger).values({ playerId, currency, paidChange: amount.paid, freeChange: amount.free, reason });
+    yield* db.insert(ledger).values({ playerId, currency, change: amount, reason });
   }, Effect.orDie);
 
-  /** Takes paid currency first, which is the order the client uses for its own copy of the balance. */
   const spend = Effect.fn("Wallet.spend")(function* (player: Player, currency: Currency, amount: number, reason: string) {
-    const { paid, free } = COLUMNS[currency];
-    if (player[paid] + player[free] < amount) return yield* new InsufficientFunds({ currency });
-    const fromPaid = Math.min(player[paid], amount);
-    yield* change(player.id, currency, { paid: -fromPaid, free: fromPaid - amount }, reason);
+    if (player[COLUMNS[currency]] < amount) return yield* new InsufficientFunds({ currency });
+    yield* change(player.id, currency, -amount, reason);
   });
 
   /** Spends in the shop, which tells the player what they are short of. Other screens cannot handle these codes. */
@@ -50,17 +39,14 @@ const make = Effect.gen(function* () {
       return new GameError({ code, reason: `not enough for ${reason}` });
     });
 
-  /** Everything the server gives away is free currency. */
-  const grant = Effect.fn("Wallet.grant")((playerId: number, currency: Currency, amount: number, reason: string) =>
-    change(playerId, currency, { paid: 0, free: amount }, reason),
-  );
+  const grant = Effect.fn("Wallet.grant")(change);
 
   /** Adds the headphones that refilled since the last time, and returns the player as they are now. */
   const refillHeadphones = Effect.fn("Wallet.refillHeadphones")(function* (player: Player) {
     const { gained, chargedAt } = refill(player, DateTime.toDateUtc(yield* DateTime.now));
-    if (gained > 0) yield* grant(player.id, "headphone", gained, "refill");
+    yield* grant(player.id, "headphone", gained, "refill");
     yield* db.update(players).set({ headphoneChargedAt: chargedAt }).where(eq(players.id, player.id)).pipe(Effect.orDie);
-    return { ...player, headphoneFree: player.headphoneFree + gained, headphoneChargedAt: chargedAt };
+    return { ...player, headphones: player.headphones + gained, headphoneChargedAt: chargedAt };
   });
 
   return { spend, charge, grant, refillHeadphones };

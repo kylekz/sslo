@@ -1,29 +1,39 @@
 import type { Player } from "./Players.ts";
 
-/** The player object of a login reply. The client uses these names, and keeps its own copy of the balances. */
-export const playerView = (player: Player, device: number) => ({
+type Extras = {
+  readonly device: number;
+  readonly leaderCard: { readonly c: number; readonly g: number; readonly l: number } | null;
+  readonly cardLimit: number;
+  readonly now: number;
+};
+
+/**
+ * The player object of a login reply. The client keeps its own copy of the balances. It splits them into bought and
+ * free halves, and ours are always free because nothing is sold for real money.
+ */
+export const playerView = (player: Player, { device, leaderCard, cardLimit, now }: Extras) => ({
   objectID: player.id,
-  profileImage: null,
-  leaderCard: null,
+  profileImage: player.profilePicture,
+  leaderCard,
   device,
   language: player.language,
   /** Any positive step tells the client that the lobby tutorial is finished. */
   tutorialStep: 1,
-  cardInvenExpandCount: 0,
-  maxCardInvenCount: 200,
-  diamond: player.diamondPaid,
-  freeDiamond: player.diamondFree,
-  rhythmPoint: player.rhythmPointPaid,
-  freeRhythmPoint: player.rhythmPointFree,
-  headphone: player.headphonePaid,
-  freeHeadphone: player.headphoneFree,
+  cardInvenExpandCount: player.cardSlotsBought,
+  maxCardInvenCount: cardLimit,
+  diamond: 0,
+  freeDiamond: player.diamonds,
+  rhythmPoint: 0,
+  freeRhythmPoint: player.rhythmPoints,
+  headphone: 0,
+  freeHeadphone: player.headphones,
   nicknameChanger: 0,
   lastHeadphoneCharge: player.headphoneChargedAt.getTime(),
   dalcomCoin: 0,
   freeDalcomCoin: 0,
-  themeChanger: 0,
+  themeChanger: player.themeChangers,
   myLobbyBg: null,
-  lastLogin: Date.now(),
-  artistPack: null,
-  equipedLobbyBgList: [],
+  lastLogin: now,
+  artistPack: player.equippedArtistPack,
+  equipedLobbyBgList: player.equippedBackgrounds,
 });

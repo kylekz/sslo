@@ -4,10 +4,10 @@ import { Effect, Schema } from "effect";
 import { Cards, type NewCard } from "../src/cards/Cards.ts";
 import { GRADE } from "../src/cards/grades.ts";
 import { Database } from "../src/db/Database.ts";
-import { ledger, players } from "../src/db/schema.ts";
+import { ledger } from "../src/db/schema.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { HOPELESS_POWER_UP, SURE_POWER_UP, UPGRADE_PRICE } from "./CatalogTest.ts";
-import { call, newPlayer, TestApp } from "./TestApp.ts";
+import { call, codeOf, getPlayer, newPlayer, setPlayer, TestApp, type TestPlayer } from "./TestApp.ts";
 
 const PREMIUM_30 = 0;
 const NORMAL_5 = 5;
@@ -25,19 +25,6 @@ const CardView = Schema.Struct({
 const PackReply = Schema.Tuple([Schema.Struct({ quantity: Schema.Int, context: Schema.Array(CardView) })]);
 const UpgradeReply = Schema.Struct({ intensifyResult: Schema.Array(Schema.Int), card: CardView });
 
-type TestPlayer = Effect.Success<ReturnType<typeof newPlayer>>;
-
-const getPlayer = Effect.fnUntraced(function* (id: number) {
-  const { db } = yield* Database;
-  const [player] = yield* db.select().from(players).where(eq(players.id, id));
-  return player ?? (yield* Effect.die("no such player"));
-});
-
-const setPlayer = Effect.fnUntraced(function* (id: number, values: Partial<typeof players.$inferInsert>) {
-  const { db } = yield* Database;
-  yield* db.update(players).set(values).where(eq(players.id, id));
-});
-
 const owned = Effect.fnUntraced(function* (player: TestPlayer) {
   const { result } = yield* player.call("CardInventory.getCardList");
   return yield* Schema.decodeUnknownEffect(Schema.Array(CardView))(result);
@@ -46,8 +33,6 @@ const owned = Effect.fnUntraced(function* (player: TestPlayer) {
 const give = Effect.fnUntraced(function* (player: TestPlayer, ...added: ReadonlyArray<NewCard>) {
   return (yield* (yield* Cards).create(player.id, added)).map((card) => card.id);
 });
-
-const codeOf = <E, R>(call: Effect.Effect<{ readonly code: number }, E, R>) => Effect.map(call, ({ code }) => code);
 
 const C1 = (cardCode: number): NewCard => ({ cardCode, grade: GRADE.C, level: 1 });
 
@@ -63,7 +48,7 @@ layer(TestApp)("Cards", (it) => {
       const deck = yield* owned(player);
       assert.strictEqual(deck.length, 11);
       assert.isTrue(deck.every((card) => card.isEquip && card.grade === GRADE.C));
-      assert.strictEqual((yield* getPlayer(player.id)).diamondFree, 300);
+      assert.strictEqual((yield* getPlayer(player.id)).diamonds, 300);
     }),
   );
 
@@ -77,7 +62,7 @@ layer(TestApp)("Cards", (it) => {
       assert.strictEqual(context.length, 30);
       assert.isTrue(context.some((card) => card.grade === GRADE.R));
       assert.isTrue(context.every((card) => card.grade >= GRADE.B && card.cardID < 1300));
-      assert.strictEqual((yield* getPlayer(player.id)).diamondFree, 60);
+      assert.strictEqual((yield* getPlayer(player.id)).diamonds, 60);
       assert.strictEqual((yield* owned(player)).length, 41);
 
       assert.strictEqual(yield* codeOf(player.call("Store.buyCardPack", PREMIUM_30)), GameCode.NotEnoughDiamonds);
@@ -95,7 +80,7 @@ layer(TestApp)("Cards", (it) => {
 
       yield* give(player, ...Array.from({ length: 185 }, () => C1(1001)));
       assert.strictEqual(yield* codeOf(player.call("Store.buyCardPack", NORMAL_5)), GameCode.InventoryFull);
-      assert.strictEqual((yield* getPlayer(player.id)).rhythmPointFree, 10_000);
+      assert.strictEqual((yield* getPlayer(player.id)).rhythmPoints, 10_000);
 
       assert.strictEqual(yield* codeOf(player.call("Store.buyInvenExpand")), GameCode.Ok);
       assert.strictEqual(yield* codeOf(player.call("Store.buyInvenExpand")), GameCode.ProductMissing);
@@ -109,7 +94,7 @@ layer(TestApp)("Cards", (it) => {
       const buys = Array.from({ length: 6 }, () => codeOf(player.call("Store.buyCardPack", NORMAL_5)));
       const codes = yield* Effect.all(buys, { concurrency: "unbounded" });
       assert.strictEqual(codes.filter((code) => code === GameCode.Ok).length, 2);
-      assert.strictEqual((yield* getPlayer(player.id)).rhythmPointFree, 0);
+      assert.strictEqual((yield* getPlayer(player.id)).rhythmPoints, 0);
       assert.strictEqual((yield* owned(player)).length, 21);
     }),
   );
@@ -131,7 +116,7 @@ layer(TestApp)("Cards", (it) => {
       assert.deepStrictEqual(intensifyResult, [0, 1, 0, 0]);
       assert.strictEqual(card.level, 5);
       // Power-up cards are free
-      assert.strictEqual((yield* getPlayer(player.id)).rhythmPointFree, 10_000 - 2 * UPGRADE_PRICE);
+      assert.strictEqual((yield* getPlayer(player.id)).rhythmPoints, 10_000 - 2 * UPGRADE_PRICE);
 
       const [spare = 0, another = 0] = yield* give(player, C1(1002), C1(1003));
       const more = player.call("CardInventory.intensify", target, `[${spare},${another}]`, 1, 1);
@@ -188,7 +173,7 @@ layer(TestApp)("Cards", (it) => {
       assert.strictEqual((yield* owned(player)).length, before);
 
       assert.strictEqual(yield* codeOf(player.call("CardInventory.sells", `[${free}]`)), GameCode.Ok);
-      assert.strictEqual((yield* getPlayer(player.id)).rhythmPointFree, 10_200);
+      assert.strictEqual((yield* getPlayer(player.id)).rhythmPoints, 10_200);
       assert.strictEqual((yield* owned(other)).length, 12);
     }),
   );
@@ -268,8 +253,8 @@ layer(TestApp)("Cards", (it) => {
       assert.strictEqual(yield* claim(1000, 1), GameCode.Ok);
 
       const after = yield* getPlayer(player.id);
-      assert.strictEqual(after.diamondFree, 310);
-      assert.strictEqual(after.rhythmPointFree, 12_200);
+      assert.strictEqual(after.diamonds, 310);
+      assert.strictEqual(after.rhythmPoints, 12_200);
     }),
   );
 
@@ -281,11 +266,11 @@ layer(TestApp)("Cards", (it) => {
       const { db } = yield* Database;
       const entries = yield* db.select().from(ledger).where(eq(ledger.playerId, player.id));
       const total = (currency: string) =>
-        entries.filter((entry) => entry.currency === currency).reduce((sum, entry) => sum + entry.freeChange, 0);
-      const { diamondFree, rhythmPointFree, headphoneFree } = yield* getPlayer(player.id);
+        entries.filter((entry) => entry.currency === currency).reduce((sum, entry) => sum + entry.change, 0);
+      const { diamonds, rhythmPoints, headphones } = yield* getPlayer(player.id);
       assert.deepStrictEqual(
         [total("diamond"), total("rhythm_point"), total("headphone")],
-        [diamondFree, rhythmPointFree, headphoneFree],
+        [diamonds, rhythmPoints, headphones],
       );
     }),
   );

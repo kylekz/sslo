@@ -1,4 +1,8 @@
-import { Effect, Option, Schema } from "effect";
+import { Clock, Effect, Option, Schema } from "effect";
+import { Attendance } from "../attendance/Attendance.ts";
+import { Cards, inventoryLimit } from "../cards/Cards.ts";
+import { Database } from "../db/Database.ts";
+import { Wallet } from "../economy/Wallet.ts";
 import { publicCall, reply } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Memberships } from "../identity/Memberships.ts";
@@ -9,20 +13,33 @@ import { SignUp } from "./SignUp.ts";
 
 const GUEST_PROVIDER = 0;
 
-const loggedIn = Effect.fnUntraced(function* (player: Player, device: number) {
-  if (player.nickname === null) {
+const CLAIMED = 2;
+
+const loggedIn = Effect.fnUntraced(function* ({ id, nickname, createdAt }: Player, device: number) {
+  if (nickname === null) {
     return yield* new GameError({ code: GameCode.PlayerNotNamed, reason: "sign-up is not finished" });
   }
-  const token = yield* (yield* Sessions).open(player.id);
+  const { transaction } = yield* Database;
+  const cards = yield* Cards;
+  const player = yield* transaction(Effect.flatMap((yield* Players).lock(id), (yield* Wallet).refillHeadphones));
+  const token = yield* (yield* Sessions).open(id);
+  const leader = (yield* cards.list(id)).find((card) => card.id === player.leaderCardId);
+  const claimed = Math.max(0, ...(yield* (yield* Attendance).claimedPlayTime(id)));
   const result = {
     specialUserCode: 0,
-    nickname: player.nickname,
-    authObjectID: player.id,
-    createdAt: player.createdAt.getTime(),
+    nickname,
+    authObjectID: id,
+    createdAt: createdAt.getTime(),
     userType: 1,
-    playTimeTakeable: 0,
-    playTimeStatus: 0,
-    user: playerView(player, device),
+    /** Lets a second device catch up with the play time rewards that were claimed today. */
+    playTimeTakeable: claimed,
+    playTimeStatus: claimed > 0 ? CLAIMED : 0,
+    user: playerView(player, {
+      device,
+      leaderCard: cards.leaderView(leader ?? null),
+      cardLimit: inventoryLimit(player),
+      now: yield* Clock.currentTimeMillis,
+    }),
   };
   // The client sends this token with every later call
   return reply(result, { method: "refreshAccessToken", params: [token] });

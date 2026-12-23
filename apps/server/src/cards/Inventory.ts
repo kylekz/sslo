@@ -8,13 +8,8 @@ import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
 import { Cards } from "./Cards.ts";
 
-const BASE_SLOTS = 200;
-
 /** The most cards the client sells at once. */
 export const SELL_LIMIT = 100;
-
-/** How many cards a player can own, including the ones in decks. */
-export const inventoryLimit = (player: Player): number => BASE_SLOTS + player.cardSlotsBought + player.cardSlotsGranted;
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;

@@ -15,3 +15,32 @@ export const month = (time: DateTime.Zoned): number => {
   const parts = DateTime.toParts(time);
   return parts.year * 100 + parts.month;
 };
+
+/** Missions and the weekly league change at two in the morning, when few people play. */
+const RESET_HOUR = 2;
+
+/** The day a mission belongs to, which is still yesterday until two in the morning. */
+export const missionDay = (time: DateTime.Zoned): string => day(DateTime.subtract(time, { hours: RESET_HOUR }));
+
+/** The Monday that the current mission and league week started on. */
+export const week = (time: DateTime.Zoned): string =>
+  day(DateTime.startOf(DateTime.subtract(time, { hours: RESET_HOUR }), "week", { weekStartsOn: 1 }));
+
+/** When a league week starts and ends, from the date of its Monday. */
+export const weekBounds = (monday: string): { readonly start: Date; readonly end: Date } => {
+  const midnight = DateTime.makeZonedUnsafe(`${monday}T00:00:00`, { timeZone: SEOUL, adjustForTimeZone: true });
+  const start = DateTime.add(midnight, { hours: RESET_HOUR });
+  return { start: DateTime.toDateUtc(start), end: DateTime.toDateUtc(DateTime.add(start, { days: 7 })) };
+};
+
+export const startOfDay = (time: DateTime.Zoned): Date => DateTime.toDateUtc(DateTime.startOf(time, "day"));
+
+const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
+
+/** The ISO week as the number YYYYWW. A week belongs to the year that its Thursday is in. */
+export const weekNumber = (time: DateTime.Zoned): number => {
+  const thursday = DateTime.add(DateTime.startOf(time, "week", { weekStartsOn: 1 }), { days: 3 });
+  const { year } = DateTime.toParts(thursday);
+  const elapsed = thursday.epochMilliseconds - DateTime.startOf(thursday, "year").epochMilliseconds;
+  return year * 100 + Math.floor(elapsed / MS_PER_WEEK) + 1;
+};

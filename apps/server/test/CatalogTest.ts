@@ -1,5 +1,5 @@
 import { Layer } from "effect";
-import { Catalog, type Achievement, type Card } from "../src/catalog/Catalog.ts";
+import { Catalog, type Achievement, type Card, type Mission } from "../src/catalog/Catalog.ts";
 
 const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) => new Map(rows.map((row) => [row.code, row]));
 
@@ -80,4 +80,52 @@ export const CatalogTest = Layer.succeed(Catalog, {
     { code: 1000, collectionPointType: 1, pointValue: 3, rewardQuantity: 2000 },
   ]),
   upgradeOdds: byCode(upgradeOdds),
+  missions: byCode<Mission>([
+    { code: 1, type: 0, value: 1, item: 6, rewardQuantity: 3 },
+    { code: 2, type: 0, value: 1, item: 4, rewardQuantity: 1000 },
+    { code: 3, type: 0, value: 1, item: 4, rewardQuantity: 1500 },
+    { code: 4, type: 0, value: 1, item: 11, rewardQuantity: 1 },
+    { code: 5, type: 0, value: 4, item: 12, rewardQuantity: 1 },
+    { code: 11, type: 1, value: 20, item: 4, rewardQuantity: 5000 },
+    { code: 14, type: 1, value: 5, item: 13, rewardQuantity: 1 },
+    { code: 15, type: 1, value: 4, item: 2, rewardQuantity: 50 },
+  ]),
+  // The clock of a test starts on the first of January 1970
+  attendance: byCode(
+    range(31).map((index) => ({ code: index, year: 1970, month: 1, day: index + 1, rewards: [{ icon: 202, quantity: 10 }] })),
+  ),
+  attendanceBonuses: byCode([{ code: 1, year: 1970, months: 1, consecutive: 3, icon: 201, quantity: 5000 }]),
+  playTime: byCode([
+    { code: 1, minutes: 5, icon: 1509, quantity: 1 },
+    { code: 2, minutes: 10, icon: 1501, quantity: 1000 },
+  ]),
+  leagueClasses: byCode([
+    { code: 0, promote: 5, degrade: 0, rate: 1 },
+    { code: 1, promote: 5, degrade: 5, rate: 1.1 },
+    { code: 2, promote: 0, degrade: 5, rate: 1.2 },
+  ]),
+  leagueRewards: byCode([
+    { code: 1, leagueClass: 0, grade: 0, itemType: 2, quantity: 10 },
+    { code: 2, leagueClass: 0, grade: 1, itemType: 2, quantity: 8 },
+    { code: 3, leagueClass: 1, grade: 0, itemType: 2, quantity: 12 },
+  ]),
+  headphoneProducts: byCode([{ code: 3, price: 30, quantity: 60, bonusQuantity: 10 }]),
+  rhythmPointProducts: byCode([{ code: 0, price: 10, quantity: 5000, bonusQuantity: 0 }]),
+  specialProducts: byCode([
+    { code: 0, itemCategory: 14, price1: 200, quantity: 1, bonusQuantity: 0, sellStartAt: null },
+    { code: 1, itemCategory: 15, price1: 10, quantity: 1, bonusQuantity: 0, sellStartAt: null },
+  ]),
+  artistPacks: byCode([
+    { code: 0, artistPackID: 7, price: 100 },
+    { code: 1, artistPackID: 7, price: 100 },
+  ]),
+  profilePictures: byCode([
+    { code: 1001, eventType: 0 },
+    { code: 1012, eventType: 25005 },
+  ]),
+  nicknameCharacters: byCode([
+    { code: 1, min: "0x0020", max: "0x007E" },
+    { code: 102, min: "0xAC00", max: "0xD7AF" },
+  ]),
+  blockedWords: byCode([{ code: 1, keyword: "admin" }]),
 });

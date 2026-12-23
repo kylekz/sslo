@@ -18,14 +18,52 @@ export const noteCount = (song: Song, difficulty: Difficulty): number =>
 export const countNotes = ({ miss, good, perfect, superPerfect }: Judgements): number =>
   miss + good + perfect + superPerfect;
 
+/** The equipped cards of a song's group, as they were when it started. */
+export type Deck = ReadonlyArray<{
+  readonly cardId: number;
+  readonly cardCode: number;
+  readonly grade: number;
+  readonly level: number;
+  readonly score: number;
+}>;
+
 /** 1 to 3 stars, by the share of notes missed. Finishing a song always earns one. */
-export const starsFor = (song: Song, judgements: Judgements): Stars => {
-  const missed = (100 * judgements.miss) / Math.max(1, countNotes(judgements));
+export const starsFor = (song: Song, difficulty: Difficulty, judgements: Judgements): Stars => {
+  const notes = noteCount(song, difficulty);
+  // Notes that are not in the result count as missed, so leaving them out gains nothing
+  const missed = (100 * (notes - countNotes(judgements) + judgements.miss)) / notes;
   if (missed <= song.threeStarMaxMiss) return 3;
   return missed <= song.twoStarMaxMiss ? 2 : 1;
 };
 
-export const isAllPerfect = ({ miss, good, perfect }: Judgements): boolean => miss + good + perfect === 0;
+export const isAllPerfect = (song: Song, difficulty: Difficulty, { superPerfect }: Judgements): boolean =>
+  superPerfect === noteCount(song, difficulty);
+
+const SCORE = {
+  /** Points for all notes of a song at the hardest difficulty with an empty deck. */
+  base: 30_000,
+  perCardPoint: 10_000,
+  difficulty: [0.8, 0.9, 1],
+  /** What a full deck of one theme at the highest grade adds before the first note. */
+  bestDeckBonus: 620_000,
+  /** The most that a long combo adds to each note. */
+  bestCombo: 0.9,
+  /** Release anniversaries and members' birthdays add a few percent each. */
+  bestCelebration: 1.1,
+} as const;
+
+/**
+ * A score that nobody can beat with these cards and judgements. It is generous, because the client's own bonuses are
+ * only known roughly and an honest score must never be refused.
+ */
+export const highestScore = (song: Song, difficulty: Difficulty, deck: Deck, judgements: Judgements): number => {
+  const { good, perfect, superPerfect } = judgements;
+  const bestCard = Math.max(0, ...deck.map((card) => card.score));
+  const perNote =
+    ((SCORE.base + SCORE.perCardPoint * bestCard) / noteCount(song, difficulty)) * SCORE.difficulty[difficulty];
+  const weight = 0.5 * good + perfect + 2 * superPerfect + SCORE.bestCombo * (good + perfect + superPerfect);
+  return Math.ceil(SCORE.bestCelebration * (SCORE.bestDeckBonus + perNote * weight));
+};
 
 /** How the client stores stars: 0 to 2 for easy, 3 to 5 for normal and 6 to 8 for hard. */
 export const starGrade = (difficulty: Difficulty, stars: Stars): number => difficulty * 3 + stars - 1;

@@ -2,11 +2,28 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "fefc3781-f22c-4c24-8f61-382629f7f0b4",
+  "id": "40f968da-32a9-45b5-8a8c-a872b64fb68c",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
   "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "collectible_kind"
+      ],
+      "writes": [
+        "s|enum|public.collectible_kind",
+        "n|enum|public.collectible_kind",
+        "e|enum|public.collectible_kind",
+        "n|type|public.collectible_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
     {
       "statementType": "create_enum",
       "statementTarget": [
@@ -63,6 +80,44 @@
       "statementTarget": [
         "table",
         "public",
+        "attendance"
+      ],
+      "writes": [
+        "s|tbl|public.attendance",
+        "n|tbl|public.attendance",
+        "e|tbl|public.attendance",
+        "n|rel|public.attendance",
+        "n|type|public.attendance",
+        "n|rel|public.attendance_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "attendance_bonuses"
+      ],
+      "writes": [
+        "s|tbl|public.attendance_bonuses",
+        "n|tbl|public.attendance_bonuses",
+        "e|tbl|public.attendance_bonuses",
+        "n|rel|public.attendance_bonuses",
+        "n|type|public.attendance_bonuses",
+        "n|rel|public.attendance_bonuses_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "card_book"
       ],
       "writes": [
@@ -94,6 +149,26 @@
       ],
       "reads": [
         "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "collectibles"
+      ],
+      "writes": [
+        "s|tbl|public.collectibles",
+        "n|tbl|public.collectibles",
+        "e|tbl|public.collectibles",
+        "n|rel|public.collectibles",
+        "n|type|public.collectibles",
+        "n|rel|public.collectibles_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.collectible_kind"
       ]
     },
     {
@@ -160,6 +235,44 @@
       "statementTarget": [
         "table",
         "public",
+        "league_groups"
+      ],
+      "writes": [
+        "s|tbl|public.league_groups",
+        "n|tbl|public.league_groups",
+        "e|tbl|public.league_groups",
+        "n|rel|public.league_groups",
+        "n|type|public.league_groups",
+        "n|rel|public.league_groups_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "league_members"
+      ],
+      "writes": [
+        "s|tbl|public.league_members",
+        "n|tbl|public.league_members",
+        "e|tbl|public.league_members",
+        "n|rel|public.league_members",
+        "n|type|public.league_members",
+        "n|rel|public.league_members_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "ledger"
       ],
       "writes": [
@@ -173,6 +286,25 @@
       "reads": [
         "n|sch|public",
         "n|enum|public.currency"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mail"
+      ],
+      "writes": [
+        "s|tbl|public.mail",
+        "n|tbl|public.mail",
+        "e|tbl|public.mail",
+        "n|rel|public.mail",
+        "n|type|public.mail",
+        "n|rel|public.mail_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
       ]
     },
     {
@@ -220,6 +352,25 @@
       "statementTarget": [
         "table",
         "public",
+        "mission_progress"
+      ],
+      "writes": [
+        "s|tbl|public.mission_progress",
+        "n|tbl|public.mission_progress",
+        "e|tbl|public.mission_progress",
+        "n|rel|public.mission_progress",
+        "n|type|public.mission_progress",
+        "n|rel|public.mission_progress_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
         "monthly_scores"
       ],
       "writes": [
@@ -229,6 +380,25 @@
         "n|rel|public.monthly_scores",
         "n|type|public.monthly_scores",
         "n|rel|public.monthly_scores_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "play_time_rewards"
+      ],
+      "writes": [
+        "s|tbl|public.play_time_rewards",
+        "n|tbl|public.play_time_rewards",
+        "e|tbl|public.play_time_rewards",
+        "n|rel|public.play_time_rewards",
+        "n|type|public.play_time_rewards",
+        "n|rel|public.play_time_rewards_pkey"
       ],
       "reads": [
         "n|sch|public"
@@ -354,6 +524,47 @@
       "statementTarget": [
         "index",
         "public",
+        "league_groups",
+        "league_groups_week_league_class_index"
+      ],
+      "writes": [
+        "s|idx|public.league_groups_week_league_class_index",
+        "n|idx|public.league_groups_week_league_class_index",
+        "e|idx|public.league_groups_week_league_class_index",
+        "n|rel|public.league_groups_week_league_class_index"
+      ],
+      "reads": [
+        "n|tbl|public.league_groups",
+        "n|sch|public",
+        "n|col|public.league_groups.week",
+        "n|col|public.league_groups.league_class"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "league_members",
+        "league_members_group_id_index"
+      ],
+      "writes": [
+        "s|idx|public.league_members_group_id_index",
+        "n|idx|public.league_members_group_id_index",
+        "e|idx|public.league_members_group_id_index",
+        "n|rel|public.league_members_group_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.league_members",
+        "n|sch|public",
+        "n|col|public.league_members.group_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "ledger",
         "ledger_player_id_id_index"
       ],
@@ -368,6 +579,46 @@
         "n|sch|public",
         "n|col|public.ledger.player_id",
         "n|col|public.ledger.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "mail",
+        "mail_player_id_index"
+      ],
+      "writes": [
+        "s|idx|public.mail_player_id_index",
+        "n|idx|public.mail_player_id_index",
+        "e|idx|public.mail_player_id_index",
+        "n|rel|public.mail_player_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.mail",
+        "n|sch|public",
+        "n|col|public.mail.player_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "mail",
+        "mail_expires_at_index"
+      ],
+      "writes": [
+        "s|idx|public.mail_expires_at_index",
+        "n|idx|public.mail_expires_at_index",
+        "e|idx|public.mail_expires_at_index",
+        "n|rel|public.mail_expires_at_index"
+      ],
+      "reads": [
+        "n|tbl|public.mail",
+        "n|sch|public",
+        "n|col|public.mail.expires_at"
       ]
     },
     {
@@ -453,6 +704,28 @@
       "statementTarget": [
         "index",
         "public",
+        "mission_progress",
+        "mission_progress_key"
+      ],
+      "writes": [
+        "s|idx|public.mission_progress_key",
+        "n|idx|public.mission_progress_key",
+        "e|idx|public.mission_progress_key",
+        "n|rel|public.mission_progress_key"
+      ],
+      "reads": [
+        "n|tbl|public.mission_progress",
+        "n|sch|public",
+        "n|col|public.mission_progress.player_id",
+        "n|col|public.mission_progress.period",
+        "n|col|public.mission_progress.mission_code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "monthly_scores",
         "monthly_scores_song_code_month_score_index"
       ],
@@ -495,19 +768,19 @@
         "index",
         "public",
         "plays",
-        "plays_player_id_started_at_index"
+        "plays_player_id_completed_at_index"
       ],
       "writes": [
-        "s|idx|public.plays_player_id_started_at_index",
-        "n|idx|public.plays_player_id_started_at_index",
-        "e|idx|public.plays_player_id_started_at_index",
-        "n|rel|public.plays_player_id_started_at_index"
+        "s|idx|public.plays_player_id_completed_at_index",
+        "n|idx|public.plays_player_id_completed_at_index",
+        "e|idx|public.plays_player_id_completed_at_index",
+        "n|rel|public.plays_player_id_completed_at_index"
       ],
       "reads": [
         "n|tbl|public.plays",
         "n|sch|public",
         "n|col|public.plays.player_id",
-        "n|col|public.plays.started_at"
+        "n|col|public.plays.completed_at"
       ]
     },
     {
@@ -576,6 +849,52 @@
       "statementTarget": [
         "table",
         "public",
+        "attendance"
+      ],
+      "writes": [
+        "s|fk|public.attendance.attendance_player_id_players_id_fkey",
+        "n|fk|public.attendance.attendance_player_id_players_id_fkey",
+        "e|fk|public.attendance.attendance_player_id_players_id_fkey",
+        "n|con|public.attendance.attendance_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.attendance",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.attendance.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "attendance_bonuses"
+      ],
+      "writes": [
+        "s|fk|public.attendance_bonuses.attendance_bonuses_player_id_players_id_fkey",
+        "n|fk|public.attendance_bonuses.attendance_bonuses_player_id_players_id_fkey",
+        "e|fk|public.attendance_bonuses.attendance_bonuses_player_id_players_id_fkey",
+        "n|con|public.attendance_bonuses.attendance_bonuses_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.attendance_bonuses",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.attendance_bonuses.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "card_book"
       ],
       "writes": [
@@ -613,6 +932,29 @@
         "n|tbl|public.players",
         "n|sch|public",
         "n|col|public.cards.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "collectibles"
+      ],
+      "writes": [
+        "s|fk|public.collectibles.collectibles_player_id_players_id_fkey",
+        "n|fk|public.collectibles.collectibles_player_id_players_id_fkey",
+        "e|fk|public.collectibles.collectibles_player_id_players_id_fkey",
+        "n|con|public.collectibles.collectibles_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.collectibles",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.collectibles.player_id",
         "n|col|public.players.id",
         "e|uniqueness|public.players.id"
       ]
@@ -691,6 +1033,52 @@
       "statementTarget": [
         "table",
         "public",
+        "league_members"
+      ],
+      "writes": [
+        "s|fk|public.league_members.league_members_player_id_players_id_fkey",
+        "n|fk|public.league_members.league_members_player_id_players_id_fkey",
+        "e|fk|public.league_members.league_members_player_id_players_id_fkey",
+        "n|con|public.league_members.league_members_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.league_members",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.league_members.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "league_members"
+      ],
+      "writes": [
+        "s|fk|public.league_members.league_members_group_id_league_groups_id_fkey",
+        "n|fk|public.league_members.league_members_group_id_league_groups_id_fkey",
+        "e|fk|public.league_members.league_members_group_id_league_groups_id_fkey",
+        "n|con|public.league_members.league_members_group_id_league_groups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.league_members",
+        "n|sch|public",
+        "n|tbl|public.league_groups",
+        "n|sch|public",
+        "n|col|public.league_members.group_id",
+        "n|col|public.league_groups.id",
+        "e|uniqueness|public.league_groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "ledger"
       ],
       "writes": [
@@ -705,6 +1093,29 @@
         "n|tbl|public.players",
         "n|sch|public",
         "n|col|public.ledger.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "mail"
+      ],
+      "writes": [
+        "s|fk|public.mail.mail_player_id_players_id_fkey",
+        "n|fk|public.mail.mail_player_id_players_id_fkey",
+        "e|fk|public.mail.mail_player_id_players_id_fkey",
+        "n|con|public.mail.mail_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.mail",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.mail.player_id",
         "n|col|public.players.id",
         "e|uniqueness|public.players.id"
       ]
@@ -760,6 +1171,29 @@
       "statementTarget": [
         "table",
         "public",
+        "mission_progress"
+      ],
+      "writes": [
+        "s|fk|public.mission_progress.mission_progress_player_id_players_id_fkey",
+        "n|fk|public.mission_progress.mission_progress_player_id_players_id_fkey",
+        "e|fk|public.mission_progress.mission_progress_player_id_players_id_fkey",
+        "n|con|public.mission_progress.mission_progress_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.mission_progress",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.mission_progress.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "monthly_scores"
       ],
       "writes": [
@@ -776,6 +1210,75 @@
         "n|col|public.monthly_scores.player_id",
         "n|col|public.players.id",
         "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "play_time_rewards"
+      ],
+      "writes": [
+        "s|fk|public.play_time_rewards.play_time_rewards_player_id_players_id_fkey",
+        "n|fk|public.play_time_rewards.play_time_rewards_player_id_players_id_fkey",
+        "e|fk|public.play_time_rewards.play_time_rewards_player_id_players_id_fkey",
+        "n|con|public.play_time_rewards.play_time_rewards_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.play_time_rewards",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.play_time_rewards.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "players"
+      ],
+      "writes": [
+        "s|fk|public.players.players_leader_card_id_cards_id_fkey",
+        "n|fk|public.players.players_leader_card_id_cards_id_fkey",
+        "e|fk|public.players.players_leader_card_id_cards_id_fkey",
+        "n|con|public.players.players_leader_card_id_cards_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|tbl|public.cards",
+        "n|sch|public",
+        "n|col|public.players.leader_card_id",
+        "n|col|public.cards.id",
+        "e|uniqueness|public.cards.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "players"
+      ],
+      "writes": [
+        "s|fk|public.players.players_favorite_card_id_cards_id_fkey",
+        "n|fk|public.players.players_favorite_card_id_cards_id_fkey",
+        "e|fk|public.players.players_favorite_card_id_cards_id_fkey",
+        "n|con|public.players.players_favorite_card_id_cards_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|tbl|public.cards",
+        "n|sch|public",
+        "n|col|public.players.favorite_card_id",
+        "n|col|public.cards.id",
+        "e|uniqueness|public.cards.id"
       ]
     },
     {
@@ -874,6 +1377,18 @@
   "ddl": [
     {
       "schema": "public",
+      "name": "attendance",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "attendance_bonuses",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "card_book",
       "isRlsEnabled": false,
       "entityType": "tables"
@@ -881,6 +1396,12 @@
     {
       "schema": "public",
       "name": "cards",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "collectibles",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -904,7 +1425,25 @@
     },
     {
       "schema": "public",
+      "name": "league_groups",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "league_members",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "ledger",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "mail",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -922,7 +1461,19 @@
     },
     {
       "schema": "public",
+      "name": "mission_progress",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "monthly_scores",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "play_time_rewards",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -958,6 +1509,14 @@
     },
     {
       "schema": "public",
+      "name": "collectible_kind",
+      "values": [
+        "artist_pack"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
       "name": "currency",
       "values": [
         "diamond",
@@ -985,6 +1544,71 @@
         "password_reset"
       ],
       "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "attendance",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "attendance",
+      "name": "day",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "attendance_bonuses",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "attendance_bonuses",
+      "name": "month",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "attendance_bonuses",
+      "name": "streak",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
       "schema": "public",
@@ -1179,6 +1803,58 @@
     },
     {
       "schema": "public",
+      "table": "collectibles",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "collectibles",
+      "name": "kind",
+      "type": "collectible_kind",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "collectibles",
+      "name": "code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "collectibles",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "email_codes",
       "name": "membership_id",
       "type": "integer",
@@ -1309,6 +1985,106 @@
     },
     {
       "schema": "public",
+      "table": "league_groups",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "league_groups_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "league_groups",
+      "name": "week",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "league_groups",
+      "name": "league_class",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "league_members",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "league_members",
+      "name": "week",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "league_members",
+      "name": "group_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "league_members",
+      "name": "rewarded_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "ledger",
       "name": "id",
       "type": "bigint",
@@ -1358,20 +2134,7 @@
     {
       "schema": "public",
       "table": "ledger",
-      "name": "paid_change",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "ledger",
-      "name": "free_change",
+      "name": "change",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1403,6 +2166,119 @@
       "notNull": true,
       "dimensions": 0,
       "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "mail_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "gift",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "subject",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "taken_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -1561,6 +2437,106 @@
     },
     {
       "schema": "public",
+      "table": "mission_progress",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "mission_progress_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mission_progress",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mission_progress",
+      "name": "mission_code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mission_progress",
+      "name": "period",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mission_progress",
+      "name": "progress",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mission_progress",
+      "name": "claimed_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mission_progress",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
       "table": "monthly_scores",
       "name": "player_id",
       "type": "integer",
@@ -1640,7 +2616,7 @@
     {
       "schema": "public",
       "table": "monthly_scores",
-      "name": "cards",
+      "name": "deck",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -1655,6 +2631,45 @@
       "table": "monthly_scores",
       "name": "updated_at",
       "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "play_time_rewards",
+      "name": "player_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "play_time_rewards",
+      "name": "day",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "play_time_rewards",
+      "name": "reward",
+      "type": "smallint",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -1714,7 +2729,7 @@
     {
       "schema": "public",
       "table": "players",
-      "name": "diamond_paid",
+      "name": "diamonds",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1727,7 +2742,7 @@
     {
       "schema": "public",
       "table": "players",
-      "name": "diamond_free",
+      "name": "rhythm_points",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1740,46 +2755,7 @@
     {
       "schema": "public",
       "table": "players",
-      "name": "rhythm_point_paid",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "players",
-      "name": "rhythm_point_free",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "players",
-      "name": "headphone_paid",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "players",
-      "name": "headphone_free",
+      "name": "headphones",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1805,19 +2781,6 @@
     {
       "schema": "public",
       "table": "players",
-      "name": "card_slots_granted",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "players",
       "name": "theme_changers",
       "type": "integer",
       "typeSchema": null,
@@ -1831,12 +2794,142 @@
     {
       "schema": "public",
       "table": "players",
+      "name": "leader_card_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
       "name": "favorite_card_id",
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
       "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "favorite_theme",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "favorite_background",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "profile_picture",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "profile_color_top",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "profile_color_bottom",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "status_message",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "equipped_backgrounds",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "equipped_artist_pack",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "league_class",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -1944,6 +3037,19 @@
     {
       "schema": "public",
       "table": "plays",
+      "name": "group_code",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
       "name": "difficulty",
       "type": "smallint",
       "typeSchema": null,
@@ -1959,6 +3065,19 @@
       "table": "plays",
       "name": "is_rehearsal",
       "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "deck",
+      "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -2063,6 +3182,45 @@
       "table": "plays",
       "name": "max_combo",
       "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "rhythm_points",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "league_bonus",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "plays",
+      "name": "rejection",
+      "type": "text",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -2187,6 +3345,19 @@
     {
       "schema": "public",
       "table": "sessions",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "sessions",
       "name": "expires_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -2297,6 +3468,53 @@
     },
     {
       "schema": "public",
+      "table": "league_groups",
+      "name": "league_groups_week_league_class_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "week",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "league_class",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "league_members",
+      "name": "league_members_group_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "group_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "ledger",
       "name": "ledger_player_id_id_index",
       "nameExplicit": false,
@@ -2310,6 +3528,46 @@
         },
         {
           "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "mail_player_id_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "player_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"taken_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "mail_expires_at_index",
+      "nameExplicit": false,
+      "columns": [
+        {
+          "value": "expires_at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
@@ -2404,6 +3662,40 @@
     },
     {
       "schema": "public",
+      "table": "mission_progress",
+      "name": "mission_progress_key",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "player_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "period",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "mission_code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "monthly_scores",
       "name": "monthly_scores_song_code_month_score_index",
       "nameExplicit": false,
@@ -2459,7 +3751,7 @@
     {
       "schema": "public",
       "table": "plays",
-      "name": "plays_player_id_started_at_index",
+      "name": "plays_player_id_completed_at_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2470,7 +3762,7 @@
           "opclass": null
         },
         {
-          "value": "started_at",
+          "value": "completed_at",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
@@ -2552,6 +3844,40 @@
     },
     {
       "schema": "public",
+      "table": "attendance",
+      "name": "attendance_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "attendance_bonuses",
+      "name": "attendance_bonuses_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "card_book",
       "name": "card_book_player_id_players_id_fkey",
       "nameExplicit": false,
@@ -2571,6 +3897,23 @@
       "schema": "public",
       "table": "cards",
       "name": "cards_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "collectibles",
+      "name": "collectibles_player_id_players_id_fkey",
       "nameExplicit": false,
       "columns": [
         "player_id"
@@ -2637,8 +3980,59 @@
     },
     {
       "schema": "public",
+      "table": "league_members",
+      "name": "league_members_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "league_members",
+      "name": "league_members_group_id_league_groups_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "group_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "league_groups",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "ledger",
       "name": "ledger_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "mail_player_id_players_id_fkey",
       "nameExplicit": false,
       "columns": [
         "player_id"
@@ -2688,6 +4082,23 @@
     },
     {
       "schema": "public",
+      "table": "mission_progress",
+      "name": "mission_progress_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
       "table": "monthly_scores",
       "name": "monthly_scores_player_id_players_id_fkey",
       "nameExplicit": false,
@@ -2701,6 +4112,57 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "play_time_rewards",
+      "name": "play_time_rewards_player_id_players_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "player_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "players",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "players_leader_card_id_cards_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "leader_card_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "cards",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "players",
+      "name": "players_favorite_card_id_cards_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "favorite_card_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "cards",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
       "entityType": "fks"
     },
     {
@@ -2773,11 +4235,46 @@
     },
     {
       "schema": "public",
+      "table": "attendance",
+      "name": "attendance_pkey",
+      "columns": [
+        "player_id",
+        "day"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "attendance_bonuses",
+      "name": "attendance_bonuses_pkey",
+      "columns": [
+        "player_id",
+        "month",
+        "streak"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "card_book",
       "name": "card_book_pkey",
       "columns": [
         "player_id",
         "card_code"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "collectibles",
+      "name": "collectibles_pkey",
+      "columns": [
+        "player_id",
+        "kind",
+        "code"
       ],
       "nameExplicit": false,
       "entityType": "pks"
@@ -2796,12 +4293,35 @@
     },
     {
       "schema": "public",
+      "table": "league_members",
+      "name": "league_members_pkey",
+      "columns": [
+        "player_id",
+        "week"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "monthly_scores",
       "name": "monthly_scores_pkey",
       "columns": [
         "player_id",
         "song_code",
         "month"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "play_time_rewards",
+      "name": "play_time_rewards_pkey",
+      "columns": [
+        "player_id",
+        "day",
+        "reward"
       ],
       "nameExplicit": false,
       "entityType": "pks"
@@ -2850,8 +4370,28 @@
     },
     {
       "schema": "public",
+      "table": "league_groups",
+      "name": "league_groups_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "ledger",
       "name": "ledger_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "mail",
+      "name": "mail_pkey",
       "columns": [
         "id"
       ],
@@ -2872,6 +4412,16 @@
       "schema": "public",
       "table": "memberships",
       "name": "memberships_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "mission_progress",
+      "name": "mission_progress_pkey",
       "columns": [
         "id"
       ],
@@ -2944,7 +4494,7 @@
       "schema": "public",
       "table": "players",
       "name": "players_balances_not_negative",
-      "value": "least(\"diamond_paid\", \"diamond_free\", \"rhythm_point_paid\", \"rhythm_point_free\", \"headphone_paid\", \"headphone_free\") >= 0",
+      "value": "least(\"diamonds\", \"rhythm_points\", \"headphones\", \"theme_changers\") >= 0",
       "entityType": "checks"
     }
   ]

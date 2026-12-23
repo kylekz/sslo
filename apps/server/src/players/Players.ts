@@ -1,5 +1,5 @@
-import { and, eq } from "drizzle-orm";
-import { Array, Context, Effect, Layer, Schema } from "effect";
+import { and, eq, ne, sql } from "drizzle-orm";
+import { Array, Context, DateTime, Effect, Layer, Schema } from "effect";
 import { SecureRandom } from "effect/crypto";
 import { Database, isUniqueViolation } from "../db/Database.ts";
 import { guestLogins, players } from "../db/schema.ts";
@@ -17,9 +17,10 @@ const make = Effect.gen(function* () {
   const createGuest = Effect.fn("Players.createGuest")(function* () {
     const guestId = yield* random.uuidV4();
     const { token: secret, hash: secretHash } = yield* tokens.generate;
+    const now = DateTime.toDateUtc(yield* DateTime.now);
     const playerId = yield* transaction(
       Effect.gen(function* () {
-        const [player] = yield* db.insert(players).values({}).returning({ id: players.id });
+        const [player] = yield* db.insert(players).values({ createdAt: now, headphoneChargedAt: now }).returning({ id: players.id });
         if (player === undefined) return yield* Effect.die("insert returned nothing");
         yield* db.insert(guestLogins).values({ id: guestId, secretHash, playerId: player.id });
         return player.id;
@@ -48,6 +49,17 @@ const make = Effect.gen(function* () {
     return player ?? (yield* Effect.die(`player ${id} does not exist`));
   }, Effect.orDie);
 
+  /** Reads the player and keeps everyone else from changing them until the transaction ends. */
+  const lock = Effect.fn("Players.lock")(function* (id: number) {
+    const [player] = yield* db.select().from(players).where(eq(players.id, id)).for("update");
+    return player ?? (yield* Effect.die(`player ${id} does not exist`));
+  }, Effect.orDie);
+
+  const isNicknameTaken = Effect.fn("Players.isNicknameTaken")(function* (nickname: string, by: number) {
+    const others = and(eq(sql`lower(${players.nickname})`, nickname.toLowerCase()), ne(players.id, by));
+    return (yield* db.$count(players, others)) > 0;
+  }, Effect.orDie);
+
   /** For IDs that come from the client, such as another player's. */
   const find = Effect.fn("Players.find")(function* (id: number) {
     const [player] = yield* db.select().from(players).where(eq(players.id, id)).pipe(Effect.orDie);
@@ -72,7 +84,7 @@ const make = Effect.gen(function* () {
     db.update(players).set({ language }).where(eq(players.id, id)).pipe(Effect.asVoid, Effect.orDie),
   );
 
-  return { createGuest, findGuest, get, find, setNickname, setLanguage };
+  return { createGuest, findGuest, get, lock, find, isNicknameTaken, setNickname, setLanguage };
 });
 
 const GuestId = Schema.String.check(Schema.isUUID());

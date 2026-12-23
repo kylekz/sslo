@@ -201,6 +201,20 @@ SOCIAL_LOGIN_SETTINGS = {50, 51, 52}
 LANES = {104: range(0, 13, 4), 107: range(0, 13, 2), 113: range(13)}
 CHARTS = {"seqEasy": "easyPatternCount", "seqNormal": "normalPatternCount", "seqHard": "hardPatternCount"}
 
+# The shop hangs when it is opened on a locked tab, which the + next to diamonds and coins does
+CORRECTIONS = {
+    "smp": {3000: {"unLock": True}, 4000: {"unLock": True}, 10000: {"unLock": False}},
+    # The daily missions point at the conditions of an old event, which gives them the wrong text and link
+    "mss": {code: {"conditionCode": condition} for code, condition in {0: 108, 1: 106, 2: 107, 3: 102, 4: 103, 5: 105}.items()},
+}
+
+# Diamonds were only sold for real money. The other special items have a daily limit that the table does not set
+THEME_EXCHANGER = 0
+FAR_FUTURE = 4102444800000
+
+# The popup for a mission that ended while the list was open
+MISSING_TEXTS = {200200001: "Mission", 200200002: "This mission has ended. The list will be updated."}
+
 CALENDAR_LAST_YEAR = 2024
 CALENDAR_EXTENDED_TO = 2030
 
@@ -258,7 +272,31 @@ def read_tables(key: str) -> dict[str, str]:
     tables["gcd"] = hide_social_login(tables["gcd"])
     tables["add"] = extend_calendar(tables["add"], "years")
     tables["acd"] = extend_calendar(tables["acd"], "year")
+    for short, corrections in CORRECTIONS.items():
+        tables[short] = correct_rows(tables[short], corrections)
+    tables["dis"] = withdraw(tables["dis"], keep=set())
+    tables["dcs"] = withdraw(tables["dcs"], keep={THEME_EXCHANGER})
+    tables["lcd"] = add_texts(tables["lcd"])
     return tables
+
+
+def correct_rows(table: str, corrections: dict[int, dict]) -> str:
+    rows = json.loads(table)
+    return json.dumps([row | corrections.get(row["code"], {}) for row in rows], ensure_ascii=False)
+
+
+def withdraw(table: str, keep: set[int]) -> str:
+    """Hides shop products by moving their start of sale. Login still needs the rows, so they cannot be left out."""
+    rows = json.loads(table)
+    hidden = {"sellStartAt": FAR_FUTURE, "sellEndAt": None}
+    return json.dumps([row if row["code"] in keep else row | hidden for row in rows], ensure_ascii=False)
+
+
+def add_texts(table: str) -> str:
+    rows = json.loads(table)
+    languages = rows[0].keys() - {"code"}
+    texts = [{"code": code} | dict.fromkeys(languages, text) for code, text in MISSING_TEXTS.items()]
+    return json.dumps(rows + texts, ensure_ascii=False)
 
 
 def extend_calendar(table: str, year_column: str) -> str:
@@ -377,6 +415,38 @@ def song_lengths(songs: str, files: dict[str, Path]) -> list[dict]:
     ]
 
 
+def attendance_rewards(calendar: str) -> list[dict]:
+    """The rewards of each day as a list. The client's table has eight sets of columns."""
+    return [
+        {
+            "code": row["code"],
+            "year": row["years"],
+            "month": row["months"],
+            "day": row["days"],
+            "rewards": [
+                {"icon": row[f"icon{slot}"], "quantity": row[f"quantity{slot}"]}
+                for slot in range(1, 9)
+                if row[f"icon{slot}"] is not None
+            ],
+        }
+        for row in json.loads(calendar)
+    ]
+
+
+def play_time_rewards(table: str) -> list[dict]:
+    """The rewards for keeping the game open. Their code is the number the client asks for."""
+    [row] = json.loads(table)
+    return [
+        {
+            "code": slot,
+            "minutes": row[f"runningTime{slot}"],
+            "icon": row[f"rewardIcon{slot}"],
+            "quantity": row[f"rewardQuantity{slot}"],
+        }
+        for slot in range(1, 7)
+    ]
+
+
 def version(content: bytes) -> int:
     """Derived from the content, so the client downloads a table again exactly when it changed."""
     return zlib.crc32(content) & 0x7FFFFFFF
@@ -429,7 +499,12 @@ def main() -> None:
     CATALOG.mkdir(parents=True, exist_ok=True)
     for short, text in tables.items():
         (CATALOG / f"{short}.json").write_text(text)
-    (CATALOG / "song_lengths.json").write_text(json.dumps(song_lengths(tables["msd"], files)))
+    for name, rows in {
+        "song_lengths": song_lengths(tables["msd"], files),
+        "attendance": attendance_rewards(tables["add"]),
+        "play_time": play_time_rewards(tables["pta"]),
+    }.items():
+        (CATALOG / f"{name}.json").write_text(json.dumps(rows))
     (CDN / "missing.json").write_text(json.dumps(missing, indent=1, ensure_ascii=False))
 
     print(f"{len(tables)} tables, {len(index)} paths, {sum(map(len, missing.values()))} URLs without a file:")

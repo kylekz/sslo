@@ -1,8 +1,6 @@
-import { eq } from "drizzle-orm";
 import { Context, Effect, Ref, Schema } from "effect";
 import { Database } from "../db/Database.ts";
-import { players } from "../db/schema.ts";
-import type { Player } from "../players/Players.ts";
+import { Players, type Player } from "../players/Players.ts";
 import { Sessions } from "../players/Sessions.ts";
 import type { GameError } from "./GameError.ts";
 import { Pushes } from "./Pushes.ts";
@@ -10,7 +8,12 @@ import { Pushes } from "./Pushes.ts";
 /** A message for one of the client's own listeners, delivered alongside a normal reply. */
 export type Invoke = { readonly method: string; readonly params: ReadonlyArray<unknown> };
 
-export type Reply = { readonly result: unknown; readonly invoke: ReadonlyArray<Invoke> };
+export type Reply = {
+  /** Only for the few calls that change something and still have to answer with a special code. */
+  readonly code?: number;
+  readonly result: unknown;
+  readonly invoke: ReadonlyArray<Invoke>;
+};
 
 export const reply = (result: unknown = null, ...invoke: ReadonlyArray<Invoke>): Reply => ({ result, invoke });
 
@@ -80,18 +83,18 @@ export const playerTransaction = <const P extends Schema.Tuple.Elements, R>(
     name,
     params,
     Effect.fnUntraced(function* (decoded: Schema.Tuple<P>["Type"]) {
-      const { db, transaction } = yield* Database;
+      const { transaction } = yield* Database;
+      const accounts = yield* Players;
       const { id } = yield* CurrentPlayer;
       return yield* transaction(
         Effect.gen(function* () {
-          const [player] = yield* Effect.orDie(db.select().from(players).where(eq(players.id, id)).for("update"));
-          if (player === undefined) return yield* Effect.die(`player ${id} does not exist`);
+          const player = yield* accounts.lock(id);
           const pushes = yield* Ref.make<ReadonlyArray<Invoke>>([]);
-          const { result, invoke } = yield* handle(decoded).pipe(
+          const answer = yield* handle(decoded).pipe(
             Effect.provideService(LockedPlayer, player),
             Effect.provideService(Pushes, pushes),
           );
-          return reply(result, ...invoke, ...(yield* Ref.get(pushes)));
+          return { ...answer, invoke: [...answer.invoke, ...(yield* Ref.get(pushes))] };
         }),
       );
     }),

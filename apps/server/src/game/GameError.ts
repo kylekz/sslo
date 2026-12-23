@@ -16,6 +16,7 @@ export const GameCode = {
   NotEnoughRhythmPoints: -6004,
   /** The shop has nothing more to offer, such as inventory slots past the maximum. */
   ProductMissing: -6006,
+  MessageGone: -6009,
   /** The client reloads the shop. */
   ProductUnavailable: -6007,
   NoThemeChanger: -6032,
@@ -24,6 +25,18 @@ export const GameCode = {
   AchievementLocked: -7019,
   /** The client believes in an event that is not running. It logs in again to find out. */
   EventMismatch: -9014,
+  LeagueNotOver: -11001,
+  /** The client goes on to the new league without showing a reward. */
+  NoLeagueReward: -11002,
+  AlreadyAttended: -12009,
+  /** The client loads its missions again. */
+  MissionUnavailable: -13002,
+  NoStarPass: -15001,
+  AdsUnavailable: -9007,
+  NoDailyOffers: -6050,
+  AlreadyOwned: -6056,
+  NotOwned: -5110,
+  MessageNotAllowed: -5116,
   NicknameTaken: -5000,
   NicknameNotAllowed: -5001,
   /** The client asks for a nickname. */

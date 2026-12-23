@@ -14,11 +14,13 @@ const make = Effect.gen(function* () {
   /** Logs the player in on this device and out everywhere else. */
   const open = Effect.fn("Sessions.open")(function* (playerId: number) {
     const { token, hash } = yield* tokens.generate;
-    const expiresAt = DateTime.toDateUtc(DateTime.addDuration(yield* DateTime.now, LIFETIME));
+    const now = yield* DateTime.now;
+    const createdAt = DateTime.toDateUtc(now);
+    const expiresAt = DateTime.toDateUtc(DateTime.addDuration(now, LIFETIME));
     yield* transaction(
       Effect.gen(function* () {
         yield* db.update(sessions).set({ isReplaced: true }).where(and(eq(sessions.playerId, playerId), eq(sessions.isReplaced, false)));
-        yield* db.insert(sessions).values({ tokenHash: hash, playerId, expiresAt });
+        yield* db.insert(sessions).values({ tokenHash: hash, playerId, createdAt, expiresAt });
       }),
     );
     return token;

@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -16,15 +18,13 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { Grade } from "../cards/grades.ts";
-import type { Difficulty, Stars } from "../songs/scoring.ts";
+import type { Gift } from "../economy/gifts.ts";
+import type { Deck, Difficulty, Stars } from "../songs/scoring.ts";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 const expiresAt = timestamp({ withTimezone: true }).notNull();
 
-/**
- * A game account. Paid and free amounts are kept apart because the client shows and spends them separately.
- * Every change to a balance goes through the Wallet service, which also writes the ledger.
- */
+/** A game account. Every change to a balance goes through the Wallet service, which also writes the ledger. */
 export const players = snakeCase.table(
   "players",
   {
@@ -32,18 +32,27 @@ export const players = snakeCase.table(
     /** Null until the player finishes the nickname screen. */
     nickname: text(),
     language: smallint().notNull().default(1),
-    diamondPaid: integer().notNull().default(0),
-    diamondFree: integer().notNull().default(0),
-    rhythmPointPaid: integer().notNull().default(0),
-    rhythmPointFree: integer().notNull().default(0),
-    headphonePaid: integer().notNull().default(0),
-    headphoneFree: integer().notNull().default(0),
-    /** Extra room for cards, bought with diamonds or received as a reward. */
+    diamonds: integer().notNull().default(0),
+    rhythmPoints: integer().notNull().default(0),
+    headphones: integer().notNull().default(0),
+    /** Room for cards beyond what everyone has. */
     cardSlotsBought: integer().notNull().default(0),
-    cardSlotsGranted: integer().notNull().default(0),
     themeChangers: integer().notNull().default(0),
+    /** The leader of the last song played. */
+    leaderCardId: integer().references((): AnyPgColumn => cards.id, { onDelete: "set null" }),
     /** The card shown on the profile, which cannot be sold or used up. */
-    favoriteCardId: integer(),
+    favoriteCardId: integer().references((): AnyPgColumn => cards.id, { onDelete: "set null" }),
+    favoriteTheme: integer(),
+    favoriteBackground: integer(),
+    profilePicture: integer(),
+    profileColorTop: text(),
+    profileColorBottom: text(),
+    statusMessage: text(),
+    /** Lobby backgrounds shown one after another. */
+    equippedBackgrounds: integer().array().notNull().default([]),
+    equippedArtistPack: integer(),
+    /** The weekly league the player is in, from 0 for Bronze I to 8 for Gold III. */
+    leagueClass: smallint().notNull().default(0),
     /** The next card book achievements to claim. The client numbers the ones for themes from 1000. */
     nextCardAchievement: integer().notNull().default(0),
     nextThemeAchievement: integer().notNull().default(1000),
@@ -55,7 +64,7 @@ export const players = snakeCase.table(
     uniqueIndex("players_nickname_key").on(sql`lower(${table.nickname})`),
     check(
       "players_balances_not_negative",
-      sql`least(${table.diamondPaid}, ${table.diamondFree}, ${table.rhythmPointPaid}, ${table.rhythmPointFree}, ${table.headphonePaid}, ${table.headphoneFree}) >= 0`,
+      sql`least(${table.diamonds}, ${table.rhythmPoints}, ${table.headphones}, ${table.themeChangers}) >= 0`,
     ),
   ],
 );
@@ -114,6 +123,7 @@ export const sessions = snakeCase.table(
     tokenHash: text().primaryKey(),
     playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
     isReplaced: boolean().notNull().default(false),
+    createdAt,
     expiresAt,
   },
   (table) => [
@@ -131,8 +141,7 @@ export const ledger = snakeCase.table(
     id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
     currency: currency().notNull(),
-    paidChange: integer().notNull(),
-    freeChange: integer().notNull(),
+    change: integer().notNull(),
     /** What caused it, such as song:42 or pack:3. */
     reason: text().notNull(),
     createdAt,
@@ -147,8 +156,12 @@ export const plays = snakeCase.table(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
     songCode: integer().notNull(),
+    /** The group whose cards play the song. League scores count the best song of each group. */
+    groupCode: integer().notNull(),
     difficulty: smallint().$type<Difficulty>().notNull(),
     isRehearsal: boolean().notNull(),
+    /** The cards that were equipped when the song started. */
+    deck: jsonb().$type<Deck>().notNull(),
     startedAt: timestamp({ withTimezone: true }).notNull(),
     completedAt: timestamp({ withTimezone: true }),
     score: integer(),
@@ -157,8 +170,12 @@ export const plays = snakeCase.table(
     perfect: smallint(),
     superPerfect: smallint(),
     maxCombo: smallint(),
+    rhythmPoints: integer().notNull().default(0),
+    leagueBonus: integer().notNull().default(0),
+    /** Why a result was not believed. Such plays earn nothing and never count. */
+    rejection: text(),
   },
-  (table) => [index().on(table.playerId, table.startedAt)],
+  (table) => [index().on(table.playerId, table.completedAt)],
 );
 
 /** The best stars a player ever got for a song. */
@@ -185,8 +202,7 @@ export const monthlyScores = snakeCase.table(
     score: integer().notNull(),
     difficulty: smallint().$type<Difficulty>().notNull(),
     stars: smallint().$type<Stars>().notNull(),
-    /** The cards used, as the client shows them next to the record. */
-    cards: jsonb().$type<ReadonlyArray<{ readonly c: number; readonly g: number; readonly l: number }>>().notNull(),
+    deck: jsonb().$type<Deck>().notNull(),
     updatedAt: timestamp({ withTimezone: true }).notNull(),
   },
   (table) => [
@@ -250,4 +266,107 @@ export const rolls = snakeCase.table(
     createdAt,
   },
   (table) => [index().on(table.playerId, table.id)],
+);
+
+/** Rewards and messages waiting in a player's mailbox. */
+export const mail = snakeCase.table(
+  "mail",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    /** Decided when the message is sent, so waiting to open it cannot change which cards are inside. */
+    gift: jsonb().$type<Gift>().notNull(),
+    /** Plain text, or Locale@ and the code of one of the client's own texts. */
+    subject: text().notNull(),
+    description: text().notNull(),
+    takenAt: timestamp({ withTimezone: true }),
+    createdAt,
+    expiresAt,
+  },
+  (table) => [index().on(table.playerId).where(sql`${table.takenAt} is null`), index().on(table.expiresAt)],
+);
+
+/** Progress in the daily and weekly missions. Each period gets new rows. */
+export const missionProgress = snakeCase.table(
+  "mission_progress",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    missionCode: integer().notNull(),
+    /** The Korean date the mission's day or week started on. */
+    period: date().notNull(),
+    progress: integer().notNull().default(0),
+    claimedAt: timestamp({ withTimezone: true }),
+    createdAt,
+  },
+  (table) => [uniqueIndex("mission_progress_key").on(table.playerId, table.period, table.missionCode)],
+);
+
+/** The Korean dates a player collected the attendance reward on. */
+export const attendance = snakeCase.table(
+  "attendance",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    day: date().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.day] })],
+);
+
+/** Bonuses paid for attending several days in a row. Each one pays once a month. */
+export const attendanceBonuses = snakeCase.table(
+  "attendance_bonuses",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    month: integer().notNull(),
+    streak: smallint().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.month, table.streak] })],
+);
+
+/** Rewards collected for keeping the game open on one Korean date. */
+export const playTimeRewards = snakeCase.table(
+  "play_time_rewards",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    day: date().notNull(),
+    reward: smallint().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.day, table.reward] })],
+);
+
+/** Up to 20 players of the same class who compete for a week. */
+export const leagueGroups = snakeCase.table(
+  "league_groups",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    /** The Korean date of the Monday the week started on. */
+    week: date().notNull(),
+    leagueClass: smallint().notNull(),
+  },
+  (table) => [index().on(table.week, table.leagueClass)],
+);
+
+export const leagueMembers = snakeCase.table(
+  "league_members",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    week: date().notNull(),
+    groupId: integer().notNull().references(() => leagueGroups.id, { onDelete: "cascade" }),
+    rewardedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.week] }), index().on(table.groupId)],
+);
+
+export const collectibleKind = pgEnum("collectible_kind", ["artist_pack"]);
+
+/** Things a player owns at most once. */
+export const collectibles = snakeCase.table(
+  "collectibles",
+  {
+    playerId: integer().notNull().references(() => players.id, { onDelete: "cascade" }),
+    kind: collectibleKind().notNull(),
+    code: integer().notNull(),
+    createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.kind, table.code] })],
 );

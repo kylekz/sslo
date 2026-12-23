@@ -1,13 +1,19 @@
 import { and, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
+import { Catalog } from "../catalog/Catalog.ts";
 import { Database } from "../db/Database.ts";
 import { monthlyScores, songStars } from "../db/schema.ts";
+import { RewardItem, rewardView } from "../economy/rewardView.ts";
 import { CurrentPlayer, LockedPlayer, playerCall, playerTransaction, reply } from "../game/GameCall.ts";
+import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
+import { Missions } from "../missions/Missions.ts";
+import { Favorites } from "./Favorites.ts";
 import { Songs } from "./Songs.ts";
 import { starGrade, type Difficulty } from "./scoring.ts";
 
 const Difficulty = Schema.Literals([0, 1, 2]);
+const FavoriteCodes = Schema.fromJsonString(Schema.Array(Schema.Int).check(Schema.isMaxLength(1_000)));
 const Count = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 32_767 }));
 const Score = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 2_147_483_647 }));
 
@@ -28,29 +34,31 @@ const start = (isRehearsal: boolean) =>
 /** Play ID, score, miss, good, perfect, super perfect, longest combo, leader card. */
 const result = [Schema.Int, Score, Count, Count, Count, Count, Count, Schema.Int] as const;
 
-const FREE_RHYTHM_POINTS = 10;
-
-const complete = Effect.fnUntraced(function* ([playId, score, miss, good, perfect, superPerfect, maxCombo]: readonly [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-]) {
-  const { id } = yield* CurrentPlayer;
+const complete = Effect.fnUntraced(function* ([
+  playId,
+  score,
+  miss,
+  good,
+  perfect,
+  superPerfect,
+  maxCombo,
+  leaderId,
+]: readonly [number, number, number, number, number, number, number, number]) {
+  const player = yield* LockedPlayer;
   const outcome = { score, miss, good, perfect, superPerfect, maxCombo };
-  const { rhythmPoints } = yield* (yield* Songs).complete(id, playId, outcome, []);
-  const reward = { tag: "clearReward", item: FREE_RHYTHM_POINTS, quantity: rhythmPoints, context: [], providableItemCode: 0 };
+  const { play, isNew } = yield* (yield* Songs).complete(player, playId, outcome, leaderId);
+  if (isNew) yield* (yield* Missions).record(player.id, { kind: "song_cleared", groupCode: play.groupCode });
+  const rewards = [
+    rewardView("clearReward", RewardItem.RhythmPoints, play.rhythmPoints),
+    rewardView("leagueBonus", RewardItem.RhythmPoints, play.leagueBonus),
+  ];
   return reply({
     firstClearReward: null,
     gotchaCardObjectID: 0,
     challenge: null,
     transactionID: playId,
     ticketCount: 0,
-    reward: rhythmPoints > 0 ? [reward] : [],
+    reward: rewards.filter(({ quantity }) => quantity > 0),
   });
 });
 
@@ -69,12 +77,9 @@ export const songCalls = [
       const { id } = yield* CurrentPlayer;
       const month = KoreanTime.month(yield* KoreanTime.now);
       const stars = yield* db.select().from(songStars).where(eq(songStars.playerId, id)).pipe(Effect.orDie);
-      const scores = yield* db
-        .select()
-        .from(monthlyScores)
-        .where(and(eq(monthlyScores.playerId, id), eq(monthlyScores.month, month)))
-        .pipe(Effect.orDie);
-      const best = new Map(scores.map((row) => [row.songCode, row.score]));
+      const scores = yield* db.select().from(monthlyScores).where(eq(monthlyScores.playerId, id)).pipe(Effect.orDie);
+      const thisMonth = new Map(scores.filter((row) => row.month === month).map((row) => [row.songCode, row.score]));
+      const everBySong = Map.groupBy(scores, (row) => row.songCode);
       const bySong = Map.groupBy(stars, (row) => row.songCode);
       const musicList = Array.from(bySong, ([songCode, rows]) => {
         const at = (difficulty: Difficulty) => rows.find((row) => row.difficulty === difficulty);
@@ -85,8 +90,8 @@ export const songCalls = [
         const updatedAt = Math.max(...rows.map((row) => row.updatedAt.getTime()));
         return {
           musicID: songCode,
-          highscore: best.get(songCode) ?? 0,
-          worldRecordHighscore: 0,
+          highscore: thisMonth.get(songCode) ?? 0,
+          worldRecordHighscore: Math.max(0, ...(everBySong.get(songCode) ?? []).map((row) => row.score)),
           worldrecordUpdatedAt: updatedAt,
           easyScoreGrade: grade(0),
           normalScoreGrade: grade(1),
@@ -125,10 +130,51 @@ export const songCalls = [
           hardScoreGrade: row.difficulty === 2 ? starGrade(2, row.stars) : null,
           updatedAt: row.updatedAt.getTime(),
           yearMonth: `${row.month}`,
-          cards: row.cards,
+          cards: row.deck.map(({ cardCode, grade, level }) => ({ c: cardCode, g: grade, l: level })),
         }));
       return reply({ myRecordList });
     }),
   ),
-];
 
+  playerCall(
+    "Game.getFavorites",
+    [],
+    Effect.fnUntraced(function* () {
+      const favorites = yield* Favorites;
+      const { id } = yield* CurrentPlayer;
+      const saved = yield* favorites.list(id);
+      const codes = (kind: string) => saved.filter((row) => row.kind === kind).map((row) => row.code);
+      const counts = (yield* favorites.playCounts(id)).map(({ songCode, count }) => ({ musicID: songCode, count }));
+      return reply({
+        code: 0,
+        linkeds: codes("song"),
+        groups: codes("group"),
+        plays: counts,
+        prevPlayGroups: [],
+        prevPlays: counts,
+        prevPlayAlls: [],
+        prevLinkedAlls: [],
+      });
+    }),
+  ),
+  playerTransaction(
+    "Game.setFavorites",
+    [FavoriteCodes, FavoriteCodes, FavoriteCodes, FavoriteCodes],
+    Effect.fnUntraced(function* ([addedSongs, addedGroups, removedSongs, removedGroups]) {
+      const favorites = yield* Favorites;
+      const { songs } = yield* Catalog;
+      const { id } = yield* LockedPlayer;
+      const groups = new Set(Array.from(songs.values(), (song) => song.groupData));
+      yield* favorites.add(id, "song", addedSongs.filter((code) => songs.has(code)));
+      yield* favorites.add(id, "group", addedGroups.filter((code) => groups.has(code)));
+      yield* favorites.remove(id, "song", removedSongs);
+      yield* favorites.remove(id, "group", removedGroups);
+      return reply();
+    }),
+  ),
+
+  /** A second reward for watching an ad, which the patched game cannot show. */
+  playerCall("Game.provideRewardAgain", [], () =>
+    Effect.fail(new GameError({ code: GameCode.AdsUnavailable, reason: "ads are off" })),
+  ),
+];

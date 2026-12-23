@@ -76,6 +76,85 @@ const Achievement = Schema.Struct({
 });
 export type Achievement = typeof Achievement.Type;
 
+const Mission = Schema.Struct({
+  code: Schema.Int,
+  /** 0 for daily missions and 1 for weekly ones. */
+  type: Schema.Literals([0, 1]),
+  /** How often the mission has to be done. */
+  value: Schema.Int,
+  item: Schema.Int,
+  rewardQuantity: Schema.Int,
+});
+export type Mission = typeof Mission.Type;
+
+/** The rewards for each calendar day, named by the picture the client shows. */
+const AttendanceDay = Schema.Struct({
+  code: Schema.Int,
+  year: Schema.Int,
+  month: Schema.Int,
+  day: Schema.Int,
+  rewards: Schema.Array(Schema.Struct({ icon: Schema.Int, quantity: Schema.Int })),
+});
+
+/** An extra reward for attending this many days in a row within a month. */
+const AttendanceBonus = Schema.Struct({
+  code: Schema.Int,
+  year: Schema.Int,
+  months: Schema.Int,
+  consecutive: Schema.Int,
+  icon: Schema.Int,
+  quantity: Schema.Int,
+});
+
+const PlayTimeReward = Schema.Struct({ code: Schema.Int, minutes: Schema.Int, icon: Schema.Int, quantity: Schema.Int });
+
+/** One class of the weekly league. */
+const LeagueClass = Schema.Struct({
+  code: Schema.Int,
+  /** How many of the best players move up, and how many of the last ones move down. */
+  promote: Schema.Int,
+  degrade: Schema.Int,
+  /** Songs pay this many times the normal rhythm points. */
+  rate: Schema.Finite,
+});
+
+const LeagueReward = Schema.Struct({
+  code: Schema.Int,
+  leagueClass: Schema.Int,
+  /** The place in the league, counted from 0. */
+  grade: Schema.Int,
+  itemType: Schema.Int,
+  quantity: Schema.Int,
+});
+
+/** Headphones and rhythm points, which are sold for diamonds. */
+const CurrencyProduct = Schema.Struct({
+  code: Schema.Int,
+  price: Schema.Int,
+  quantity: Schema.Int,
+  bonusQuantity: Schema.Int,
+});
+
+const SpecialProduct = Schema.Struct({
+  code: Schema.Int,
+  itemCategory: Schema.Int,
+  price1: Schema.Int,
+  quantity: Schema.Int,
+  bonusQuantity: Schema.Int,
+  sellStartAt: Schema.NullOr(Schema.Finite),
+});
+
+/** Voices and buttons of one member. A pack has a row for each kind of phone, all at the same price. */
+const ArtistPack = Schema.Struct({ code: Schema.Int, artistPackID: Schema.Int, price: Schema.Int });
+
+/** Pictures with an event type came with offers that have ended. */
+const ProfilePicture = Schema.Struct({ code: Schema.Int, eventType: Schema.Int });
+
+/** A range of characters that nicknames may use, as hexadecimal numbers. */
+const NicknameCharacters = Schema.Struct({ code: Schema.Int, min: Schema.String, max: Schema.String });
+
+const BlockedWord = Schema.Struct({ code: Schema.Int, keyword: Schema.String });
+
 /**
  * Chances and prices for upgrading. The row is the card being upgraded and the column the card used up, both by
  * grade and level, such as C5 for the chance and C5Price for the price.
@@ -111,6 +190,19 @@ const make = Effect.gen(function* () {
       themes: table("tmd", Theme),
       achievements: table("cac", Achievement),
       upgradeOdds: table("cid", UpgradeOdds),
+      missions: table("mss", Mission),
+      attendance: table("attendance", AttendanceDay),
+      attendanceBonuses: table("acd", AttendanceBonus),
+      playTime: table("play_time", PlayTimeReward),
+      leagueClasses: table("lwi", LeagueClass),
+      leagueRewards: table("lwr", LeagueReward),
+      headphoneProducts: table("hps", CurrencyProduct),
+      rhythmPointProducts: table("rps", CurrencyProduct),
+      specialProducts: table("dcs", SpecialProduct),
+      artistPacks: table("ats", ArtistPack),
+      profilePictures: table("prd", ProfilePicture),
+      nicknameCharacters: table("icd", NicknameCharacters),
+      blockedWords: table("wfd", BlockedWord),
     },
     { concurrency: "unbounded" },
   );

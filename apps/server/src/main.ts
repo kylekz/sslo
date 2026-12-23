@@ -8,7 +8,7 @@ import { CleanupLive } from "./Cleanup.ts";
 import { Database } from "./db/Database.ts";
 import { GameServer } from "./game/GameServer.ts";
 import { gameCalls } from "./gameCalls.ts";
-import { GameServices } from "./GameServices.ts";
+import { GameServicesLive } from "./GameServices.ts";
 import { App } from "./http/App.ts";
 import { Content } from "./http/Content.ts";
 import { EmailSender } from "./identity/EmailSender.ts";
@@ -29,7 +29,7 @@ const HttpServerLive = Layer.unwrap(
 const Main = Layer.merge(App, CleanupLive).pipe(
   Layer.provide(GameServer.layer(gameCalls)),
   Layer.provide(HttpServerLive),
-  Layer.provide(GameServices),
+  Layer.provide(GameServicesLive),
   Layer.provide([Catalog.layer, Content.layer, EmailSender.layer]),
   Layer.provide([
     Password.layer({ algorithm: Kdf.argon2id() }),
