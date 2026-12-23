@@ -39,6 +39,8 @@ export type PackOdds = {
 export type RollDetail =
   | {
       readonly odds: PackOdds;
+      /** Only in packs with limited cards: how likely, in percent, each card is from one of these themes. */
+      readonly limited?: { readonly themes: ReadonlyArray<number>; readonly percent: number };
       readonly promised: Grade | undefined;
       readonly contents: ReadonlyArray<NewCard>;
     }

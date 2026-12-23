@@ -146,7 +146,6 @@ const SpecialProduct = Schema.Struct({
   price1: Schema.Int,
   quantity: Schema.Int,
   bonusQuantity: Schema.Int,
-  sellStartAt: Schema.NullOr(Schema.Finite),
 });
 
 /** Voices and buttons of one member. A pack has a row for each kind of phone, all at the same price. */

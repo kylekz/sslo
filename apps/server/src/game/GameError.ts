@@ -26,6 +26,8 @@ export const GameCode = {
   MessageGone: -6009,
   /** The client reloads the shop. */
   ProductUnavailable: -6007,
+  /** A product with a limit, which the client then shows as sold out. */
+  SoldOut: -6018,
   NoThemeChanger: -6032,
   InventoryFull: -7010,
   NoOtherTheme: -7013,

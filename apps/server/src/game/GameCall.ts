@@ -19,9 +19,10 @@ export const reply = (result: Json = null, ...invoke: ReadonlyArray<Invoke>): Re
   invoke,
 });
 
-export class CurrentPlayer extends Context.Service<CurrentPlayer, { readonly id: number }>()(
-  "@sslo/server/game/CurrentPlayer",
-) {}
+export class CurrentPlayer extends Context.Service<
+  CurrentPlayer,
+  { readonly id: number; readonly loggedInAt: Date }
+>()("@sslo/server/game/CurrentPlayer") {}
 
 type Failure = GameError | Schema.SchemaError;
 
@@ -67,9 +68,9 @@ export const playerCall = <const P extends Schema.Tuple.Elements, R>(
   const decode = decoder(params);
   const run = Effect.fnUntraced(function* (input: ReadonlyArray<unknown>) {
     const [id, token] = yield* credentials(input);
-    yield* (yield* Sessions).require(id, token);
+    const loggedInAt = yield* (yield* Sessions).require(id, token);
     const decoded = yield* decode(input.slice(2));
-    return yield* handle(decoded).pipe(Effect.provideService(CurrentPlayer, { id }));
+    return yield* handle(decoded).pipe(Effect.provideService(CurrentPlayer, { id, loggedInAt }));
   });
   return { name, run };
 };

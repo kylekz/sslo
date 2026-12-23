@@ -1,5 +1,5 @@
 import { Clock, Effect, Schema } from "effect";
-import { Content } from "../http/Content.ts";
+import { LiveTables } from "../content/LiveTables.ts";
 import { publicCall, reply } from "./GameCall.ts";
 
 export const platformCalls = [
@@ -14,9 +14,10 @@ export const platformCalls = [
 
   /** An empty reply tells the client that the tables it already has are current. */
   publicCall("Platform.checkAssetBundle", [Schema.Int], ([installed]) =>
-    Effect.map(Content, ({ assetContext }) =>
-      reply(installed === assetContext.version ? null : assetContext),
-    ),
+    Effect.gen(function* () {
+      const assetContext = yield* (yield* LiveTables).assetContext;
+      return reply(installed === assetContext.version ? null : assetContext);
+    }),
   ),
 
   publicCall("Promotion.getNoticePopupData", [], () => Effect.succeed(reply([]))),

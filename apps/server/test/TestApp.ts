@@ -9,6 +9,7 @@ import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { TestClock } from "effect/testing";
 import { AppConfig } from "../src/AppConfig.ts";
+import { LiveTables } from "../src/content/LiveTables.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { type GameResponse, GameServer } from "../src/game/GameServer.ts";
 import { gameCalls } from "../src/gameCalls.ts";
@@ -19,7 +20,7 @@ import { CatalogTest } from "./CatalogTest.ts";
 
 export const GAME_KEY = "0".repeat(32);
 
-const ConfigTest = Layer.succeed(AppConfig, {
+export const ConfigTest = Layer.succeed(AppConfig, {
   host: "127.0.0.1",
   port: 0,
   publicUrl: "http://game.test",
@@ -62,6 +63,7 @@ const FastPasswords = Password.layer({
 });
 
 export const TestApp = GameServer.layer(gameCalls).pipe(
+  Layer.provideMerge(LiveTables.layer),
   Layer.provideMerge(GameServicesLive),
   Layer.provideMerge(Layer.mergeAll(CatalogTest, ContentTest, EmailTest)),
   Layer.provideMerge(AuthLayer),

@@ -5,6 +5,7 @@ import { CardPacks } from "./cards/CardPacks.ts";
 import { Cards } from "./cards/Cards.ts";
 import { Inventory } from "./cards/Inventory.ts";
 import { Upgrades } from "./cards/Upgrades.ts";
+import { LiveContent } from "./content/LiveContent.ts";
 import { Dice } from "./Dice.ts";
 import { Rewards } from "./economy/Rewards.ts";
 import { Wallet } from "./economy/Wallet.ts";
@@ -43,6 +44,7 @@ export const GameServicesLive = Layer.mergeAll(
     Layer.mergeAll(
       Dice.layer,
       Favorites.layer,
+      LiveContent.layer,
       Mailbox.layer,
       Memberships.layer,
       Players.layer,

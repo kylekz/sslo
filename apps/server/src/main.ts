@@ -6,6 +6,7 @@ import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "./AppConfig.ts";
 import { Catalog } from "./catalog/Catalog.ts";
 import { CleanupLive } from "./Cleanup.ts";
+import { LiveTables } from "./content/LiveTables.ts";
 import { GameServer } from "./game/GameServer.ts";
 import { gameCalls } from "./gameCalls.ts";
 import { GameServicesLive } from "./GameServices.ts";
@@ -42,6 +43,7 @@ const HttpServerLive = Layer.unwrap(
 const Main = Layer.merge(App, CleanupLive).pipe(
   Layer.provide(GameServer.layer(gameCalls)),
   Layer.provide(HttpServerLive),
+  Layer.provide(LiveTables.layer),
   Layer.provide(GameServicesLive),
   Layer.provide([Catalog.layer, Content.layer, EmailSender.layer]),
   Layer.provide(AuthLayer),

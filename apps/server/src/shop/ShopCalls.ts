@@ -94,11 +94,9 @@ export const shopCalls = [
   /** Backgrounds that are not free came with events that have ended. */
   playerCall("Store.buyLobbyBgItem", [], notForSale),
   playerCall("Account.buyProfileImage", [], notForSale),
-  playerCall("Store.buyRecommendItem", [], notForSale),
   playerCall("Store.buyMyStore", [], notForSale),
 
-  /** Nothing on sale has a limit, and no offers, tickets, memberships or point rewards exist any more. */
-  playerCall("Store.getBuyCount", [], () => Effect.succeed(reply([]))),
+  /** No tickets, memberships or point rewards exist any more. */
   playerCall("Store.getConsumableItemCount", [], () => Effect.succeed(reply([]))),
   playerCall("Store.getMembership", [], () => Effect.succeed(reply([]))),
   playerCall("Store.getPurchaseEvent", [], () => Effect.succeed(reply([]))),

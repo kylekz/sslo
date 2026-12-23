@@ -7,10 +7,11 @@ import {
   songStars,
 } from "@sslo/database/schema";
 import type { Difficulty } from "@sslo/database/types";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { Catalog, type Song } from "../catalog/Catalog.ts";
+import { LiveContent } from "../content/LiveContent.ts";
 import { SONG_COST } from "../economy/headphones.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -40,6 +41,7 @@ const make = Effect.gen(function* () {
   const catalog = yield* Catalog;
   const cards = yield* Cards;
   const wallet = yield* Wallet;
+  const live = yield* LiveContent;
 
   const refuse = (reason: string) => new GameError({ code: GameCode.Generic, reason });
 
@@ -94,6 +96,28 @@ const make = Effect.gen(function* () {
     return result.score > limit ? `the score is above ${limit}` : null;
   };
 
+  /** Diamonds for a cleared song. Only the first ones of a day pay, and each song and difficulty has one bonus. */
+  const diamondsFor = Effect.fnUntraced(function* (
+    playerId: number,
+    time: DateTime.Zoned,
+    isFirstThreeStars: boolean,
+  ) {
+    const { songRewards } = (yield* live.current).content;
+    const clearedToday = yield* db.$count(
+      plays,
+      and(
+        eq(plays.playerId, playerId),
+        gte(plays.completedAt, KoreanTime.startOfDay(time)),
+        eq(plays.isRehearsal, false),
+        isNull(plays.rejection),
+      ),
+    );
+    return (
+      (clearedToday < songRewards.songsPerDay ? songRewards.diamonds : 0) +
+      (isFirstThreeStars ? songRewards.threeStarBonus : 0)
+    );
+  }, Effect.orDie);
+
   const complete = Effect.fn("Songs.complete")(function* (
     player: Player,
     playId: number,
@@ -113,7 +137,7 @@ const make = Effect.gen(function* () {
     if (play.completedAt !== null) return { play, isNew: false };
 
     const finish = Effect.fnUntraced(function* (
-      outcome: Pick<Play, "rhythmPoints" | "leagueBonus" | "rejection">,
+      outcome: Pick<Play, "rhythmPoints" | "leagueBonus" | "diamonds" | "rejection">,
     ) {
       const [finished = play] = yield* db
         .update(plays)
@@ -124,6 +148,7 @@ const make = Effect.gen(function* () {
       return { play: finished, isNew: outcome.rejection === null && !play.isRehearsal };
     });
 
+    const nothing = { rhythmPoints: 0, leagueBonus: 0, diamonds: 0 };
     const rejection = findFault(play, song, result, now);
     if (rejection !== null) {
       // Refusing it would restart the game, which is too harsh if one of our checks turns out to be wrong
@@ -132,13 +157,23 @@ const make = Effect.gen(function* () {
         play: playId,
         rejection,
       });
-      return yield* finish({ rhythmPoints: 0, leagueBonus: 0, rejection });
+      return yield* finish({ ...nothing, rejection });
     }
-    if (play.isRehearsal)
-      return yield* finish({ rhythmPoints: 0, leagueBonus: 0, rejection: null });
+    if (play.isRehearsal) return yield* finish({ ...nothing, rejection: null });
 
     const { songCode, difficulty, deck } = play;
     const stars = starsFor(song, difficulty, result);
+    const [best] = yield* db
+      .select({ stars: songStars.stars })
+      .from(songStars)
+      .where(
+        and(
+          eq(songStars.playerId, player.id),
+          eq(songStars.songCode, songCode),
+          eq(songStars.difficulty, difficulty),
+        ),
+      )
+      .pipe(Effect.orDie);
     yield* db
       .insert(songStars)
       .values({
@@ -184,7 +219,9 @@ const make = Effect.gen(function* () {
     // Working in whole percent avoids losing a point to rounding
     const leagueBonus = Math.floor((rhythmPoints * (Math.round(rate * 100) - 100)) / 100);
     yield* wallet.grant(player.id, "rhythm_point", rhythmPoints + leagueBonus, `song:${play.id}`);
-    return yield* finish({ rhythmPoints, leagueBonus, rejection: null });
+    const diamonds = yield* diamondsFor(player.id, time, stars === 3 && best?.stars !== 3);
+    yield* wallet.grant(player.id, "diamond", diamonds, `song:${play.id}`);
+    return yield* finish({ rhythmPoints, leagueBonus, diamonds, rejection: null });
   });
 
   /** The hundred best players of a song, by their best score ever. */

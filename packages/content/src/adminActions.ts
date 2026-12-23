@@ -1,0 +1,32 @@
+import { Schema } from "effect";
+import type { ContentChange } from "./changes.ts";
+
+const amount = (maximum: number) => Schema.Int.check(Schema.isBetween({ minimum: 0, maximum }));
+
+/** What an admin can put into a gift. The limits only catch a zero too many. */
+export const GiftItems = Schema.Struct({
+  diamonds: amount(100_000),
+  rhythmPoints: amount(10_000_000),
+  headphones: amount(10_000),
+  themeChangers: amount(100),
+});
+export type GiftItems = typeof GiftItems.Type;
+
+/** Something an admin did, as the activity page shows it. */
+export type AdminAction =
+  | { readonly kind: "content_changed"; readonly changes: ReadonlyArray<ContentChange> }
+  | { readonly kind: "draft_discarded"; readonly changes: ReadonlyArray<ContentChange> }
+  | {
+      readonly kind: "published";
+      readonly revision: number;
+      readonly changes: ReadonlyArray<ContentChange>;
+    }
+  | {
+      readonly kind: "gift_sent";
+      /** How many players got it, or null for a gift to a single one. */
+      readonly players: number | null;
+      readonly items: GiftItems;
+      readonly subject: string;
+      readonly message: string;
+      readonly days: number;
+    };

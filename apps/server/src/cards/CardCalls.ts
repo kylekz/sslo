@@ -1,5 +1,7 @@
+import { packOffers } from "@sslo/content/offers";
 import { Effect, Schema } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
+import { LiveContent } from "../content/LiveContent.ts";
 import { rewardView } from "../economy/rewardView.ts";
 import {
   CurrentPlayer,
@@ -15,7 +17,7 @@ import { Players } from "../players/Players.ts";
 import { Favorites } from "../songs/Favorites.ts";
 import { CardBook } from "./CardBook.ts";
 import { CardPacks } from "./CardPacks.ts";
-import { Cards } from "./Cards.ts";
+import { type Card, Cards } from "./Cards.ts";
 import { Inventory, SELL_LIMIT } from "./Inventory.ts";
 import { Upgrades } from "./Upgrades.ts";
 
@@ -36,6 +38,17 @@ const requireNoEvent = (...rates: ReadonlyArray<number>) =>
           reason: `no event has rates ${rates.join()}`,
         }),
       );
+
+/** Counts a bought pack for missions, and shows its cards. */
+const handOver = Effect.fnUntraced(function* (
+  playerId: number,
+  pack: { readonly category: number; readonly size: number; readonly cards: ReadonlyArray<Card> },
+) {
+  yield* (yield* Missions).record(playerId, { kind: "cards_bought", count: pack.size });
+  return reply([
+    rewardView("cardPack", pack.category, pack.size, pack.cards.map((yield* Cards).view)),
+  ]);
+});
 
 const equip = Effect.fnUntraced(function* (ids: ReadonlyArray<number>) {
   yield* (yield* Cards).equip((yield* LockedPlayer).id, ids);
@@ -128,9 +141,45 @@ export const cardCalls = [
     [Schema.Int, Schema.optionalKey(Schema.Never)],
     Effect.fnUntraced(function* ([code]) {
       const player = yield* LockedPlayer;
-      const { category, size, cards } = yield* (yield* CardPacks).buy(player, code);
-      yield* (yield* Missions).record(player.id, { kind: "cards_bought", count: size });
-      return reply([rewardView("cardPack", category, size, cards.map((yield* Cards).view))]);
+      return yield* handOver(player.id, yield* (yield* CardPacks).buy(player, code));
+    }),
+  ),
+  /** The offers that sell limited cards. The second number is the stock the client last saw, which ours do not have. */
+  playerTransaction(
+    "Store.buyRecommendItem",
+    [Schema.Int, Schema.Int, Schema.optionalKey(Schema.Never)],
+    Effect.fnUntraced(function* ([code]) {
+      const player = yield* LockedPlayer;
+      return yield* handOver(player.id, yield* (yield* CardPacks).buyLimited(player, code));
+    }),
+  ),
+  /** Asked before buying an offer, in case it holds something a player can only own once. Cards are never that. */
+  playerCall("Store.checkDuplicateItem", [Schema.Int, Schema.Int], () =>
+    Effect.succeed(reply({ isAvailableToPurchase: true, items: [] })),
+  ),
+  /** Only limited packs have a limit. */
+  playerCall(
+    "Store.getBuyCount",
+    [],
+    Effect.fnUntraced(function* () {
+      const { content } = yield* (yield* LiveContent).current;
+      const offers = packOffers(content).filter(({ perDay }) => perDay !== null);
+      const bought = yield* (yield* CardPacks).limitedBoughtToday(
+        (yield* CurrentPlayer).id,
+        offers,
+      );
+      return reply(
+        Array.from(bought, ([recommendStoreCode, buyCnt]) => ({
+          // A missing number would count as product 0 of that shop
+          cardpackStoreCode: -1,
+          hpStoreCode: -1,
+          diamondStoreCode: -1,
+          rpStoreCode: -1,
+          specialStoreCode: -1,
+          recommendStoreCode,
+          buyCnt,
+        })),
+      );
     }),
   ),
   playerTransaction(

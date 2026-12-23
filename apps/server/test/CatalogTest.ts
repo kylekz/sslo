@@ -64,6 +64,11 @@ export const CatalogTest = Layer.succeed(Catalog, {
     ...MEMBERS.map((member) => card(1100 + member, member, 1001, { type: 1 })),
     ...MEMBERS.map((member) => card(1200 + member, member, 1002)),
     card(1301, 1, 1003, { percentage: 0 }),
+    // The two themes of one release that really exists
+    card(7201, 1, 7002, { percentage: 0 }),
+    card(7202, 1, 7002, { percentage: 0, type: 1 }),
+    card(7301, 1, 7003, { percentage: 0 }),
+    card(7302, 1, 7003, { percentage: 0, type: 1 }),
     card(SURE_POWER_UP, SURE_POWER_UP, SURE_POWER_UP, { percentage: 0, intensifyPercentage: 100 }),
     card(HOPELESS_POWER_UP, HOPELESS_POWER_UP, HOPELESS_POWER_UP, {
       percentage: 0,
@@ -137,8 +142,8 @@ export const CatalogTest = Layer.succeed(Catalog, {
   headphoneProducts: byCode([{ code: 3, price: 30, quantity: 60, bonusQuantity: 10 }]),
   rhythmPointProducts: byCode([{ code: 0, price: 10, quantity: 5000, bonusQuantity: 0 }]),
   specialProducts: byCode([
-    { code: 0, itemCategory: 14, price1: 200, quantity: 1, bonusQuantity: 0, sellStartAt: null },
-    { code: 1, itemCategory: 15, price1: 10, quantity: 1, bonusQuantity: 0, sellStartAt: null },
+    { code: 0, itemCategory: 14, price1: 200, quantity: 1, bonusQuantity: 0 },
+    { code: 1, itemCategory: 15, price1: 10, quantity: 1, bonusQuantity: 0 },
   ]),
   artistPacks: byCode([
     { code: 0, artistPackID: 7, price: 100 },

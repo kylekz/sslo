@@ -1,3 +1,5 @@
+import type { AdminAction } from "@sslo/content/adminActions";
+import type { GameContent } from "@sslo/content/GameContent";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -218,6 +220,7 @@ export const plays = snakeCase.table(
     maxCombo: smallint(),
     rhythmPoints: integer().notNull().default(0),
     leagueBonus: integer().notNull().default(0),
+    diamonds: integer().notNull().default(0),
     /** Why a result was not believed. Such plays earn nothing and never count. */
     rejection: text(),
   },
@@ -461,4 +464,47 @@ export const collectibles = snakeCase.table(
     createdAt,
   },
   (table) => [primaryKey({ columns: [table.playerId, table.kind, table.code] })],
+);
+
+/** What the admin panel published. The newest one is live, and rows are never changed. */
+export const contentRevisions = snakeCase.table(
+  "content_revisions",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    content: jsonb().$type<GameContent>().notNull(),
+    publishedBy: integer().references(() => memberships.id, { onDelete: "set null" }),
+    publishedAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (table) => [index().on(table.publishedAt), index().on(table.publishedBy)],
+);
+
+/** What the next publication would contain. All admins work on the same one. */
+export const contentDraft = snakeCase.table(
+  "content_draft",
+  {
+    id: smallint().primaryKey().default(1),
+    content: jsonb().$type<GameContent>().notNull(),
+    /** Goes up with every change, so nobody publishes something they have not seen. */
+    version: integer().notNull().default(1),
+  },
+  (table) => [check("content_draft_only_one", sql`${table.id} = 1`)],
+);
+
+/** Everything admins did, for the activity page. Rows are never changed. */
+export const adminActions = snakeCase.table(
+  "admin_actions",
+  {
+    /** The panel picks the ID of a gift, so sending the same form twice cannot give it twice. */
+    id: uuid().primaryKey(),
+    adminId: integer().references(() => memberships.id, { onDelete: "set null" }),
+    action: jsonb().$type<AdminAction>().notNull(),
+    /** The player it was about, if it was about one. */
+    playerId: integer().references(() => players.id, { onDelete: "set null" }),
+    createdAt,
+  },
+  (table) => [
+    index().on(table.createdAt),
+    index().on(table.adminId),
+    index().on(table.playerId, table.createdAt),
+  ],
 );

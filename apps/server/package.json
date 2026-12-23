@@ -16,6 +16,7 @@
     "@effect/platform-bun": "catalog:",
     "@effect/sql-pg": "catalog:",
     "@sslo/auth": "workspace:*",
+    "@sslo/content": "workspace:*",
     "@sslo/database": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"

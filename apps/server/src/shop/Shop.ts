@@ -1,8 +1,10 @@
+import type { ProductKey } from "@sslo/content/GameContent";
 import { Database } from "@sslo/database/Database";
 import { collectibles, players } from "@sslo/database/schema";
 import { and, eq } from "drizzle-orm";
-import { Clock, Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
+import { LiveContent } from "../content/LiveContent.ts";
 import type { Prize } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { RewardItem } from "../economy/rewardView.ts";
@@ -10,13 +12,18 @@ import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
 
-type Product = { readonly price: number; readonly prize: Prize };
+type Product = {
+  readonly kind: Exclude<ProductKey["kind"], "card_pack">;
+  readonly price: number;
+  readonly prize: Prize;
+};
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
   const catalog = yield* Catalog;
   const wallet = yield* Wallet;
   const rewards = yield* Rewards;
+  const live = yield* LiveContent;
 
   /** The client takes the table price from its own copy of the balance, so we have to charge exactly that. */
   const buy = Effect.fnUntraced(function* (
@@ -31,9 +38,11 @@ const make = Effect.gen(function* () {
         reason: `${tag} ${code} is not on sale`,
       });
     }
+    const { kind, prize } = product;
+    const price = yield* live.priceOf({ kind, code }, { price: product.price, isOnSale: true });
     const reason = `${tag}:${code}`;
-    yield* wallet.charge(player, "diamond", product.price, reason);
-    return yield* rewards.give(player, tag, [product.prize], reason);
+    yield* wallet.charge(player, "diamond", price, reason);
+    return yield* rewards.give(player, tag, [prize], reason);
   });
 
   const buyHeadphones = Effect.fn("Shop.buyHeadphones")((player: Player, code: number) => {
@@ -43,6 +52,7 @@ const make = Effect.gen(function* () {
       "buyHeadphone",
       code,
       row && {
+        kind: "headphones",
         price: row.price,
         prize: {
           kind: "currency",
@@ -60,6 +70,7 @@ const make = Effect.gen(function* () {
       "buyRhythmPoint",
       code,
       row && {
+        kind: "rhythm_points",
         price: row.price,
         prize: {
           kind: "currency",
@@ -70,18 +81,16 @@ const make = Effect.gen(function* () {
     );
   });
 
-  /** Only the theme changer is on sale. The table keeps the others from being shown by starting them in the future. */
-  const buySpecial = Effect.fn("Shop.buySpecial")(function* (player: Player, code: number) {
+  /** We can only deliver theme changers. The table keeps the others from being shown. */
+  const buySpecial = Effect.fn("Shop.buySpecial")((player: Player, code: number) => {
     const row = catalog.specialProducts.get(code);
-    const isOnSale =
-      row?.itemCategory === RewardItem.ThemeChanger &&
-      (row.sellStartAt ?? 0) <= (yield* Clock.currentTimeMillis);
-    return yield* buy(
+    return buy(
       player,
       "buySpecialItem",
       code,
-      isOnSale
+      row?.itemCategory === RewardItem.ThemeChanger
         ? {
+            kind: "special",
             price: row.price1,
             prize: { kind: "theme_changer", quantity: row.quantity + row.bonusQuantity },
           }

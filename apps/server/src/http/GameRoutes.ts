@@ -3,6 +3,7 @@ import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
 import { HttpRouter, type HttpServerRequest, HttpServerResponse } from "effect/http";
 import { AppConfig } from "../AppConfig.ts";
+import { LiveTables } from "../content/LiveTables.ts";
 import { GameRequest, GameServer } from "../game/GameServer.ts";
 import { Content } from "./Content.ts";
 import { limitPerMinute } from "./RateLimit.ts";
@@ -95,6 +96,19 @@ const ContentRoute = HttpRouter.add(
   }),
 );
 
+/** Tables that the admin panel changed. Each publication has its own address. */
+const LiveTableRoute = HttpRouter.add(
+  "GET",
+  "/cdn/tables/r:revision/:name",
+  Effect.gen(function* () {
+    const { revision = "", name = "" } = yield* HttpRouter.params;
+    const file = yield* (yield* LiveTables).file(Number.parseInt(revision, 10), name);
+    return file === undefined
+      ? HttpServerResponse.empty({ status: 404 })
+      : HttpServerResponse.uint8Array(file, { headers: { "cache-control": FOREVER } });
+  }),
+);
+
 /** There is never a queue, but the login button only works after asking. */
 const QueueRoute = HttpRouter.add(
   "*",
@@ -102,4 +116,10 @@ const QueueRoute = HttpRouter.add(
   HttpServerResponse.jsonUnsafe({ id: 1, wait_milliseconds: 0, count: 0 }),
 );
 
-export const GameRoutes = [ManifestRoute, ApiRoute, ContentRoute, QueueRoute] as const;
+export const GameRoutes = [
+  ManifestRoute,
+  ApiRoute,
+  LiveTableRoute,
+  ContentRoute,
+  QueueRoute,
+] as const;

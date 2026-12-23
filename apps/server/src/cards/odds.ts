@@ -6,6 +6,10 @@ export type PackKind = "normal" | "premium" | "prism";
 /** The largest offer in the shop texts is ten times the usual chance, and the best chance they mention is 50%. */
 export const PRISM_PERCENT = 5;
 
+/** The shop texts promise twice the usual chance in limited packs of ten. */
+export const limitedPrismPercent = (size: number): number =>
+  size >= 10 ? PRISM_PERCENT * 2 : PRISM_PERCENT;
+
 const NORMAL_GRADES: GradeOdds = [
   { grade: GRADE.C, weight: 75 },
   { grade: GRADE.B, weight: 20 },

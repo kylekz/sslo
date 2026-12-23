@@ -7,8 +7,8 @@ dist/
 *.pkl
 
 # Original and patched game files are copyrighted and stay local
-content/
-work/
+/content/
+/work/
 
 # Holds the key extracted from the game
 .env

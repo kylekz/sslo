@@ -35,7 +35,8 @@ const make = Effect.gen(function* () {
       .update(players)
       .set({ [column]: sql`${players[column]} + ${amount}` })
       .where(eq(players.id, playerId));
-    yield* db.insert(ledger).values({ playerId, currency, change: amount, reason });
+    const createdAt = DateTime.toDateUtc(yield* DateTime.now);
+    yield* db.insert(ledger).values({ playerId, currency, change: amount, reason, createdAt });
   }, Effect.orDie);
 
   const spend = Effect.fn("Wallet.spend")(function* (

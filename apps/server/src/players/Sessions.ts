@@ -25,12 +25,12 @@ const make = Effect.gen(function* () {
     return token;
   }, Effect.orDie);
 
-  /** Fails unless the token is the player's current login. */
+  /** Fails unless the token is the player's current login, and returns when that was. */
   const require = Effect.fn("Sessions.require")(function* (playerId: number, token: string | null) {
     const expired = new GameError({ code: GameCode.SessionExpired, reason: "no valid session" });
     if (token === null) return yield* expired;
     const rows = yield* db
-      .select({ isReplaced: sessions.isReplaced })
+      .select({ isReplaced: sessions.isReplaced, createdAt: sessions.createdAt })
       .from(sessions)
       .where(
         and(
@@ -48,6 +48,7 @@ const make = Effect.gen(function* () {
         reason: "replaced by a newer login",
       });
     }
+    return session.value.createdAt;
   });
 
   return { open, require };

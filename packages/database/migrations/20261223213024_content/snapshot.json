@@ -1,0 +1,733 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5d47323f-8931-4fa0-8ef1-f5e2dd68aac3",
+  "prevIds": [
+    "64a8d1bc-39c3-47a3-9809-2bcfe4243b49"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "admin_actions"
+      ],
+      "writes": [
+        "s|tbl|public.admin_actions",
+        "n|tbl|public.admin_actions",
+        "e|tbl|public.admin_actions",
+        "n|rel|public.admin_actions",
+        "n|type|public.admin_actions",
+        "n|rel|public.admin_actions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "content_draft"
+      ],
+      "writes": [
+        "s|tbl|public.content_draft",
+        "n|tbl|public.content_draft",
+        "e|tbl|public.content_draft",
+        "n|rel|public.content_draft",
+        "n|type|public.content_draft",
+        "n|rel|public.content_draft_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "content_revisions"
+      ],
+      "writes": [
+        "s|tbl|public.content_revisions",
+        "n|tbl|public.content_revisions",
+        "e|tbl|public.content_revisions",
+        "n|rel|public.content_revisions",
+        "n|type|public.content_revisions",
+        "n|rel|public.content_revisions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "plays",
+        "diamonds"
+      ],
+      "writes": [
+        "s|col|public.plays.diamonds",
+        "n|col|public.plays.diamonds",
+        "e|col|public.plays.diamonds"
+      ],
+      "reads": [
+        "n|tbl|public.plays",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "admin_actions",
+        "admin_actions_created_at_index"
+      ],
+      "writes": [
+        "s|idx|public.admin_actions_created_at_index",
+        "n|idx|public.admin_actions_created_at_index",
+        "e|idx|public.admin_actions_created_at_index",
+        "n|rel|public.admin_actions_created_at_index"
+      ],
+      "reads": [
+        "n|tbl|public.admin_actions",
+        "n|sch|public",
+        "n|col|public.admin_actions.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "admin_actions",
+        "admin_actions_admin_id_index"
+      ],
+      "writes": [
+        "s|idx|public.admin_actions_admin_id_index",
+        "n|idx|public.admin_actions_admin_id_index",
+        "e|idx|public.admin_actions_admin_id_index",
+        "n|rel|public.admin_actions_admin_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.admin_actions",
+        "n|sch|public",
+        "n|col|public.admin_actions.admin_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "admin_actions",
+        "admin_actions_player_id_created_at_index"
+      ],
+      "writes": [
+        "s|idx|public.admin_actions_player_id_created_at_index",
+        "n|idx|public.admin_actions_player_id_created_at_index",
+        "e|idx|public.admin_actions_player_id_created_at_index",
+        "n|rel|public.admin_actions_player_id_created_at_index"
+      ],
+      "reads": [
+        "n|tbl|public.admin_actions",
+        "n|sch|public",
+        "n|col|public.admin_actions.player_id",
+        "n|col|public.admin_actions.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "content_revisions",
+        "content_revisions_published_at_index"
+      ],
+      "writes": [
+        "s|idx|public.content_revisions_published_at_index",
+        "n|idx|public.content_revisions_published_at_index",
+        "e|idx|public.content_revisions_published_at_index",
+        "n|rel|public.content_revisions_published_at_index"
+      ],
+      "reads": [
+        "n|tbl|public.content_revisions",
+        "n|sch|public",
+        "n|col|public.content_revisions.published_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "content_revisions",
+        "content_revisions_published_by_index"
+      ],
+      "writes": [
+        "s|idx|public.content_revisions_published_by_index",
+        "n|idx|public.content_revisions_published_by_index",
+        "e|idx|public.content_revisions_published_by_index",
+        "n|rel|public.content_revisions_published_by_index"
+      ],
+      "reads": [
+        "n|tbl|public.content_revisions",
+        "n|sch|public",
+        "n|col|public.content_revisions.published_by"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "admin_actions"
+      ],
+      "writes": [
+        "s|fk|public.admin_actions.admin_actions_admin_id_memberships_id_fkey",
+        "n|fk|public.admin_actions.admin_actions_admin_id_memberships_id_fkey",
+        "e|fk|public.admin_actions.admin_actions_admin_id_memberships_id_fkey",
+        "n|con|public.admin_actions.admin_actions_admin_id_memberships_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.admin_actions",
+        "n|sch|public",
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.admin_actions.admin_id",
+        "n|col|public.memberships.id",
+        "e|uniqueness|public.memberships.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "admin_actions"
+      ],
+      "writes": [
+        "s|fk|public.admin_actions.admin_actions_player_id_players_id_fkey",
+        "n|fk|public.admin_actions.admin_actions_player_id_players_id_fkey",
+        "e|fk|public.admin_actions.admin_actions_player_id_players_id_fkey",
+        "n|con|public.admin_actions.admin_actions_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.admin_actions",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.admin_actions.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "content_revisions"
+      ],
+      "writes": [
+        "s|fk|public.content_revisions.content_revisions_published_by_memberships_id_fkey",
+        "n|fk|public.content_revisions.content_revisions_published_by_memberships_id_fkey",
+        "e|fk|public.content_revisions.content_revisions_published_by_memberships_id_fkey",
+        "n|con|public.content_revisions.content_revisions_published_by_memberships_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.content_revisions",
+        "n|sch|public",
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.content_revisions.published_by",
+        "n|col|public.memberships.id",
+        "e|uniqueness|public.memberships.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "admin_actions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "content_draft",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "content_revisions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "admin_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "action",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "player_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_draft",
+        "name": "id",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_draft",
+        "name": "content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_draft",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "content_revisions_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "published_by",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plays",
+        "name": "diamonds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "admin_actions_created_at_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "admin_actions_admin_id_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "admin_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "admin_actions_player_id_created_at_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "player_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "content_revisions_published_at_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "published_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "content_revisions_published_by_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "published_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "admin_actions_admin_id_memberships_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "admin_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memberships",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "admin_actions_player_id_players_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "player_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "players",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "content_revisions_published_by_memberships_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "published_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memberships",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "admin_actions",
+        "name": "admin_actions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_draft",
+        "name": "content_draft_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_revisions",
+        "name": "content_revisions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_draft",
+        "name": "content_draft_only_one",
+        "value": "\"id\" = 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

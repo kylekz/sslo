@@ -17,6 +17,7 @@
   "dependencies": {
     "@effect/platform-bun": "catalog:",
     "@effect/sql-pg": "catalog:",
+    "@sslo/content": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"
   },
