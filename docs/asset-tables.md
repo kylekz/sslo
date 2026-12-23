@@ -48,6 +48,7 @@ A table left out of the context is not fatal by itself, but looking something up
 - The client changes some image URLs before asking for them:
   - Shop and event images get `_enUS` or `_koKR` before `.png`.
   - Card edges (`ThemeTypeData`) get `_Large`, `_Small`, `_Collection` or `_Zoom`.
+- Card edges are 270 × 360 in `_Large`, with the card at 22, 21 and 226 × 318 in size. The basic ones are only as large as the card. `_Small` and `_Collection` are 116 × 156, with a card of 85 × 120. The letter, the stars and the dark parts belong to the picture.
 - Cached files are named after the row's code, for example `dslkjfsdalhh/1001.a.bytes` for a song. `COLUMNS` in the build tool lists these rules.
 - Live theme images are stored byte-reversed in the cache but served normally.
 - The client keeps a picture under the code of its row. It only asks for it again when the number after `?v=` changes, not when the rest of the address does. Tried in the game.
@@ -76,6 +77,15 @@ All 97 songs have their audio, preview and three charts. 1665 URLs have no file:
 
 Missing images and sounds are answered with a blank image or silence, because a 404 can stop the game from starting.
 The client caches these stand-ins. If a real file turns up later, its `?v=` has to change.
+
+## Groups and members
+
+- `grd` holds groups, `atd` their members, and `msd.groupData` the group whose cards play a song. `msd.artistCode` lists the members again.
+- `grd.equipableSlot` is the number of places in a deck. `gcd` 38 has the theme bonus for up to 12.
+- A member has another number in every group. The rows of one person share their texts for the name, birthday and debut.
+- Groups with 3 `atd` rows of the same person are solo artists. `position` tells their cards apart: 0 vocal, 1 dance, 2 rhythm.
+- Groups whose number does not end in 001 were for events. They have no cards or songs.
+- New groups, members and edges work without a change to the app. A group without songs is fine too. Tried in the game.
 
 ## About the data
 

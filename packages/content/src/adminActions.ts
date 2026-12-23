@@ -22,7 +22,10 @@ export type AdminAction =
       readonly changes: ReadonlyArray<ContentChange>;
     }
   | {
-      readonly kind: "theme_created" | "theme_changed" | "theme_deleted";
+      /** Something players can collect, or a part of it. */
+      readonly kind: "catalog_changed";
+      readonly change: "created" | "changed" | "deleted" | "released" | "held_back";
+      readonly subject: "theme" | "group" | "artist" | "card_edges";
       readonly name: string;
     }
   | {

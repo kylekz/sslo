@@ -14,12 +14,15 @@ export const useChange = <Input, Result>({
     mutationFn: change,
     onSuccess: async (result, input) => {
       await Promise.all(
-        ["content", "themes", "players", "activity"].map((key) =>
+        ["content", "catalog", "players", "activity"].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       );
       onSuccess(result, input);
     },
-    onError: () => toast.error("That did not work. Nothing was changed."),
+    onError: (error) => {
+      console.error(error);
+      toast.error("That did not work. Nothing was changed.");
+    },
   });
 };

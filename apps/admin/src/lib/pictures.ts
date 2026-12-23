@@ -1,7 +1,8 @@
-import { PICTURE_SIZES, type PictureKind } from "@sslo/content/customThemes";
+import prismLayer from "@/assets/prism-layer.png";
+import { PICTURE_SIZES, type PictureKind } from "@sslo/content/pictures";
 
 /** Draws a picture in one of the exact sizes the game needs. */
-const draw = async (
+export const draw = async (
   kind: PictureKind,
   paint: (canvas: CanvasRenderingContext2D, width: number, height: number) => void,
 ): Promise<File> => {
@@ -17,30 +18,74 @@ const draw = async (
   return new File([blob], `${kind}.png`, { type: "image/png" });
 };
 
-/** Fills the card with a picture, and cuts off what sticks out on two sides. */
-const cover = (kind: PictureKind, picture: ImageBitmap) =>
-  draw(kind, (context, width, height) => {
-    const scale = Math.max(width / picture.width, height / picture.height);
-    const [drawnWidth, drawnHeight] = [picture.width * scale, picture.height * scale];
-    context.imageSmoothingQuality = "high";
-    context.drawImage(
-      picture,
-      (width - drawnWidth) / 2,
-      (height - drawnHeight) / 2,
-      drawnWidth,
-      drawnHeight,
-    );
-  });
+/**
+ * Fills the whole canvas with a picture, and cuts off what sticks out on two sides. `focus` says which part of the
+ * height stays, from 0 for the top to 1 for the bottom.
+ */
+const fill = (context: CanvasRenderingContext2D, picture: ImageBitmap, focus = 0.5) => {
+  const { width, height } = context.canvas;
+  const scale = Math.max(width / picture.width, height / picture.height);
+  const [drawnWidth, drawnHeight] = [picture.width * scale, picture.height * scale];
+  context.imageSmoothingQuality = "high";
+  context.drawImage(
+    picture,
+    (width - drawnWidth) / 2,
+    (height - drawnHeight) * focus,
+    drawnWidth,
+    drawnHeight,
+  );
+};
 
-export const cardPictures = async (file: File) => {
+/** Opens a picture for as long as it is drawn. */
+export const withPicture = async <A>(file: Blob, use: (picture: ImageBitmap) => Promise<A>) => {
   const picture = await createImageBitmap(file);
-  const [small, large] = await Promise.all([
-    cover("smallCard", picture),
-    cover("largeCard", picture),
-  ]);
-  picture.close();
+  try {
+    return await use(picture);
+  } finally {
+    picture.close();
+  }
+};
+
+const drawCard = async (paint: (context: CanvasRenderingContext2D) => void) => {
+  const [small, large] = await Promise.all([draw("smallCard", paint), draw("largeCard", paint)]);
   return { small, large };
 };
+
+export const cardPictures = (file: File) =>
+  withPicture(file, (picture) => drawCard((context) => fill(context, picture)));
+
+/** Lays the rainbow light of prism cards over a photo. See draw-prism-layer.ts for how it is made. */
+export const prismPictures = async (file: File) => {
+  const layer = await (await fetch(prismLayer)).blob();
+  return withPicture(file, (picture) =>
+    withPicture(layer, (light) =>
+      drawCard((context) => {
+        fill(context, picture);
+        context.globalCompositeOperation = "hard-light";
+        context.drawImage(light, 0, 0, context.canvas.width, context.canvas.height);
+      }),
+    ),
+  );
+};
+
+/** Everything outside of the circle stays empty. */
+const clipToCircle = (context: CanvasRenderingContext2D) => {
+  const radius = context.canvas.width / 2;
+  context.beginPath();
+  context.arc(radius, radius, radius, 0, 2 * Math.PI);
+  context.clip();
+};
+
+/** Faces are in the upper part of most photos. */
+const FACE = 0.1;
+
+export const portraitPicture = (file: File) =>
+  withPicture(file, (picture) =>
+    draw("portrait", (context) => {
+      clipToCircle(context);
+      fill(context, picture, FACE);
+    }),
+  );
 
 const FONT = '"Inter Variable", sans-serif';
 
@@ -81,6 +126,89 @@ export const namePictures = async (name: string) => {
     }),
   ]);
   return { smallName, largeName };
+};
+
+/** The grey and dark version of a card, with the artist's name, which stands for one the player does not have. */
+export const placeholderPictures = async (file: File, name: string) => {
+  await document.fonts.load(`700 26px ${FONT}`, name);
+  return withPicture(file, async (picture) => {
+    const paint = (context: CanvasRenderingContext2D, width: number, height: number) => {
+      context.beginPath();
+      context.roundRect(0, 0, width, height, width / 20);
+      context.clip();
+      fill(context, picture);
+      // Takes the colour out. Not every browser has filters for drawing
+      context.globalCompositeOperation = "saturation";
+      context.fillStyle = "black";
+      context.fillRect(0, 0, width, height);
+      context.globalCompositeOperation = "source-over";
+      context.fillStyle = "rgb(0 0 0 / 50%)";
+      context.fillRect(0, 0, width, height);
+      fitFont(context, name, "700", width / 9, width * 0.8);
+      context.fillStyle = "white";
+      context.textAlign = "right";
+      context.fillText(name, width * 0.94, height * 0.93);
+    };
+    const [small, large] = await Promise.all([draw("smallCard", paint), draw("largeCard", paint)]);
+    return { small, large };
+  });
+};
+
+/** The name of an artist, which the game puts on their cards. */
+export const letteringPicture = async (name: string) => {
+  await document.fonts.load(`700 22px ${FONT}`, name);
+  return draw("lettering", (context, width, height) => {
+    fitFont(context, name, "700", 22, width - 4);
+    context.fillStyle = "white";
+    context.textAlign = "right";
+    context.textBaseline = "middle";
+    context.fillText(name, width - 2, height / 2);
+  });
+};
+
+/** A group's round sign. Without a picture, it is the name in a circle, like the one of [+ +]. */
+export const emblemPicture = async (name: string, file: File | undefined) => {
+  if (file !== undefined) {
+    return withPicture(file, (picture) =>
+      draw("emblem", (context) => {
+        clipToCircle(context);
+        fill(context, picture);
+      }),
+    );
+  }
+  await document.fonts.load(`700 24px ${FONT}`, name);
+  return draw("emblem", (context, width, height) => {
+    context.strokeStyle = "white";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(width / 2, height / 2, width / 2 - 2, 0, 2 * Math.PI);
+    context.stroke();
+    fitFont(context, name, "700", 24, width - 16);
+    context.fillStyle = "white";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(name, width / 2, height / 2);
+  });
+};
+
+/** The wide picture of a group in the card book. Without one, it is the name on a dark background. */
+export const coverPicture = async (name: string, file: File | undefined) => {
+  if (file !== undefined) {
+    return withPicture(file, (picture) => draw("cover", (context) => fill(context, picture, 0.3)));
+  }
+  await document.fonts.load(`700 48px ${FONT}`, name);
+  return draw("cover", (context, width, height) => {
+    const shade = context.createLinearGradient(0, 0, width, height);
+    shade.addColorStop(0, "rgb(38 38 48)");
+    shade.addColorStop(1, "rgb(12 12 18)");
+    context.fillStyle = shade;
+    context.fillRect(0, 0, width, height);
+    fitFont(context, name, "700", 48, width - 60);
+    context.fillStyle = "white";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(name, width / 2, height / 2);
+  });
 };
 
 /** Draws cards like a hand of cards, with how many the pack has. */

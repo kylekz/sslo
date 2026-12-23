@@ -1,6 +1,6 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
-import { customCardCode } from "@sslo/content/customThemes";
+import { type GameCatalog, themesIn } from "@sslo/content/catalog";
 import {
   type GameContent,
   ORIGINAL_CONTENT,
@@ -9,7 +9,7 @@ import {
 } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
 import { Database } from "@sslo/database/Database";
-import { cardDesigns, cards, contentRevisions, themeReleases, themes } from "@sslo/database/schema";
+import { cards, contentRevisions, mail } from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
 import { eq } from "drizzle-orm";
 import { DateTime, Effect, FileSystem, Layer, Schema } from "effect";
@@ -20,10 +20,11 @@ import { GRADE } from "../src/cards/grades.ts";
 import { Catalog } from "../src/catalog/Catalog.ts";
 import { LiveContent } from "../src/content/LiveContent.ts";
 import { LiveTables } from "../src/content/LiveTables.ts";
+import type { Columns, Table } from "../src/content/tables.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Content } from "../src/http/Content.ts";
-import { CustomThemes } from "../src/themes/CustomThemes.ts";
 import { CatalogTest } from "./CatalogTest.ts";
+import { member, ORIGINAL_CATALOG, publishOriginal } from "./originalCatalog.ts";
 import {
   codeOf,
   ConfigTest,
@@ -44,26 +45,7 @@ const DAY = 24 * HOUR;
 
 const RELEASE = 7002;
 
-/** HeeJin's two themes, as they are copied from the game's files. */
-const addOriginals = Effect.gen(function* () {
-  const { db } = yield* Database;
-  const publishedAt = new Date(0);
-  yield* db
-    .insert(themeReleases)
-    .values({ id: RELEASE, tenOffer: 1387, oneOffer: 1388, publishedAt });
-  yield* db.insert(themes).values(
-    [RELEASE, 7003].map((code) => ({
-      code,
-      releaseId: RELEASE,
-      name: `Theme ${code}`,
-      groupCode: 7001,
-      smallName: "/small.png",
-      largeName: "/large.png",
-    })),
-  );
-});
-
-/** Those themes, for a week from Monday. */
+/** HeeJin's two themes of the original game, for a week from Monday. */
 const WITH_THEME: GameContent = {
   ...ORIGINAL_CONTENT,
   themes: [{ id: 3, release: RELEASE, startsOn: "1970-01-05", endsOn: "1970-01-12" }],
@@ -71,10 +53,17 @@ const WITH_THEME: GameContent = {
 };
 const [TEN, ONE] = packOffers(WITH_THEME).map(({ code }) => code);
 
-const publish = Effect.fnUntraced(function* (content: GameContent) {
+const publish = Effect.fnUntraced(function* (
+  content: GameContent,
+  catalog: GameCatalog = ORIGINAL_CATALOG,
+) {
   const { db } = yield* Database;
   const publishedAt = DateTime.toDateUtc(yield* DateTime.now);
-  yield* db.insert(contentRevisions).values({ content, publishedAt });
+  const [revision] = yield* db
+    .insert(contentRevisions)
+    .values({ content, catalog, publishedAt })
+    .returning({ id: contentRevisions.id });
+  return revision?.id ?? (yield* Effect.die("insert returned nothing"));
 });
 
 const LimitedPack = Schema.Tuple([
@@ -91,7 +80,6 @@ layer(TestApp)("Limited packs", (it) => {
   it.effect("are only sold while their theme is on", () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MONDAY - HOUR);
-      yield* addOriginals;
       yield* publish(WITH_THEME);
       const player = yield* newPlayer("HeeJin");
       const buy = codeOf(player.call("Store.buyRecommendItem", TEN, 0));
@@ -230,9 +218,125 @@ layer(TestApp)("Song rewards", (it) => {
   );
 });
 
+/** The original game with a twelfth member in [+ +], who has a regular card. */
+const [ORIGINAL_GROUP] = ORIGINAL_CATALOG.groups;
+const CHUU_CARD = {
+  code: 50_001,
+  member: 50_001,
+  isPrism: false,
+  small: "/custom/s.png",
+  large: "/custom/l.png",
+};
+const WITH_CHUU: GameCatalog = {
+  ...ORIGINAL_CATALOG,
+  artists: [
+    ...ORIGINAL_CATALOG.artists,
+    { code: 12, name: "Chuu", birthday: "1999-10-20", debutedOn: "2017-12-28", debutAlbum: null },
+  ],
+  groups: ORIGINAL_CATALOG.groups.map((group) => ({
+    ...group,
+    members: [...group.members.slice(0, 9), member(50_001, 12), ...group.members.slice(9)],
+  })),
+  releases: ORIGINAL_CATALOG.releases.map((release) =>
+    release.id !== 1001
+      ? release
+      : {
+          ...release,
+          themes: release.themes.map((theme) => ({ ...theme, cards: [...theme.cards, CHUU_CARD] })),
+        },
+  ),
+};
+
+layer(TestApp)("New members", (it) => {
+  const deckSize = Effect.fnUntraced(function* (playerId: number) {
+    const { db } = yield* Database;
+    return yield* db.$count(cards, eq(cards.playerId, playerId));
+  });
+
+  it.effect("get into the first deck of new players, and into packs", () =>
+    Effect.gen(function* () {
+      const before = yield* newPlayer("GoWon");
+      assert.strictEqual(yield* deckSize(before.id), 11);
+      yield* publish(ORIGINAL_CONTENT, WITH_CHUU);
+      const after = yield* newPlayer("Yves");
+      assert.strictEqual(yield* deckSize(after.id), 12);
+      assert.deepInclude((yield* Catalog).cards.get(50_001), {
+        groupID: 1001,
+        artistID: 50_001,
+        percentage: 1,
+      });
+    }),
+  );
+
+  it.effect("are not in packs of players whose game does not know them yet", () =>
+    Effect.gen(function* () {
+      yield* publish(ORIGINAL_CONTENT);
+      yield* TestClock.adjust("1 minute");
+      const player = yield* newPlayer("ViVi");
+      yield* TestClock.adjust("1 minute");
+      // Half of the normal cards in packs are the new one, so a pack of 30 would have it
+      yield* publish(ORIGINAL_CONTENT, {
+        ...WITH_CHUU,
+        releases: WITH_CHUU.releases
+          .filter(({ id }) => id === 1001)
+          .map((release) => ({
+            ...release,
+            themes: release.themes.map((theme) => ({
+              ...theme,
+              cards: theme.cards.filter(
+                ({ code, isPrism }) => isPrism || code === 1001 || code > 50_000,
+              ),
+            })),
+          })),
+      });
+      const { db } = yield* Database;
+      const drawsChuu = Effect.fnUntraced(function* (call: typeof player.call) {
+        yield* setPlayer(player.id, { diamonds: 240 });
+        yield* db.delete(cards).where(eq(cards.playerId, player.id));
+        assert.strictEqual(yield* codeOf(call("Store.buyCardPack", 0)), GameCode.Ok);
+        const owned = yield* db.select().from(cards).where(eq(cards.playerId, player.id));
+        return owned.some(({ cardCode }) => cardCode === CHUU_CARD.code);
+      });
+      assert.isFalse(yield* drawsChuu(player.call));
+      yield* TestClock.adjust("1 minute");
+      assert.isTrue(yield* drawsChuu((yield* player.relogin).call));
+    }),
+  );
+
+  it.effect("wait in the mailbox until the player has downloaded them", () =>
+    Effect.gen(function* () {
+      yield* TestClock.adjust("1 hour");
+      const player = yield* newPlayer("Choerry");
+      yield* TestClock.adjust("1 hour");
+      const revisionId = yield* publish(ORIGINAL_CONTENT, WITH_CHUU);
+      const { db } = yield* Database;
+      yield* db.insert(mail).values({
+        playerId: player.id,
+        gift: { kind: "cards", item: 2, cards: [{ cardCode: 50_001, grade: 0, level: 1 }] },
+        subject: "Chuu joined",
+        description: "Welcome",
+        revisionId,
+        expiresAt: new Date(DAY),
+      });
+      const messages = (call: typeof player.call) =>
+        resultOf(
+          call("PostBox.getMessageList"),
+          Schema.Array(Schema.Struct({ objectID: Schema.Int })),
+        );
+      assert.deepStrictEqual(yield* messages(player.call), []);
+      const again = yield* player.relogin;
+      const [message] = yield* messages(again.call);
+      assert.strictEqual(
+        yield* codeOf(again.call("PostBox.takeAttachment", message?.objectID)),
+        GameCode.Ok,
+      );
+    }),
+  );
+});
+
 const CDN = "http://game.test/cdn/";
 
-const encode = (rows: ReadonlyArray<{ readonly code: number }>) => {
+const encode = (rows: ReadonlyArray<Columns>) => {
   const cipher = createCipheriv("aes-256-ecb", GAME_KEY, null);
   const encrypted = Buffer.concat([cipher.update(JSON.stringify(rows)), cipher.final()]);
   return Bun.gzipSync(Buffer.from(encrypted.toString("base64")));
@@ -259,31 +363,53 @@ const offer = (code: number, name: string) => ({
 });
 
 /** The number changes with the picture. */
-const customUrl = (name: string) => {
-  const path = `/custom/${name}.png`;
-  return `http://game.test/cdn${path}?v=${Bun.hash.crc32(path) & 0x7fffffff}`;
-};
+const urlOf = (path: string) =>
+  `http://game.test/cdn${path}?v=${Bun.hash.crc32(path) & 0x7fffffff}`;
 
 /** The two old offers of HeeJin's release, one of which lost its picture, and the ones that show no theme. */
 const OFFERS = [offer(1387, "kept"), offer(1388, "lost"), offer(1828, "kept"), offer(1829, "kept")];
-const THEMES = [{ code: 1001, localeName: 1, nameImageSmall: `${CDN}hi.png?v=1` }];
-const CARDS = [{ code: 1001, theme: 1001, percentage: 1 }];
-const TEXTS = [{ code: 1, enUS: "Hi High", koKR: "Hi High" }];
-const HEADPHONES = [
-  { code: 3, productName: 181613000, price: 30, quantity: 60, sellStartAt: null, sellEndAt: null },
-];
+
+/** The original tables, with a few rows and columns of each. */
+const TABLES = {
+  rcs: OFFERS,
+  cds: [],
+  hps: [{ code: 3, price: 30, quantity: 60, sellStartAt: null, sellEndAt: null }],
+  rps: [],
+  dcs: [],
+  atd: (ORIGINAL_GROUP?.members ?? []).map(({ code }, index) => ({
+    code,
+    group: 1001,
+    localeName: 10 + index,
+    birthday: 30,
+    orderIndex: index,
+    nameImage: `${CDN}lettering_${code}.png?v=1`,
+  })),
+  grd: [{ code: 1001, localeName: 1, cardLocaleName: 1, equipableSlot: 11 }],
+  ttd: [{ code: 0, gradeC: `${CDN}c.png?v=1` }],
+  tmd: themesIn(ORIGINAL_CATALOG).map(({ code }) => ({ code, localeName: 2, themeTypeCode: 0 })),
+  cdd: themesIn(ORIGINAL_CATALOG).flatMap((theme) =>
+    theme.cards.map(({ code, member: artistID, large }) => ({
+      code,
+      theme: theme.code,
+      groupID: theme.group,
+      artistID,
+      cardImageLarge: `${CDN}${large.slice(1)}?v=1`,
+    })),
+  ),
+  msd: [{ code: 1, groupData: 1001, artistCode: "[1]", localeDisplayGroupName: 1 }],
+  lcd: [{ code: 1, enUS: "[+ +]", koKR: "[+ +]" }],
+} satisfies Partial<Record<Table, ReadonlyArray<Columns>>>;
 
 const FilesTest = Layer.effect(
   Content,
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
     const folder = yield* files.makeTempDirectoryScoped();
-    const tables = { rcs: OFFERS, hps: HEADPHONES, tmd: THEMES, cdd: CARDS, lcd: TEXTS };
-    for (const [name, rows] of Object.entries(tables)) {
+    for (const [name, rows] of Object.entries(TABLES)) {
       yield* files.writeFile(`${folder}/${name}`, encode(rows));
     }
     const index = new Map([
-      ...Object.keys(tables).map(
+      ...Object.keys(TABLES).map(
         (name) => [`/tables/${name}.json.gz`, `${folder}/${name}`] as const,
       ),
       ["/kept_enUS.png", "kept.png"],
@@ -297,7 +423,8 @@ const FilesTest = Layer.effect(
           CdnAddress: { file: CDN, version: 1 },
           RecommendStoreData: table("rcs"),
           HeadphoneStoreData: table("hps"),
-          SongData: table("msd"),
+          MusicData: table("msd"),
+          CardData: table("cdd"),
         },
       },
       readJson: () => Effect.die("not needed"),
@@ -308,11 +435,22 @@ const FilesTest = Layer.effect(
 
 const TablesTest = LiveTables.layer.pipe(
   Layer.provideMerge(LiveContent.layer),
-  Layer.provideMerge(CustomThemes.layer),
   Layer.provideMerge(Layer.mergeAll(FilesTest, CatalogTest)),
-  Layer.provideMerge(Layer.effectDiscard(Database.migrate)),
+  Layer.provideMerge(Layer.effectDiscard(Effect.andThen(Database.migrate, publishOriginal))),
   Layer.provideMerge(Layer.mergeAll(DatabaseTest, BunCrypto.layer, BunServices.layer, ConfigTest)),
 );
+
+/** Reading a table can change the order of its columns. */
+const textOf = (row: Columns) =>
+  JSON.stringify(Object.entries(row).toSorted(([one], [other]) => one.localeCompare(other)));
+
+/** The rows of a table that a publication changed or added. */
+const changedRows = Effect.fnUntraced(function* (revision: number, table: keyof typeof TABLES) {
+  const file = yield* (yield* LiveTables).file(revision, `${table}.json.gz`);
+  if (file === undefined) return [];
+  const before = new Set(TABLES[table].map(textOf));
+  return (yield* decode(file)).filter((row) => !before.has(textOf(row)));
+});
 
 layer(TablesTest)("Published tables", (it) => {
   it.effect("only replace what changed, and stay available after the next publication", () =>
@@ -321,22 +459,20 @@ layer(TablesTest)("Published tables", (it) => {
       const { publicUrl } = yield* AppConfig;
       assert.strictEqual((yield* tables.assetContext).version, 1);
 
-      yield* addOriginals;
       yield* TestClock.setTime(MONDAY);
-      yield* publish(WITH_THEME);
+      const first = yield* publish(WITH_THEME);
       const { version, context } = yield* tables.assetContext;
       assert.notStrictEqual(version, 1);
       assert.strictEqual(
         context.RecommendStoreData?.file,
-        `${publicUrl}/cdn/tables/r1/rcs.json.gz`,
+        `${publicUrl}/cdn/tables/r${first}/rcs.json.gz`,
       );
       assert.strictEqual(context.HeadphoneStoreData?.version, 1);
-      assert.strictEqual(context.SongData?.version, 1);
+      assert.strictEqual(context.MusicData?.version, 1);
+      assert.strictEqual(context.CardData?.version, 1);
 
-      const file = yield* tables.file(1, "rcs.json.gz");
-      const rows = yield* decode(file ?? new Uint8Array());
-      assert.strictEqual(rows.length, OFFERS.length + 2);
-      assert.deepInclude(rows.at(-2), {
+      const [ten, one] = yield* changedRows(first, "rcs");
+      assert.deepInclude(ten, {
         code: TEN,
         storeMenuID: 101,
         price: 150,
@@ -348,7 +484,7 @@ layer(TablesTest)("Published tables", (it) => {
         descriptionType: 2,
         descriptionImage: `${CDN}kept.png?v=1`,
       });
-      assert.deepInclude(rows.at(-1), {
+      assert.deepInclude(one, {
         code: ONE,
         price: 15,
         buyCount: 10,
@@ -359,7 +495,7 @@ layer(TablesTest)("Published tables", (it) => {
 
       yield* TestClock.adjust("1 day");
       const headphones = { kind: "headphones", code: 3 } as const;
-      yield* publish(
+      const second = yield* publish(
         withTerms(
           WITH_THEME,
           headphones,
@@ -367,83 +503,243 @@ layer(TablesTest)("Published tables", (it) => {
           { price: 30, isOnSale: true },
         ),
       );
-      const [changed] = yield* decode((yield* tables.file(2, "hps.json.gz")) ?? new Uint8Array());
+      const [changed] = yield* changedRows(second, "hps");
       assert.deepInclude(changed, { price: 5, quantity: 60, sellStartAt: 4_102_444_800_000 });
-      assert.isDefined(yield* tables.file(1, "rcs.json.gz"));
-      assert.isUndefined(yield* tables.file(3, "rcs.json.gz"));
+      assert.isDefined(yield* tables.file(first, "rcs.json.gz"));
+      assert.isUndefined(yield* tables.file(second + 1, "rcs.json.gz"));
       assert.notStrictEqual((yield* tables.assetContext).version, version);
     }),
   );
 
-  it.effect("add custom themes with their cards, texts and offers", () =>
+  it.effect("give a group one more place, and leave the other members alone", () =>
     Effect.gen(function* () {
-      const { db } = yield* Database;
-      const tables = yield* LiveTables;
-      const code = 50_001;
-      const at = yield* DateTime.now;
-      const publishedAt = DateTime.toDateUtc(at);
-      yield* db.insert(themeReleases).values([
-        {
-          id: code,
-          publishedAt,
-          tenPicture: "/custom/ten.png",
-          onePicture: "/custom/one.png",
-          backdrop: "/custom/back.png",
-        },
-        { id: code + 1, publishedAt: null },
-      ]);
-      yield* db.insert(themes).values(
-        [code, code + 1].map((theme) => ({
-          code: theme,
-          releaseId: theme,
-          name: "Orbit's Dream",
-          groupCode: 1001,
-          frame: 65,
-          smallName: "/custom/a.png",
-          largeName: "/custom/b.png",
-        })),
-      );
-      yield* db.insert(cardDesigns).values(
-        [code, code + 1].flatMap((theme) =>
-          [false, true].map((isPrism) => ({
-            code: customCardCode(theme, 0, isPrism),
-            themeCode: theme,
-            memberCode: 1001,
-            isPrism,
-            smallPicture: "/custom/c.png",
-            largePicture: "/custom/d.png",
-          })),
-        ),
-      );
-      yield* publish({
-        ...ORIGINAL_CONTENT,
-        themes: [{ id: 9, release: code, startsOn: "1970-01-05", endsOn: "1970-01-12" }],
-        lastThemeId: 9,
-      });
+      const revision = yield* publish(ORIGINAL_CONTENT, WITH_CHUU);
+      const [group] = yield* changedRows(revision, "grd");
+      assert.deepInclude(group, { code: 1001, localeName: 1, equipableSlot: 12 });
 
-      const read = (table: string) =>
-        Effect.flatMap(tables.file(3, `${table}.json.gz`), (file) =>
-          decode(file ?? new Uint8Array()),
+      const members = yield* changedRows(revision, "atd");
+      // The two after Chuu move by one place
+      assert.deepStrictEqual(
+        members.map(({ code, orderIndex }) => [code, orderIndex]),
+        [
+          [10, 10],
+          [11, 11],
+          [50_001, 9],
+        ],
+      );
+      const [goWon, , chuu] = members;
+      assert.deepInclude(goWon, { localeName: 19, nameImage: `${CDN}lettering_10.png?v=1` });
+      assert.deepInclude(chuu, {
+        group: 1001,
+        position: null,
+        nameImage: urlOf("/lettering_12.png"),
+        bonusBirthday: Date.UTC(1999, 9, 19, 15),
+      });
+      const texts = new Map(
+        (yield* changedRows(revision, "lcd")).map((row) => [row.code, row.koKR]),
+      );
+      assert.strictEqual(texts.get(chuu?.localeName ?? 0), "Chuu");
+      assert.strictEqual(texts.get(chuu?.birthday ?? 0), "1999-10-20");
+      assert.strictEqual(texts.get(chuu?.debutAlbum ?? 0), "-");
+
+      const [card, ...otherCards] = yield* changedRows(revision, "cdd");
+      assert.deepStrictEqual(otherCards, []);
+      assert.deepInclude(card, {
+        code: 50_001,
+        artistID: 50_001,
+        theme: 1001,
+        percentage: 1,
+        sellStartAt: null,
+        cardImageLarge: urlOf("/custom/l.png"),
+      });
+      const [song] = yield* changedRows(revision, "msd");
+      assert.strictEqual(song?.artistCode, "[1,2,3,4,5,6,7,8,9,50001,10,11]");
+      assert.deepStrictEqual(yield* changedRows(revision, "tmd"), []);
+    }),
+  );
+
+  it.effect(
+    "move a theme and a song to another group, without the cards that have no place there",
+    () =>
+      Effect.gen(function* () {
+        const code = 50_003;
+        const moved = [2, 3, 4].map((artist, index) => member(code + index, artist));
+        const placeOf = new Map(moved.map((row) => [row.artist, row.code]));
+        const revision = yield* publish(ORIGINAL_CONTENT, {
+          ...ORIGINAL_CATALOG,
+          groups: [
+            ...ORIGINAL_CATALOG.groups,
+            { code, name: "Hyper-Ego", emblem: "/emblem.png", cover: "/cover.png", members: moved },
+          ],
+          releases: ORIGINAL_CATALOG.releases.map((release) => ({
+            ...release,
+            themes: release.themes.map((theme) =>
+              theme.code === 1002
+                ? {
+                    ...theme,
+                    group: code,
+                    cards: theme.cards.flatMap((card) => {
+                      const place = placeOf.get(card.member);
+                      return place === undefined ? [] : [{ ...card, member: place }];
+                    }),
+                  }
+                : theme,
+            ),
+          })),
+          songs: ORIGINAL_CATALOG.songs.map((song) => ({ ...song, group: code })),
+        });
+        const changed = yield* changedRows(revision, "cdd");
+        assert.deepStrictEqual(
+          changed.map((row) => [row.code, row.groupID, row.artistID]),
+          [
+            [1202, code, code],
+            [1203, code, code + 1],
+            [1204, code, code + 2],
+          ],
         );
-      const [, theme, ...otherThemes] = yield* read("tmd");
-      assert.deepStrictEqual(otherThemes, []);
+        const file = yield* (yield* LiveTables).file(revision, "cdd.json.gz");
+        const codes = (yield* decode(file ?? new Uint8Array())).map((row) => row.code);
+        assert.isFalse(codes.includes(1201));
+        assert.isTrue(codes.includes(1001));
+
+        const [song] = yield* changedRows(revision, "msd");
+        assert.deepInclude(song, {
+          groupData: code,
+          artistCode: JSON.stringify(moved.map((row) => row.code)),
+        });
+        const texts = new Map(
+          (yield* changedRows(revision, "lcd")).map((row) => [row.code, row.enUS]),
+        );
+        assert.strictEqual(texts.get(song?.localeDisplayGroupName ?? 0), "Hyper-Ego");
+        const catalog = yield* Catalog;
+        assert.strictEqual(catalog.songs.get(1)?.groupData, code);
+        assert.isFalse(catalog.cards.has(1201));
+        assert.isTrue(catalog.cards.has(30_001));
+      }),
+  );
+
+  it.effect("replace names and pictures of the original game", () =>
+    Effect.gen(function* () {
+      const revision = yield* publish(ORIGINAL_CONTENT, {
+        ...ORIGINAL_CATALOG,
+        artists: ORIGINAL_CATALOG.artists.map((artist) =>
+          artist.name === "Olivia Hye" ? { ...artist, name: "Hyeju" } : artist,
+        ),
+        groups: ORIGINAL_CATALOG.groups.map((group) => ({ ...group, name: "[++]" })),
+        releases: ORIGINAL_CATALOG.releases.map((release) => ({
+          ...release,
+          themes: release.themes.map((theme) => ({
+            ...theme,
+            cards: theme.cards.map((card) =>
+              card.code === 1001 ? { ...card, large: "/custom/new.png" } : card,
+            ),
+          })),
+        })),
+      });
+      const texts = new Map(
+        (yield* changedRows(revision, "lcd")).map((row) => [row.code, row.enUS]),
+      );
+      const [hyeju, ...otherMembers] = yield* changedRows(revision, "atd");
+      assert.deepStrictEqual(otherMembers, []);
+      assert.strictEqual(texts.get(hyeju?.localeName ?? 0), "Hyeju");
+      const [group] = yield* changedRows(revision, "grd");
+      const [song] = yield* changedRows(revision, "msd");
+      assert.strictEqual(texts.get(group?.localeName ?? 0), "[++]");
+      assert.strictEqual(song?.localeDisplayGroupName, group?.localeName);
+      assert.strictEqual(song?.artistCode, "[1]");
+      const [card] = yield* changedRows(revision, "cdd");
+      assert.deepInclude(card, { code: 1001, cardImageLarge: urlOf("/custom/new.png") });
+    }),
+  );
+
+  it.effect("add a new group with card edges, a limited theme and its packs", () =>
+    Effect.gen(function* () {
+      const code = 50_002;
+      const members = [20, 21, 22].map((artist, index) => member(code + index, artist));
+      const revision = yield* publish(
+        {
+          ...ORIGINAL_CONTENT,
+          themes: [{ id: 9, release: code, startsOn: "1970-01-05", endsOn: "1970-01-12" }],
+          lastThemeId: 9,
+        },
+        {
+          artists: [
+            ...ORIGINAL_CATALOG.artists,
+            ...members.map(({ artist }) => ({
+              code: artist,
+              name: `Artist ${artist}`,
+              birthday: null,
+              debutedOn: null,
+              debutAlbum: null,
+            })),
+          ],
+          groups: [
+            ...ORIGINAL_CATALOG.groups,
+            { code, name: "Loossemble", emblem: "/custom/e.png", cover: "/custom/f.png", members },
+          ],
+          edges: [
+            ...ORIGINAL_CATALOG.edges,
+            {
+              code: 1_001,
+              name: "Orbit",
+              pictures: {
+                C: "/custom/1.png",
+                B: "/custom/2.png",
+                A: "/custom/3.png",
+                S: "/custom/4.png",
+                R: "/custom/5.png",
+              },
+            },
+          ],
+          releases: [
+            ...ORIGINAL_CATALOG.releases,
+            {
+              id: code,
+              isLimited: true,
+              tenOffer: null,
+              oneOffer: null,
+              tenPicture: "/custom/ten.png",
+              onePicture: "/custom/one.png",
+              backdrop: "/custom/back.png",
+              releasedAt: MONDAY,
+              themes: [
+                {
+                  code,
+                  name: "Orbit's Dream",
+                  group: code,
+                  edges: 1_001,
+                  smallName: "/custom/a.png",
+                  largeName: "/custom/b.png",
+                  cards: [{ ...CHUU_CARD, code, member: code }],
+                },
+              ],
+            },
+          ],
+          songs: ORIGINAL_CATALOG.songs,
+        },
+      );
+      const [group] = yield* changedRows(revision, "grd");
+      assert.deepInclude(group, { code, equipableSlot: 3, groupType: 1, orderIndex: 1_001 });
+      assert.strictEqual((yield* changedRows(revision, "atd")).length, 3);
+      const [edges] = yield* changedRows(revision, "ttd");
+      assert.deepInclude(edges, { code: 1_001, gradeR: urlOf("/custom/5.png") });
+      const [theme] = yield* changedRows(revision, "tmd");
       assert.deepInclude(theme, {
         code,
-        themeTypeCode: 65,
+        themeTypeCode: 1_001,
         limitedType: 1,
-        nameImageSmall: customUrl("a"),
+        themePercentage: 0,
+        nameImageSmall: urlOf("/custom/a.png"),
       });
-      const [, normal, prism, ...otherCards] = yield* read("cdd");
-      assert.deepStrictEqual(otherCards, []);
-      assert.deepInclude(normal, { code: 5_000_100, theme: code, type: 0, artistID: 1001 });
-      assert.deepInclude(prism, { code: 5_000_101, type: 1, sellStartAt: at.epochMilliseconds });
+      const [card] = yield* changedRows(revision, "cdd");
+      assert.deepInclude(card, { code, groupID: code, percentage: 0, sellStartAt: MONDAY });
 
-      const texts = new Map((yield* read("lcd")).map((row) => [row.code, row]));
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
       assert.deepInclude(texts.get(theme?.localeName ?? 0), {
         enUS: "Orbit's Dream",
         koKR: "Orbit's Dream",
       });
-      const [ten, one] = (yield* read("rcs")).slice(-2);
+      const [ten, one] = yield* changedRows(revision, "rcs");
       assert.deepInclude(texts.get(ten?.description ?? 0), {
         enUS: "Chance for Limited Theme\n'Orbit's Dream'!\n2x Chance for Prism!",
       });
@@ -451,17 +747,11 @@ layer(TablesTest)("Published tables", (it) => {
         enUS: "Chance for Limited Theme\n'Orbit's Dream'!",
       });
       assert.deepInclude(ten, {
-        productImage: customUrl("ten"),
-        productBgImage: customUrl("back"),
+        productImage: urlOf("/custom/ten.png"),
+        productBgImage: urlOf("/custom/back.png"),
         descriptionImage: null,
       });
-      assert.deepInclude(one, { productImage: customUrl("one") });
-
-      // Later themes do not change what an earlier publication looked like
-      assert.isUndefined(yield* tables.file(2, "tmd.json.gz"));
-      const { cards } = yield* Catalog;
-      assert.isTrue(cards.has(5_000_101));
-      assert.isFalse(cards.has(customCardCode(code + 1, 0, false)));
+      assert.deepInclude(one, { productImage: urlOf("/custom/one.png") });
     }),
   );
 });

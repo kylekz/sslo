@@ -1,41 +1,145 @@
 import { ActivityLog } from "@/lib/server/activityLog.server";
 import { ContentEditor } from "@/lib/server/contentEditor.server";
+import { Draft } from "@/lib/server/draft.server";
+import { EdgeLibrary } from "@/lib/server/edgeLibrary.server";
 import { GameTables } from "@/lib/server/gameTables.server";
 import { Gifts } from "@/lib/server/gifts.server";
+import { GroupLibrary } from "@/lib/server/groupLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { BunCrypto, BunServices } from "@effect/platform-bun";
+import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import { PICTURE_SIZES, type PictureKind } from "@sslo/content/pictures";
+import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
-import { cardDesigns, memberships, players, themeReleases, themes } from "@sslo/database/schema";
+import {
+  artists,
+  cardDesigns,
+  cardEdges,
+  contentRevisions,
+  groupMembers,
+  groups,
+  memberships,
+  players,
+  songs,
+  themeReleases,
+  themes,
+} from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
+import { sql } from "drizzle-orm";
 import { Effect, Layer } from "effect";
+
+export const PLUS = 1001;
+export const HEEJIN = 1;
+export const CHUU = 4;
+export const HI_HIGH = 1001;
+/** Themes that were only sold for some days. */
+export const LIMITED = [2002, 1002, 3003, 4002];
 
 /** The game's files are not in the repository, so tests only know one song. */
 const GameTablesTest = Layer.succeed(GameTables, {
-  groups: [
-    {
-      code: 1001,
-      name: "[+ +]",
-      members: [
-        { code: 1001, name: "HeeJin" },
-        { code: 1002, name: "HyunJin" },
-      ],
-    },
-  ],
   products: [],
   songNames: new Map([[1001, "Hi High"]]),
   gameFile: () => undefined,
 });
 
+const faceOf = (name: string) => ({
+  lettering: `/${name}.png`,
+  portrait: `/${name}.png`,
+  smallPlaceholder: `/${name}.png`,
+  largePlaceholder: `/${name}.png`,
+});
+
+/**
+ * The original game as the server copies it: one group with three members, a regular theme with a card of each, and
+ * a few limited themes. Chuu is an artist without a group.
+ */
+const addOriginalGame = Effect.gen(function* () {
+  const { db } = yield* Database;
+  const names = ["HeeJin", "HyunJin", "HaSeul", "Chuu"];
+  yield* db
+    .insert(artists)
+    .values(names.map((name, index) => ({ code: index + 1, name, ...faceOf(name) })));
+  // The next artist gets the number after these
+  yield* db.execute(sql`alter table ${artists} alter column code restart with 5`);
+  yield* db
+    .insert(groups)
+    .values({ code: PLUS, name: "[+ +]", emblem: "/emblem.png", cover: "/cover.png" });
+  yield* db.insert(groupMembers).values(
+    names.slice(0, 3).map((name, position) => ({
+      code: HEEJIN + position,
+      groupCode: PLUS,
+      artistCode: position + 1,
+      position,
+      ...faceOf(name),
+    })),
+  );
+  yield* db.insert(songs).values({ code: 1, name: "Hi High", groupCode: PLUS });
+  yield* db.insert(cardEdges).values({
+    code: 0,
+    name: "Basic",
+    gradeC: "/c.png",
+    gradeB: "/b.png",
+    gradeA: "/a.png",
+    gradeS: "/s.png",
+    gradeR: "/r.png",
+  });
+  yield* db.insert(themeReleases).values([
+    { id: HI_HIGH, isLimited: false, isReleased: true },
+    ...LIMITED.map((id) => ({
+      id,
+      isLimited: true,
+      tenOffer: 1,
+      oneOffer: 2,
+      isReleased: true,
+      releasedAt: new Date(0),
+    })),
+  ]);
+  yield* db.insert(themes).values(
+    [HI_HIGH, ...LIMITED].map((code) => ({
+      code,
+      releaseId: code,
+      name: `Theme ${code}`,
+      groupCode: PLUS,
+      edgesCode: 0,
+      smallName: "/small.png",
+      largeName: "/large.png",
+    })),
+  );
+  const design = (themeCode: number, position: number, isPrism: boolean) => ({
+    code: themeCode * 10 + position + (isPrism ? 5 : 0),
+    themeCode,
+    memberCode: HEEJIN + position,
+    isPrism,
+    smallPicture: "/small.png",
+    largePicture: "/large.png",
+  });
+  yield* db
+    .insert(cardDesigns)
+    .values(
+      [0, 1, 2].flatMap((position) => [
+        design(HI_HIGH, position, true),
+        ...[HI_HIGH, ...LIMITED].map((theme) => design(theme, position, false)),
+      ]),
+    );
+  const { catalog } = yield* readCatalog();
+  yield* db
+    .insert(contentRevisions)
+    .values({ content: ORIGINAL_CONTENT, catalog, publishedAt: new Date(0) });
+});
+
 export const TestPanel = Layer.mergeAll(
   ContentEditor.layer,
+  EdgeLibrary.layer,
   Gifts.layer,
+  GroupLibrary.layer,
   PlayerDirectory.layer,
-  ThemeLibrary.layer.pipe(Layer.provide(Pictures.layer)),
+  ThemeLibrary.layer,
 ).pipe(
-  Layer.provideMerge(Layer.mergeAll(ActivityLog.layer, GameTablesTest)),
-  Layer.provideMerge(Layer.effectDiscard(Database.migrate)),
+  Layer.provideMerge(Pictures.layer),
+  Layer.provideMerge(Layer.mergeAll(ActivityLog.layer, Draft.layer, GameTablesTest)),
+  Layer.provideMerge(Layer.effectDiscard(Effect.andThen(Database.migrate, addOriginalGame))),
   Layer.provideMerge(Layer.mergeAll(DatabaseTest, BunCrypto.layer, BunServices.layer)),
 );
 
@@ -60,29 +164,20 @@ export const addPlayer = Effect.fnUntraced(function* (
   return player ?? (yield* Effect.die("insert returned nothing"));
 });
 
-/** A theme of the original game with one card, as the server copies it from the game's files. */
-export const addOriginalTheme = Effect.fnUntraced(function* (code: number) {
-  const { db } = yield* Database;
-  yield* db
-    .insert(themeReleases)
-    .values({ id: code, tenOffer: 1, oneOffer: 2, publishedAt: new Date(0) });
-  yield* db.insert(themes).values({
-    code,
-    releaseId: code,
-    name: `Theme ${code}`,
-    groupCode: 1001,
-    smallName: "/small.png",
-    largeName: "/large.png",
-  });
-  yield* db.insert(cardDesigns).values({
-    code,
-    themeCode: code,
-    memberCode: 1001,
-    isPrism: false,
-    smallPicture: "/small.png",
-    largePicture: "/large.png",
-  });
-});
+/** The first bytes of a PNG file, which is as far as the server looks. */
+export const png = (
+  kind: PictureKind,
+  content: number,
+  size: { readonly width: number; readonly height: number } = PICTURE_SIZES[kind],
+): Uint8Array => {
+  const file = new Uint8Array(40);
+  file.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const header = new DataView(file.buffer);
+  header.setUint32(16, size.width);
+  header.setUint32(20, size.height);
+  file[39] = content;
+  return file;
+};
 
 export const errorOf = <A, E extends { readonly _tag: string }, R>(
   effect: Effect.Effect<A, E, R>,

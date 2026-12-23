@@ -1,0 +1,161 @@
+import { Schema } from "effect";
+
+/** Where a picture is, below the address the game downloads its files from. */
+const PicturePath = Schema.String;
+
+/** A person. One artist can be a member of several groups. */
+export const Artist = Schema.Struct({
+  code: Schema.Int,
+  name: Schema.String,
+  /** Dates are like 1999-10-20. The game shows them on the artist's profile. */
+  birthday: Schema.NullOr(Schema.String),
+  debutedOn: Schema.NullOr(Schema.String),
+  debutAlbum: Schema.NullOr(Schema.String),
+});
+export type Artist = typeof Artist.Type;
+
+/** An artist's place in one group. The game gives them another number in every group. */
+export const Member = Schema.Struct({
+  code: Schema.Int,
+  artist: Schema.Int,
+  /** The name as white lettering. */
+  lettering: PicturePath,
+  portrait: PicturePath,
+  /** Shown where the player has no card of this member. */
+  smallPlaceholder: PicturePath,
+  largePlaceholder: PicturePath,
+});
+export type Member = typeof Member.Type;
+
+/**
+ * What the game calls a group is one album with the artists on it. Its cards are played in its songs, and a deck has
+ * one place for each member. A solo artist is a group too, which has the same artist several times.
+ */
+export const Group = Schema.Struct({
+  code: Schema.Int,
+  name: Schema.String,
+  emblem: PicturePath,
+  /** The wide picture in the card book. */
+  cover: PicturePath,
+  /** In the order the game shows them. */
+  members: Schema.Array(Member),
+});
+export type Group = typeof Group.Type;
+
+export const GRADE_LETTERS = ["C", "B", "A", "S", "R"] as const;
+export type GradeLetter = (typeof GRADE_LETTERS)[number];
+
+/** The borders around the cards of a theme. They also show the grade. */
+export const CardEdges = Schema.Struct({
+  code: Schema.Int,
+  name: Schema.String,
+  /** The game adds a size to these paths before it asks for the picture. */
+  pictures: Schema.Record(Schema.Literals(GRADE_LETTERS), PicturePath),
+});
+export type CardEdges = typeof CardEdges.Type;
+
+export const CardDesign = Schema.Struct({
+  code: Schema.Int,
+  member: Schema.Int,
+  isPrism: Schema.Boolean,
+  small: PicturePath,
+  large: PicturePath,
+});
+export type CardDesign = typeof CardDesign.Type;
+
+export const Theme = Schema.Struct({
+  code: Schema.Int,
+  name: Schema.String,
+  group: Schema.Int,
+  edges: Schema.Int,
+  /** The name as white lettering, which the game puts on cards. */
+  smallName: PicturePath,
+  largeName: PicturePath,
+  cards: Schema.Array(CardDesign),
+});
+export type Theme = typeof Theme.Type;
+
+/** Themes that come out together, known by the code of the first one. Only solo artists ever had two at once. */
+export const Release = Schema.Struct({
+  id: Schema.Int,
+  /** Cards of limited themes are only in limited packs, on the days of the schedule. All others are in every pack. */
+  isLimited: Schema.Boolean,
+  /** The game's old offers for a pack of ten and a single card, which have the right pictures and texts. */
+  tenOffer: Schema.NullOr(Schema.Int),
+  oneOffer: Schema.NullOr(Schema.Int),
+  /** What the shop shows without old offers. The panel draws them while publishing. */
+  tenPicture: Schema.NullOr(PicturePath),
+  onePicture: Schema.NullOr(PicturePath),
+  backdrop: Schema.NullOr(PicturePath),
+  /** In milliseconds, or null for the regular themes of the original game, where nobody knows. */
+  releasedAt: Schema.NullOr(Schema.Finite),
+  themes: Schema.Array(Theme),
+});
+export type Release = typeof Release.Type;
+
+/** The cards of a group are played in its songs. */
+export const Song = Schema.Struct({
+  code: Schema.Int,
+  name: Schema.String,
+  group: Schema.Int,
+});
+export type Song = typeof Song.Type;
+
+/** Everything players can collect, and the songs they play it in. Each publication keeps a copy of it. */
+export const GameCatalog = Schema.Struct({
+  artists: Schema.Array(Artist),
+  groups: Schema.Array(Group),
+  edges: Schema.Array(CardEdges),
+  releases: Schema.Array(Release),
+  songs: Schema.Array(Song),
+});
+export type GameCatalog = typeof GameCatalog.Type;
+
+/**
+ * The first number for groups, members, themes and cards from the admin panel, above all in the game's files. The game
+ * stores them as whole numbers of 32 bits.
+ */
+export const FIRST_NEW_CODE = 50_001;
+
+/** The game stores the number of card edges in 16 bits, so it cannot pass 32,767. */
+export const FIRST_NEW_EDGES = 1_001;
+
+/** The game's own rules for decks have no bonus for fewer or more cards than this. */
+export const GROUP_SIZE = { smallest: 3, largest: 12 };
+
+/** A solo artist has one card for each of these. */
+export const SOLO_POSITIONS = ["Vocal", "Dance", "Rhythm"] as const;
+
+export const isSolo = ({ members }: Pick<Group, "members">): boolean =>
+  new Set(members.map(({ artist }) => artist)).size === 1;
+
+export const themesIn = ({ releases }: GameCatalog): ReadonlyArray<Theme> =>
+  releases.flatMap(({ themes }) => themes);
+
+/** The first normal card of each member in a regular theme, which every player can get. */
+export const firstRegularCards = (
+  releases: ReadonlyArray<Release>,
+): ReadonlyMap<number, number> => {
+  const found = new Map<number, number>();
+  for (const { isLimited, themes } of releases) {
+    if (isLimited) continue;
+    for (const { member, isPrism, code } of themes.flatMap(({ cards }) => cards)) {
+      if (!isPrism && !found.has(member)) found.set(member, code);
+    }
+  }
+  return found;
+};
+
+/** The names of a group's members. A solo artist is told apart by position. */
+export const memberNames = (
+  group: Pick<Group, "members">,
+  artists: ReadonlyMap<number, Artist>,
+): ReadonlyMap<number, string> => {
+  const solo = isSolo(group);
+  return new Map(
+    group.members.map(({ code, artist }, index) => {
+      const name = artists.get(artist)?.name ?? "Unknown";
+      return [code, solo ? `${name} (${SOLO_POSITIONS[index] ?? index + 1})` : name];
+    }),
+  );
+};

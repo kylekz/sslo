@@ -3,7 +3,10 @@ import type { LedgerCause } from "@/lib/server/playerDirectory.server";
 import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
 import type { ContentChange } from "@sslo/content/changes";
 import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/GameContent";
+import type { Waiting } from "@sslo/content/nextCatalog";
 import { formatDay, formatLastDay, formatNumber, plural } from "./format";
+
+type CatalogAction = Extract<AdminAction, { kind: "catalog_changed" }>;
 
 export type GameInfo = {
   readonly releases: ReadonlyArray<{ readonly id: number; readonly name: string }>;
@@ -28,17 +31,17 @@ export type ChangeText = {
 
 export const describeChange = (game: GameInfo, change: ContentChange): ChangeText => {
   switch (change.kind) {
-    case "theme_added":
+    case "scheduled":
       return {
-        title: `${releaseName(game, change.theme.release)} added`,
+        title: `${releaseName(game, change.theme.release)} on the schedule`,
         to: describeDates(change.theme),
       };
-    case "theme_removed":
+    case "unscheduled":
       return {
-        title: `${releaseName(game, change.theme.release)} removed`,
+        title: `${releaseName(game, change.theme.release)} off the schedule`,
         from: describeDates(change.theme),
       };
-    case "theme_moved":
+    case "rescheduled":
       return {
         title: `${releaseName(game, change.to.release)} moved`,
         from: describeDates(change.from),
@@ -75,6 +78,69 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
         `${plural(diamonds, "diamond")} for ${plural(songsPerDay, "song")} a day, ${threeStarBonus} for three stars`;
       return { title: "Song rewards", from: describe(change.from), to: describe(change.to) };
     }
+    case "group_added":
+      return {
+        title: change.name,
+        to: `New group with ${plural(change.members, "card")} in a deck`,
+      };
+    case "group_changed":
+      return { title: change.name, to: "New look, or other names or order of the members" };
+    case "members_added":
+      return { title: change.group, to: `${change.members.join(", ")} joins` };
+    case "theme_added":
+      return {
+        title: change.name,
+        to: `New ${change.isLimited ? "limited" : "regular"} theme of ${change.group}, ${plural(change.cards, "card")}`,
+      };
+    case "theme_changed":
+      return { title: change.name, to: "New name or card edges" };
+    case "theme_moved":
+    case "song_moved":
+      return { title: change.name, from: change.from, to: change.to };
+    case "cards_replaced":
+      return {
+        title: change.theme,
+        to: `Cards of ${change.members.join(", ")} turn into another regular card of the same artist`,
+      };
+    case "cards_added":
+      return { title: change.theme, to: `New cards of ${change.members.join(", ")}` };
+    case "cards_changed":
+      return { title: change.theme, to: `Other pictures of ${change.members.join(", ")}` };
+    case "artist_changed":
+      return { title: change.name, to: "New name or dates" };
+    case "edges_changed":
+      return { title: `Card edges ${change.name}`, to: "Other pictures" };
+  }
+};
+
+type WaitingText = { readonly title: string; readonly reason: string };
+
+const THEME_REASONS = {
+  group_waits: "Its group is not ready yet",
+  no_cards: "No member who is in the game has a card in it",
+  owned_cards:
+    "Players own cards of someone who is not in its new group and has no other regular card",
+} satisfies Record<Extract<Waiting, { kind: "theme" }>["reason"], string>;
+
+/** Why something in the draft cannot be published yet. */
+export const describeWaiting = (item: Waiting): WaitingText => {
+  switch (item.kind) {
+    case "group":
+    case "members": {
+      const names = item.membersWithoutCard.join(", ");
+      return {
+        title: item.kind === "group" ? item.group : `${names} in ${item.group}`,
+        reason:
+          item.kind === "group"
+            ? `No card in a released regular theme yet: ${names}`
+            : "No card in a regular theme yet, so players could not fill the place in their deck",
+      };
+    }
+    case "theme":
+      return {
+        title: item.name,
+        reason: THEME_REASONS[item.reason],
+      };
   }
 };
 
@@ -88,6 +154,21 @@ export const describeItems = (items: GiftItems): string =>
     .filter(Boolean)
     .join(", ");
 
+const CATALOG_CHANGES = {
+  created: "Created",
+  changed: "Changed",
+  deleted: "Deleted",
+  released: "Released",
+  held_back: "Held back",
+} satisfies Record<CatalogAction["change"], string>;
+
+const SUBJECTS = {
+  theme: "theme",
+  group: "group",
+  artist: "artist",
+  card_edges: "card edges",
+} satisfies Record<CatalogAction["subject"], string>;
+
 export const describeAction = (action: AdminAction, nickname: string | null): string => {
   switch (action.kind) {
     case "content_changed":
@@ -96,12 +177,8 @@ export const describeAction = (action: AdminAction, nickname: string | null): st
       return `Discarded ${plural(action.changes.length, "change")}`;
     case "published":
       return `Published ${plural(action.changes.length, "change")}`;
-    case "theme_created":
-      return `Created the theme ${action.name}`;
-    case "theme_changed":
-      return `Changed the theme ${action.name}`;
-    case "theme_deleted":
-      return `Deleted the theme ${action.name}`;
+    case "catalog_changed":
+      return `${CATALOG_CHANGES[action.change]} the ${SUBJECTS[action.subject]} ${action.name}`;
     case "gift_sent":
       return action.players === null
         ? `Sent a gift to ${nickname ?? "a deleted player"}`

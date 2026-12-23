@@ -1,4 +1,5 @@
 import type { AdminAction } from "@sslo/content/adminActions";
+import type { GameCatalog } from "@sslo/content/catalog";
 import type { GameContent } from "@sslo/content/GameContent";
 import { sql } from "drizzle-orm";
 import {
@@ -345,6 +346,8 @@ export const mail = snakeCase.table(
     description: text().notNull(),
     /** Holds the diamonds for songs, which are added up in one message until the player takes it. */
     isSongReward: boolean().notNull().default(false),
+    /** The publication that brought the cards inside. The player only sees the message after downloading it. */
+    revisionId: integer().references(() => contentRevisions.id),
     takenAt: timestamp({ withTimezone: true }),
     createdAt,
     expiresAt,
@@ -352,6 +355,7 @@ export const mail = snakeCase.table(
   (table) => [
     index().on(table.playerId),
     index().on(table.expiresAt),
+    index().on(table.revisionId),
     uniqueIndex("mail_one_song_reward_key")
       .on(table.playerId)
       .where(sql`${table.isSongReward} and ${table.takenAt} is null`),
@@ -475,12 +479,17 @@ export const collectibles = snakeCase.table(
   (table) => [primaryKey({ columns: [table.playerId, table.kind, table.code] })],
 );
 
-/** What the admin panel published. The newest one is live, and rows are never changed. */
+/**
+ * What the admin panel published. The newest one is live, and rows are never changed. The first one is the original
+ * game, which the server adds itself.
+ */
 export const contentRevisions = snakeCase.table(
   "content_revisions",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     content: jsonb().$type<GameContent>().notNull(),
+    /** Everything players could collect at that time. */
+    catalog: jsonb().$type<GameCatalog>().notNull(),
     publishedBy: integer().references(() => memberships.id, { onDelete: "set null" }),
     publishedAt: timestamp({ withTimezone: true }).notNull(),
   },
@@ -519,11 +528,81 @@ export const adminActions = snakeCase.table(
 );
 
 /**
- * Limited themes that are sold together, known by the code of their first theme. The original ones are copied from the
- * game's files when the server starts, and the admin panel adds more.
+ * The tables from here on are what players can collect, as the admin panel edits it. The server copies the original
+ * game into them once. Players only see changes after the next publication, which keeps its own copy of everything.
  */
+export const artists = snakeCase.table("artists", {
+  code: integer().primaryKey().generatedByDefaultAsIdentity(),
+  name: text().notNull(),
+  birthday: date(),
+  debutedOn: date(),
+  debutAlbum: text(),
+  /** What a new place in a group starts with. Paths of pictures below the CDN address, like in all tables below. */
+  lettering: text().notNull(),
+  portrait: text().notNull(),
+  smallPlaceholder: text().notNull(),
+  largePlaceholder: text().notNull(),
+});
+
+/** Artists whose cards are played together. Each album of LOONA is a group of its own. */
+export const groups = snakeCase.table("groups", {
+  /** The number the game knows it by, like in all tables below. */
+  code: integer().primaryKey(),
+  name: text().notNull(),
+  emblem: text().notNull(),
+  cover: text().notNull(),
+});
+
+/** An artist's place in one group. */
+export const groupMembers = snakeCase.table(
+  "group_members",
+  {
+    code: integer().primaryKey(),
+    groupCode: integer()
+      .notNull()
+      .references(() => groups.code, { onDelete: "cascade" }),
+    artistCode: integer()
+      .notNull()
+      .references(() => artists.code),
+    /** The place in the group, counted from 0. */
+    position: smallint().notNull(),
+    lettering: text().notNull(),
+    portrait: text().notNull(),
+    smallPlaceholder: text().notNull(),
+    largePlaceholder: text().notNull(),
+  },
+  (table) => [index().on(table.groupCode), index().on(table.artistCode)],
+);
+
+/** Which group's cards play a song. Everything else about songs is in the game's files. */
+export const songs = snakeCase.table(
+  "songs",
+  {
+    code: integer().primaryKey(),
+    name: text().notNull(),
+    groupCode: integer()
+      .notNull()
+      .references(() => groups.code),
+  },
+  (table) => [index().on(table.groupCode)],
+);
+
+/** Borders of cards, with one picture for each grade. */
+export const cardEdges = snakeCase.table("card_edges", {
+  code: smallint().primaryKey(),
+  name: text().notNull(),
+  gradeC: text().notNull(),
+  gradeB: text().notNull(),
+  gradeA: text().notNull(),
+  gradeS: text().notNull(),
+  gradeR: text().notNull(),
+});
+
+/** Themes that come out together, known by the code of their first theme. */
 export const themeReleases = snakeCase.table("theme_releases", {
   id: integer().primaryKey(),
+  /** Limited cards are only in limited packs, and all others in every pack. */
+  isLimited: boolean().notNull(),
   /** The game's old offers for a pack of ten and a single card, which have the right pictures and texts. */
   tenOffer: integer(),
   oneOffer: integer(),
@@ -531,56 +610,69 @@ export const themeReleases = snakeCase.table("theme_releases", {
   tenPicture: text(),
   onePicture: text(),
   backdrop: text(),
-  /** From then on players can own its cards, so nothing about it may change any more. */
-  publishedAt: timestamp({ withTimezone: true }),
-  /** For the original ones, when they first came out. */
+  /** Whether the next publication brings it to players. */
+  isReleased: boolean().notNull().default(false),
+  /** When players could first get it. Nobody knows for the regular themes of the original game. */
+  releasedAt: timestamp({ withTimezone: true }),
   createdAt,
 });
 
 export const themes = snakeCase.table(
   "themes",
   {
-    /** The number the game knows it by. */
     code: integer().primaryKey(),
     releaseId: integer()
       .notNull()
       .references(() => themeReleases.id, { onDelete: "cascade" }),
     name: text().notNull(),
     /** Whose cards these are. A card only counts in songs of its group. */
-    groupCode: integer().notNull(),
-    /** The look of the card edges, by its number in the game. */
-    frame: smallint().notNull().default(0),
-    /** The name as white lettering, which the game puts on cards. See pictures for the form of these paths. */
+    groupCode: integer()
+      .notNull()
+      .references(() => groups.code),
+    edgesCode: smallint()
+      .notNull()
+      .references(() => cardEdges.code),
+    /** The name as white lettering, which the game puts on cards. */
     smallName: text().notNull(),
     largeName: text().notNull(),
   },
-  (table) => [index().on(table.releaseId)],
+  (table) => [
+    index().on(table.releaseId),
+    index().on(table.groupCode),
+    index().on(table.edgesCode),
+  ],
 );
 
 /** A picture of one member that players can collect. The cards they own are in the table cards. */
 export const cardDesigns = snakeCase.table(
   "card_designs",
   {
-    /** The number the game knows it by. */
     code: integer().primaryKey(),
     themeCode: integer()
       .notNull()
       .references(() => themes.code, { onDelete: "cascade" }),
-    /** The member, who has a number of their own in every group. */
-    memberCode: integer().notNull(),
+    memberCode: integer()
+      .notNull()
+      .references(() => groupMembers.code, { onDelete: "cascade" }),
     isPrism: boolean().notNull(),
+    /** Whether an admin chose the picture of a prism card. The others are drawn from the normal card, and follow it. */
+    isOwnPicture: boolean().notNull().default(false),
     smallPicture: text().notNull(),
     largePicture: text().notNull(),
   },
-  (table) => [uniqueIndex().on(table.themeCode, table.memberCode, table.isPrism)],
+  (table) => [
+    uniqueIndex().on(table.themeCode, table.memberCode, table.isPrism),
+    index().on(table.memberCode),
+  ],
 );
 
 /**
- * Pictures uploaded in the admin panel, named by a hash of their content. The path /custom/<hash>.png below the CDN
- * address leads here. Every other path is a file of the original game.
+ * Pictures uploaded in the admin panel. The path /custom/<name>.png below the CDN address leads here, and every other
+ * path is a file of the original game. The name is a hash of the content, so a picture never changes. None are deleted,
+ * because earlier publications still show them.
  */
 export const pictures = snakeCase.table("pictures", {
-  hash: text().primaryKey(),
+  name: text().primaryKey(),
   png: bytea().notNull(),
   createdAt,
 });

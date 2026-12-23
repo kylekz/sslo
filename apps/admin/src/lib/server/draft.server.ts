@@ -1,0 +1,86 @@
+import { FIRST_DRAFT } from "@sslo/content/GameContent";
+import { nextCatalog } from "@sslo/content/nextCatalog";
+import { readCatalog } from "@sslo/database/catalog";
+import { Database } from "@sslo/database/Database";
+import { contentDraft, contentRevisions } from "@sslo/database/schema";
+import { desc, eq, sql } from "drizzle-orm";
+import { Context, DateTime, Effect, Layer } from "effect";
+
+type Publication = typeof contentRevisions.$inferSelect;
+
+const make = Effect.gen(function* () {
+  const database = yield* Database;
+  const { db, transaction } = database;
+
+  /** Publications never change, so the last one is only read again when there is a newer one. */
+  let last: Publication | undefined;
+
+  const live = Effect.gen(function* () {
+    const [newest] = yield* db
+      .select({ id: contentRevisions.id })
+      .from(contentRevisions)
+      .orderBy(desc(contentRevisions.id))
+      .limit(1);
+    if (newest === undefined) {
+      return yield* Effect.die("the game server has to start once before the panel can be used");
+    }
+    if (last?.id === newest.id) return last;
+    const [found] = yield* db
+      .select()
+      .from(contentRevisions)
+      .where(eq(contentRevisions.id, newest.id));
+    last = found;
+    return found ?? (yield* Effect.die("the publication disappeared"));
+  }).pipe(Effect.orDie);
+
+  /** What players can collect: now, in the draft, and after publishing it. */
+  const catalogs = Effect.gen(function* () {
+    const { catalog: published } = yield* live;
+    const { catalog: draft, released } = yield* readCatalog().pipe(
+      Effect.provideService(Database, database),
+    );
+    const { epochMilliseconds } = yield* DateTime.now;
+    return {
+      live: published,
+      draft,
+      released,
+      next: nextCatalog(draft, published, released, epochMilliseconds),
+    };
+  });
+
+  /** Reads the draft and keeps other admins from changing anything until the transaction ends. */
+  const lock = Effect.gen(function* () {
+    yield* db
+      .insert(contentDraft)
+      .values({ content: FIRST_DRAFT, version: 0 })
+      .onConflictDoNothing();
+    const [draft] = yield* db.select().from(contentDraft).for("update");
+    return draft ?? (yield* Effect.die("the draft disappeared"));
+  }).pipe(Effect.orDie);
+
+  /**
+   * Changes what players can collect. The draft counts it as a change of its own, so nobody publishes something they
+   * have not seen.
+   */
+  const change = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    transaction(
+      Effect.gen(function* () {
+        yield* lock;
+        const result = yield* effect;
+        yield* db
+          .update(contentDraft)
+          .set({ version: sql`${contentDraft.version} + 1` })
+          .pipe(Effect.orDie);
+        return result;
+      }),
+    );
+
+  return { live, catalogs, lock, change };
+});
+
+/** What the next publication would contain. All admins work on the same draft. */
+export class Draft extends Context.Service<Draft, Effect.Success<typeof make>>()(
+  "@sslo/admin/Draft",
+) {
+  static readonly layer = Layer.effect(Draft, make);
+}

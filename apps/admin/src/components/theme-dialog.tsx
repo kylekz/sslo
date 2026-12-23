@@ -34,7 +34,7 @@ import { toast } from "sonner";
 const PROBLEMS = {
   already_scheduled: "This theme is already on during some of these days.",
   not_in_draft: "Someone removed this theme in the meantime.",
-  not_ready: "This theme has no cards yet.",
+  not_ready: "This theme has no cards yet, or is not a limited one.",
 } satisfies Record<Exclude<ScheduleResult, "saved">, string>;
 
 const WEEK = 7;
@@ -129,7 +129,7 @@ export function ThemeDialog({
               <FieldLabel htmlFor={`${id}-theme`}>Theme</FieldLabel>
               <Combobox
                 // A new theme has nothing to sell until it has its first card
-                items={releases.filter(({ cards }) => cards > 0)}
+                items={releases.filter(({ isLimited, cards }) => isLimited && cards > 0)}
                 value={release}
                 onValueChange={setRelease}
                 itemToStringLabel={({ name }) => name}
@@ -158,7 +158,9 @@ export function ThemeDialog({
               <ReleasePictures pictures={release.pictures} size="large" />
               <p className="text-muted-foreground">
                 {release.group}, {plural(release.cards, "card")},{" "}
-                {release.isCustom ? "made" : "first sold"} {formatDate(release.releasedAt)}
+                {release.releasedAt === null
+                  ? "new"
+                  : `first sold ${formatDate(release.releasedAt)}`}
               </p>
             </div>
           )}

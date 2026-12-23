@@ -3,7 +3,7 @@ import { Database } from "@sslo/database/Database";
 import { ledger, rolls } from "@sslo/database/schema";
 import type { Grade, NewCard, RollDetail } from "@sslo/database/types";
 import { and, count, eq, gte, inArray } from "drizzle-orm";
-import { Clock, Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { type Card, Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import { Dice } from "../Dice.ts";
@@ -11,7 +11,6 @@ import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import type { Player } from "../players/Players.ts";
-import { CustomThemes } from "../themes/CustomThemes.ts";
 import { Cards } from "./Cards.ts";
 import {
   guaranteedGrade,
@@ -33,25 +32,24 @@ const make = Effect.gen(function* () {
   const cards = yield* Cards;
   const dice = yield* Dice;
   const live = yield* LiveContent;
-  const customThemes = yield* CustomThemes;
 
-  const isOnSale = (card: Card, now: number) =>
-    card.percentage > 0 &&
-    now >= (card.sellStartAt ?? 0) &&
-    now < (card.sellEndAt ?? Number.POSITIVE_INFINITY);
+  /** The cards a player can draw, which are the ones their game knows. */
+  const drawable = Effect.map(live.knownCards, (known) =>
+    [...catalog.cards.values()].filter(({ code }) => known.has(code)),
+  );
 
   /** Draws from the cards every pack can have, or from the ones of some limited themes. */
   const drawCard = Effect.fnUntraced(function* (
+    all: ReadonlyArray<Card>,
     grade: Grade,
     prismPercent: number,
     themes: ReadonlyArray<number> = [],
   ) {
-    const now = yield* Clock.currentTimeMillis;
     const isPrism = yield* dice.succeeds(prismPercent);
-    const candidates = [...catalog.cards.values()].filter(
+    const candidates = all.filter(
       (card) =>
         cards.isPrism(card.code) === isPrism &&
-        (themes.length > 0 ? themes.includes(card.theme) : isOnSale(card, now)),
+        (themes.length > 0 ? themes.includes(card.theme) : card.percentage > 0),
     );
     const { code } = yield* dice.pick(candidates, ({ percentage }) =>
       themes.length > 0 ? 1 : percentage,
@@ -77,10 +75,11 @@ const make = Effect.gen(function* () {
     subject: string,
   ) {
     const odds = PACK_ODDS[kind];
+    const all = yield* drawable;
     const drawn = yield* Effect.replicateEffect(
       Effect.flatMap(
         dice.pick(odds.grades, ({ weight }) => weight),
-        ({ grade }) => drawCard(grade, odds.prismPercent),
+        ({ grade }) => drawCard(all, grade, odds.prismPercent),
       ),
       size,
     );
@@ -99,13 +98,19 @@ const make = Effect.gen(function* () {
     subject: string,
   ) {
     const odds = { ...PACK_ODDS.premium, prismPercent: limitedPrismPercent(size) };
+    const all = yield* drawable;
     const isLimited = yield* Effect.replicateEffect(dice.succeeds(percent), size);
     const isShort = size >= 10 && !isLimited.includes(true);
     const drawn = yield* Effect.forEach(isLimited, (isLucky, index) =>
       Effect.flatMap(
         dice.pick(odds.grades, ({ weight }) => weight),
         ({ grade }) =>
-          drawCard(grade, odds.prismPercent, isLucky || (isShort && index === 0) ? themes : []),
+          drawCard(
+            all,
+            grade,
+            odds.prismPercent,
+            isLucky || (isShort && index === 0) ? themes : [],
+          ),
       ),
     );
     const promised = guaranteedGrade("premium", size);
@@ -121,7 +126,8 @@ const make = Effect.gen(function* () {
     size: number,
     subject: string,
   ) {
-    const contents = yield* Effect.replicateEffect(drawCard(grade, PRISM_PERCENT), size);
+    const all = yield* drawable;
+    const contents = yield* Effect.replicateEffect(drawCard(all, grade, PRISM_PERCENT), size);
     yield* remember(playerId, subject, { prismPercent: PRISM_PERCENT, contents });
     return contents;
   });
@@ -195,12 +201,12 @@ const make = Effect.gen(function* () {
     yield* requireRoom(player, size);
     const subject = limitedSubject(code);
     yield* wallet.charge(player, "diamond", price, subject);
-    const { featuredPacks } = (yield* live.current).content;
-    const themes = yield* customThemes.themesOf(offer.theme.release);
+    const { content, catalog: published } = yield* live.current;
+    const release = published.releases.find(({ id }) => id === offer.theme.release);
     const contents = yield* openLimited(
       player.id,
-      themes,
-      featuredPacks.themePercent,
+      (release?.themes ?? []).map((theme) => theme.code),
+      content.featuredPacks.themePercent,
       size,
       subject,
     );

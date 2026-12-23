@@ -1,3 +1,4 @@
+import type { CatalogChange } from "./catalogChanges.ts";
 import type {
   FeaturedPacks,
   GameContent,
@@ -9,9 +10,10 @@ import type {
 
 /** One difference between two versions of the content, for reviews and for the history. */
 export type ContentChange =
-  | { readonly kind: "theme_added"; readonly theme: ScheduledTheme }
-  | { readonly kind: "theme_removed"; readonly theme: ScheduledTheme }
-  | { readonly kind: "theme_moved"; readonly from: ScheduledTheme; readonly to: ScheduledTheme }
+  | CatalogChange
+  | { readonly kind: "scheduled"; readonly theme: ScheduledTheme }
+  | { readonly kind: "unscheduled"; readonly theme: ScheduledTheme }
+  | { readonly kind: "rescheduled"; readonly from: ScheduledTheme; readonly to: ScheduledTheme }
   | {
       readonly kind: "product";
       readonly product: ProductKey;
@@ -22,18 +24,18 @@ export type ContentChange =
   | { readonly kind: "featured_packs"; readonly from: FeaturedPacks; readonly to: FeaturedPacks }
   | { readonly kind: "song_rewards"; readonly from: SongRewards; readonly to: SongRewards };
 
-const themeChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
+const scheduleChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
   const before = new Map(from.themes.map((theme) => [theme.id, theme]));
   const after = new Set(to.themes.map(({ id }) => id));
   return [
     ...from.themes
       .filter(({ id }) => !after.has(id))
-      .map((theme) => ({ kind: "theme_removed", theme }) as const),
+      .map((theme) => ({ kind: "unscheduled", theme }) as const),
     ...to.themes.flatMap((theme): ReadonlyArray<ContentChange> => {
       const old = before.get(theme.id);
-      if (old === undefined) return [{ kind: "theme_added", theme }];
+      if (old === undefined) return [{ kind: "scheduled", theme }];
       const isSame = old.startsOn === theme.startsOn && old.endsOn === theme.endsOn;
-      return isSame ? [] : [{ kind: "theme_moved", from: old, to: theme }];
+      return isSame ? [] : [{ kind: "rescheduled", from: old, to: theme }];
     }),
   ];
 };
@@ -56,7 +58,7 @@ const productChanges = (from: GameContent, to: GameContent): ReadonlyArray<Conte
 export const findChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
   const packs = [from.featuredPacks, to.featuredPacks] as const;
   const rewards = [from.songRewards, to.songRewards] as const;
-  const changes = [...themeChanges(from, to), ...productChanges(from, to)];
+  const changes: Array<ContentChange> = [...scheduleChanges(from, to), ...productChanges(from, to)];
   if (
     packs[0].priceOfTen !== packs[1].priceOfTen ||
     packs[0].priceOfOne !== packs[1].priceOfOne ||

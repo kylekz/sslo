@@ -22,7 +22,6 @@ import { Profile } from "./profile/Profile.ts";
 import { Shop } from "./shop/Shop.ts";
 import { Favorites } from "./songs/Favorites.ts";
 import { Songs } from "./songs/Songs.ts";
-import { CustomThemes } from "./themes/CustomThemes.ts";
 
 /** The rules of the game. Each group of services only uses the groups below it. */
 export const GameServicesLive = Layer.mergeAll(
@@ -45,7 +44,7 @@ export const GameServicesLive = Layer.mergeAll(
     Layer.mergeAll(
       Dice.layer,
       Favorites.layer,
-      LiveContent.layer.pipe(Layer.provideMerge(CustomThemes.layer)),
+      LiveContent.layer,
       Mailbox.layer,
       Memberships.layer,
       Players.layer,

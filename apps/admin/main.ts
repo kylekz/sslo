@@ -15,7 +15,7 @@ const securityHeaders = (nonce?: string) => ({
     "default-src 'none'",
     `script-src 'self'${nonce === undefined ? "" : ` 'nonce-${nonce}'`}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self'",
     "form-action 'self'",

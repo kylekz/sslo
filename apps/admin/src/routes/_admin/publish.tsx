@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { useChange } from "@/hooks/use-change";
+import { describeWaiting } from "@/lib/describe";
 import { formatTime, plural } from "@/lib/format";
 import { $discardDraft, $publish, type FinishResult } from "@/lib/functions/content";
 import { $putShopPictures } from "@/lib/functions/themes";
@@ -38,17 +39,18 @@ export const Route = createFileRoute("/_admin/publish")({
 
 const PROBLEMS = {
   draft_changed: "Someone changed the draft just now. Check it again.",
-  theme_not_ready: "A theme on the schedule has no cards. Nothing was published.",
+  theme_not_ready:
+    "Players could not get the cards of a theme on the schedule. Nothing was published.",
 } satisfies Record<Exclude<FinishResult, "done">, string>;
 
 const report = (success: string) => (result: FinishResult) =>
   result === "done" ? toast.success(success) : toast.warning(PROBLEMS[result]);
 
 function Publish() {
-  const { draft, changes, version } = useSuspenseQuery(contentQuery).data;
+  const { draft, changes, canDiscard, waiting, newcomers, version } =
+    useSuspenseQuery(contentQuery).data;
   const releases = useSuspenseQuery(themesQuery).data;
   const scheduled = releases.filter(({ id }) => draft.themes.some(({ release }) => release === id));
-  const newThemes = scheduled.filter(({ isPublished }) => !isPublished);
   const publications = useSuspenseQuery(publicationsQuery).data;
   const publish = useChange({
     change: async () => {
@@ -66,7 +68,7 @@ function Publish() {
   });
   const discard = useChange({
     change: () => $discardDraft({ data: { version } }),
-    onSuccess: report("The draft is the same as the live game again."),
+    onSuccess: report("The schedule, the shop and song rewards are as in the live game again."),
   });
   const isPending = publish.isPending || discard.isPending;
 
@@ -77,7 +79,7 @@ function Publish() {
           <EmptyHeader>
             <EmptyTitle>Nothing to publish</EmptyTitle>
             <EmptyDescription>
-              Changes to the schedule, the shop and song rewards wait here until you publish them.
+              Everything you change waits here until you publish it.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -86,47 +88,74 @@ function Publish() {
           <CardHeader>
             <CardTitle>{plural(changes.length, "change")} to publish</CardTitle>
             <CardDescription>
-              Players get new prices and packs the next time they open the game. Song rewards count
-              right away.
+              Players get everything new the next time they open the game. Song rewards count right
+              away.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <ChangeList changes={changes} />
-            {newThemes.length > 0 && (
+            {newcomers.length > 0 && (
               <p>
-                {newThemes.map(({ name }) => name).join(" and ")} will be final, because players can
-                own the cards from then on. Everyone downloads about 9 MB once.
+                Every player gets a card of{" "}
+                {newcomers.map(({ name, group }) => `${name} for ${group}`).join(", ")} in the
+                mailbox, because an empty place would make their decks weaker.
               </p>
             )}
+            <p className="text-muted-foreground">
+              Cards that are published stay in the game, because players can own them.
+            </p>
           </CardContent>
           <CardFooter className="gap-2">
             <Button disabled={isPending} onClick={() => publish.mutate(undefined)}>
               Publish
             </Button>
-            <AlertDialog>
-              <AlertDialogTrigger render={<Button variant="outline" disabled={isPending} />}>
-                Discard changes
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Discard {plural(changes.length, "change")}?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    The draft goes back to what is live, also for the other admins. The activity
-                    page keeps a list of what was discarded.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep them</AlertDialogCancel>
-                  <AlertDialogAction
-                    variant="destructive"
-                    onClick={() => discard.mutate(undefined)}
-                  >
-                    Discard
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            {canDiscard && (
+              <AlertDialog>
+                <AlertDialogTrigger render={<Button variant="outline" disabled={isPending} />}>
+                  Discard schedule, shop and rewards
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Discard these changes?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      The schedule, the shop and song rewards go back to what is live, also for the
+                      other admins. Themes, groups, artists and card edges stay as they are.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Keep them</AlertDialogCancel>
+                    <AlertDialogAction
+                      variant="destructive"
+                      onClick={() => discard.mutate(undefined)}
+                    >
+                      Discard
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </CardFooter>
+        </Card>
+      )}
+      {waiting.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Not ready yet</CardTitle>
+            <CardDescription>These stay out of the next publication.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-2">
+              {waiting.map((item) => {
+                const { title, reason } = describeWaiting(item);
+                return (
+                  <li key={`${item.kind}:${title}`}>
+                    <span className="font-medium">{title}</span>
+                    <span className="block text-muted-foreground">{reason}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
         </Card>
       )}
       {publications.length > 0 && (

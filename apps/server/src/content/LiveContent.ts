@@ -1,6 +1,6 @@
+import { GameCatalog, themesIn } from "@sslo/content/catalog";
 import {
   GameContent,
-  ORIGINAL_CONTENT,
   type ProductKey,
   type ProductTerms,
   termsOf,
@@ -8,54 +8,102 @@ import {
 import { packOffers } from "@sslo/content/offers";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
-import { desc, eq, lte } from "drizzle-orm";
-import { Context, DateTime, Effect, Layer, Schema } from "effect";
+import { asc, desc, eq, lte, type SQL } from "drizzle-orm";
+import { Context, DateTime, Effect, Layer, Schedule, Schema } from "effect";
+import { Catalog } from "../catalog/Catalog.ts";
 import { CurrentPlayer } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
-import { CustomThemes } from "../themes/CustomThemes.ts";
 
 export type Revision = {
-  /** Zero until something is published. */
   readonly id: number;
   readonly publishedAt: number;
   readonly content: GameContent;
+  readonly catalog: GameCatalog;
 };
 
-const NOTHING_PUBLISHED: Revision = { id: 0, publishedAt: 0, content: ORIGINAL_CONTENT };
+/** What the game's own tables say about regular and limited cards. */
+export const CARD_KINDS = {
+  regular: { percentage: 1, themePercentage: 20 },
+  limited: { percentage: 0, themePercentage: 0 },
+};
 
 const unavailable = (reason: string) =>
   new GameError({ code: GameCode.ProductUnavailable, reason });
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
-  const customThemes = yield* CustomThemes;
+  const { cards, themes, songs } = yield* Catalog;
 
   /** Revisions never change, so each one is only read once. */
   const known = new Map<number, Revision>();
+
+  /** The number of the publication this server plays by. */
+  let applied = 0;
+
+  /** Players can own every card of the newest publication. Only power-up cards are not in it. */
+  const apply = ({ id, catalog }: Revision) => {
+    if (id <= applied) return;
+    applied = id;
+    for (const { code, intensifyPercentage } of cards.values())
+      if (intensifyPercentage === 0) cards.delete(code);
+    for (const { isLimited, themes: released } of catalog.releases) {
+      const { percentage, themePercentage } = CARD_KINDS[isLimited ? "limited" : "regular"];
+      for (const theme of released) {
+        themes.set(theme.code, { code: theme.code, themePercentage });
+        for (const { code, member, isPrism } of theme.cards) {
+          cards.set(code, {
+            code,
+            groupID: theme.group,
+            artistID: member,
+            theme: theme.code,
+            type: isPrism ? 1 : 0,
+            percentage,
+            intensifyPercentage: 0,
+          });
+        }
+      }
+    }
+    for (const { code, group } of catalog.songs) {
+      const song = songs.get(code);
+      if (song !== undefined) songs.set(code, { ...song, groupData: group });
+    }
+  };
 
   const find = Effect.fn("LiveContent.find")(function* (id: number) {
     const found = known.get(id);
     if (found !== undefined) return found;
     const [row] = yield* db.select().from(contentRevisions).where(eq(contentRevisions.id, id));
     if (row === undefined) return undefined;
-    const content = yield* Schema.decodeUnknownEffect(GameContent)(row.content);
-    const revision = { id, publishedAt: row.publishedAt.getTime(), content };
+    const revision = {
+      id,
+      publishedAt: row.publishedAt.getTime(),
+      content: yield* Schema.decodeUnknownEffect(GameContent)(row.content),
+      catalog: yield* Schema.decodeUnknownEffect(GameCatalog)(row.catalog),
+    };
     known.set(id, revision);
-    // It may have brought new cards
-    yield* customThemes.load();
+    apply(revision);
     return revision;
   }, Effect.orDie);
 
-  const at = Effect.fn("LiveContent.at")(function* (time: Date) {
-    const [newest] = yield* db
+  const first = Effect.fnUntraced(function* (order: SQL, where?: SQL) {
+    const [row] = yield* db
       .select({ id: contentRevisions.id })
       .from(contentRevisions)
-      .where(lte(contentRevisions.publishedAt, time))
-      .orderBy(desc(contentRevisions.id))
+      .where(where)
+      .orderBy(order)
       .limit(1)
       .pipe(Effect.orDie);
-    return (newest && (yield* find(newest.id))) ?? NOTHING_PUBLISHED;
+    const revision = row && (yield* find(row.id));
+    // The server publishes the original game when it starts for the first time
+    return revision ?? (yield* Effect.die("nothing is published"));
   });
+
+  const at = Effect.fn("LiveContent.at")((time: Date) =>
+    first(desc(contentRevisions.id), lte(contentRevisions.publishedAt, time)),
+  );
+
+  /** The game as it was before the first change. */
+  const original = first(asc(contentRevisions.id));
 
   const current = Effect.flatMap(DateTime.now, (now) => at(DateTime.toDateUtc(now)));
 
@@ -66,6 +114,16 @@ const make = Effect.gen(function* () {
   const nowAndAtLogin = Effect.fnUntraced(function* <A>(read: (content: GameContent) => A) {
     const { loggedInAt } = yield* CurrentPlayer;
     return [read((yield* current).content), read((yield* at(loggedInAt)).content)] as const;
+  });
+
+  /**
+   * The cards that the player's game knows. It only downloads new ones when it starts, so nobody may get one that came
+   * out after they logged in.
+   */
+  const knownCards = Effect.gen(function* () {
+    const { loggedInAt } = yield* CurrentPlayer;
+    const { catalog } = yield* at(loggedInAt);
+    return new Set(themesIn(catalog).flatMap((theme) => theme.cards.map(({ code }) => code)));
   });
 
   /** The price of a product. Fails if it is not on sale, or if the player still sees another price. */
@@ -92,7 +150,9 @@ const make = Effect.gen(function* () {
     return yield* unavailable(`limited pack ${code} is not on sale`);
   });
 
-  return { current, find, priceOf, findOffer };
+  // Players can own cards of every publication, so the server has to know them before it takes calls
+  yield* current;
+  return { current, original, find, knownCards, priceOf, findOffer };
 });
 
 /** What the admin panel published. Several servers can run at once, because it is read from the database. */
@@ -100,4 +160,15 @@ export class LiveContent extends Context.Service<LiveContent, Effect.Success<typ
   "@sslo/server/content/LiveContent",
 ) {
   static readonly layer = Layer.effect(LiveContent, make);
+
+  /**
+   * Another server may have been the first to notice a publication. Players need longer than this to download it and
+   * log in, so every server knows a card before anyone can own it.
+   */
+  static readonly refresh = Layer.effectDiscard(
+    Effect.gen(function* () {
+      const { current } = yield* LiveContent;
+      yield* Effect.forkScoped(current.pipe(Effect.repeat(Schedule.spaced("5 seconds"))));
+    }),
+  );
 }

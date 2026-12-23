@@ -3,7 +3,7 @@ import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { assert, layer } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
-import { addAdmin, addOriginalTheme, errorOf, TestPanel } from "./TestPanel.ts";
+import { addAdmin, errorOf, TestPanel } from "./TestPanel.ts";
 
 const SATELLITE = 2002;
 const week = { startsOn: "2026-12-28", endsOn: "2027-01-04" };
@@ -14,14 +14,13 @@ layer(TestPanel)("Content editor", (it) => {
     Effect.gen(function* () {
       const editor = yield* ContentEditor;
       const mina = yield* addAdmin("Mina");
-      yield* Effect.forEach([SATELLITE, 1002, 3003, 4002], addOriginalTheme);
       yield* editor.addTheme(mina, { release: SATELLITE, ...week });
       const draft = yield* editor.read();
       assert.deepStrictEqual(draft.live.themes, []);
       assert.deepStrictEqual(
         draft.changes.map(({ kind }) => kind),
         // The first draft also suggests song rewards
-        ["theme_added", "song_rewards"],
+        ["scheduled", "song_rewards"],
       );
 
       yield* editor.publish(mina, draft.version);

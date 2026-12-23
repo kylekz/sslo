@@ -1,0 +1,91 @@
+import type { GameCatalog } from "@sslo/content/catalog";
+import { asc } from "drizzle-orm";
+import { Effect } from "effect";
+import { Database } from "./Database.ts";
+import {
+  artists,
+  cardDesigns,
+  cardEdges,
+  groupMembers,
+  groups,
+  songs,
+  themeReleases,
+  themes,
+} from "./schema.ts";
+
+/** Reads what players can collect as the admin panel has it now, published or not. */
+export const readCatalog = Effect.fn("readCatalog")(function* () {
+  const { db } = yield* Database;
+  const rows = yield* Effect.all({
+    artists: db.select().from(artists).orderBy(asc(artists.code)),
+    groups: db.select().from(groups).orderBy(asc(groups.code)),
+    members: db.select().from(groupMembers).orderBy(asc(groupMembers.position)),
+    edges: db.select().from(cardEdges).orderBy(asc(cardEdges.code)),
+    releases: db.select().from(themeReleases).orderBy(asc(themeReleases.id)),
+    themes: db.select().from(themes).orderBy(asc(themes.code)),
+    cards: db.select().from(cardDesigns).orderBy(asc(cardDesigns.code)),
+    songs: db.select().from(songs).orderBy(asc(songs.code)),
+  });
+  const membersByGroup = Map.groupBy(rows.members, ({ groupCode }) => groupCode);
+  const themesByRelease = Map.groupBy(rows.themes, ({ releaseId }) => releaseId);
+  const cardsByTheme = Map.groupBy(rows.cards, ({ themeCode }) => themeCode);
+
+  const catalog: GameCatalog = {
+    artists: rows.artists.map(({ code, name, birthday, debutedOn, debutAlbum }) => ({
+      code,
+      name,
+      birthday,
+      debutedOn,
+      debutAlbum,
+    })),
+    groups: rows.groups.map((group) => ({
+      ...group,
+      members: (membersByGroup.get(group.code) ?? []).map(
+        ({ code, artistCode, lettering, portrait, smallPlaceholder, largePlaceholder }) => ({
+          code,
+          artist: artistCode,
+          lettering,
+          portrait,
+          smallPlaceholder,
+          largePlaceholder,
+        }),
+      ),
+    })),
+    edges: rows.edges.map(({ code, name, gradeC, gradeB, gradeA, gradeS, gradeR }) => ({
+      code,
+      name,
+      pictures: { C: gradeC, B: gradeB, A: gradeA, S: gradeS, R: gradeR },
+    })),
+    releases: rows.releases.map((release) => ({
+      id: release.id,
+      isLimited: release.isLimited,
+      tenOffer: release.tenOffer,
+      oneOffer: release.oneOffer,
+      tenPicture: release.tenPicture,
+      onePicture: release.onePicture,
+      backdrop: release.backdrop,
+      releasedAt: release.releasedAt?.getTime() ?? null,
+      themes: (themesByRelease.get(release.id) ?? []).map((theme) => ({
+        code: theme.code,
+        name: theme.name,
+        group: theme.groupCode,
+        edges: theme.edgesCode,
+        smallName: theme.smallName,
+        largeName: theme.largeName,
+        cards: (cardsByTheme.get(theme.code) ?? []).map((card) => ({
+          code: card.code,
+          member: card.memberCode,
+          isPrism: card.isPrism,
+          small: card.smallPicture,
+          large: card.largePicture,
+        })),
+      })),
+    })),
+    songs: rows.songs.map(({ code, name, groupCode }) => ({ code, name, group: groupCode })),
+  };
+  return {
+    catalog,
+    /** The themes an admin has released, including the ones that are live already. */
+    released: new Set(rows.releases.filter(({ isReleased }) => isReleased).map(({ id }) => id)),
+  };
+}, Effect.orDie);

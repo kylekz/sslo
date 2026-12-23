@@ -16,7 +16,7 @@ import { Effect, Schema } from "effect";
 /** Names and original prices, which only change when the game's files do. */
 export const $fetchGame = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
-  .handler(() => run(Effect.map(GameTables, ({ groups, products }) => ({ groups, products }))));
+  .handler(() => run(Effect.map(GameTables, ({ products }) => ({ products }))));
 
 export const $fetchContent = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])

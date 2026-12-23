@@ -6,27 +6,46 @@
 
 | Page         | What it does                                                                           |
 | ------------ | -------------------------------------------------------------------------------------- |
+| Themes       | Sets of cards: makes new ones, and changes the names, pictures and edges of any        |
+| Groups       | The albums that cards and songs belong to, and the artists on them                     |
+| Artists      | People, with the dates the game shows on their profile                                 |
+| Card edges   | Borders of cards, made from two colours or a picture                                   |
 | Schedule     | Puts limited themes on sale for some days                                              |
-| Themes       | All limited themes: the 68 of the original game, and your own                          |
 | Shop         | Prices, what is on sale, and the terms of limited packs                                |
 | Song rewards | Diamonds for cleared songs and for the first three stars                               |
-| Publish      | Shows what differs from the live game, and publishes or discards it                    |
+| Publish      | Shows what differs from the live game, and publishes it                                |
 | Players      | Finds players, shows what they own and what changed each balance, and sends them gifts |
 | Gifts        | Sends a gift to everyone                                                               |
 | Activity     | Lists what each admin did                                                              |
 
-Schedule, Shop and Song rewards only change a draft, which all admins share. Until the first publication, the game stays as it was: no limited themes, and no diamonds for songs. The first draft suggests 5 diamonds for each of 10 songs a day, and 10 for three stars.
+Everything but gifts only changes a draft, which all admins share. Players see it after the next publication.
 
-## Custom themes
+## What players collect
 
-A theme has a name, a group, a style for the card edges, and a normal and a prism card for each member. **Themes > New theme** makes one. Any picture works for a card, because the browser crops it to the size the game needs.
+The panel does not tell the original game from anything newer. The game server copies the original artists, groups, themes, cards, edges and songs into the database when it first starts, and from then on they can be changed like new ones.
 
-- Members without a picture get no card. Without a picture of its own, a prism card uses the normal one.
-- Nobody sees the theme until it is on the schedule and published. The panel then also draws its pictures for the shop, from its first cards.
-- **From then on it is final**, because players can own the cards. It can still leave the schedule and come back.
-- The first publication of a theme makes every player download the game's texts again, about 9 MB.
+- **A group is an album.** Its cards are played in its songs, and a deck has one place for each member. LOONA has a group for each album, such as [+ +], and so do its units. Members can differ: HaSeul is not in [#], and Mix & Match only has three. A solo artist is a group with three cards of the same person. Groups have 3 to 12 members, because the game has no deck bonus for others.
+- **A theme** is a set of cards for the members of a group. Regular ones are in every card pack. Limited ones are only sold while they are on the schedule. That cannot be changed later.
+- **Cards** come from any photo, because the browser crops it to the size the game needs. The browser also draws the prism card, by laying `src/assets/prism-layer.png` over the photo. An admin can choose another picture for it. Members can be missing from a theme.
+- **Card edges** only need a border. The browser adds the letters, the stars and the dark parts for all five grades. It takes the letters and stars from original edges, as the part they all have in common. Finished pictures for single grades also work.
 
-The original themes are in the same tables. The game server copies them from the game's files when it first starts.
+## When something new comes out
+
+- **A theme** comes with the next publication after someone clicks "Release", or puts it on the schedule.
+- **A new group** comes once each member has a card in a released regular theme.
+- **A new member of a group** also needs a card in a regular theme. Until then, players could not fill the new place, and their decks would be weaker. With the publication, every player gets that card in the mailbox.
+- **Everything that has to wait** is listed on the publish page, and does not keep the rest from being published.
+
+Published cards stay in the game, because players can own them. There is one exception: when a theme moves to a group without some of its artists, their cards leave. Owners get another regular card of the same artist, at the same grade and level.
+
+## The first draft
+
+It holds a few changes to the original game, which nobody sees until they are published:
+
+- Chuu has her place in the six albums of LOONA that the game left her out of. She waits there for her first cards.
+- ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul.
+- Four members of ARTMS get their right names, and Chuu her own dates. The fan build had mixed them up.
+- 5 diamonds for each of 10 songs a day, and 10 for three stars.
 
 ## Gifts
 
@@ -36,6 +55,7 @@ Gifts do not wait for a publication. They arrive at once and cannot be taken bac
 
 - **Song rewards** count from the next song. The diamonds wait in the mailbox, added up in one message, because the result screen can only hand out rhythm points.
 - **Prices and limited packs** reach a player the next time they open the game, because the game loads its tables then. Someone who is still playing cannot buy a product whose price changed. The shop tells them that it has new offers.
+- **New texts** make every player download all of the game's texts again, about 9 MB. That happens with new names of themes, groups and artists.
 - **All dates are Korean.** A theme starts at midnight in Korea, and is gone at midnight after its last day.
 
 [server.md](server.md#what-the-admin-panel-publishes) explains how it works.

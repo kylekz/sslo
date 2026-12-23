@@ -1,0 +1,30 @@
+/** The game copies pictures into slots of these sizes, and may crash on any other. */
+export const PICTURE_SIZES = {
+  smallCard: { width: 85, height: 120 },
+  largeCard: { width: 226, height: 318 },
+  smallName: { width: 149, height: 22 },
+  largeName: { width: 233, height: 45 },
+  smallEdge: { width: 116, height: 156 },
+  largeEdge: { width: 270, height: 360 },
+  lettering: { width: 150, height: 27 },
+  portrait: { width: 122, height: 122 },
+  emblem: { width: 86, height: 86 },
+  cover: { width: 480, height: 264 },
+  shopPack: { width: 230, height: 200 },
+  shopBackdrop: { width: 236, height: 478 },
+} as const;
+export type PictureKind = keyof typeof PICTURE_SIZES;
+
+/** The game asks for card edges in these sizes, by adding one to the path. */
+export const EDGE_SIZES = ["Large", "Small", "Collection"] as const;
+export type EdgeSize = (typeof EDGE_SIZES)[number];
+
+/** Where an uploaded picture is, below the address the game downloads its files from. */
+export const uploadPath = (name: string): string => `/custom/${name}.png`;
+
+export const edgePath = (path: string, size: EdgeSize): string =>
+  path.replace(/\.png$/, `_${size}.png`);
+
+/** The game adds its language to the names of shop pictures. Ours are the same in all of them. */
+export const uploadName = (path: string): string | undefined =>
+  /^\/custom\/([0-9a-f]{64}(?:_(?:Large|Small|Collection))?)(?:_enUS|_koKR)?\.png$/.exec(path)?.[1];

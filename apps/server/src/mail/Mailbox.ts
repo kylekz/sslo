@@ -1,8 +1,9 @@
 import { Database } from "@sslo/database/Database";
-import { mail } from "@sslo/database/schema";
+import { contentRevisions, mail } from "@sslo/database/schema";
 import type { Gift } from "@sslo/database/types";
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, exists, gt, isNull, lte, or, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
+import { CurrentPlayer } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 
@@ -67,10 +68,22 @@ const make = Effect.gen(function* () {
   });
 
   const waiting = Effect.fnUntraced(function* (playerId: number) {
+    const { loggedInAt } = yield* CurrentPlayer;
+    const isDownloaded = db
+      .select({ one: sql`1` })
+      .from(contentRevisions)
+      .where(
+        and(
+          eq(contentRevisions.id, mail.revisionId),
+          lte(contentRevisions.publishedAt, loggedInAt),
+        ),
+      );
     return and(
       eq(mail.playerId, playerId),
       isNull(mail.takenAt),
       gt(mail.expiresAt, DateTime.toDateUtc(yield* DateTime.now)),
+      // The game would not know what to show for a card it has never heard of
+      or(isNull(mail.revisionId), exists(isDownloaded)),
     );
   });
 

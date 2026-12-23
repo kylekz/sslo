@@ -3,6 +3,7 @@ import { players, rolls } from "@sslo/database/schema";
 import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
+import { LiveContent } from "../content/LiveContent.ts";
 import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -13,6 +14,7 @@ import { GRADE, maxLevel, nextGrade, statsCode, upgradeColumn } from "./grades.t
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
   const catalog = yield* Catalog;
+  const live = yield* LiveContent;
   const wallet = yield* Wallet;
   const cards = yield* Cards;
   const dice = yield* Dice;
@@ -135,8 +137,10 @@ const make = Effect.gen(function* () {
 
     const weightOf = (theme: number) => catalog.themes.get(theme)?.themePercentage ?? 0;
     const current = catalog.cards.get(target.cardCode);
+    const known = yield* live.knownCards;
     const candidates = [...catalog.cards.values()].filter(
       (card) =>
+        known.has(card.code) &&
         card.artistID === current?.artistID &&
         card.type === current.type &&
         card.theme !== current.theme &&

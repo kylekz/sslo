@@ -17,8 +17,6 @@ const card = (
   type: 0,
   percentage: 1,
   intensifyPercentage: 0,
-  sellStartAt: null,
-  sellEndAt: null,
   ...options,
 });
 

@@ -1,12 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { findChanges } from "../src/changes.ts";
 import {
-  customCardCode,
-  customPictureHash,
-  customPicturePath,
-  FIRST_CUSTOM_THEME,
-} from "../src/customThemes.ts";
-import {
   type GameContent,
   isOverlapping,
   ORIGINAL_CONTENT,
@@ -15,6 +9,7 @@ import {
 } from "../src/GameContent.ts";
 import { addDays, dayAt, daysBetween, startOfDay } from "../src/koreanDays.ts";
 import { packOffers } from "../src/offers.ts";
+import { edgePath, uploadName, uploadPath } from "../src/pictures.ts";
 
 const theme = (id: number, startsOn: string, endsOn: string) => ({
   id,
@@ -33,23 +28,16 @@ describe("Korean days", () => {
   });
 });
 
-describe("Custom themes", () => {
-  it("get card numbers that never meet", () => {
-    const codes = [FIRST_CUSTOM_THEME, FIRST_CUSTOM_THEME + 1].flatMap((theme) =>
-      Array.from({ length: 12 }, (_, position) => [
-        customCardCode(theme, position, false),
-        customCardCode(theme, position, true),
-      ]).flat(),
-    );
-    assert.strictEqual(new Set(codes).size, 48);
-  });
-
-  it("only take the names of uploaded pictures", () => {
+describe("Pictures", () => {
+  it("only take the names of uploaded ones", () => {
     const hash = "0a".repeat(32);
-    assert.strictEqual(customPictureHash(customPicturePath(hash)), hash);
-    assert.strictEqual(customPictureHash(`/custom/${hash}_enUS.png`), hash);
-    assert.isUndefined(customPictureHash("/resources/images/card/a.png"));
-    assert.isUndefined(customPictureHash(`/custom/../${hash}.png`));
+    const path = uploadPath(hash);
+    assert.strictEqual(uploadName(path), hash);
+    assert.strictEqual(uploadName(`/custom/${hash}_enUS.png`), hash);
+    assert.strictEqual(uploadName(edgePath(path, "Large")), `${hash}_Large`);
+    assert.isUndefined(uploadName(edgePath(path, "Large").replace("Large", "Zoom")));
+    assert.isUndefined(uploadName("/resources/images/card/a.png"));
+    assert.isUndefined(uploadName(`/custom/../${hash}.png`));
   });
 });
 
@@ -95,6 +83,6 @@ describe("Changes", () => {
       songRewards: { diamonds: 5, songsPerDay: 10, threeStarBonus: 10 },
     };
     const kinds = findChanges(from, to).map(({ kind }) => kind);
-    assert.deepStrictEqual(kinds, ["theme_removed", "theme_moved", "theme_added", "song_rewards"]);
+    assert.deepStrictEqual(kinds, ["unscheduled", "rescheduled", "scheduled", "song_rewards"]);
   });
 });

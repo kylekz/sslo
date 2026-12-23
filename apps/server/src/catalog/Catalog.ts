@@ -28,8 +28,6 @@ const Card = Schema.Struct({
   percentage: Schema.Finite,
   /** The chance a power-up card gives when used as material. Zero for every other card. */
   intensifyPercentage: Schema.Finite,
-  sellStartAt: Schema.NullOr(Schema.Finite),
-  sellEndAt: Schema.NullOr(Schema.Finite),
 });
 export type Card = typeof Card.Type;
 
@@ -220,7 +218,7 @@ const make = Effect.gen(function* () {
 
 /**
  * The game's own rules and prices, from the same tables the client downloads. Nothing in here changes while the server
- * runs, except that CustomThemes adds themes and their cards.
+ * runs, except for cards, themes and the groups of songs, which LiveContent takes from the newest publication.
  */
 export class Catalog extends Context.Service<Catalog, Effect.Success<typeof make>>()(
   "@sslo/server/catalog/Catalog",

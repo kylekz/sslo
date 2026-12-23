@@ -13,11 +13,15 @@ import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AdminIndexRouteImport } from './routes/_admin/index'
 import { Route as AdminActivityRouteImport } from './routes/_admin/activity'
+import { Route as AdminArtistsRouteImport } from './routes/_admin/artists'
+import { Route as AdminEdgesRouteImport } from './routes/_admin/edges'
 import { Route as AdminGiftsRouteImport } from './routes/_admin/gifts'
 import { Route as AdminPublishRouteImport } from './routes/_admin/publish'
 import { Route as AdminRewardsRouteImport } from './routes/_admin/rewards'
 import { Route as AdminShopRouteImport } from './routes/_admin/shop'
-import { Route as PicturesCardRouteImport } from './routes/pictures/$card'
+import { Route as PicturesSplatRouteImport } from './routes/pictures/$'
+import { Route as AdminGroupsIndexRouteImport } from './routes/_admin/groups/index'
+import { Route as AdminGroupsCodeRouteImport } from './routes/_admin/groups/$code'
 import { Route as AdminPlayersIndexRouteImport } from './routes/_admin/players/index'
 import { Route as AdminPlayersPlayerIdRouteImport } from './routes/_admin/players/$playerId'
 import { Route as AdminThemesIndexRouteImport } from './routes/_admin/themes/index'
@@ -42,6 +46,16 @@ const AdminActivityRoute = AdminActivityRouteImport.update({
   path: '/activity',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminArtistsRoute = AdminArtistsRouteImport.update({
+  id: '/artists',
+  path: '/artists',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEdgesRoute = AdminEdgesRouteImport.update({
+  id: '/edges',
+  path: '/edges',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminGiftsRoute = AdminGiftsRouteImport.update({
   id: '/gifts',
   path: '/gifts',
@@ -62,10 +76,20 @@ const AdminShopRoute = AdminShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => AdminRoute,
 } as any)
-const PicturesCardRoute = PicturesCardRouteImport.update({
-  id: '/pictures/$card',
-  path: '/pictures/$card',
+const PicturesSplatRoute = PicturesSplatRouteImport.update({
+  id: '/pictures/$',
+  path: '/pictures/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminGroupsIndexRoute = AdminGroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGroupsCodeRoute = AdminGroupsCodeRouteImport.update({
+  id: '/groups/$code',
+  path: '/groups/$code',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminPlayersIndexRoute = AdminPlayersIndexRouteImport.update({
   id: '/players/',
@@ -92,27 +116,35 @@ export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
   '/sign-in': typeof SignInRoute
   '/activity': typeof AdminActivityRoute
+  '/artists': typeof AdminArtistsRoute
+  '/edges': typeof AdminEdgesRoute
   '/gifts': typeof AdminGiftsRoute
   '/publish': typeof AdminPublishRoute
   '/rewards': typeof AdminRewardsRoute
   '/shop': typeof AdminShopRoute
-  '/pictures/$card': typeof PicturesCardRoute
+  '/pictures/$': typeof PicturesSplatRoute
+  '/groups/$code': typeof AdminGroupsCodeRoute
   '/players/$playerId': typeof AdminPlayersPlayerIdRoute
   '/themes/$code': typeof AdminThemesCodeRoute
+  '/groups/': typeof AdminGroupsIndexRoute
   '/players/': typeof AdminPlayersIndexRoute
   '/themes/': typeof AdminThemesIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/activity': typeof AdminActivityRoute
+  '/artists': typeof AdminArtistsRoute
+  '/edges': typeof AdminEdgesRoute
   '/gifts': typeof AdminGiftsRoute
   '/publish': typeof AdminPublishRoute
   '/rewards': typeof AdminRewardsRoute
   '/shop': typeof AdminShopRoute
-  '/pictures/$card': typeof PicturesCardRoute
+  '/pictures/$': typeof PicturesSplatRoute
   '/': typeof AdminIndexRoute
+  '/groups/$code': typeof AdminGroupsCodeRoute
   '/players/$playerId': typeof AdminPlayersPlayerIdRoute
   '/themes/$code': typeof AdminThemesCodeRoute
+  '/groups': typeof AdminGroupsIndexRoute
   '/players': typeof AdminPlayersIndexRoute
   '/themes': typeof AdminThemesIndexRoute
 }
@@ -121,14 +153,18 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_admin/activity': typeof AdminActivityRoute
+  '/_admin/artists': typeof AdminArtistsRoute
+  '/_admin/edges': typeof AdminEdgesRoute
   '/_admin/gifts': typeof AdminGiftsRoute
   '/_admin/publish': typeof AdminPublishRoute
   '/_admin/rewards': typeof AdminRewardsRoute
   '/_admin/shop': typeof AdminShopRoute
-  '/pictures/$card': typeof PicturesCardRoute
+  '/pictures/$': typeof PicturesSplatRoute
   '/_admin/': typeof AdminIndexRoute
+  '/_admin/groups/$code': typeof AdminGroupsCodeRoute
   '/_admin/players/$playerId': typeof AdminPlayersPlayerIdRoute
   '/_admin/themes/$code': typeof AdminThemesCodeRoute
+  '/_admin/groups/': typeof AdminGroupsIndexRoute
   '/_admin/players/': typeof AdminPlayersIndexRoute
   '/_admin/themes/': typeof AdminThemesIndexRoute
 }
@@ -138,27 +174,35 @@ export interface FileRouteTypes {
     | '/'
     | '/sign-in'
     | '/activity'
+    | '/artists'
+    | '/edges'
     | '/gifts'
     | '/publish'
     | '/rewards'
     | '/shop'
-    | '/pictures/$card'
+    | '/pictures/$'
+    | '/groups/$code'
     | '/players/$playerId'
     | '/themes/$code'
+    | '/groups/'
     | '/players/'
     | '/themes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
     | '/activity'
+    | '/artists'
+    | '/edges'
     | '/gifts'
     | '/publish'
     | '/rewards'
     | '/shop'
-    | '/pictures/$card'
+    | '/pictures/$'
     | '/'
+    | '/groups/$code'
     | '/players/$playerId'
     | '/themes/$code'
+    | '/groups'
     | '/players'
     | '/themes'
   id:
@@ -166,14 +210,18 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/sign-in'
     | '/_admin/activity'
+    | '/_admin/artists'
+    | '/_admin/edges'
     | '/_admin/gifts'
     | '/_admin/publish'
     | '/_admin/rewards'
     | '/_admin/shop'
-    | '/pictures/$card'
+    | '/pictures/$'
     | '/_admin/'
+    | '/_admin/groups/$code'
     | '/_admin/players/$playerId'
     | '/_admin/themes/$code'
+    | '/_admin/groups/'
     | '/_admin/players/'
     | '/_admin/themes/'
   fileRoutesById: FileRoutesById
@@ -181,7 +229,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   SignInRoute: typeof SignInRoute
-  PicturesCardRoute: typeof PicturesCardRoute
+  PicturesSplatRoute: typeof PicturesSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -214,6 +262,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminActivityRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/artists': {
+      id: '/_admin/artists'
+      path: '/artists'
+      fullPath: '/artists'
+      preLoaderRoute: typeof AdminArtistsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/edges': {
+      id: '/_admin/edges'
+      path: '/edges'
+      fullPath: '/edges'
+      preLoaderRoute: typeof AdminEdgesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/gifts': {
       id: '/_admin/gifts'
       path: '/gifts'
@@ -242,12 +304,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminShopRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/pictures/$card': {
-      id: '/pictures/$card'
-      path: '/pictures/$card'
-      fullPath: '/pictures/$card'
-      preLoaderRoute: typeof PicturesCardRouteImport
+    '/pictures/$': {
+      id: '/pictures/$'
+      path: '/pictures/$'
+      fullPath: '/pictures/$'
+      preLoaderRoute: typeof PicturesSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_admin/groups/': {
+      id: '/_admin/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof AdminGroupsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/groups/$code': {
+      id: '/_admin/groups/$code'
+      path: '/groups/$code'
+      fullPath: '/groups/$code'
+      preLoaderRoute: typeof AdminGroupsCodeRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/_admin/players/': {
       id: '/_admin/players/'
@@ -282,26 +358,34 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
+  AdminArtistsRoute: typeof AdminArtistsRoute
+  AdminEdgesRoute: typeof AdminEdgesRoute
   AdminGiftsRoute: typeof AdminGiftsRoute
   AdminPublishRoute: typeof AdminPublishRoute
   AdminRewardsRoute: typeof AdminRewardsRoute
   AdminShopRoute: typeof AdminShopRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminGroupsCodeRoute: typeof AdminGroupsCodeRoute
   AdminPlayersPlayerIdRoute: typeof AdminPlayersPlayerIdRoute
   AdminThemesCodeRoute: typeof AdminThemesCodeRoute
+  AdminGroupsIndexRoute: typeof AdminGroupsIndexRoute
   AdminPlayersIndexRoute: typeof AdminPlayersIndexRoute
   AdminThemesIndexRoute: typeof AdminThemesIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
+  AdminArtistsRoute: AdminArtistsRoute,
+  AdminEdgesRoute: AdminEdgesRoute,
   AdminGiftsRoute: AdminGiftsRoute,
   AdminPublishRoute: AdminPublishRoute,
   AdminRewardsRoute: AdminRewardsRoute,
   AdminShopRoute: AdminShopRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminGroupsCodeRoute: AdminGroupsCodeRoute,
   AdminPlayersPlayerIdRoute: AdminPlayersPlayerIdRoute,
   AdminThemesCodeRoute: AdminThemesCodeRoute,
+  AdminGroupsIndexRoute: AdminGroupsIndexRoute,
   AdminPlayersIndexRoute: AdminPlayersIndexRoute,
   AdminThemesIndexRoute: AdminThemesIndexRoute,
 }
@@ -311,7 +395,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   SignInRoute: SignInRoute,
-  PicturesCardRoute: PicturesCardRoute,
+  PicturesSplatRoute: PicturesSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,7 @@
-import { customPictureHash } from "@sslo/content/customThemes";
+import { uploadName } from "@sslo/content/pictures";
+import { Database } from "@sslo/database/Database";
+import { pictures } from "@sslo/database/schema";
+import { eq } from "drizzle-orm";
 import { Effect, Layer, Option, Schema } from "effect";
 import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
@@ -6,7 +9,6 @@ import { HttpRouter, type HttpServerRequest, HttpServerResponse } from "effect/h
 import { AppConfig } from "../AppConfig.ts";
 import { LiveTables } from "../content/LiveTables.ts";
 import { GameRequest, GameServer } from "../game/GameServer.ts";
-import { CustomThemes } from "../themes/CustomThemes.ts";
 import { Content } from "./Content.ts";
 import { limitPerMinute } from "./RateLimit.ts";
 
@@ -111,20 +113,31 @@ const LiveTableRoute = HttpRouter.add(
   }),
 );
 
-/** Pictures of themes from the admin panel. */
-const CustomPictureRoute = HttpRouter.add(
+/** A transparent dot, which the game also got for the largest size of all original card edges. */
+const EMPTY_PICTURE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=",
+  "base64",
+);
+
+/** Pictures uploaded in the admin panel. */
+const UploadRoute = HttpRouter.add(
   "GET",
-  "/cdn/custom/:name",
+  "/cdn/custom/:file",
   Effect.gen(function* () {
-    const { name = "" } = yield* HttpRouter.params;
-    const hash = customPictureHash(`/custom/${name}`);
-    const png = hash && (yield* (yield* CustomThemes).picture(hash));
-    return png
-      ? HttpServerResponse.uint8Array(png, {
+    const { db } = yield* Database;
+    const { file = "" } = yield* HttpRouter.params;
+    const name = uploadName(`/custom/${file}`);
+    const [picture] =
+      name === undefined
+        ? []
+        : yield* db.select().from(pictures).where(eq(pictures.name, name)).pipe(Effect.orDie);
+    const png = picture?.png ?? (file.endsWith("_Zoom.png") ? EMPTY_PICTURE : undefined);
+    return png === undefined
+      ? HttpServerResponse.empty({ status: 404 })
+      : HttpServerResponse.uint8Array(png, {
           contentType: "image/png",
           headers: { "cache-control": FOREVER },
-        })
-      : HttpServerResponse.empty({ status: 404 });
+        });
   }),
 );
 
@@ -139,7 +152,7 @@ export const GameRoutes = [
   ManifestRoute,
   ApiRoute,
   LiveTableRoute,
-  CustomPictureRoute,
+  UploadRoute,
   ContentRoute,
   QueueRoute,
 ] as const;
