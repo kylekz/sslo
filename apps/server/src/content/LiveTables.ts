@@ -1,17 +1,19 @@
+import { FIRST_CUSTOM_THEME, isCustomTheme } from "@sslo/content/customThemes";
 import type { ProductKey } from "@sslo/content/GameContent";
 import { type PackOffer, packOffers } from "@sslo/content/offers";
-import { PALE_BLUE_DOT, releaseByTheme } from "@sslo/content/releases";
+import type { themeReleases } from "@sslo/database/schema";
 import { Context, Effect, FileSystem, Layer, Schema } from "effect";
 import { createCipheriv, createDecipheriv } from "node:crypto";
 import { AppConfig } from "../AppConfig.ts";
 import { Content } from "../http/Content.ts";
+import { type CustomTheme, CustomThemes } from "../themes/CustomThemes.ts";
 import { LiveContent, type Revision } from "./LiveContent.ts";
 
 /** The columns we read. All others are passed on as they are. */
 const Row = Schema.StructWithRest(
   Schema.Struct({
     code: Schema.Int,
-    productName: Schema.NullOr(Schema.Int),
+    productName: Schema.optionalKey(Schema.NullOr(Schema.Int)),
     descriptionImage: Schema.optionalKey(Schema.NullOr(Schema.String)),
   }),
   [Schema.Record(Schema.String, Schema.Json)],
@@ -28,6 +30,9 @@ const TABLES = {
   hps: "HeadphoneStoreData",
   rps: "RhythmPointStoreData",
   dcs: "SpecialStoreData",
+  tmd: "ThemeData",
+  cdd: "CardData",
+  lcd: "LocaleData",
 } as const;
 type Table = keyof typeof TABLES;
 
@@ -46,6 +51,22 @@ const LIMITED_TAB = 101;
 
 const PLAIN_DESCRIPTION = 1;
 
+/** Old offers whose other columns fit any theme. Their pictures and texts do not. */
+const EXAMPLE_OFFERS = { ten: 1828, one: 1829 };
+
+/** Texts for themes from the admin panel start here, far above the game's own. */
+const FIRST_TEXT = 400_000_000;
+
+/** After all themes of the original game. */
+const FIRST_CUSTOM_ORDER = 1_000;
+
+type Release = typeof themeReleases.$inferSelect;
+
+const textsOf = (theme: number) => {
+  const name = FIRST_TEXT + theme * 10;
+  return { name, ten: name + 1, one: name + 2 };
+};
+
 /** Stands in for pictures that nobody has any more. */
 const BLANK_PICTURE = "blank.png";
 
@@ -56,6 +77,10 @@ const make = Effect.gen(function* () {
   const { gameKey } = yield* AppConfig;
   const { assetContext, find } = yield* Content;
   const live = yield* LiveContent;
+  const customThemes = yield* CustomThemes;
+
+  /** The address below which the game downloads its files. */
+  const base = assetContext.context.CdnAddress?.file ?? "";
 
   const decrypt = (file: Uint8Array): string => {
     const cipher = createDecipheriv("aes-256-ecb", gameKey, null);
@@ -85,17 +110,37 @@ const make = Effect.gen(function* () {
     return find(decodeURI(localized))?.endsWith(BLANK_PICTURE) === false;
   };
 
-  /** Copies the offer that once sold the same cards, with its pictures and texts. */
-  const offerRow = (offer: PackOffer, template: Row): Row => {
-    const { productName } = template;
-    // The texts and the large picture of the offer it borrows belong to another theme
-    const { descriptionImage, ...texts } =
-      offer.theme.release === PALE_BLUE_DOT
-        ? { descriptionImage: null, productDescription: productName, description: productName }
-        : template;
+  /** The game keeps a picture under the number of its card, and only asks again when the one after ?v= changes. */
+  const addressOf = (path: string): string => {
+    const url = new URL(path.slice(1), base);
+    url.searchParams.set("v", `${checksum(path)}`);
+    return url.href;
+  };
+
+  /** What a release without an old offer shows in the shop: pictures from the panel, and a text with its name. */
+  const newLook = ({ theme, size }: PackOffer, release: Release | undefined, template: Row) => {
+    const isTen = size === 10;
+    // The game has no text that names Pale Blue Dot, so it shows the name of the pack
+    const text = isCustomTheme(theme.release)
+      ? textsOf(theme.release)[isTen ? "ten" : "one"]
+      : (template.productName ?? null);
+    const picture = isTen ? release?.tenPicture : release?.onePicture;
+    return {
+      descriptionImage: null,
+      productDescription: text,
+      description: text,
+      productImage: picture ? addressOf(picture) : null,
+      productBgImage: release?.backdrop ? addressOf(release.backdrop) : null,
+    };
+  };
+
+  /** Copies the offer that once sold the same cards, or any other one with a new look. */
+  const offerRow = (offer: PackOffer, release: Release | undefined, template: Row): Row => {
+    const isOriginal = release?.tenOffer !== null && release?.tenOffer !== undefined;
+    const { descriptionImage, ...look } = isOriginal ? template : newLook(offer, release, template);
     const row = {
       ...template,
-      ...texts,
+      ...look,
       code: offer.code,
       storeMenuID: LIMITED_TAB,
       orderIndex: offer.code,
@@ -114,16 +159,83 @@ const make = Effect.gen(function* () {
       : { ...row, descriptionType: PLAIN_DESCRIPTION, descriptionImage: null };
   };
 
-  const withOffers = (rows: Rows, { content, publishedAt }: Revision): Rows => {
-    const byCode = new Map(rows.map((row) => [row.code, row]));
-    const added = packOffers(content)
+  const offerRows = (
+    rows: Rows,
+    { content, publishedAt }: Revision,
+    releases: ReadonlyArray<Release>,
+  ): Rows => {
+    const templates = new Map(rows.map((row) => [row.code, row]));
+    const releasesById = new Map(releases.map((release) => [release.id, release]));
+    return packOffers(content)
       .filter((offer) => offer.endsAt > publishedAt)
       .flatMap((offer) => {
-        const offers = releaseByTheme.get(offer.theme.release)?.offers;
-        const template = offers && byCode.get(offer.size === 10 ? offers.ten : offers.one);
-        return template === undefined ? [] : [offerRow(offer, template)];
+        const release = releasesById.get(offer.theme.release);
+        const isTen = offer.size === 10;
+        const own = isTen ? release?.tenOffer : release?.oneOffer;
+        const template = templates.get(own ?? (isTen ? EXAMPLE_OFFERS.ten : EXAMPLE_OFFERS.one));
+        return template === undefined ? [] : [offerRow(offer, release, template)];
       });
-    return [...rows, ...added];
+  };
+
+  const themeRow = (theme: CustomTheme): Row => ({
+    code: theme.code,
+    localeName: textsOf(theme.code).name,
+    analyticsData: theme.name,
+    nameImageSmall: addressOf(theme.smallName),
+    nameImageLarge: addressOf(theme.largeName),
+    nameImageZoom: null,
+    themeTypeCode: theme.frame,
+    cardbookMarkCode: "[901]",
+    limitedType: 1,
+    themePercentage: 0,
+    selectRate: 0,
+    orderIndex: FIRST_CUSTOM_ORDER + theme.code - FIRST_CUSTOM_THEME,
+    effectType: 0,
+    specialType: null,
+    rehearsalTheme: false,
+  });
+
+  const cardRows = (theme: CustomTheme): Rows =>
+    theme.cards.map((card) => ({
+      code: card.code,
+      theme: theme.code,
+      groupID: theme.groupCode,
+      artistID: card.memberCode,
+      type: card.isPrism ? 1 : 0,
+      cardImageSmall: addressOf(card.smallPicture),
+      cardImageLarge: addressOf(card.largePicture),
+      cardImageLargeRemove: null,
+      cardImageRemovePosition: null,
+      zoomUpCardImage: null,
+      zoomUpCardVideo: null,
+      zoomUpCardVideoDes: null,
+      zoomUpCardVideoPreview: null,
+      zoomUpCardVideoSound: null,
+      zoomUpCardVideoUnlock: null,
+      percentage: 0,
+      intensifyPercentage: 0,
+      material: 0,
+      prism: null,
+      isSelect: false,
+      myStoreAppear: false,
+      selectStartAt: null,
+      sellStartAt: theme.publishedAt,
+      sellEndAt: NEVER,
+    }));
+
+  /** The same text in every language, because the panel only asks for one. */
+  const textRows = (rows: Rows, theme: CustomTheme): Rows => {
+    const languages = Object.keys(rows[0] ?? {}).filter((column) => column !== "code");
+    const codes = textsOf(theme.code);
+    const text = (code: number, value: string) => ({
+      ...Object.fromEntries(languages.map((language) => [language, value])),
+      code,
+    });
+    return [
+      text(codes.name, theme.name),
+      text(codes.ten, `Chance for Limited Theme\n'${theme.name}'!\n2x Chance for Prism!`),
+      text(codes.one, `Chance for Limited Theme\n'${theme.name}'!`),
+    ];
   };
 
   const withTerms = (rows: Rows, table: keyof typeof PRODUCT_TABLES, { content }: Revision) => {
@@ -144,24 +256,43 @@ const make = Effect.gen(function* () {
     });
   };
 
-  const isChanged = (table: Table, { content }: Revision): boolean =>
-    table === "rcs"
-      ? content.themes.length > 0
-      : content.products.some(({ kind }) => kind === PRODUCT_TABLES[table].kind);
+  /** What a revision does to each table. The others stay as the toolkit built them. */
+  const editsOf = Effect.fnUntraced(function* (revision: Revision) {
+    const { content, publishedAt } = revision;
+    const edits: Array<{ readonly table: Table; readonly edit: (rows: Rows) => Rows }> = [];
+    if (content.themes.length > 0) {
+      const releases = yield* customThemes.releases(content.themes.map(({ release }) => release));
+      edits.push({
+        table: "rcs",
+        edit: (rows) => [...rows, ...offerRows(rows, revision, releases)],
+      });
+    }
+    for (const table of ["cds", "hps", "rps", "dcs"] as const) {
+      if (content.products.some(({ kind }) => kind === PRODUCT_TABLES[table].kind))
+        edits.push({ table, edit: (rows) => withTerms(rows, table, revision) });
+    }
+    const custom = yield* customThemes.publishedBy(publishedAt);
+    if (custom.length > 0) {
+      edits.push(
+        { table: "tmd", edit: (rows) => [...rows, ...custom.map(themeRow)] },
+        { table: "cdd", edit: (rows) => [...rows, ...custom.flatMap(cardRows)] },
+        {
+          table: "lcd",
+          edit: (rows) => [...rows, ...custom.flatMap((theme) => textRows(rows, theme))],
+        },
+      );
+    }
+    return edits;
+  });
 
   const build = Effect.fn("LiveTables.build")(function* (revision: Revision) {
-    const names: ReadonlyArray<Table> = ["rcs", "cds", "hps", "rps", "dcs"];
     const tables = yield* Effect.forEach(
-      names.filter((table) => isChanged(table, revision)),
-      Effect.fnUntraced(function* (table) {
-        const rows = yield* original(table);
-        const text = JSON.stringify(
-          table === "rcs" ? withOffers(rows, revision) : withTerms(rows, table, revision),
-        );
+      yield* editsOf(revision),
+      Effect.fnUntraced(function* ({ table, edit }) {
+        const text = JSON.stringify(edit(yield* original(table)));
         return { table, version: checksum(text), file: encrypt(text) };
       }),
     );
-    const base = assetContext.context.CdnAddress?.file ?? "";
     const context = {
       ...assetContext.context,
       ...Object.fromEntries(

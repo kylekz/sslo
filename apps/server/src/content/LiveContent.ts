@@ -12,6 +12,7 @@ import { desc, eq, lte } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
 import { CurrentPlayer } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
+import { CustomThemes } from "../themes/CustomThemes.ts";
 
 export type Revision = {
   /** Zero until something is published. */
@@ -27,6 +28,7 @@ const unavailable = (reason: string) =>
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
+  const customThemes = yield* CustomThemes;
 
   /** Revisions never change, so each one is only read once. */
   const known = new Map<number, Revision>();
@@ -39,6 +41,8 @@ const make = Effect.gen(function* () {
     const content = yield* Schema.decodeUnknownEffect(GameContent)(row.content);
     const revision = { id, publishedAt: row.publishedAt.getTime(), content };
     known.set(id, revision);
+    // It may have brought new cards
+    yield* customThemes.load();
     return revision;
   }, Effect.orDie);
 

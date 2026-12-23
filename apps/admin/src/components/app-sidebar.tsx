@@ -18,6 +18,7 @@ import {
   Clock01Icon,
   CloudUploadIcon,
   GiftIcon,
+  Image01Icon,
   Logout01Icon,
   MusicNote01Icon,
   ShoppingBag01Icon,
@@ -29,6 +30,7 @@ import { Link, useLocation, useRouter } from "@tanstack/react-router";
 
 const PAGES = [
   { to: "/", title: "Schedule", icon: Calendar03Icon },
+  { to: "/themes", title: "Themes", icon: Image01Icon },
   { to: "/shop", title: "Shop", icon: ShoppingBag01Icon },
   { to: "/rewards", title: "Song rewards", icon: MusicNote01Icon },
   { to: "/publish", title: "Publish", icon: CloudUploadIcon },

@@ -1,27 +1,27 @@
-import type { ReleaseInfo } from "@/lib/server/gameTables.server";
+import { cn } from "@/lib/utils";
 
-/** A few cards of a release. The name is always next to them, so they need no description. */
+/** A few cards of a theme. Its name is always next to them, so they need no description. */
 export function ReleasePictures({
-  release,
+  pictures,
   size,
 }: {
-  release: ReleaseInfo;
+  pictures: ReadonlyArray<string>;
   size: "small" | "large";
 }) {
-  const samples = size === "small" ? release.samples.slice(0, 2) : release.samples;
   return (
     <div className="flex gap-1">
-      {samples.map((card) => (
+      {(size === "small" ? pictures.slice(0, 2) : pictures).map((picture) => (
         <img
-          key={card}
-          src={`/pictures/${card}`}
+          key={picture}
+          src={picture}
           alt=""
           loading="lazy"
-          className={
+          className={cn(
+            "bg-muted",
             size === "small"
-              ? "h-9 w-auto max-w-none rounded-sm bg-muted max-sm:last:hidden"
-              : "min-w-0 flex-1 rounded-md bg-muted"
-          }
+              ? "h-9 w-auto max-w-none rounded-sm max-sm:last:not-first:hidden"
+              : "min-w-0 flex-1 rounded-md",
+          )}
         />
       ))}
     </div>

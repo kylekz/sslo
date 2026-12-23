@@ -8,8 +8,15 @@ import {
   type ScheduledTheme,
 } from "@sslo/content/GameContent";
 import { Database } from "@sslo/database/Database";
-import { contentDraft, contentRevisions, memberships } from "@sslo/database/schema";
-import { desc, eq } from "drizzle-orm";
+import {
+  cardDesigns,
+  contentDraft,
+  contentRevisions,
+  memberships,
+  themeReleases,
+  themes,
+} from "@sslo/database/schema";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
 import { ActivityLog } from "./activityLog.server";
 
@@ -23,6 +30,9 @@ export class AlreadyScheduled extends Schema.TaggedError<AlreadyScheduled>()(
 
 /** Another admin changed the draft since it was shown. */
 export class DraftChanged extends Schema.TaggedError<DraftChanged>()("DraftChanged", {}) {}
+
+/** It has no cards, or no pictures for the shop when it is published. */
+export class ThemeNotReady extends Schema.TaggedError<ThemeNotReady>()("ThemeNotReady", {}) {}
 
 export class NotInDraft extends Schema.TaggedError<NotInDraft>()("NotInDraft", {}) {}
 
@@ -113,8 +123,23 @@ const make = Effect.gen(function* () {
     };
   });
 
+  /** The releases that have cards, out of these. */
+  const findReady = (ids: ReadonlyArray<number>) =>
+    db
+      .selectDistinct({ id: themes.releaseId })
+      .from(themes)
+      .innerJoin(cardDesigns, eq(cardDesigns.themeCode, themes.code))
+      .where(inArray(themes.releaseId, [...ids]))
+      .pipe(Effect.orDie);
+
   const addTheme = (admin: Admin, theme: Omit<ScheduledTheme, "id">) =>
-    edit(admin, (draft) => schedule(draft, { ...theme, id: draft.lastThemeId + 1 }));
+    edit(
+      admin,
+      Effect.fnUntraced(function* (draft) {
+        if ((yield* findReady([theme.release])).length === 0) return yield* new ThemeNotReady();
+        return yield* schedule(draft, { ...theme, id: draft.lastThemeId + 1 });
+      }),
+    );
 
   const moveTheme = (
     admin: Admin,
@@ -136,9 +161,9 @@ const make = Effect.gen(function* () {
     );
 
   /** Finishes the draft that was on the screen, unless it has changed since. */
-  const finish = <A>(
+  const finish = <A, E>(
     version: number,
-    use: (draft: GameContent, live: GameContent) => Effect.Effect<A>,
+    use: (draft: GameContent, live: GameContent) => Effect.Effect<A, E>,
   ) =>
     transaction(
       Effect.gen(function* () {
@@ -153,14 +178,31 @@ const make = Effect.gen(function* () {
       version,
       Effect.fnUntraced(function* (content, live) {
         const publishedAt = DateTime.toDateUtc(yield* DateTime.now);
+        const scheduled = [...new Set(content.themes.map(({ release }) => release))];
+        if ((yield* findReady(scheduled)).length < scheduled.length)
+          return yield* new ThemeNotReady();
+        const hasNoPictures = and(
+          inArray(themeReleases.id, scheduled),
+          isNull(themeReleases.tenOffer),
+          isNull(themeReleases.tenPicture),
+        );
+        if ((yield* db.$count(themeReleases, hasNoPictures).pipe(Effect.orDie)) > 0)
+          return yield* new ThemeNotReady();
+        // From here on players can own their cards, so nobody can change them any more
+        yield* db
+          .update(themeReleases)
+          .set({ publishedAt })
+          .where(and(inArray(themeReleases.id, scheduled), isNull(themeReleases.publishedAt)))
+          .pipe(Effect.orDie);
         const [revision] = yield* db
           .insert(contentRevisions)
           .values({ content, publishedBy: admin.id, publishedAt })
-          .returning({ id: contentRevisions.id });
+          .returning({ id: contentRevisions.id })
+          .pipe(Effect.orDie);
         if (revision === undefined) return yield* Effect.die("insert returned nothing");
         const changes = findChanges(live, content);
         yield* log.record(admin, { kind: "published", revision: revision.id, changes });
-      }, Effect.orDie),
+      }),
     ),
   );
 

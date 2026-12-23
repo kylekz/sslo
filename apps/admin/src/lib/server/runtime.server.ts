@@ -10,13 +10,16 @@ import { ActivityLog } from "./activityLog.server";
 import { ContentEditor } from "./contentEditor.server";
 import { GameTables } from "./gameTables.server";
 import { Gifts } from "./gifts.server";
+import { Pictures } from "./pictures.server";
 import { PlayerDirectory } from "./playerDirectory.server";
+import { ThemeLibrary } from "./themeLibrary.server";
 
 const AppLayer = Layer.mergeAll(
   AdminSessions.layer,
   ContentEditor.layer,
   Gifts.layer,
   PlayerDirectory.layer,
+  ThemeLibrary.layer.pipe(Layer.provide(Pictures.layer)),
 ).pipe(
   Layer.provideMerge(Layer.mergeAll(AuthLayer, ActivityLog.layer, GameTables.layer)),
   Layer.provideMerge(

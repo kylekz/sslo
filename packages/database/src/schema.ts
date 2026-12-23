@@ -5,6 +5,7 @@ import {
   type AnyPgColumn,
   bigint,
   boolean,
+  bytea,
   check,
   date,
   index,
@@ -516,3 +517,70 @@ export const adminActions = snakeCase.table(
     index().on(table.playerId, table.createdAt),
   ],
 );
+
+/**
+ * Limited themes that are sold together, known by the code of their first theme. The original ones are copied from the
+ * game's files when the server starts, and the admin panel adds more.
+ */
+export const themeReleases = snakeCase.table("theme_releases", {
+  id: integer().primaryKey(),
+  /** The game's old offers for a pack of ten and a single card, which have the right pictures and texts. */
+  tenOffer: integer(),
+  oneOffer: integer(),
+  /** Pictures for the shop, for releases without old offers. The panel draws them while publishing. */
+  tenPicture: text(),
+  onePicture: text(),
+  backdrop: text(),
+  /** From then on players can own its cards, so nothing about it may change any more. */
+  publishedAt: timestamp({ withTimezone: true }),
+  /** For the original ones, when they first came out. */
+  createdAt,
+});
+
+export const themes = snakeCase.table(
+  "themes",
+  {
+    /** The number the game knows it by. */
+    code: integer().primaryKey(),
+    releaseId: integer()
+      .notNull()
+      .references(() => themeReleases.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    /** Whose cards these are. A card only counts in songs of its group. */
+    groupCode: integer().notNull(),
+    /** The look of the card edges, by its number in the game. */
+    frame: smallint().notNull().default(0),
+    /** The name as white lettering, which the game puts on cards. See pictures for the form of these paths. */
+    smallName: text().notNull(),
+    largeName: text().notNull(),
+  },
+  (table) => [index().on(table.releaseId)],
+);
+
+/** A picture of one member that players can collect. The cards they own are in the table cards. */
+export const cardDesigns = snakeCase.table(
+  "card_designs",
+  {
+    /** The number the game knows it by. */
+    code: integer().primaryKey(),
+    themeCode: integer()
+      .notNull()
+      .references(() => themes.code, { onDelete: "cascade" }),
+    /** The member, who has a number of their own in every group. */
+    memberCode: integer().notNull(),
+    isPrism: boolean().notNull(),
+    smallPicture: text().notNull(),
+    largePicture: text().notNull(),
+  },
+  (table) => [uniqueIndex().on(table.themeCode, table.memberCode, table.isPrism)],
+);
+
+/**
+ * Pictures uploaded in the admin panel, named by a hash of their content. The path /custom/<hash>.png below the CDN
+ * address leads here. Every other path is a file of the original game.
+ */
+export const pictures = snakeCase.table("pictures", {
+  hash: text().primaryKey(),
+  png: bytea().notNull(),
+  createdAt,
+});

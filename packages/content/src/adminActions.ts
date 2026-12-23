@@ -22,6 +22,10 @@ export type AdminAction =
       readonly changes: ReadonlyArray<ContentChange>;
     }
   | {
+      readonly kind: "theme_created" | "theme_changed" | "theme_deleted";
+      readonly name: string;
+    }
+  | {
       readonly kind: "gift_sent";
       /** How many players got it, or null for a gift to a single one. */
       readonly players: number | null;

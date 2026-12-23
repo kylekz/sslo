@@ -171,9 +171,8 @@ const UpgradeOdds = Schema.StructWithRest(Schema.Struct({ code: Schema.Int }), [
   Schema.Record(Schema.String, Schema.Finite),
 ]);
 
-const byCode = <A extends { readonly code: number }>(
-  rows: ReadonlyArray<A>,
-): ReadonlyMap<number, A> => new Map(rows.map((row) => [row.code, row]));
+const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>): Map<number, A> =>
+  new Map(rows.map((row) => [row.code, row]));
 
 const make = Effect.gen(function* () {
   const files = yield* FileSystem.FileSystem;
@@ -219,7 +218,10 @@ const make = Effect.gen(function* () {
   );
 });
 
-/** The game's own rules and prices, from the same tables the client downloads. */
+/**
+ * The game's own rules and prices, from the same tables the client downloads. Nothing in here changes while the server
+ * runs, except that CustomThemes adds themes and their cards.
+ */
 export class Catalog extends Context.Service<Catalog, Effect.Success<typeof make>>()(
   "@sslo/server/catalog/Catalog",
 ) {

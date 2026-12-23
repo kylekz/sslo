@@ -1,6 +1,12 @@
 import { assert, describe, it } from "@effect/vitest";
 import { findChanges } from "../src/changes.ts";
 import {
+  customCardCode,
+  customPictureHash,
+  customPicturePath,
+  FIRST_CUSTOM_THEME,
+} from "../src/customThemes.ts";
+import {
   type GameContent,
   isOverlapping,
   ORIGINAL_CONTENT,
@@ -9,7 +15,6 @@ import {
 } from "../src/GameContent.ts";
 import { addDays, dayAt, daysBetween, startOfDay } from "../src/koreanDays.ts";
 import { packOffers } from "../src/offers.ts";
-import { RELEASES } from "../src/releases.ts";
 
 const theme = (id: number, startsOn: string, endsOn: string) => ({
   id,
@@ -28,11 +33,23 @@ describe("Korean days", () => {
   });
 });
 
-describe("Releases", () => {
-  it("cover all 68 limited themes once, each with its own offers", () => {
-    const themes = RELEASES.flatMap((release) => release.themes);
-    assert.strictEqual(new Set(themes).size, 68);
-    assert.strictEqual(themes.length, 68);
+describe("Custom themes", () => {
+  it("get card numbers that never meet", () => {
+    const codes = [FIRST_CUSTOM_THEME, FIRST_CUSTOM_THEME + 1].flatMap((theme) =>
+      Array.from({ length: 12 }, (_, position) => [
+        customCardCode(theme, position, false),
+        customCardCode(theme, position, true),
+      ]).flat(),
+    );
+    assert.strictEqual(new Set(codes).size, 48);
+  });
+
+  it("only take the names of uploaded pictures", () => {
+    const hash = "0a".repeat(32);
+    assert.strictEqual(customPictureHash(customPicturePath(hash)), hash);
+    assert.strictEqual(customPictureHash(`/custom/${hash}_enUS.png`), hash);
+    assert.isUndefined(customPictureHash("/resources/images/card/a.png"));
+    assert.isUndefined(customPictureHash(`/custom/../${hash}.png`));
   });
 });
 

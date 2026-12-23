@@ -10,14 +10,13 @@ import {
   withTerms,
 } from "@sslo/content/GameContent";
 import { KoreanDay } from "@sslo/content/koreanDays";
-import { releaseByTheme } from "@sslo/content/releases";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
 
 /** Names and original prices, which only change when the game's files do. */
 export const $fetchGame = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
-  .handler(() => run(Effect.map(GameTables, ({ releases, products }) => ({ releases, products }))));
+  .handler(() => run(Effect.map(GameTables, ({ groups, products }) => ({ groups, products }))));
 
 export const $fetchContent = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
@@ -31,22 +30,21 @@ const Dates = Schema.Struct({ startsOn: KoreanDay, endsOn: KoreanDay }).check(
   Schema.makeFilter(({ startsOn, endsOn }) => startsOn < endsOn),
 );
 
-const Release = Schema.Int.check(Schema.makeFilter((code) => releaseByTheme.has(code)));
-
-export type ScheduleResult = "saved" | "already_scheduled" | "not_in_draft";
+export type ScheduleResult = "saved" | "already_scheduled" | "not_in_draft" | "not_ready";
 
 export const $addTheme = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .validator(Schema.toStandardSchemaV1(Schema.Struct({ release: Release, dates: Dates })))
+  .validator(Schema.toStandardSchemaV1(Schema.Struct({ release: Schema.Int, dates: Dates })))
   .handler(({ data: { release, dates }, context }) =>
     run(
       Effect.flatMap(ContentEditor, (editor) =>
         editor.addTheme(context.admin, { release, ...dates }),
       ).pipe(
         Effect.as<ScheduleResult>("saved"),
-        Effect.catchTag("AlreadyScheduled", () =>
-          Effect.succeed<ScheduleResult>("already_scheduled"),
-        ),
+        Effect.catchTags({
+          AlreadyScheduled: () => Effect.succeed<ScheduleResult>("already_scheduled"),
+          ThemeNotReady: () => Effect.succeed<ScheduleResult>("not_ready"),
+        }),
       ),
     ),
   );
@@ -117,7 +115,7 @@ export const $saveSongRewards = createServerFn({ method: "POST" })
 
 const Draft = Schema.Struct({ version: Schema.Int });
 
-export type FinishResult = "done" | "draft_changed";
+export type FinishResult = "done" | "draft_changed" | "theme_not_ready";
 
 export const $publish = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
@@ -126,7 +124,10 @@ export const $publish = createServerFn({ method: "POST" })
     run(
       Effect.flatMap(ContentEditor, (editor) => editor.publish(context.admin, data.version)).pipe(
         Effect.as<FinishResult>("done"),
-        Effect.catchTag("DraftChanged", () => Effect.succeed<FinishResult>("draft_changed")),
+        Effect.catchTags({
+          DraftChanged: () => Effect.succeed<FinishResult>("draft_changed"),
+          ThemeNotReady: () => Effect.succeed<FinishResult>("theme_not_ready"),
+        }),
       ),
     ),
   );

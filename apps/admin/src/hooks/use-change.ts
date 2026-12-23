@@ -14,7 +14,7 @@ export const useChange = <Input, Result>({
     mutationFn: change,
     onSuccess: async (result, input) => {
       await Promise.all(
-        ["content", "players", "activity"].map((key) =>
+        ["content", "themes", "players", "activity"].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       );

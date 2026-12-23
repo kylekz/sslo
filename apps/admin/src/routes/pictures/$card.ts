@@ -1,6 +1,6 @@
-import { GameTables } from "@/lib/server/gameTables.server";
 import { sessionMiddleware } from "@/lib/server/middlewares";
 import { run } from "@/lib/server/runtime.server";
+import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 
@@ -11,11 +11,12 @@ export const Route = createFileRoute("/pictures/$card")({
     handlers: {
       GET: async ({ params, context }) => {
         if ((await context.getAdmin()) === null) return new Response(null, { status: 403 });
-        const file = await run(
-          Effect.map(GameTables, ({ cardPicture }) => cardPicture(Number(params.card))),
-        );
-        if (file === undefined) return new Response(null, { status: 404 });
-        return new Response(Bun.file(file), {
+        const code = Number(params.card);
+        const picture = Number.isInteger(code)
+          ? await run(Effect.flatMap(ThemeLibrary, (library) => library.cardPicture(code)))
+          : undefined;
+        if (picture === undefined) return new Response(null, { status: 404 });
+        return new Response(picture, {
           headers: { "content-type": "image/png", "cache-control": "private, max-age=86400" },
         });
       },

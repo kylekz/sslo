@@ -4,17 +4,31 @@
 
 ## What it controls
 
-| Page         | What it does                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| Schedule     | Brings limited themes back for some days. All 68 are there, in 57 releases that share their packs |
-| Shop         | Prices, what is on sale, and the terms of limited packs                                           |
-| Song rewards | Diamonds for cleared songs and for the first three stars                                          |
-| Publish      | Shows what differs from the live game, and publishes or discards it                               |
-| Players      | Finds players, shows what they own and what changed each balance, and sends them gifts            |
-| Gifts        | Sends a gift to everyone                                                                          |
-| Activity     | Lists what each admin did                                                                         |
+| Page         | What it does                                                                           |
+| ------------ | -------------------------------------------------------------------------------------- |
+| Schedule     | Puts limited themes on sale for some days                                              |
+| Themes       | All limited themes: the 68 of the original game, and your own                          |
+| Shop         | Prices, what is on sale, and the terms of limited packs                                |
+| Song rewards | Diamonds for cleared songs and for the first three stars                               |
+| Publish      | Shows what differs from the live game, and publishes or discards it                    |
+| Players      | Finds players, shows what they own and what changed each balance, and sends them gifts |
+| Gifts        | Sends a gift to everyone                                                               |
+| Activity     | Lists what each admin did                                                              |
 
-The first three only change a draft, which all admins share. Until the first publication, the game stays as it was: no limited themes, and no diamonds for songs. The first draft suggests 5 diamonds for each of 10 songs a day, and 10 for three stars.
+Schedule, Shop and Song rewards only change a draft, which all admins share. Until the first publication, the game stays as it was: no limited themes, and no diamonds for songs. The first draft suggests 5 diamonds for each of 10 songs a day, and 10 for three stars.
+
+## Custom themes
+
+A theme has a name, a group, a style for the card edges, and a normal and a prism card for each member. **Themes > New theme** makes one. Any picture works for a card, because the browser crops it to the size the game needs.
+
+- Members without a picture get no card. Without a picture of its own, a prism card uses the normal one.
+- Nobody sees the theme until it is on the schedule and published. The panel then also draws its pictures for the shop, from its first cards.
+- **From then on it is final**, because players can own the cards. It can still leave the schedule and come back.
+- The first publication of a theme makes every player download the game's texts again, about 9 MB.
+
+The original themes are in the same tables. The game server copies them from the game's files when it first starts.
+
+## Gifts
 
 Gifts do not wait for a publication. They arrive at once and cannot be taken back.
 

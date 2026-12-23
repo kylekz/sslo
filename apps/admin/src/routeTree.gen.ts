@@ -20,6 +20,8 @@ import { Route as AdminShopRouteImport } from './routes/_admin/shop'
 import { Route as PicturesCardRouteImport } from './routes/pictures/$card'
 import { Route as AdminPlayersIndexRouteImport } from './routes/_admin/players/index'
 import { Route as AdminPlayersPlayerIdRouteImport } from './routes/_admin/players/$playerId'
+import { Route as AdminThemesIndexRouteImport } from './routes/_admin/themes/index'
+import { Route as AdminThemesCodeRouteImport } from './routes/_admin/themes/$code'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
@@ -75,6 +77,16 @@ const AdminPlayersPlayerIdRoute = AdminPlayersPlayerIdRouteImport.update({
   path: '/players/$playerId',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminThemesIndexRoute = AdminThemesIndexRouteImport.update({
+  id: '/themes/',
+  path: '/themes/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminThemesCodeRoute = AdminThemesCodeRouteImport.update({
+  id: '/themes/$code',
+  path: '/themes/$code',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
@@ -86,7 +98,9 @@ export interface FileRoutesByFullPath {
   '/shop': typeof AdminShopRoute
   '/pictures/$card': typeof PicturesCardRoute
   '/players/$playerId': typeof AdminPlayersPlayerIdRoute
+  '/themes/$code': typeof AdminThemesCodeRoute
   '/players/': typeof AdminPlayersIndexRoute
+  '/themes/': typeof AdminThemesIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
@@ -98,7 +112,9 @@ export interface FileRoutesByTo {
   '/pictures/$card': typeof PicturesCardRoute
   '/': typeof AdminIndexRoute
   '/players/$playerId': typeof AdminPlayersPlayerIdRoute
+  '/themes/$code': typeof AdminThemesCodeRoute
   '/players': typeof AdminPlayersIndexRoute
+  '/themes': typeof AdminThemesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,7 +128,9 @@ export interface FileRoutesById {
   '/pictures/$card': typeof PicturesCardRoute
   '/_admin/': typeof AdminIndexRoute
   '/_admin/players/$playerId': typeof AdminPlayersPlayerIdRoute
+  '/_admin/themes/$code': typeof AdminThemesCodeRoute
   '/_admin/players/': typeof AdminPlayersIndexRoute
+  '/_admin/themes/': typeof AdminThemesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,7 +144,9 @@ export interface FileRouteTypes {
     | '/shop'
     | '/pictures/$card'
     | '/players/$playerId'
+    | '/themes/$code'
     | '/players/'
+    | '/themes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
@@ -138,7 +158,9 @@ export interface FileRouteTypes {
     | '/pictures/$card'
     | '/'
     | '/players/$playerId'
+    | '/themes/$code'
     | '/players'
+    | '/themes'
   id:
     | '__root__'
     | '/_admin'
@@ -151,7 +173,9 @@ export interface FileRouteTypes {
     | '/pictures/$card'
     | '/_admin/'
     | '/_admin/players/$playerId'
+    | '/_admin/themes/$code'
     | '/_admin/players/'
+    | '/_admin/themes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -239,6 +263,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPlayersPlayerIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/themes/': {
+      id: '/_admin/themes/'
+      path: '/themes'
+      fullPath: '/themes/'
+      preLoaderRoute: typeof AdminThemesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/themes/$code': {
+      id: '/_admin/themes/$code'
+      path: '/themes/$code'
+      fullPath: '/themes/$code'
+      preLoaderRoute: typeof AdminThemesCodeRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -250,7 +288,9 @@ interface AdminRouteChildren {
   AdminShopRoute: typeof AdminShopRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminPlayersPlayerIdRoute: typeof AdminPlayersPlayerIdRoute
+  AdminThemesCodeRoute: typeof AdminThemesCodeRoute
   AdminPlayersIndexRoute: typeof AdminPlayersIndexRoute
+  AdminThemesIndexRoute: typeof AdminThemesIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -261,7 +301,9 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminShopRoute: AdminShopRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminPlayersPlayerIdRoute: AdminPlayersPlayerIdRoute,
+  AdminThemesCodeRoute: AdminThemesCodeRoute,
   AdminPlayersIndexRoute: AdminPlayersIndexRoute,
+  AdminThemesIndexRoute: AdminThemesIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

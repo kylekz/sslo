@@ -21,11 +21,10 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { useChange } from "@/hooks/use-change";
 import { formatDate, formatDay, plural } from "@/lib/format";
 import { $addTheme, $moveTheme, type ScheduleResult } from "@/lib/functions/content";
-import { contentQuery, gameQuery } from "@/lib/queries/content";
-import type { ReleaseInfo } from "@/lib/server/gameTables.server";
-import { isOverlapping, type ScheduledTheme } from "@sslo/content/GameContent";
+import { contentQuery, themesQuery } from "@/lib/queries/content";
+import type { Release } from "@/lib/server/themeLibrary.server";
+import { type GameContent, isOverlapping, type ScheduledTheme } from "@sslo/content/GameContent";
 import { addDays, dayAt, daysBetween } from "@sslo/content/koreanDays";
-import { isSameGroup } from "@sslo/content/releases";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { useId, useState } from "react";
@@ -35,9 +34,36 @@ import { toast } from "sonner";
 const PROBLEMS = {
   already_scheduled: "This theme is already on during some of these days.",
   not_in_draft: "Someone removed this theme in the meantime.",
+  not_ready: "This theme has no cards yet.",
 } satisfies Record<Exclude<ScheduleResult, "saved">, string>;
 
 const WEEK = 7;
+
+/** The days a theme has, or a free week for a new one. That starts when the last one ends, to leave no empty days. */
+const firstRange = (draft: GameContent, now: number, theme?: ScheduledTheme): DateRange => {
+  const tomorrow = addDays(dayAt(now), 1);
+  const lastEnd =
+    draft.themes
+      .map(({ endsOn }) => endsOn)
+      .toSorted()
+      .at(-1) ?? tomorrow;
+  const startsOn = theme?.startsOn ?? (lastEnd > tomorrow ? lastEnd : tomorrow);
+  const endsOn = theme?.endsOn ?? addDays(startsOn, WEEK);
+  return { from: parseISO(startsOn), to: parseISO(addDays(endsOn, -1)) };
+};
+
+/** Another theme of the same group, out of the ones that are on at the same time. */
+const findSameGroup = (
+  others: ReadonlyArray<ScheduledTheme>,
+  { id, groupCode }: Release,
+  releases: ReadonlyArray<Release>,
+): Release | undefined =>
+  releases.find(
+    (candidate) =>
+      candidate.id !== id &&
+      candidate.groupCode === groupCode &&
+      others.some((other) => other.release === candidate.id),
+  );
 
 /** Adds a theme to the schedule, or changes the days of one. */
 export function ThemeDialog({
@@ -48,28 +74,17 @@ export function ThemeDialog({
   theme?: ScheduledTheme;
   onClose: () => void;
 }) {
-  const { releases } = useSuspenseQuery(gameQuery).data;
+  const releases = useSuspenseQuery(themesQuery).data;
   const { draft, now } = useSuspenseQuery(contentQuery).data;
   const id = useId();
-  const [release, setRelease] = useState<ReleaseInfo | null>(
-    releases.find(({ code }) => code === theme?.release) ?? null,
+  const [release, setRelease] = useState<Release | null>(
+    releases.find((candidate) => candidate.id === theme?.release) ?? null,
   );
-  // A new theme starts when the last one ends, which leaves no empty days
-  const [range, setRange] = useState<DateRange | undefined>(() => {
-    const tomorrow = addDays(dayAt(now), 1);
-    const lastEnd =
-      draft.themes
-        .map(({ endsOn }) => endsOn)
-        .toSorted()
-        .at(-1) ?? tomorrow;
-    const startsOn = theme?.startsOn ?? (lastEnd > tomorrow ? lastEnd : tomorrow);
-    const endsOn = theme?.endsOn ?? addDays(startsOn, WEEK);
-    return { from: parseISO(startsOn), to: parseISO(addDays(endsOn, -1)) };
-  });
+  const [range, setRange] = useState<DateRange | undefined>(() => firstRange(draft, now, theme));
   const save = useChange({
     change: (dates: Pick<ScheduledTheme, "startsOn" | "endsOn">) =>
       theme === undefined
-        ? $addTheme({ data: { release: release?.code ?? 0, dates } })
+        ? $addTheme({ data: { release: release?.id ?? 0, dates } })
         : $moveTheme({ data: { id: theme.id, dates } }),
     onSuccess: (result) => {
       if (result !== "saved") return;
@@ -88,12 +103,12 @@ export function ThemeDialog({
   const sameGroup =
     release !== null &&
     dates !== undefined &&
-    draft.themes.find(
-      (other) =>
-        other.id !== theme?.id &&
-        other.release !== release.code &&
-        isSameGroup(other.release, release.code) &&
-        isOverlapping(other, { ...other, ...dates }),
+    findSameGroup(
+      draft.themes.filter(
+        (other) => other.id !== theme?.id && isOverlapping(other, { ...other, ...dates }),
+      ),
+      release,
+      releases,
     );
   const problem = save.data !== undefined && save.data !== "saved" && PROBLEMS[save.data];
 
@@ -113,21 +128,22 @@ export function ThemeDialog({
             <Field>
               <FieldLabel htmlFor={`${id}-theme`}>Theme</FieldLabel>
               <Combobox
-                items={releases}
+                // A new theme has nothing to sell until it has its first card
+                items={releases.filter(({ cards }) => cards > 0)}
                 value={release}
                 onValueChange={setRelease}
                 itemToStringLabel={({ name }) => name}
                 filter={({ name, group }, query) =>
                   `${name} ${group}`.toLowerCase().includes(query.trim().toLowerCase())
                 }
-                isItemEqualToValue={(one, other) => one.code === other.code}
+                isItemEqualToValue={(one, other) => one.id === other.id}
               >
                 <ComboboxInput id={`${id}-theme`} placeholder="Search themes" />
                 <ComboboxContent>
                   <ComboboxEmpty>No theme has that name.</ComboboxEmpty>
                   <ComboboxList>
-                    {(item: ReleaseInfo) => (
-                      <ComboboxItem key={item.code} value={item}>
+                    {(item: Release) => (
+                      <ComboboxItem key={item.id} value={item}>
                         {item.name}
                         <span className="ml-auto text-muted-foreground">{item.group}</span>
                       </ComboboxItem>
@@ -139,10 +155,10 @@ export function ThemeDialog({
           )}
           {release !== null && (
             <div className="flex flex-col gap-2">
-              <ReleasePictures release={release} size="large" />
+              <ReleasePictures pictures={release.pictures} size="large" />
               <p className="text-muted-foreground">
-                {release.group}, {plural(release.cards, "card")}, first sold{" "}
-                {formatDate(release.firstSoldAt)}
+                {release.group}, {plural(release.cards, "card")},{" "}
+                {release.isCustom ? "made" : "first sold"} {formatDate(release.releasedAt)}
               </p>
             </div>
           )}
@@ -166,8 +182,7 @@ export function ThemeDialog({
             )}
             {sameGroup && (
               <FieldDescription>
-                {releases.find(({ code }) => code === sameGroup.release)?.name} is from the same
-                group and is on at the same time.
+                {sameGroup.name} is from the same group and is on at the same time.
               </FieldDescription>
             )}
             {problem && <FieldError>{problem}</FieldError>}

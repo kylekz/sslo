@@ -8,7 +8,7 @@ Everything is read from `libil2cpp.so` and checked against the real files, unles
 `gzip( base64( AES-256-ECB, PKCS7 ( UTF-8 JSON ) ) )`
 
 - The JSON is an array of row objects. Missing keys keep their default, unknown keys are ignored, names are case-insensitive.
-- ECB has no IV. The key is a 32-character string in `CipherSimple.open`, not one of the four in `libssnative.so`. The build tool finds it in the game's metadata, so it is not recorded here.
+- ECB has no IV. The key is a 32-character string in `CipherSimple.open`. It is the same one that the game encrypts its requests with, so the server can make tables too. The build tool finds it in the game's metadata.
 - `AssetURLData` is the exception: no gzip, and the JSON is one object of `{url: size in bytes}`. The client only uses it to show download sizes.
 - Send `.json.gz` files as they are. A `Content-Encoding: gzip` header would make Unity unpack them a second time (**unconfirmed**).
 - All 7 tables in `work/fan/cache/data` decode this way.
@@ -50,6 +50,7 @@ A table left out of the context is not fatal by itself, but looking something up
   - Card edges (`ThemeTypeData`) get `_Large`, `_Small`, `_Collection` or `_Zoom`.
 - Cached files are named after the row's code, for example `dslkjfsdalhh/1001.a.bytes` for a song. `COLUMNS` in the build tool lists these rules.
 - Live theme images are stored byte-reversed in the cache but served normally.
+- The client keeps a picture under the code of its row. It only asks for it again when the number after `?v=` changes, not when the rest of the address does. Tried in the game.
 
 ## Building the CDN
 

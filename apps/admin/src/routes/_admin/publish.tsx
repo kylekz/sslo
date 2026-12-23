@@ -24,7 +24,9 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { useChange } from "@/hooks/use-change";
 import { formatTime, plural } from "@/lib/format";
 import { $discardDraft, $publish, type FinishResult } from "@/lib/functions/content";
-import { contentQuery, publicationsQuery } from "@/lib/queries/content";
+import { $putShopPictures } from "@/lib/functions/themes";
+import { shopPictures } from "@/lib/pictures";
+import { contentQuery, publicationsQuery, themesQuery } from "@/lib/queries/content";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -34,16 +36,32 @@ export const Route = createFileRoute("/_admin/publish")({
   component: Publish,
 });
 
+const PROBLEMS = {
+  draft_changed: "Someone changed the draft just now. Check it again.",
+  theme_not_ready: "A theme on the schedule has no cards. Nothing was published.",
+} satisfies Record<Exclude<FinishResult, "done">, string>;
+
 const report = (success: string) => (result: FinishResult) =>
-  result === "done"
-    ? toast.success(success)
-    : toast.warning("Someone changed the draft just now. Check it again.");
+  result === "done" ? toast.success(success) : toast.warning(PROBLEMS[result]);
 
 function Publish() {
-  const { changes, version } = useSuspenseQuery(contentQuery).data;
+  const { draft, changes, version } = useSuspenseQuery(contentQuery).data;
+  const releases = useSuspenseQuery(themesQuery).data;
+  const scheduled = releases.filter(({ id }) => draft.themes.some(({ release }) => release === id));
+  const newThemes = scheduled.filter(({ isPublished }) => !isPublished);
   const publications = useSuspenseQuery(publicationsQuery).data;
   const publish = useChange({
-    change: () => $publish({ data: { version } }),
+    change: async () => {
+      for (const { id, pictures } of scheduled.filter((release) => release.needsShopPictures)) {
+        const data = new FormData();
+        data.set("release", `${id}`);
+        for (const [name, picture] of Object.entries(await shopPictures(pictures))) {
+          data.set(name, picture);
+        }
+        await $putShopPictures({ data });
+      }
+      return $publish({ data: { version } });
+    },
     onSuccess: report("Published. Players get it the next time they open the game."),
   });
   const discard = useChange({
@@ -72,8 +90,14 @@ function Publish() {
               right away.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-4">
             <ChangeList changes={changes} />
+            {newThemes.length > 0 && (
+              <p>
+                {newThemes.map(({ name }) => name).join(" and ")} will be final, because players can
+                own the cards from then on. Everyone downloads about 9 MB once.
+              </p>
+            )}
           </CardContent>
           <CardFooter className="gap-2">
             <Button disabled={isPending} onClick={() => publish.mutate(undefined)}>

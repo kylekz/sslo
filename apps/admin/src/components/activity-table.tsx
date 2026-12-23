@@ -61,9 +61,11 @@ export function ActivityTable({
                       {plural(action.days, "day")}
                     </p>
                   ) : (
-                    <div className="pt-1">
-                      <ChangeList changes={action.changes} />
-                    </div>
+                    "changes" in action && (
+                      <div className="pt-1">
+                        <ChangeList changes={action.changes} />
+                      </div>
+                    )
                   )}
                 </TableCell>
               </TableRow>

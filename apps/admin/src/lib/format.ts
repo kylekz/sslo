@@ -4,7 +4,7 @@ import { addDays, startOfDay } from "@sslo/content/koreanDays";
 const KOREA = "Asia/Seoul";
 
 const numbers = new Intl.NumberFormat("en");
-const parts = new Intl.DateTimeFormat("en-GB", {
+const parts = new Intl.DateTimeFormat("en-US", {
   timeZone: KOREA,
   weekday: "short",
   day: "numeric",

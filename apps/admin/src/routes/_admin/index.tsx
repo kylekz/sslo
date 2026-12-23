@@ -25,10 +25,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
-import { releaseName } from "@/lib/describe";
 import { formatDay, formatLastDay } from "@/lib/format";
 import { $removeTheme } from "@/lib/functions/content";
-import { contentQuery, gameQuery } from "@/lib/queries/content";
+import { contentQuery, themesQuery } from "@/lib/queries/content";
 import { MoreHorizontalIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { GameContent, ScheduledTheme } from "@sslo/content/GameContent";
@@ -77,7 +76,7 @@ const rowsOf = (live: GameContent, draft: GameContent, today: string): ReadonlyA
 };
 
 function Schedule() {
-  const game = useSuspenseQuery(gameQuery).data;
+  const releases = useSuspenseQuery(themesQuery).data;
   const { live, draft, now } = useSuspenseQuery(contentQuery).data;
   const [showsEnded, setShowsEnded] = useState(false);
   const [dialog, setDialog] = useState<{ readonly theme?: ScheduledTheme }>();
@@ -127,14 +126,15 @@ function Schedule() {
             </TableHeader>
             <TableBody>
               {shown.map(({ theme, status }) => {
-                const release = game.releases.find(({ code }) => code === theme.release);
+                const release = releases.find(({ id }) => id === theme.release);
+                const name = release?.name ?? "Unknown theme";
                 return (
                   <TableRow key={theme.id}>
                     <TableCell className="max-sm:whitespace-normal">
                       <div className="flex items-center gap-2 font-medium">
-                        {release && <ReleasePictures release={release} size="small" />}
+                        {release && <ReleasePictures pictures={release.pictures} size="small" />}
                         <div>
-                          {releaseName(game, theme.release)}
+                          {name}
                           <span className="block font-normal text-muted-foreground">
                             {release?.group}
                           </span>
@@ -155,7 +155,7 @@ function Schedule() {
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Actions for ${releaseName(game, theme.release)}`}
+                                aria-label={`Actions for ${name}`}
                               />
                             }
                           >

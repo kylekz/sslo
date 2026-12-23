@@ -1,14 +1,18 @@
 import { Database } from "@sslo/database/Database";
 import {
   adminSessions,
+  cardDesigns,
   emailCodes,
   mail,
   memberships,
   membershipTokens,
   missionProgress,
+  pictures,
   players,
   playTime,
   sessions,
+  themeReleases,
+  themes,
 } from "@sslo/database/schema";
 import { and, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import { DateTime, Effect, Layer, Schedule } from "effect";
@@ -18,6 +22,8 @@ const ABANDONED_AFTER = { days: 7 };
 
 /** How long finished missions and opened mail stay, in case a player asks about them. */
 const HISTORY = { days: 30 };
+
+const pathOfPicture = sql`'/custom/' || ${pictures.hash} || '.png'`;
 
 export const cleanUp = Effect.fn("cleanUp")(
   function* () {
@@ -33,6 +39,34 @@ export const cleanUp = Effect.fn("cleanUp")(
     yield* db.delete(mail).where(or(lt(mail.expiresAt, today), lt(mail.takenAt, old)));
     yield* db.delete(missionProgress).where(lt(missionProgress.createdAt, old));
     yield* db.delete(playTime).where(lt(playTime.startedAt, old));
+    yield* db.delete(pictures).where(
+      and(
+        // Someone may be about to use a new one
+        lt(pictures.createdAt, DateTime.toDateUtc(DateTime.subtract(now, { days: 1 }))),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(cardDesigns)
+            .where(
+              sql`${pathOfPicture} in (${cardDesigns.smallPicture}, ${cardDesigns.largePicture})`,
+            ),
+        ),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(themes)
+            .where(sql`${pathOfPicture} in (${themes.smallName}, ${themes.largeName})`),
+        ),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(themeReleases)
+            .where(
+              sql`${pathOfPicture} in (${themeReleases.tenPicture}, ${themeReleases.onePicture}, ${themeReleases.backdrop})`,
+            ),
+        ),
+      ),
+    );
     yield* db.delete(players).where(
       and(
         isNull(players.nickname),

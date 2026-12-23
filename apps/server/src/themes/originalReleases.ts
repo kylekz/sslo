@@ -1,15 +1,12 @@
-/** Limited themes that came out together. The same packs sell the cards of all of them. */
-export type Release = {
+/** Limited themes of the original game that came out together, and the shop offers that sold their cards. */
+export type OriginalRelease = {
   readonly themes: readonly [number, ...ReadonlyArray<number>];
-  /** The shop offers that sold them, which still have the right pictures and texts. */
-  readonly offers: { readonly ten: number; readonly one: number };
+  /** They still have the right pictures and texts. Pale Blue Dot never had any. */
+  readonly offers: { readonly ten: number; readonly one: number } | null;
 };
 
-/** Never had offers of its own, so it borrows the only pictures that do not show a theme. */
-export const PALE_BLUE_DOT = 6002;
-
-/** Every limited theme in the game's files. */
-export const RELEASES: ReadonlyArray<Release> = [
+/** All 68 limited themes in the game's files. The files do not say which offer sold which theme. */
+export const ORIGINAL_RELEASES: ReadonlyArray<OriginalRelease> = [
   // HEAT
   { themes: [1002], offers: { ten: 95, one: 96 } },
   // Stylish
@@ -85,7 +82,7 @@ export const RELEASES: ReadonlyArray<Release> = [
   // Every night
   { themes: [5010], offers: { ten: 1316, one: 1317 } },
   // Pale Blue Dot
-  { themes: [6002], offers: { ten: 1828, one: 1829 } },
+  { themes: [6002], offers: null },
   // Flip That
   { themes: [6004], offers: { ten: 109, one: 110 } },
   // Playback
@@ -125,12 +122,3 @@ export const RELEASES: ReadonlyArray<Release> = [
   // Girl Front
   { themes: [20002], offers: { ten: 306, one: 307 } },
 ];
-
-/** A release is known by the code of its first theme. */
-export const releaseByTheme: ReadonlyMap<number, Release> = new Map(
-  RELEASES.map((release) => [release.themes[0], release]),
-);
-
-/** The codes of a group, unit or member all start with the same number. */
-export const isSameGroup = (theme: number, other: number): boolean =>
-  Math.trunc(theme / 1000) === Math.trunc(other / 1000);

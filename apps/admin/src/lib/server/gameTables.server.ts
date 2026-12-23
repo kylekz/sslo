@@ -1,5 +1,4 @@
 import type { ProductKey } from "@sslo/content/GameContent";
-import { RELEASES } from "@sslo/content/releases";
 import { Config, Context, Effect, FileSystem, Layer, Schema } from "effect";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,16 +7,14 @@ const REPOSITORY = fileURLToPath(new URL("../../../../..", import.meta.url));
 
 const Texts = Schema.Array(Schema.Struct({ code: Schema.Int, enUS: Schema.NullOr(Schema.String) }));
 
-const Theme = Schema.Struct({ code: Schema.Int, localeName: Schema.Int });
+const Card = Schema.Struct({ code: Schema.Int, groupID: Schema.Int });
 
-const Card = Schema.Struct({
+/** A member, who has a row for every group they are in. */
+const Artist = Schema.Struct({
   code: Schema.Int,
-  groupID: Schema.Int,
-  theme: Schema.Int,
-  /** 1 for prism cards. */
-  type: Schema.Int,
-  sellStartAt: Schema.NullOr(Schema.Finite),
-  cardImageSmall: Schema.NullOr(Schema.String),
+  localeName: Schema.Int,
+  group: Schema.Int,
+  orderIndex: Schema.Int,
 });
 
 const Group = Schema.Struct({ code: Schema.Int, localeName: Schema.Int });
@@ -38,17 +35,10 @@ const Special = Schema.Struct({
   price1: Schema.Int,
 });
 
-/** What the panel shows for a release of limited themes. */
-export type ReleaseInfo = {
-  /** The code of its first theme. */
+export type GroupInfo = {
   readonly code: number;
   readonly name: string;
-  readonly group: string;
-  readonly cards: number;
-  /** When the original game first sold it. */
-  readonly firstSoldAt: number;
-  /** Some cards to show pictures of. */
-  readonly samples: ReadonlyArray<number>;
+  readonly members: ReadonlyArray<{ readonly code: number; readonly name: string }>;
 };
 
 export type ProductInfo = ProductKey & {
@@ -57,13 +47,8 @@ export type ProductInfo = ProductKey & {
   readonly currency: "diamonds" | "rhythm points";
 };
 
-const SAMPLES = 4;
 const PREMIUM = 1;
 const THEME_EXCHANGER = 0;
-
-const byCode = <A extends { readonly code: number }>(
-  rows: ReadonlyArray<A>,
-): ReadonlyMap<number, A> => new Map(rows.map((row) => [row.code, row]));
 
 const make = Effect.gen(function* () {
   const files = yield* FileSystem.FileSystem;
@@ -77,13 +62,13 @@ const make = Effect.gen(function* () {
   const table = <A, I>(name: string, row: Schema.Codec<A, I>) =>
     read(`catalog/${name}.json`, Schema.Array(row));
 
-  const { texts, themes, cards, groups, songs, packs, headphones, points, specials, index } =
+  const { texts, cards, artists, groupRows, songs, packs, headphones, points, specials, index } =
     yield* Effect.all(
       {
         texts: read("catalog/lcd.json", Texts),
-        themes: table("tmd", Theme),
         cards: table("cdd", Card),
-        groups: table("grd", Group),
+        artists: table("atd", Artist),
+        groupRows: table("grd", Group),
         songs: table("msd", Song),
         packs: table("cds", CardPack),
         headphones: table("hps", Product),
@@ -97,28 +82,25 @@ const make = Effect.gen(function* () {
   const english = new Map(texts.map((text) => [text.code, text.enUS?.trim()]));
   const nameOf = (row: { readonly localeName: number } | undefined): string =>
     (row && english.get(row.localeName)) || "Unknown";
-  const themesByCode = byCode(themes);
-  const groupsByCode = byCode(groups);
-  const cardsByCode = byCode(cards);
 
-  const releases = RELEASES.flatMap((release): ReadonlyArray<ReleaseInfo> => {
-    const own = cards.filter((card) => release.themes.includes(card.theme));
-    const [first] = own;
-    if (first === undefined) return [];
-    return [
-      {
-        code: release.themes[0],
-        name: release.themes.map((code) => nameOf(themesByCode.get(code))).join(" + "),
-        group: nameOf(groupsByCode.get(first.groupID)),
-        cards: own.length,
-        firstSoldAt: first.sellStartAt ?? 0,
-        samples: own
-          .filter(({ type }) => type === 0)
-          .slice(0, SAMPLES)
-          .map(({ code }) => code),
-      },
-    ];
-  });
+  /** Groups with cards. A solo act counts as a group of one, with several places for cards. */
+  const withCards = new Set(cards.map((card) => card.groupID));
+  const groups = groupRows
+    .filter(({ code }) => withCards.has(code))
+    .map((group): GroupInfo => {
+      const members = artists
+        .filter((artist) => artist.group === group.code)
+        .toSorted((one, other) => one.orderIndex - other.orderIndex);
+      const isSolo = new Set(members.map(nameOf)).size === 1;
+      return {
+        code: group.code,
+        name: nameOf(group),
+        members: members.map((member, index) => ({
+          code: member.code,
+          name: isSolo ? `${nameOf(member)}, card ${index + 1}` : nameOf(member),
+        })),
+      };
+    });
 
   const productOf = (
     kind: ProductKey["kind"],
@@ -151,23 +133,21 @@ const make = Effect.gen(function* () {
       .map((row) => productOf("special", { ...row, price: row.price1 })),
   ];
 
-  /** The picture of a card, as a path on this computer. */
-  const cardPicture = (code: number): string | undefined => {
-    const url = cardsByCode.get(code)?.cardImageSmall;
-    if (!url) return undefined;
-    const file = index[decodeURI(new URL(url).pathname).replace(/^\/cdn/, "")];
+  /** Where a file the game downloads is on this computer. */
+  const gameFile = (path: string): string | undefined => {
+    const file = index[path];
     return file && join(root, file);
   };
 
   return {
-    releases,
+    groups,
     products,
     songNames: new Map(songs.map((song) => [song.code, nameOf(song)])),
-    cardPicture,
+    gameFile,
   };
 });
 
-/** Names, original prices and pictures from the game's own files. */
+/** Names, original prices and files of the original game. */
 export class GameTables extends Context.Service<GameTables, Effect.Success<typeof make>>()(
   "@sslo/admin/GameTables",
 ) {

@@ -1,5 +1,4 @@
 import type { PackOffer } from "@sslo/content/offers";
-import { releaseByTheme } from "@sslo/content/releases";
 import { Database } from "@sslo/database/Database";
 import { ledger, rolls } from "@sslo/database/schema";
 import type { Grade, NewCard, RollDetail } from "@sslo/database/types";
@@ -12,6 +11,7 @@ import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import type { Player } from "../players/Players.ts";
+import { CustomThemes } from "../themes/CustomThemes.ts";
 import { Cards } from "./Cards.ts";
 import {
   guaranteedGrade,
@@ -33,6 +33,7 @@ const make = Effect.gen(function* () {
   const cards = yield* Cards;
   const dice = yield* Dice;
   const live = yield* LiveContent;
+  const customThemes = yield* CustomThemes;
 
   const isOnSale = (card: Card, now: number) =>
     card.percentage > 0 &&
@@ -195,7 +196,7 @@ const make = Effect.gen(function* () {
     const subject = limitedSubject(code);
     yield* wallet.charge(player, "diamond", price, subject);
     const { featuredPacks } = (yield* live.current).content;
-    const themes = releaseByTheme.get(offer.theme.release)?.themes ?? [];
+    const themes = yield* customThemes.themesOf(offer.theme.release);
     const contents = yield* openLimited(
       player.id,
       themes,

@@ -28,19 +28,17 @@ const make = Effect.gen(function* () {
   const catalog = yield* Catalog;
   const wallet = yield* Wallet;
 
-  /** Which members have a card in each theme. Power-up cards are not collected. */
-  const membersByTheme = new Map<number, Set<number>>();
-  for (const card of catalog.cards.values()) {
-    if (card.intensifyPercentage > 0) continue;
-    const members = membersByTheme.get(card.theme) ?? new Set();
-    membersByTheme.set(card.theme, members.add(card.artistID));
-  }
-  const groupByTheme = new Map(
-    Array.from(catalog.cards.values(), (card) => [card.theme, card.groupID]),
-  );
-
   const isCollectable = (cardCode: number) =>
     catalog.cards.get(cardCode)?.intensifyPercentage === 0;
+
+  /** The group of a theme, and which of its members have a card in it. New themes can appear at any time. */
+  const findTheme = (themeID: number) => {
+    const cards = [...catalog.cards.values()].filter((card) => card.theme === themeID);
+    return {
+      groupID: cards[0]?.groupID,
+      members: new Set(cards.map((card) => card.artistID)).size,
+    };
+  };
 
   /** Remembers the best grade of each card. The client reports new cards too, but the server already knows them. */
   const record = Effect.fn("CardBook.record")(function* (
@@ -71,19 +69,20 @@ const make = Effect.gen(function* () {
     const bestByTheme = new Map<number, Map<number, Grade>>();
     for (const { cardCode, grade } of owned) {
       const card = catalog.cards.get(cardCode);
-      if (card === undefined || !membersByTheme.has(card.theme)) continue;
+      if (card === undefined || !isCollectable(cardCode)) continue;
       const best = bestByTheme.get(card.theme) ?? new Map<number, Grade>();
       if (grade >= (best.get(card.artistID) ?? 0)) best.set(card.artistID, grade);
       bestByTheme.set(card.theme, best);
     }
     return Array.from(bestByTheme, ([themeID, best]) => {
-      const isComplete = best.size === membersByTheme.get(themeID)?.size;
+      const { groupID, members } = findTheme(themeID);
+      const isComplete = best.size === members;
       const lowest = isComplete ? Math.min(...best.values()) : -1;
       const themePoint = THEME_POINTS.filter(({ grade }) => grade <= lowest).reduce(
         (sum, { points }) => sum + points,
         0,
       );
-      return { groupID: groupByTheme.get(themeID), themeID, themePoint };
+      return { groupID, themeID, themePoint };
     });
   };
 

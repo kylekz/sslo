@@ -49,7 +49,9 @@ The original server's values are lost, so these are ours:
 
 - `content/LiveContent.ts` finds the live revision, and the one that was live when a player logged in. A price must be the same in both, because the client takes the price it shows from its own copy of the balance.
 - `content/LiveTables.ts` adds the revision to the tables that `assets` built. The version of a changed table changes too, so the game downloads it at its next start. Its address holds the number of the revision, which keeps it available to players who are still downloading an older one.
-- **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `packages/content/src/releases.ts` lists which offer sold which theme. Pale Blue Dot never had one, so it borrows the only pictures that do not show a theme.
+- **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `themes/originalReleases.ts` lists which offer sold which theme. Pale Blue Dot and custom themes never had one, so the panel draws pictures for them.
+- **Limited themes** are in the tables `theme_releases`, `themes` and `card_designs`. `themes/seedThemes.ts` copies the original ones from the game's files at the first start. Custom ones have numbers from 50,001 on, and `content/LiveTables.ts` adds them to `tmd`, `cdd` and `lcd`. Every publication lists all custom themes published so far, because the game stops when a player owns a card it does not know.
+- **Uploaded pictures** are in the table `pictures` and served below `/cdn/custom/`. `Cleanup.ts` removes the ones nothing uses any more.
 - Offers get codes from 10,000 on. They are never used twice, because the game keeps pictures under the code.
 
 ## Not included

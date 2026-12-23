@@ -14,6 +14,8 @@ import { App } from "./http/App.ts";
 import { Content } from "./http/Content.ts";
 import { EmailSender } from "./identity/EmailSender.ts";
 import { ObservabilityLive } from "./Observability.ts";
+import { CustomThemes } from "./themes/CustomThemes.ts";
+import { seedThemes } from "./themes/seedThemes.ts";
 
 /** In bytes. The longest request the game makes is a list of all cards a player owns, at a tenth of this. */
 const LARGEST_REQUEST = 256 * 1024;
@@ -40,7 +42,7 @@ const HttpServerLive = Layer.unwrap(
   }),
 );
 
-const Main = Layer.merge(App, CleanupLive).pipe(
+const Main = Layer.mergeAll(App, CleanupLive, CustomThemes.refresh).pipe(
   Layer.provide(GameServer.layer(gameCalls)),
   Layer.provide(HttpServerLive),
   Layer.provide(LiveTables.layer),
@@ -50,7 +52,7 @@ const Main = Layer.merge(App, CleanupLive).pipe(
   Layer.provide([
     PasswordHashing,
     RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
-    Layer.effectDiscard(Database.migrate),
+    Layer.effectDiscard(Effect.andThen(Database.migrate, seedThemes)),
   ]),
   Layer.provide([Database.layer, BunCrypto.layer, BunServices.layer, AppConfig.layer]),
   Layer.provide(ObservabilityLive),

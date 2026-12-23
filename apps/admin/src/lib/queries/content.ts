@@ -1,4 +1,5 @@
 import { $fetchContent, $fetchGame, $fetchPublications } from "@/lib/functions/content";
+import { $fetchFrames, $fetchTheme, $fetchThemes } from "@/lib/functions/themes";
 import { queryOptions } from "@tanstack/react-query";
 
 export const gameQuery = queryOptions({
@@ -16,4 +17,23 @@ export const contentQuery = queryOptions({
 export const publicationsQuery = queryOptions({
   queryKey: ["content", "publications"],
   queryFn: ({ signal }) => $fetchPublications({ signal }),
+});
+
+/** Every limited theme, original or custom. */
+export const themesQuery = queryOptions({
+  queryKey: ["themes"],
+  queryFn: ({ signal }) => $fetchThemes({ signal }),
+});
+
+export const themeQuery = (code: number) =>
+  queryOptions({
+    queryKey: ["themes", code],
+    queryFn: ({ signal }) => $fetchTheme({ data: { code }, signal }),
+  });
+
+/** The card edges to choose from, which are the ones of the original themes. */
+export const framesQuery = queryOptions({
+  queryKey: ["frames"],
+  queryFn: ({ signal }) => $fetchFrames({ signal }),
+  staleTime: Number.POSITIVE_INFINITY,
 });

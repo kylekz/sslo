@@ -1,4 +1,4 @@
-import type { ProductInfo, ReleaseInfo } from "@/lib/server/gameTables.server";
+import type { ProductInfo } from "@/lib/server/gameTables.server";
 import type { LedgerCause } from "@/lib/server/playerDirectory.server";
 import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
 import type { ContentChange } from "@sslo/content/changes";
@@ -6,12 +6,12 @@ import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/Gam
 import { formatDay, formatLastDay, formatNumber, plural } from "./format";
 
 export type GameInfo = {
-  readonly releases: ReadonlyArray<ReleaseInfo>;
+  readonly releases: ReadonlyArray<{ readonly id: number; readonly name: string }>;
   readonly products: ReadonlyArray<ProductInfo>;
 };
 
 export const releaseName = ({ releases }: GameInfo, code: number): string =>
-  releases.find((release) => release.code === code)?.name ?? `Theme ${code}`;
+  releases.find((release) => release.id === code)?.name ?? `Theme ${code}`;
 
 export const findProduct = ({ products }: GameInfo, key: ProductKey): ProductInfo | undefined =>
   products.find(({ kind, code }) => kind === key.kind && code === key.code);
@@ -96,6 +96,12 @@ export const describeAction = (action: AdminAction, nickname: string | null): st
       return `Discarded ${plural(action.changes.length, "change")}`;
     case "published":
       return `Published ${plural(action.changes.length, "change")}`;
+    case "theme_created":
+      return `Created the theme ${action.name}`;
+    case "theme_changed":
+      return `Changed the theme ${action.name}`;
+    case "theme_deleted":
+      return `Deleted the theme ${action.name}`;
     case "gift_sent":
       return action.players === null
         ? `Sent a gift to ${nickname ?? "a deleted player"}`

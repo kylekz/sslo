@@ -1,3 +1,4 @@
+import { customPictureHash } from "@sslo/content/customThemes";
 import { Effect, Layer, Option, Schema } from "effect";
 import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
@@ -5,6 +6,7 @@ import { HttpRouter, type HttpServerRequest, HttpServerResponse } from "effect/h
 import { AppConfig } from "../AppConfig.ts";
 import { LiveTables } from "../content/LiveTables.ts";
 import { GameRequest, GameServer } from "../game/GameServer.ts";
+import { CustomThemes } from "../themes/CustomThemes.ts";
 import { Content } from "./Content.ts";
 import { limitPerMinute } from "./RateLimit.ts";
 
@@ -109,6 +111,23 @@ const LiveTableRoute = HttpRouter.add(
   }),
 );
 
+/** Pictures of themes from the admin panel. */
+const CustomPictureRoute = HttpRouter.add(
+  "GET",
+  "/cdn/custom/:name",
+  Effect.gen(function* () {
+    const { name = "" } = yield* HttpRouter.params;
+    const hash = customPictureHash(`/custom/${name}`);
+    const png = hash && (yield* (yield* CustomThemes).picture(hash));
+    return png
+      ? HttpServerResponse.uint8Array(png, {
+          contentType: "image/png",
+          headers: { "cache-control": FOREVER },
+        })
+      : HttpServerResponse.empty({ status: 404 });
+  }),
+);
+
 /** There is never a queue, but the login button only works after asking. */
 const QueueRoute = HttpRouter.add(
   "*",
@@ -120,6 +139,7 @@ export const GameRoutes = [
   ManifestRoute,
   ApiRoute,
   LiveTableRoute,
+  CustomPictureRoute,
   ContentRoute,
   QueueRoute,
 ] as const;

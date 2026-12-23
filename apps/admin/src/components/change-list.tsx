@@ -1,11 +1,13 @@
 import { describeChange } from "@/lib/describe";
-import { gameQuery } from "@/lib/queries/content";
+import { gameQuery, themesQuery } from "@/lib/queries/content";
 import type { ContentChange } from "@sslo/content/changes";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 /** What changed, with the old and the new value. */
 export function ChangeList({ changes }: { changes: ReadonlyArray<ContentChange> }) {
-  const game = useSuspenseQuery(gameQuery).data;
+  const { products } = useSuspenseQuery(gameQuery).data;
+  const releases = useSuspenseQuery(themesQuery).data;
+  const game = { products, releases };
   return (
     <ul className="flex flex-col gap-2">
       {changes.map((change) => {
