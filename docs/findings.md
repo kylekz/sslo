@@ -13,10 +13,20 @@ An overview of how the original game works. Details are from the Android version
 
 - Same game version, Unity metadata version and encryption key. About 99% of the class, method and field names match, so the other documents should apply to it too.
 - Needs iOS 12 or later and allows plain HTTP.
-- It has the same server addresses, but in different files: `Data/resources.assets` instead of separate files, and `global-metadata.dat`. Patching them is enough, and no code changes are needed.
+- It has the same server addresses, but in different files: `Data/resources.assets` instead of separate files, and `global-metadata.dat`. Patching them is enough, and the game's own code is unchanged.
 - `patch_ipa.py` also changes two kinds of settings in `Info.plist`. Google's ad SDK otherwise shows a consent form over the title screen, and Facebook's SDK reports app events. Tapjoy's SDK is not blocked.
-- Seen working on an iPhone with iOS 27: the tutorial, guest sign-up, login and the lobby. Songs and username accounts have not been tried there.
-- On an iPhone Duo, the right side of the screen stays black where the system's sidebar is. The game was built with the iOS 17.2 SDK.
+- Seen working on an iPhone with iOS 27: the tutorial, guest sign-up, login, the lobby, and playing songs with their results saved. Username accounts have not been tried there.
+
+### Filling the iPhone Duo's screen
+
+The game was built with the iOS 17.2 SDK, so iOS 27 treats it as an old app and leaves a black strip on the outer screen. `iphone.sh` fixes this in two parts, both in `packages/toolkit/iphone`:
+
+- `scenes.py` raises the SDK version in the executable to 27.1. With 27.0 the strip stays.
+- iOS closes apps with a 27 SDK that do not use scenes, and this version of Unity predates them. `SceneAdapter.m` is loaded into the game to add them. Unity stops with "No foreground window scene found at startup" if it starts before its scene is active, so the adapter delays it.
+
+The adapter also hides side margins that differ from each other. The Duo's camera only adds one on its own side, which pushed dialogs off the other edge. The camera can now cover a little of the interface.
+
+Seen working on both screens, in both landscape directions, and while opening the phone.
 
 ## Startup
 
