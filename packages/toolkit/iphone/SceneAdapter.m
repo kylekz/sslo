@@ -27,13 +27,30 @@ static UIEdgeInsets evenMargins(UIView *self, SEL _cmd) {
   return insets;
 }
 
+typedef void (*Transition)(id, SEL, UIViewController *);
+static Transition transition;
+
+/**
+ * Unity swaps its view controller when the game locks or unlocks rotation, and resizes the window to UIScreen.mainScreen.
+ * On an open iPhone Duo that is still the size of the outer screen.
+ */
+static void transitionAtSceneSize(id self, SEL _cmd, UIViewController *next) {
+  transition(self, _cmd, next);
+  UIWindow *window = UIApplication.sharedApplication.delegate.window;
+  if (window.windowScene == nil) return;
+  window.frame = window.windowScene.coordinateSpace.bounds;
+  window.rootViewController.view.frame = window.bounds;
+}
+
 @interface SceneAdapter : UIResponder <UIWindowSceneDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @end
 
 @implementation SceneAdapter
 + (void)load {
-  Method launch = class_getInstanceMethod(objc_getClass("UnityAppController"), @selector(application:didFinishLaunchingWithOptions:));
+  Class unity = objc_getClass("UnityAppController");
+  transition = (Transition)method_setImplementation(class_getInstanceMethod(unity, sel_registerName("transitionToViewController:")), (IMP)transitionAtSceneSize);
+  Method launch = class_getInstanceMethod(unity, @selector(application:didFinishLaunchingWithOptions:));
   class_addMethod(objc_getClass("UnityView"), @selector(safeAreaInsets), (IMP)evenMargins, method_getTypeEncoding(class_getInstanceMethod(UIView.class, @selector(safeAreaInsets))));
   startUnity = (Launch)method_setImplementation(launch, (IMP)holdLaunch);
 }
