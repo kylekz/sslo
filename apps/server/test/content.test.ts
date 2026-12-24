@@ -452,62 +452,68 @@ const changedRows = Effect.fnUntraced(function* (revision: number, table: keyof 
 });
 
 layer(TablesTest)("Published tables", (it) => {
-  it.effect("only replace what changed, and stay available after the next publication", () =>
-    Effect.gen(function* () {
-      const tables = yield* LiveTables;
-      const { publicUrl } = yield* AppConfig;
-      assert.strictEqual((yield* tables.assetContext).version, 1);
+  it.effect(
+    "only replace what changed, and stay available for an hour after the next publication",
+    () =>
+      Effect.gen(function* () {
+        const tables = yield* LiveTables;
+        const { publicUrl } = yield* AppConfig;
+        assert.strictEqual((yield* tables.assetContext).version, 1);
 
-      yield* TestClock.setTime(MONDAY);
-      const first = yield* publish(WITH_THEME);
-      const { version, context } = yield* tables.assetContext;
-      assert.notStrictEqual(version, 1);
-      assert.strictEqual(
-        context.RecommendStoreData?.file,
-        `${publicUrl}/cdn/tables/r${first}/rcs.json.gz`,
-      );
-      assert.strictEqual(context.HeadphoneStoreData?.version, 1);
-      assert.strictEqual(context.MusicData?.version, 1);
-      assert.strictEqual(context.CardData?.version, 1);
+        yield* TestClock.setTime(MONDAY);
+        const first = yield* publish(WITH_THEME);
+        const { version, context } = yield* tables.assetContext;
+        assert.notStrictEqual(version, 1);
+        assert.strictEqual(
+          context.RecommendStoreData?.file,
+          `${publicUrl}/cdn/tables/r${first}/rcs.json.gz`,
+        );
+        assert.strictEqual(context.HeadphoneStoreData?.version, 1);
+        assert.strictEqual(context.MusicData?.version, 1);
+        assert.strictEqual(context.CardData?.version, 1);
 
-      const [ten, one] = yield* changedRows(first, "rcs");
-      assert.deepInclude(ten, {
-        code: TEN,
-        storeMenuID: 101,
-        price: 150,
-        buyCount: 0,
-        onedaySell: false,
-        sellStartAt: MONDAY,
-        sellEndAt: MONDAY + 7 * DAY,
-        pointReward: null,
-        descriptionType: 2,
-        descriptionImage: `${CDN}kept.png?v=1`,
-      });
-      assert.deepInclude(one, {
-        code: ONE,
-        price: 15,
-        buyCount: 10,
-        onedaySell: true,
-        descriptionType: 1,
-        descriptionImage: null,
-      });
+        const [ten, one] = yield* changedRows(first, "rcs");
+        assert.deepInclude(ten, {
+          code: TEN,
+          storeMenuID: 101,
+          price: 150,
+          buyCount: 0,
+          onedaySell: false,
+          sellStartAt: MONDAY,
+          sellEndAt: MONDAY + 7 * DAY,
+          pointReward: null,
+          descriptionType: 2,
+          descriptionImage: `${CDN}kept.png?v=1`,
+        });
+        assert.deepInclude(one, {
+          code: ONE,
+          price: 15,
+          buyCount: 10,
+          onedaySell: true,
+          descriptionType: 1,
+          descriptionImage: null,
+        });
 
-      yield* TestClock.adjust("1 day");
-      const headphones = { kind: "headphones", code: 3 } as const;
-      const second = yield* publish(
-        withTerms(
-          WITH_THEME,
-          headphones,
-          { price: 5, isOnSale: false },
-          { price: 30, isOnSale: true },
-        ),
-      );
-      const [changed] = yield* changedRows(second, "hps");
-      assert.deepInclude(changed, { price: 5, quantity: 60, sellStartAt: 4_102_444_800_000 });
-      assert.isDefined(yield* tables.file(first, "rcs.json.gz"));
-      assert.isUndefined(yield* tables.file(second + 1, "rcs.json.gz"));
-      assert.notStrictEqual((yield* tables.assetContext).version, version);
-    }),
+        yield* TestClock.adjust("1 day");
+        const headphones = { kind: "headphones", code: 3 } as const;
+        const second = yield* publish(
+          withTerms(
+            WITH_THEME,
+            headphones,
+            { price: 5, isOnSale: false },
+            { price: 30, isOnSale: true },
+          ),
+        );
+        const [changed] = yield* changedRows(second, "hps");
+        assert.deepInclude(changed, { price: 5, quantity: 60, sellStartAt: 4_102_444_800_000 });
+        assert.notStrictEqual((yield* tables.assetContext).version, version);
+        yield* TestClock.adjust("1 hour");
+        assert.isDefined(yield* tables.file(first, "rcs.json.gz"));
+        yield* TestClock.adjust("1 second");
+        assert.isUndefined(yield* tables.file(first, "rcs.json.gz"));
+        assert.isDefined(yield* tables.file(second, "rcs.json.gz"));
+        assert.isUndefined(yield* tables.file(second + 1, "rcs.json.gz"));
+      }),
   );
 
   it.effect("give a group one more place, and leave the other members alone", () =>

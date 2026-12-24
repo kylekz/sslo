@@ -1,4 +1,4 @@
-import { Context, Effect, FileSystem, Layer, Schema } from "effect";
+import { Cache, Context, Duration, Effect, Exit, FileSystem, Layer, Schema } from "effect";
 import { createCipheriv, createDecipheriv } from "node:crypto";
 import { AppConfig } from "../AppConfig.ts";
 import { Content } from "../http/Content.ts";
@@ -99,22 +99,28 @@ const make = Effect.gen(function* () {
     };
   });
 
-  /** Building takes a moment and always gives the same result. */
-  const built = new Map<number, Effect.Success<ReturnType<typeof build>>>();
-
-  const bundle = Effect.fnUntraced(function* (revision: Revision) {
-    const done = built.get(revision.id) ?? (yield* build(revision));
-    built.set(revision.id, done);
-    return done;
-  });
+  /** Building takes a moment and always gives the same result, but each one takes up many megabytes. */
+  const built = yield* Cache.makeWith(
+    Effect.fnUntraced(function* (revisionId: number) {
+      const revision = yield* live.find(revisionId);
+      return yield* build(revision ?? (yield* Effect.die(`there is no revision ${revisionId}`)));
+    }),
+    {
+      capacity: 5,
+      timeToLive: (exit) => (Exit.isSuccess(exit) ? Duration.infinity : Duration.zero),
+    },
+  );
 
   return {
     /** Lists every table and where to download it. */
-    assetContext: Effect.map(Effect.flatMap(live.current, bundle), (tables) => tables.assetContext),
-    /** A table as it was in one revision. */
+    assetContext: live.current.pipe(
+      Effect.flatMap(({ id }) => Cache.get(built, id)),
+      Effect.map((tables) => tables.assetContext),
+    ),
+    /** A table as it was in one revision. Strangers can ask for any number, so old ones are not built again. */
     file: Effect.fn("LiveTables.file")(function* (revisionId: number, name: string) {
-      const revision = yield* live.find(revisionId);
-      return revision && (yield* bundle(revision)).files.get(name);
+      if (!(yield* live.isRecent(revisionId))) return undefined;
+      return (yield* Cache.get(built, revisionId)).files.get(name);
     }),
   };
 });

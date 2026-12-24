@@ -8,8 +8,8 @@ import {
 import { packOffers } from "@sslo/content/offers";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
-import { asc, desc, eq, lte, type SQL } from "drizzle-orm";
-import { Context, DateTime, Effect, Layer, Schedule, Schema } from "effect";
+import { asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
+import { Context, DateTime, Duration, Effect, Layer, Schedule, Schema } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { CurrentPlayer } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -22,6 +22,9 @@ export type Revision = {
   readonly catalog: GameCatalog;
   readonly songs: ReadonlyMap<number, LiveSong>;
 };
+
+/** Long enough to finish a download that began just before the next publication. */
+const DOWNLOAD_TIME = Duration.hours(1);
 
 /** What the game's own tables say about regular and limited cards. */
 export const CARD_KINDS = {
@@ -87,6 +90,20 @@ const make = Effect.gen(function* () {
     apply(revision);
     return revision;
   }, Effect.orDie);
+
+  /** Whether this publication is live, or was until a moment ago, so that players may still be downloading it. */
+  const isRecent = Effect.fn("LiveContent.isRecent")(function* (id: number) {
+    const [found, next] = yield* db
+      .select({ id: contentRevisions.id, publishedAt: contentRevisions.publishedAt })
+      .from(contentRevisions)
+      .where(gte(contentRevisions.id, id))
+      .orderBy(asc(contentRevisions.id))
+      .limit(2)
+      .pipe(Effect.orDie);
+    if (found?.id !== id) return false;
+    const oldest = DateTime.subtractDuration(yield* DateTime.now, DOWNLOAD_TIME);
+    return next === undefined || next.publishedAt.getTime() >= oldest.epochMilliseconds;
+  });
 
   const first = Effect.fnUntraced(function* (order: SQL, where?: SQL) {
     const [row] = yield* db
@@ -172,7 +189,7 @@ const make = Effect.gen(function* () {
 
   // Players can own cards of every publication, so the server has to know them before it takes calls
   yield* current;
-  return { current, original, find, knownCards, knownSongs, songsAt, priceOf, findOffer };
+  return { current, original, find, isRecent, knownCards, knownSongs, songsAt, priceOf, findOffer };
 });
 
 /** What the admin panel published. Several servers can run at once, because it is read from the database. */
