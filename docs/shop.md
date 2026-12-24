@@ -22,6 +22,7 @@ Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards
 | `Store.buyHeadphone`, `buyRhythmPoint`, `buySpecialItem` | `code`                                   | rewards              |
 | `Store.buyRecommendItem`                                 | `code`, stock the client last saw (int)  | rewards              |
 | `Store.checkDuplicateItem`                               | shop type (short), `code` (int)          | object               |
+| `Store.buyLobbyBgItem`                                   | `code` (short)                           | ignored              |
 | `Store.buyArtistPack`                                    | `code`                                   | rewards              |
 | `Store.getMyArtistPack`                                  | none                                     | list                 |
 | `Store.equipArtistPack`                                  | `artistPackID`, `isEquip` (bool)         | ignored              |
@@ -51,7 +52,7 @@ Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards
 
 **Not for sale.** The server answers these with -6007:
 
-- `Store.buyLobbyBgItem` and `Account.buyProfileImage`, both with `code`.
+- `Account.buyProfileImage`, with `code`.
 - `Store.buyMyStore`, with `objectID` (long).
 - Everything in [Real money](#real-money).
 
@@ -225,21 +226,22 @@ Opening sends `Store.getStoreCardPackPoint` with `false`, and `Account.getMyLobb
 
 The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), which only affect banners. A tab shows if `smp.unLock` is true. Tabs of kinds 1, 3, 7 and 9 also need something on sale (`StoreMenuControl.HasChildStoreItem`).
 
-| Tab                                 | Kind | Today                                                  |
-| ----------------------------------- | ---- | ------------------------------------------------------ |
-| 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended |
-| 101 to 103 Recommended              | 1    | 101 shows while a limited theme is on, 102 with a pass |
-| 2000 Premium packs, 2001 Card packs | 3    | See [cards.md](cards.md#3-card-packs)                  |
-| 3000 Diamonds                       | 2    | Shows, but empty: nothing is sold for real money       |
-| 3001 RP, 3002 Headphones            | 4, 5 | 6 products each                                        |
-| 4000 Special                        | 7    | The theme exchanger                                    |
-| 4001 to 4003 Special                | 7    | Locked                                                 |
-| 6000 My Store                       | 8    | Locked, and its event ended in 2021                    |
-| 7000 Free wallpaper                 | 9    | 11 free backgrounds, which everyone owns               |
-| 7001 Event wallpaper                | 9    | 65 ended backgrounds that cannot be bought             |
-| 8000 Artist pack                    | 10   | 11 packs                                               |
-| 9000 Inventory                      | 6    | See [cards.md](cards.md#7-inventory-space)             |
-| 10000 Pop-up shop                   | 11   | Locked. It showed, but tapping it did nothing          |
+| Tab                                 | Kind | Today                                                                                                 |
+| ----------------------------------- | ---- | ----------------------------------------------------------------------------------------------------- |
+| 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended                                                |
+| 101 to 103 Recommended              | 1    | 101 shows while a limited theme is on, 102 with a pass, 103 with another [offer](#recommended-offers) |
+| 2000 Premium packs, 2001 Card packs | 3    | See [cards.md](cards.md#3-card-packs)                                                                 |
+| 3000 Diamonds                       | 2    | Shows, but empty: nothing is sold for real money                                                      |
+| 3001 RP, 3002 Headphones            | 4, 5 | 6 products each                                                                                       |
+| 4000 Special                        | 7    | The theme exchanger                                                                                   |
+| 4001 to 4003 Special                | 7    | Locked                                                                                                |
+| 6000 My Store                       | 8    | Locked, and its event ended in 2021                                                                   |
+| 7000 Free wallpaper                 | 9    | Those that everyone has                                                                               |
+| 7001 Event wallpaper                | 9    | Those that are only rewards                                                                           |
+| 7002 Normal wallpaper               | 9    | Ours, while a [wallpaper](#lobby-wallpapers) is for sale                                              |
+| 8000 Artist pack                    | 10   | The packs on sale, and those the player has                                                           |
+| 9000 Inventory                      | 6    | See [cards.md](cards.md#7-inventory-space)                                                            |
+| 10000 Pop-up shop                   | 11   | Locked. It showed, but tapping it did nothing                                                         |
 
 ### Real money
 
@@ -261,7 +263,7 @@ The premium side of a [star pass](star-passes.md#the-premium-pass) is sold for d
 
 ### Tables we change
 
-The tables only decide what players see. `sslo build tables` changes them, and [the admin panel](server.md#what-the-admin-panel-publishes) adds prices and limited packs.
+The tables only decide what players see. `sslo build tables` changes them, and [the admin panel](server.md#what-the-admin-panel-publishes) adds prices, limited packs, offers, wallpapers, profile pictures and artist packs.
 
 **Why a locked diamond tab hangs:** `StoreAssist.Start` first shows the loading indicator, then looks up the tab for the requested kind. A locked tab is not in that lookup, so it throws and the indicator stays. The Special kind has the same problem, and the "+" for coins and the "not enough theme changers" popup use it. Inside the shop there is a fallback to Home, so only opening it from outside hangs.
 
@@ -288,7 +290,7 @@ The tables only decide what players see. `sslo build tables` changes them, and [
 2. On success it takes the price in **its own table** from its own balance, paid first.
 3. It credits the rewards when the reward popup closes.
 
-The panel can change prices while someone is playing. `LiveContent.priceOf` compares the price now with the one at the player's login, and answers -6007 if they differ or if the product is off sale.
+The panel can change prices while someone is playing. `LiveContent.priceOf` compares the price now with the one at the player's login, and answers -6007 if they differ or if the product is off sale. `LiveContent.findSale` does the same for wallpapers, artist packs and offers, and also compares what is in an offer.
 
 What the shop does with a refusal (`StoreAssist.OpenBuyResultPopup`):
 
@@ -336,7 +338,9 @@ No row has a limit or an end date. The prices are the original ones, and the pan
 
 ### Artist packs
 
-11 packs of voices and buttons, 500 diamonds each. `ats` has three rows per pack, one for each `targetDevice`: 0 none, 1 iOS, 2 Android. All cost the same. **Ownership goes by `artistPackID`, not by `code`.**
+A pack has the voice and the handwriting of an artist. The original game has 11, for 500 diamonds each, and none for Chuu. Staff change them in the panel, and make new ones. [new-content.md](new-content.md#an-artist-pack) says what one needs.
+
+`atp` holds the packs. `ats` is the shop, with three rows per pack, one for each `targetDevice`: 0 none, 1 iOS, 2 Android. All cost the same, and `code` is three times the pack plus the device. **Ownership goes by `artistPackID`, not by `code`.** New packs start at 1,001.
 
 `Store.buyArtistPack` `[uid, token, code]`:
 
@@ -359,6 +363,15 @@ No row has a limit or an end date. The prices are the original ones, and the pan
 - **The tag must be exactly `buyArtistPack`.** Others are ignored, and the pack shows as not owned until the next login.
 - `artistPackCode` is the `artistPackID`.
 - -6056 shows "already owned". -6001 and -6004 go to the currency tab. Others return to the shop.
+
+- -6007 is for a pack that is off sale, or has another price since the login.
+
+**A pack without a voice or without handwriting** never existed in the original game. The rest of this section was read from its code, and is **not seen live yet**:
+
+- `voiceUse` false turns off all clips, and `signatureUse` false keeps the normal buttons. The client checks both wherever it uses them.
+- An empty list of clips is safe, except for `voicePreview`: the window in the shop always has the button to listen, and stops with an error without a clip. So a pack without one gets silence, from `/cdn/custom/silence.ogg`.
+- **A pack that is off sale** has rows that start in the year 2100. The shop hides it, but still shows it to players who own it, and they can go on using it.
+- The client downloads the clips when a player buys a pack or switches it on.
 
 `Store.getMyArtistPack` returns the same context objects as a list, or `[]`.
 
@@ -393,13 +406,49 @@ All rows of `rcs` have ended. The server adds two for each scheduled limited the
 - `linkData` hides an offer until the player has bought one of the linked ones. Ours clear it, and `getPoint` and `pointReward`, which belonged to [a prize that ended](cards.md#points-and-pity).
 - The client does not check the inventory for these, as it does for normal packs. With a full one the player only sees "The purchase could not be completed" (-7010).
 
-Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code]`. We always answer:
+Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code]`. For card packs and star passes we always answer:
 
 ```json
 { "code": 1000, "result": { "isAvailableToPurchase": true, "items": [] }, "invoke": [] }
 ```
 
 Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number the client last saw, and 0 for offers without one. The server ignores it.
+
+**Offers of the panel** hold up to 10 wallpapers and sets of profile pictures, for diamonds or RP (`content/bundleTables.ts`, `shop/Bundles.ts`). They have codes from 20,001 on, in tab 103, which is called "Special offer!" while there is one. Each player can buy one once. A second try gets -6018. Nobody has bought one in the game yet.
+
+If the player has some of it already, `checkDuplicateItem` says what:
+
+```json
+{
+  "code": 1000,
+  "result": {
+    "isAvailableToPurchase": false,
+    "items": [
+      {
+        "objectID": 10001,
+        "owner": 1,
+        "profileCode": null,
+        "bgCode": 10001,
+        "createdAt": 1766534400000
+      },
+      {
+        "objectID": 1012,
+        "owner": 1,
+        "profileCode": 1012,
+        "bgCode": null,
+        "createdAt": 1766534400000
+      }
+    ]
+  },
+  "invoke": []
+}
+```
+
+- **With false and a list,** the client shows a notice with the names, and what the player gets instead: 30 diamonds for each picture and 400 for each wallpaper (`lcd` 186001001 to 186001007). It buys after "OK". With false and an empty list, it closes without a word.
+- **Before the notice, it compares the price with the player's diamonds,** whatever the currency is. If they are not enough, it goes to the diamond tab. So the server only sends a list to players with at least that many. Others with an offer for RP buy without a notice. The text of every offer says what duplicates give.
+- **Pictures need a name for the notice** (`prd.name`), and the original ones have none. Sets in an offer and new sets get one, such as "HEAT: HeeJin".
+- The reply to the purchase has the diamonds for duplicates as well, as with any [prize](cards.md#9-the-reward-object).
+- **An offer that costs less than its duplicates give** would pay owners. The panel warns about it.
 
 A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount`. That call has an empty parameter list, so it cannot identify the player. It is the only shop call without a player ID and token. We send no push:
 
@@ -409,7 +458,7 @@ A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount
 
 ### Purchase counts and resets
 
-`Store.getBuyCount` at login. We send a row for each single card of a limited theme, and for each premium star pass that the player has. Only these have a limit:
+`Store.getBuyCount` at login. We send a row for each single card of a limited theme, and for each premium star pass and offer that the player has bought. Only these have a limit:
 
 ```json
 {
@@ -433,18 +482,41 @@ A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount
 - A product with a limit shows as sold out when `buyCnt` reaches its `buyCount`. The client adds 1 to its own count after each purchase.
 - **Daily limits reset at midnight Korean time.** If the shop is open then, the client calls `getBuyCount` and `getLimitedBuyCount` again. The server counts the purchases since midnight in the ledger.
 
-### Lobby backgrounds
+### Lobby wallpapers
 
-`lbs` lists what is sold and `lbg` holds the pictures. Codes 1001 to 1011 are free, have no dates and are called "available permanently". The other 65 are [prizes](cards.md#prizes) of events that have ended. The game calls them wallpapers on screen.
+`lbg` holds the pictures and `lbs` how the shop lists them. Staff make new ones in the panel. The game calls them wallpapers on screen, and lobby backgrounds in its code.
 
-`Account.getMyLobbyBgList` returns the 11 free ones, which are also `gcd` 60007 (`DEFAULT_BG_LIST`), and then the ones the player got (table `collectibles`):
+| How players get it | Original ones | `sellType`                         | Tab                           |
+| ------------------ | ------------- | ---------------------------------- | ----------------------------- |
+| Free for everyone  | 1001 to 1011  | 3                                  | 7000 "Free Wallpaper"         |
+| As a reward        | 1012 to 1076  | 2                                  | 7001 "Event Wallpaper"        |
+| In the shop        | None          | 0, or 1 "Limited" if the sale ends | 7002 "Normal Wallpaper", ours |
+
+`Account.getMyLobbyBgList` returns the free ones of the publication that the player logged in with, and then the ones the player got (table `collectibles`). The original free ones are also `gcd` 60007 (`DEFAULT_BG_LIST`):
 
 ```json
 { "code": 1000, "result": [{ "bgCode": 1001 }, { "bgCode": 1002 }], "invoke": [] }
 ```
 
 - The client adds this list to what it has and never removes any.
-- `Store.buyLobbyBgItem` `[uid, token, code]` is always refused with -6007, which shows the "updated" popup. On 1000 the client would call `getMyLobbyBgList` again, then take `bgPrice`. -5108 and -5109 show a notice, and other pass-through codes close the popup silently.
+- **A free one has to stay free,** because players may have it in their lobby. The panel does not let staff change that once it is published.
+
+**`Store.buyLobbyBgItem` `[uid, token, code]`** sells one that is on sale. No original wallpaper was ever for sale, so what the client does here was only read from its code (`StoreAssist.OpenBGStoreBuyPopup`), and is **not seen live yet**:
+
+1. It checks the balance, asks, and sends the call. The result is ignored, so we send null.
+2. After 1000 it calls `getMyLobbyBgList` again, takes `bgPrice` from its own balance, paid first, and shows the wallpaper.
+
+- **Asking twice is safe.** Someone who has the wallpaper gets 1000 again, without a charge. An "already owned" would leave the client without the wallpaper it has paid for.
+- -6001 and -6004 mean too few diamonds or RP. -6007 shows the "updated" popup, for one that is not on sale or has another price since the login. -5108 and -5109 open popup 97, whose text is only "OK" here. Other codes close the popup silently.
+
+**Rows of `lbs`** (`content/wallpaperTables.ts`):
+
+- `code` and `lobbyBgID` have to be the same, because the game finds each by the other's number. Both have 16 bits. Ours start at 10,001.
+- `paymentCategory` uses reward numbers: 9 for diamonds, 10 for RP. **`bgSku` has to be null.** A row with one is for real money.
+- **Type 2 needs an `eventManagementID` that exists,** or the game stops. Ours lead to the event or star pass that gives the wallpaper while it is on or planned, with its dates and a button (`isLink`). This also goes for original wallpapers. Otherwise the row names event 122, which ended long ago, without a button.
+- A row that starts in the future is hidden, also from players who own the wallpaper. One that has ended stays, as "Expired".
+- The newest one is first. `orderIndex` can be negative.
+- Tab 7002 is a copy of 7001 with the game's own name for it. It is only there while something is for sale. No tab number is fixed in the code of the client.
 
 ### My Store
 
@@ -631,8 +703,10 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 
 `Account.changeProfileImage` `[uid, token, code]` sets `user.profileImage`.
 
-- `prd` has 753 pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`. The server sends the ones the player got, and refuses the others with -1000.
+- `prd` has 753 original pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`. The server sends the ones the player got, and refuses the others with -1000.
 - The locked ones were part of paid theme packages, star passes and birthday events. `eventType` is the number of the set, and players get a whole set as a [prize](cards.md#prizes). **Seen live** on 2026-12-25: only the pictures of the received sets are unlocked, and the chosen one is still there after a restart.
+- **Sets** are made in the panel. Each belongs to one album, with one picture at most for each member. New sets and pictures have numbers from 50,001 on. The original names of the sets are in `cpy`, which has the same numbers, such as "HEAT Profile Package Offer". The game itself never shows the name of a set.
+- The game downloads all pictures when it starts. They are 122 × 122, as a circle on transparent.
 - `Account.buyProfileImage` is never sent. The client only does it for a picture with `purchase` 1 and `eventType` 0, whatever its price, and all have `purchase` 0.
 - The client also sends `changeProfileImage` by itself at login, if the player's league row shows a picture of a group that is not available. It then takes the first picture.
 - -5101 and -5102 have fitting names, but restart the game like -1000.
@@ -643,6 +717,7 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 
 - The server only accepts backgrounds that the player has. The same goes for the one on the profile.
 - The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. With 11, the client turns off its button, so our answer -5111 for a twelfth is only a safeguard.
+- A picture or a wallpaper that another player shows, but this game does not know yet, is safe, because the client expects that it may not find it. Read from its code.
 - A wallpaper that the player got as a prize is in the shop under "Lobby Wallpaper" > "Event Wallpaper". That page also shows the ones they do not have, with a lock. **Seen live** on 2026-12-25, and it is still in the lobby after a restart.
 - The client never removes the last one. If the list is empty, it equips the first default background by itself and makes this call.
 - `Account.changeMyLobbyBg` `[uid, token, code]` is only sent by the profile step of the lobby tutorial, which our login skips (`tutorialStep` 1). It replaces the whole list with that one background.
@@ -742,6 +817,8 @@ After a timeout the client offers to send the same call again, with nothing to m
 | `stageComplete`                                                                                         | Gets the same reply, and pays nothing new                               |
 | `changeNickname`                                                                                        | 1000, without a charge                                                  |
 | `buyArtistPack`                                                                                         | -6056, already owned                                                    |
+| `buyLobbyBgItem`                                                                                        | 1000, without a charge                                                  |
+| `buyRecommendItem` for a star pass or an [offer](#recommended-offers)                                   | -6018, bought already                                                   |
 | `takeAttachment`, `takeAttachmentAll`, `takeAttachmentSelectItem`                                       | Nothing, the message is gone                                            |
 | `intensify`, `upgrade`, `sell`, `sells`                                                                 | -1000, because the cards are gone. The restart shows the real result    |
 | `CardBook.getReward`                                                                                    | -1000, because it is no longer the next one                             |

@@ -31,24 +31,26 @@ It is written in TypeScript on Bun, with [Effect](https://effect.website) for ev
 
 The original server's values are lost, so these are ours:
 
-| What                      | Value                                                                           | Where                      |
-| ------------------------- | ------------------------------------------------------------------------------- | -------------------------- |
-| New players get           | 300 diamonds, 10,000 RP, 20 headphones and a [+ +] deck                         | `players/SignUp.ts`        |
-| Pack odds                 | 75 / 20 / 4.5 / 0.5%, 5% prism, 10% in limited packs of 10                      | `cards/odds.ts`            |
-| RP for a song             | A formula from the client, about 200 to 500, and up to 80% more by league class | `songs/scoring.ts`         |
-| Streak bonuses            | A missed day starts the streak again. Each bonus pays once a month              | `attendance/Attendance.ts` |
-| Group and song of the day | From the date, the same for everyone                                            | `missions/Missions.ts`     |
-| Limited packs             | 20% of the cards are from the theme, and at least one in a pack of 10           | The admin panel            |
-| LE Packs, from events     | All cards are from limited themes, with the odds of a premium or prism pack     | `cards/odds.ts`            |
-| Concert boxes             | [Listed in cards.md](cards.md#prizes)                                           | `cards/odds.ts`            |
-| Missions from the pool    | None. Those in the pool take turns by the date                                  | `missions/Missions.ts`     |
-| Boxes of events           | The amounts within [the ranges of the original](missions.md#collecting-events)  | `boxes.ts`, in content     |
-| Power-up cards            | They are C cards of level 1                                                     | `cards/grades.ts`          |
-| A choice between cards    | All limited themes, also the latest                                             | `selectors.ts`, in content |
-| Diamonds for songs        | None in the original game. Ours: 5 for 10 songs a day, 10 for the first 3 stars | The admin panel            |
-| Premium star pass         | 1,000 diamonds in the shop. The original was sold for real money                | The admin panel            |
-| Mail                      | Kept for 30 days, or as long as an admin chose for a gift                       | `mail/Mailbox.ts`          |
-| Play time rewards         | Only once that much time has passed since midnight in Korea                     | `attendance/Attendance.ts` |
+| What                      | Value                                                                           | Where                       |
+| ------------------------- | ------------------------------------------------------------------------------- | --------------------------- |
+| New players get           | 300 diamonds, 10,000 RP, 20 headphones and a [+ +] deck                         | `players/SignUp.ts`         |
+| Pack odds                 | 75 / 20 / 4.5 / 0.5%, 5% prism, 10% in limited packs of 10                      | `cards/odds.ts`             |
+| RP for a song             | A formula from the client, about 200 to 500, and up to 80% more by league class | `songs/scoring.ts`          |
+| Streak bonuses            | A missed day starts the streak again. Each bonus pays once a month              | `attendance/Attendance.ts`  |
+| Group and song of the day | From the date, the same for everyone                                            | `missions/Missions.ts`      |
+| Limited packs             | 20% of the cards are from the theme, and at least one in a pack of 10           | The admin panel             |
+| LE Packs, from events     | All cards are from limited themes, with the odds of a premium or prism pack     | `cards/odds.ts`             |
+| Concert boxes             | [Listed in cards.md](cards.md#prizes)                                           | `cards/odds.ts`             |
+| Missions from the pool    | None. Those in the pool take turns by the date                                  | `missions/Missions.ts`      |
+| Boxes of events           | The amounts within [the ranges of the original](missions.md#collecting-events)  | `boxes.ts`, in content      |
+| Power-up cards            | They are C cards of level 1                                                     | `cards/grades.ts`           |
+| A choice between cards    | All limited themes, also the latest                                             | `selectors.ts`, in content  |
+| Diamonds for songs        | None in the original game. Ours: 5 for 10 songs a day, 10 for the first 3 stars | The admin panel             |
+| Premium star pass         | 1,000 diamonds in the shop. The original was sold for real money                | The admin panel             |
+| Wallpapers and offers     | Whatever staff ask for. The original sold profile pictures for real money       | The admin panel             |
+| Duplicates                | 400 diamonds for a wallpaper and 30 for a picture, as the game's texts say      | `storeItems.ts`, in content |
+| Mail                      | Kept for 30 days, or as long as an admin chose for a gift                       | `mail/Mailbox.ts`           |
+| Play time rewards         | Only once that much time has passed since midnight in Korea                     | `attendance/Attendance.ts`  |
 
 **Play time is counted by the clock.** The server only knows when players log in, not how long they play. For new players, and for anyone who has not logged in for 30 days, the time counts from the first login of the day. Everyone else still has a session and could have been playing since midnight, so it counts from there.
 
@@ -63,14 +65,15 @@ The original server's values are lost, so these are ours:
 - **What players collect** is in the tables from `artists` to `song_files` in `packages/database/src/schema.ts`, which the panel edits. A new database gets them from the [seeds](#the-seeds). The server never reads the tables that are being edited, only the copy (`packages/content/src/catalog.ts`).
 - **Events and star passes** are in tables of their own, and their dates on a schedule in the document. [missions.md](missions.md#an-event-and-its-runs) explains both, and how to add another kind. [star-passes.md](star-passes.md) has what is special about passes. A publication only has the events that its schedule names.
 - **Daily and weekly missions** are in a table as well, `regular_missions`, and how many come from the pool is in the document. Publications from before this have the original ten.
+- **Wallpapers, sets of profile pictures and artist packs** are in tables of their own, and go live with the next publication once their album or artist is in the game. Offers wait for what is in them. `content/wallpaperTables.ts`, `profileTables.ts`, `artistPackTables.ts` and `bundleTables.ts` put them into the game's tables, and leave original rows alone that nobody changed.
 - **Missions that name something players do not have,** such as an unreleased theme or a hidden song, wait like new groups do (`packages/content/src/availability.ts`). The rest of the publication goes on, without the event.
 - `packages/content/src/nextCatalog.ts` decides what of the draft can be published, and what has to wait.
-- `content/catalogTables.ts` puts the copy into the game's tables. It compares it with the first revision, and leaves every row alone that is still the same. New things have numbers from 50,001 on. The game stores the numbers of songs, card edges and events in 16 bits, so those start at 30,001, 1,001 and 10,001.
+- `content/catalogTables.ts` puts the copy into the game's tables. It compares it with the first revision, and leaves every row alone that is still the same. New things have numbers from 50,001 on. The game stores the numbers of songs, card edges, events, wallpapers and artist packs in 16 bits, so those start at 30,001, 1,001, 10,001, 10,001 and 1,001.
 - **Nobody gets a card their game does not know**, because the game stops at one. It only downloads new tables when it starts. So packs draw from the cards that were published when the player logged in, and mail with new cards (`mail.revision_id`) stays hidden until the next login.
 - **The same goes for songs.** Results, the league and the song of the day use the songs of the publication that the player logged in with, or of an earlier one.
 - **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `catalog/originalReleases.ts` lists which offer sold which theme. Pale Blue Dot and new themes never had one, so the panel draws pictures for them.
 - **Uploads** are in the tables `pictures` and `song_files`, and served below `/cdn/custom/`. None are deleted, because earlier publications still show them.
-- Limited packs get codes from 10,000 on, and premium star passes from 2,000 on. They are never used twice, because the game keeps pictures under the code.
+- Limited packs get codes from 10,000 on, premium star passes from 2,000 on, and offers of the panel from 20,001 on. They are never used twice, because the game keeps pictures under the code.
 
 ## The seeds
 
@@ -109,13 +112,13 @@ sslo sandbox <name> --seed custom
 
 1. Add the tables, with a primary key and foreign keys. Any type of column works.
 2. Write `seed/<kind>.ts` like `seed/collectibles.ts`: a name, the tables with parents first, and an effect that adds the original game's rows. Give them fixed numbers. Then add it to `CONTENT_KINDS`.
-3. If players get it through publications, add it to `readCatalog` and `nextCatalog`, which both publications of a new database are made with. Older publications lack it, so it needs a default in the schema.
+3. If players get it through publications, add it to `readCatalog` and `nextCatalog`, which both publications of a new database are made with. Older publications lack it, so it needs a default in the schema. If players could use the originals all the time, such as the free wallpapers, name the parts of the catalog in `inCatalog`. Then the server adds the originals to older publications as well, and nobody loses them until the next one.
 4. Make our own content in the panel of a sandbox, publish it, and run `sslo seed save`. Nothing has to be written for that. Uploads are found by their path in any column, except that several sizes under one path need a line in `seed/uploads.ts`.
 
 ## Not included
 
 - Calendars for attendance. All of them ended before the game closed.
-- Recommended offers, except the packs with limited cards.
+- The original recommended offers. Limited packs, star passes and the [offers of the panel](shop.md#recommended-offers) are ours.
 - The superstar league and the arena, ads and their rewards, and gifts to friends.
 - Gifts for new and returning players. Everyone gets the first deck and balances instead.
 - Jump up tickets, headphone gifts in the league, and rewards for monthly and world records.
@@ -148,7 +151,7 @@ Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and op
 - **Chance** decides as usual, unless a test loads the dice: `LoadedDice.next(0.5)` sets the next random numbers, and `LoadedDice.always(0)` all of them. The real odds still apply.
 - **`replies.test.ts`** makes every call there is and compares the whole reply with the saved one, because the client can stop at a missing field. After a change on purpose, try it in the game first, then save the new replies with `bun run test -u`. A new call has to be added there.
 - **`firstStart.test.ts`** and **`seeds.test.ts`** fill databases from made-up game files (`GameFiles.ts`), and save and restore a panel's content.
-- **`originalMissions.test.ts`** compares all original missions with their texts, and plays one event from the first mission to the last bonus, in both seeds. **`originalPasses.test.ts`** does the same for star passes. Both need the game's files.
+- **`originalMissions.test.ts`** compares all original missions with their texts, and plays one event from the first mission to the last bonus, in both seeds. **`originalPasses.test.ts`** does the same for star passes, and **`originalStoreItems.test.ts`** compares wallpapers, profile pictures and artist packs. All need the game's files.
 - **`customSeed.test.ts`** checks the real custom seed: that its numbers stay, and that nothing it refers to is missing. On a computer with the game's files and `content/seed`, it also fills databases from both seeds and compares a hash of each table. After `sslo seed save`, update those with `bun run test -u`.
 
 ## Running it for real

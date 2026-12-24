@@ -578,7 +578,7 @@ We send the numbers in **bold** (`economy/rewardView.ts`).
 - **Power-up cards** are owned cards with codes 30001 (100%), 30002 (70%), 30003 (50%), 30004 (30%) and 30005 (10%). Which grade, level and stats the originals had is unknown. Ours are C cards of level 1. The client takes the picture and the percentage of one entry from its first card, so each kind needs an entry of its own.
 - **How power-up cards look** (seen live on 2026-12-25): a coloured card with the percentage and no grade or name. The inventory has them after all other cards, and they cannot be opened there. They only appear large when the player gets them, and when they are about to be used. "Sell All" and "Recommended Material" leave them out.
 - **Profile pictures** come as one entry with the whole set and **`quantity` 1**. The client looks for as many sets as `quantity` says, and hangs if there are fewer. It shows the pictures of all sets together. Their `objectID` is never read, so we send the code.
-- **Duplicates:** if the player already owns a wallpaper or a profile picture, they get diamonds for it: 400 for a wallpaper and 30 for each picture. The amounts are from the game's own texts (`lcd` 186001005 and 186001007). The entry has the tag `duplicateItemReward` and `item` 9, and the reply pushes `duplidateBg` or `duplidateProfile` with the codes as parameters. The client shows what the player got as usual, then a popup with the diamonds, and adds them when it closes. Seen live on 2026-12-25, also with several at once.
+- **Duplicates:** if the player already owns a wallpaper or a profile picture, they get diamonds for it: 400 for a wallpaper and 30 for each picture. The amounts are from the game's own texts (`lcd` 186001005 and 186001007). They stay the same if the player paid less for it in [an offer](shop.md#recommended-offers). The entry has the tag `duplicateItemReward` and `item` 9, and the reply pushes `duplidateBg` or `duplidateProfile` with the codes as parameters. The client shows what the player got as usual, then a popup with the diamonds, and adds them when it closes. Seen live on 2026-12-25, also with several at once.
 
 ### Prizes
 
@@ -591,14 +591,15 @@ A prize is something a player is promised, before chance has decided anything. `
 | `single_cards`  | Cards of one grade, from a pool, only prism cards or with the usual 5%                                |
 | `pack`          | A normal, premium or prism pack of 1, 5, 10 or 30, from a pool                                        |
 | `power_ups`     | Power-up cards with the same chance                                                                   |
-| `background`    | A wallpaper, by its number in `lbg`                                                                   |
-| `profile_set`   | All pictures whose `eventType` in `prd` is this number                                                |
+| `background`    | A [wallpaper](shop.md#lobby-wallpapers), by its number in `lbg`, but none that is free for everyone   |
+| `profile_set`   | A set of profile pictures, by its number, which is `eventType` in `prd`                               |
 | `card_choice`   | A message from which the player [picks a card](shop.md#messages-with-a-choice)                        |
 | `box`           | One of several other prizes, each with a weight. It cannot hold a choice, which needs its own message |
 
 - **A pool** says which cards can appear (`cards/pools.ts`): all regular themes, all limited ones, one theme, one album or one artist. Albums and artists only have their regular cards. As everywhere, players only get cards that their game knows.
 - **The pool of all limited themes** has every limited theme that was published. A theme whose first days on the schedule are still to come is left out until they begin.
 - **`Rewards.give`** draws the cards, opens boxes, and adds everything to what the player owns. It returns what to put in the reply. Cards without room go to the mailbox, and so do choices.
+- **Wallpapers and sets of the panel** can be prizes like the original ones. A mission, pass or offer that names a new one waits until it is published, and players only get it once their game knows it.
 - **Prizes can also wait in a message** without being drawn, such as gifts from the panel. They are drawn when the player takes them. If the cards do not fit then, they stay in the message as they were drawn.
 - **`economy/originalPrizes.ts`** turns the rewards of the original tables into prizes: missions and the league by `item`, attendance and star passes by picture, and the gifts for returning players by the number of their text. `originalPrizes.test.ts` compares them with the names in the game, and gives each one to a player.
 

@@ -123,6 +123,19 @@ The client caches these stand-ins. If a real file turns up later, its `?v=` has 
 - Groups whose number does not end in 001 were for events. They have no cards or songs. Groups from the admin panel have numbers from 50,001 on.
 - New groups, members and edges work without a change to the app. A group without songs is fine too (**seen live**).
 
+## Wallpapers, profile pictures and artist packs
+
+| Table        | What it is                                                                                                  | More                                |
+| ------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `lbg`, `lbs` | 76 wallpapers with their pictures, and how the shop lists each                                              | [shop.md](shop.md#lobby-wallpapers) |
+| `prd`        | 753 profile pictures. `eventType` is the set, or 0 for the 111 that everyone has. The others are in 90 sets | [shop.md](shop.md#profile-picture)  |
+| `cpy`        | Names of things that were sold together. Sets of profile pictures have the same number here                 |                                     |
+| `atp`, `ats` | 11 artist packs, and three rows for each in the shop. The column for the end of the sale is `SellEndAt`     | [shop.md](shop.md#artist-packs)     |
+
+- `lbs.analyticsData` has the right name of each wallpaper. `lbg.bgName` is wrong in some rows.
+- `voicePreview` and the other clips of `atp` are lists, but all originals have exactly one clip in each. `voiceTierUp` is empty everywhere.
+- The panel's changes to these tables are in `apps/server/src/content`, with numbers above those of the originals: wallpapers and [offers](shop.md#recommended-offers) from 10,001 and 20,001, sets and pictures from 50,001, artist packs from 1,001.
+
 ## About the data
 
 - The tables come from a 3.12.3 build. Every column type fits the 3.12.4 classes.

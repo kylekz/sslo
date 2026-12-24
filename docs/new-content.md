@@ -243,11 +243,71 @@ cd apps/server && bun run test customSeed -u
 | A member the original game left out | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way      |
 | Another person                      | "Artists" first                                                                                                                                                                |
 | New lettering for a theme           | On its page. Regular themes get gold letters on their own. For limited ones, a design of your own is worth it: transparent, up to 596 × 88, with the letters at the right edge |
-| Profile pictures, lobby backgrounds | Not possible yet                                                                                                                                                               |
+| A wallpaper, profile pictures       | [In the panel](#a-wallpaper-or-profile-pictures)                                                                                                                               |
+| Something for the shop              | "Offers" in the panel sells wallpapers and profile pictures together. The price of a single wallpaper is on its own page                                                       |
+| An artist pack                      | [In the panel](#an-artist-pack), with recordings and handwriting of the artist                                                                                                 |
 
 **Vocal, Dance and Rhythm** are only for albums with one artist, never for a unit. They tell the three cards of the same person apart, because a deck needs three.
 
 **A theme without all members** is allowed, but a new album only reaches players once each of its members has a card in a released regular theme.
+
+## A wallpaper, or profile pictures
+
+Both belong to an album that is in the panel already. They need nothing but photos, and no command.
+
+| What             | Photo                                                                                                                                                                                                                                                           | Where                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| A wallpaper      | Square, 1024 × 1024 or more. The screen is wide, so the original ones have everything that matters in the middle half of the height, and often only blurred colours above and below. In the middle of the width is mostly a group of small photos or one person | "Wallpapers" > "New wallpaper"                        |
+| Profile pictures | One square photo of the face for each member, 122 × 122 or more. The browser cuts a circle, so leave room around the hair                                                                                                                                       | "Profile pictures" > "New set", then choose the album |
+
+1. Start a [sandbox](#1-sandbox) with `--seed custom`, and make them there. Without a price, a wallpaper is only a reward.
+2. Publish. Rewards in "Events" and "Daily missions" already list them before that, and gifts only after.
+3. Name them where players get them: in a level of a star pass, a mission, an offer or a gift. Levels of a star pass need a picture of their own for them, 190 × 201.
+4. [Look at it in the game](#7-look-at-it-in-the-game): the wallpaper in the lobby and under "Lobby Wallpaper" in the shop, a picture under "My Info" > "Profile", in its album.
+5. [Save the seed](#8-into-the-seed) once the owner likes it. New files are `custom/seed/wallpapers.json`, `profile_sets.json` and `profile_pictures.json`, and the pictures go to `content/seed`.
+
+Keep the photos in `custom/<folder>/`, and add their source to [custom/README.md](../custom/README.md#where-the-photos-come-from).
+
+**On the server somebody plays on,** make the same things in the same order in its panel, once the owner asks. `sslo album add` does not bring them there. Compare the numbers with the seed afterwards: the first wallpaper is 10,001, and the first set and picture are 50,001.
+
+## An artist pack
+
+**Only with material of the artist,** which the project's owner has to supply. Never imitate a voice or handwriting. Chuu has no pack for that reason: the original game never made one.
+
+A pack needs handwriting, a voice, or both, and two pictures for the shop in any case:
+
+| Picture                                     | Size      | What to know                                                                                                     |
+| ------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
+| In the list of the shop                     | 236 × 236 | A portrait. The browser crops it                                                                                 |
+| In the window about the pack                | 474 × 424 | The original ones have the artist on the right, and the name with a sign for each part on the left. Add your own |
+| Buttons "Ready", "Start" and "Music Select" | 330 × 72  | All three, as letters on transparent. The original ones are thin and dark blue. The game draws the button behind |
+
+**Clips** are files in Ogg Vorbis, stereo, with 44.1 kHz. The original ones have 1.2 to 6 seconds, and the panel takes up to 15. Each file has the name of its clip, such as `ready.ogg`, and all can be picked at once. This makes one from any recording:
+
+```bash
+ffmpeg -i ready.wav -ac 2 -ar 44100 -c:a libvorbis -q:a 4 -map_metadata -1 ready.ogg
+```
+
+Every clip is optional. The game is silent where one is missing. When each is played was read from the game's code:
+
+| Clip                                                       | When                                                        |
+| ---------------------------------------------------------- | ----------------------------------------------------------- |
+| `preview`                                                  | The button to listen in the shop. Silence, if there is none |
+| `ready`                                                    | "Ready" in the lobby                                        |
+| `start`                                                    | "Start" when a song is chosen                               |
+| `ingame`                                                   | A song begins                                               |
+| `miss`                                                     | A note is missed                                            |
+| `ultrarave`                                                | Ultra Rave                                                  |
+| `clear`, `gameover`                                        | The result of a song, and when the life runs out            |
+| `retry`                                                    | A song is started again                                     |
+| `challClear`, `challFailed`, `challGameover`, `challRetry` | The same in challenges                                      |
+| `powerUp`, `upgrade`                                       | A card is powered up, and gets a better grade               |
+| `attendance`                                               | Attendance                                                  |
+| `missionClear`                                             | A weekly mission is done                                    |
+| `shop`                                                     | Opening or closing the shop                                 |
+| `exit`                                                     | Leaving the game                                            |
+
+Make it under "Artist packs" in the panel, and save the seed as for a wallpaper. The clips go to `content/seed` as well, so they stay out of git.
 
 ## Where players see each picture
 
@@ -262,5 +322,9 @@ cd apps/server && bun run test customSeed -u
 | Portrait                | 122 × 122        | Profiles of the artists                                                                 | `atd`       |
 | Album picture           | 256 × 256        | In the list of songs, while loading, and with results. Shared by all songs of the album | `msd.album` |
 | Background of the songs | 1024 × 1024      | Behind the notes. The panel makes it from the cover, with its blurred colours around it | `msd.image` |
+| Wallpaper               | 1024 × 1024      | Behind the lobby and on profiles                                                        | `lbg`       |
+|                         | 226 × 226        | In the shop                                                                             | `lbg`       |
+| Profile picture         | 122 × 122        | On profiles and in rankings, as a circle                                                | `prd`       |
+| Offer                   | 230 × 200        | In the shop                                                                             | `rcs`       |
 
 [asset-tables.md](asset-tables.md) describes the tables.

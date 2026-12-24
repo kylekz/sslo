@@ -4,22 +4,26 @@
 
 ## What it controls
 
-| Page           | What it does                                                                           |
-| -------------- | -------------------------------------------------------------------------------------- |
-| Themes         | Sets of cards: makes new ones, and changes the names, pictures and edges of any        |
-| Groups         | The albums that cards and songs belong to, and the artists on them                     |
-| Artists        | People, with the dates the game shows on their profile                                 |
-| Songs          | Adds songs, changes their facts, beatmaps and look in the list, and hides them         |
-| Card edges     | Borders of cards, made from two colours or a picture                                   |
-| Schedule       | Puts limited themes on sale for some days                                              |
-| Events         | Runs the original events and star passes again, and makes new ones                     |
-| Daily missions | Changes the daily and weekly missions, and makes new ones                              |
-| Shop           | Prices, what is on sale, and the terms of limited packs                                |
-| Song rewards   | Diamonds for cleared songs and for the first three stars                               |
-| Publish        | Shows what differs from the live game, and publishes it                                |
-| Players        | Finds players, shows what they own and what changed each balance, and sends them gifts |
-| Gifts          | Sends a gift to everyone                                                               |
-| Activity       | Lists changes by admins                                                                |
+| Page             | What it does                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| Themes           | Sets of cards: makes new ones, and changes the names, pictures and edges of any        |
+| Groups           | The albums that cards and songs belong to, and the artists on them                     |
+| Artists          | People, with the dates the game shows on their profile                                 |
+| Songs            | Adds songs, changes their facts, beatmaps and look in the list, and hides them         |
+| Card edges       | Borders of cards, made from two colours or a picture                                   |
+| Wallpapers       | Pictures for the lobby, and how players get each                                       |
+| Profile pictures | Sets with a picture for each member of an album                                        |
+| Artist packs     | The voice and handwriting of an artist                                                 |
+| Schedule         | Puts limited themes on sale for some days                                              |
+| Events           | Runs the original events and star passes again, and makes new ones                     |
+| Daily missions   | Changes the daily and weekly missions, and makes new ones                              |
+| Shop             | Prices, what is on sale, and the terms of limited packs                                |
+| Offers           | Wallpapers and profile pictures together, for some days                                |
+| Song rewards     | Diamonds for cleared songs and for the first three stars                               |
+| Publish          | Shows what differs from the live game, and publishes it                                |
+| Players          | Finds players, shows what they own and what changed each balance, and sends them gifts |
+| Gifts            | Sends a gift to everyone                                                               |
+| Activity         | Lists changes by admins                                                                |
 
 Everything but gifts only changes a draft, which all admins share. Players see it after the next publication.
 
@@ -34,6 +38,18 @@ The panel does not tell the original game from anything newer. A new database ge
 - **The lettering** is the name of a theme as two pictures, one on the cards and one below decks. The browser draws them, on cards in gold like the regular themes of the original game. Limited ones had a different lettering each, so your own pictures work too. It stays the same until the name changes or somebody replaces it.
 - **Card edges** only need a border. The browser adds the letters, the stars and the dark parts for all five grades. It takes the letters, their glow and the stars from original edges, as the part they all have in common (`src/lib/edges.ts`). Finished pictures for single grades also work. [card-borders.md](card-borders.md) explains how to make a border.
 - **Songs** come from a script that cuts the audio and makes the first beatmaps. The panel has an editor for the beatmaps. All songs of a group share a picture and two colours in the list of songs. [new-content.md](new-content.md#5-songs) and [songs.md](songs.md) explain all of it.
+
+## Wallpapers, profile pictures, artist packs and offers
+
+The original ones are there too, and can be changed like new ones. New ones come with the next publication, once their album or artist is in the game.
+
+- **A wallpaper** is a square picture. Players get it as a reward, buy it in the shop for diamonds or RP, or have it for free. One for sale can also be a reward. Dates are optional. A free one stays free once it is published, because players may be using it.
+- **A set of profile pictures** belongs to an album, with a picture for all of its members or only some. The browser cuts the circle. The album cannot be changed later. Once a set is published, pictures can be replaced and added, but not removed. Players who have the set already do not get the added ones.
+- **An offer** has up to 10 wallpapers and sets, a price, a text and dates. Each player can buy it once. "Draw it from what is in it" makes the picture for the shop. The window about the offer lists what is in it by itself.
+- **Players who have a part of an offer already** see that before they buy, and get 400 diamonds for each wallpaper and 30 for each picture. The panel warns you if that is more than the price. For offers in RP, the game only tells players who have as many diamonds as the price is RP, so the text says it to everyone.
+- **An artist pack** needs handwriting, a voice, or both. Clips are found by the names of their files. Players keep a pack that you take off sale. [new-content.md](new-content.md#an-artist-pack) lists what one needs. **Only use what the artist really said and wrote.**
+- **Rewards** in events with missions, daily missions, star passes and gifts offer all of them. Gifts only have what is published. Boxes of collecting events cannot hold them.
+- **To take something back:** before it is published, delete it. After that, change how players get it, take the pack off sale, or let the offer end. A change reaches players the next time they open the game, and until then the shop refuses the old price.
 
 ## When something new comes out
 
@@ -154,7 +170,7 @@ Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` fo
 - `lib/functions` holds the server functions, which the browser calls like normal ones. Each one uses `adminMiddleware`, except those in `session.ts`, which are about signing in. Hiding a page is not enough, because anyone can call the function behind it. The routes `pictures` and `recordings` check the admin themselves.
 - `lib/server` never reaches the browser. `run` in `runtime.server.ts` runs an Effect with the shared services.
 - `lib/queries` holds what the pages read, through TanStack Query.
-- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedules, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect, `EventLibrary`, `MissionEventLibrary` and `StarPassLibrary` the events, and `MissionLibrary` the daily and weekly missions.
+- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedules, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect, `EventLibrary`, `MissionEventLibrary` and `StarPassLibrary` the events, `MissionLibrary` the daily and weekly missions, and `StoreLibrary` wallpapers, profile pictures, artist packs and offers. `Pictures` and `SongFiles` keep uploads.
 - `ActivityLog` writes down each change in the same transaction. New pictures of single cards show up in the list of what a publication changed.
 - `components/ui` comes from shadcn. Add more with `bunx --bun shadcn add <name>` in `apps/admin`.
 - `main.ts` is the production server. It adds the security headers, so a file from another website has to be allowed there.
