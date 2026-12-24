@@ -96,9 +96,13 @@ function Publish() {
             <ChangeList changes={changes} />
             {newcomers.length > 0 && (
               <p>
-                Every player gets a card of{" "}
-                {newcomers.map(({ name, group }) => `${name} for ${group}`).join(", ")} in the
-                mailbox, because an empty place would make their decks weaker.
+                Every player gets {newcomers.length === 1 ? "a card" : "cards"} in the mailbox,
+                because an empty place would make their decks weaker:{" "}
+                {Array.from(
+                  Map.groupBy(newcomers, ({ name }) => name),
+                  ([name, places]) => `${name} for ${places.map(({ group }) => group).join(", ")}`,
+                ).join("; ")}
+                .
               </p>
             )}
             <p className="text-muted-foreground">
