@@ -17,6 +17,7 @@ Read the relevant doc **before** working in an area. The [README](README.md) has
 | Cards, packs, upgrades, card book                                    | [cards.md](docs/cards.md)                                                              |
 | Shop, currencies, mailbox, profile                                   | [shop.md](docs/shop.md)                                                                |
 | Missions, attendance, league                                         | [missions.md](docs/missions.md)                                                        |
+| Star passes: points, levels, the premium pass                        | [star-passes.md](docs/star-passes.md)                                                  |
 | The game's data tables and files                                     | [asset-tables.md](docs/asset-tables.md)                                                |
 | What we change in the game itself, on Android and iPhone             | [patches.md](docs/patches.md)                                                          |
 | The admin panel                                                      | [admin.md](docs/admin.md)                                                              |
