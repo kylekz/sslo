@@ -1,0 +1,83 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9a6323e4-8698-4f39-8c55-f23a39f7101b",
+  "prevIds": [
+    "41f8e7c5-c4a1-4560-8f85-7eb833d9d7fd"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "event_missions",
+        "code"
+      ],
+      "writes": [
+        "s|colprop|public.event_missions.code.identity",
+        "s|colprop|public.event_missions.code.default",
+        "s|colprop|public.event_missions.code.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.event_missions",
+        "n|sch|public",
+        "n|col|public.event_missions.code"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "regular_missions",
+        "code"
+      ],
+      "writes": [
+        "s|colprop|public.regular_missions.code.identity",
+        "s|colprop|public.regular_missions.code.default",
+        "s|colprop|public.regular_missions.code.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.regular_missions",
+        "n|sch|public",
+        "n|col|public.regular_missions.code"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"event_missions\",\"code\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "event_missions_code_seq",
+          "increment": "1",
+          "startWith": "10001",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"regular_missions\",\"code\"]",
+      "set": {
+        "identity": {
+          "type": "byDefault",
+          "name": "regular_missions_code_seq",
+          "increment": "1",
+          "startWith": "10001",
+          "minValue": "1",
+          "maxValue": "32767",
+          "cache": 1,
+          "cycle": false
+        }
+      }
+    }
+  ]
+}

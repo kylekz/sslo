@@ -4,7 +4,7 @@ import type { LedgerCause } from "@/lib/server/playerDirectory.server";
 import { LEVELS } from "@sslo/beatmaps/chart";
 import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
 import type { ContentChange } from "@sslo/content/changes";
-import type { EventRun } from "@sslo/content/events";
+import { type EventRun, isRunOf } from "@sslo/content/events";
 import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/GameContent";
 import { momentOf } from "@sslo/content/koreanDays";
 import type { Waiting } from "@sslo/content/nextCatalog";
@@ -14,7 +14,11 @@ import { formatDay, formatLastDay, formatNumber, formatTime, plural } from "./fo
 export type GameInfo = {
   readonly releases: ReadonlyArray<{ readonly id: number; readonly name: string }>;
   readonly products: ReadonlyArray<ProductInfo>;
-  readonly events: ReadonlyArray<{ readonly code: number; readonly name: string }>;
+  readonly events: ReadonlyArray<{
+    readonly kind: EventRun["kind"];
+    readonly code: number;
+    readonly name: string;
+  }>;
 };
 
 export const releaseName = ({ releases }: GameInfo, code: number): string =>
@@ -29,8 +33,8 @@ export const describeDates = ({
 }: Pick<ScheduledTheme, "startsOn" | "endsOn">): string =>
   `${formatDay(startsOn)} to ${formatLastDay(endsOn)}`;
 
-export const eventName = ({ events }: Pick<GameInfo, "events">, { event }: EventRun): string =>
-  events.find(({ code }) => code === event)?.name ?? `Event ${event}`;
+export const eventName = ({ events }: Pick<GameInfo, "events">, run: EventRun): string =>
+  events.find((event) => isRunOf(run, event))?.name ?? `Event ${run.event}`;
 
 export const describeTimes = ({
   startsAt,
@@ -261,6 +265,7 @@ const SUBJECTS = {
   card_edges: "card edges",
   song: "song",
   event: "event",
+  mission: "mission",
 } satisfies Record<CatalogAction["subject"], string>;
 
 export const describeAction = (action: AdminAction, nickname: string | null): string => {

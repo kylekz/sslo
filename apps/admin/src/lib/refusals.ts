@@ -12,6 +12,7 @@ export const REFUSALS = {
   edges_are_used: "A theme still uses these card edges.",
   event_clashes:
     "Another collecting event is on during some of this time. The game only finds one.",
+  event_is_on: "This event is already on during some of this time.",
   event_is_used: "This event is on the schedule, or in the live game.",
   group_is_used: "This group still has themes. Delete those first.",
   group_size: `A group has ${GROUP_SIZE.smallest} to ${GROUP_SIZE.largest} members.`,

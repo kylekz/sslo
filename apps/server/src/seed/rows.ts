@@ -110,14 +110,21 @@ export const addRows = Effect.fn("addRows")(function* (table: PgTable, rows: Rea
   }
 });
 
-/** Makes the next new row get the number after the highest one, in tables where Postgres counts. */
+/**
+ * Makes the next new row get the number after the highest one, in tables where Postgres counts. Some tables have a
+ * number that new rows start from, above those of the original game.
+ */
 export const continueNumbers = Effect.fnUntraced(function* (table: PgTable) {
   const { db } = yield* Database;
   for (const { name, generatedIdentity } of getTableConfig(table).columns) {
     if (generatedIdentity === undefined) continue;
-    const highest = sql`max(${sql.identifier(name)})`;
+    const first = Number(generatedIdentity.sequenceOptions?.startWith ?? 1);
     yield* db.execute(sql`
-      select setval(pg_get_serial_sequence(${getTableName(table)}, ${name}), coalesce(${highest}, 1), ${highest} is not null)
+      select setval(
+        pg_get_serial_sequence(${getTableName(table)}, ${name}),
+        greatest(coalesce(max(${sql.identifier(name)}), 0) + 1, ${first}),
+        false
+      )
       from ${table}`);
   }
 });

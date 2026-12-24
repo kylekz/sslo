@@ -1,3 +1,4 @@
+import { addressOf } from "@/lib/picture-address";
 import type { Admin } from "@sslo/auth/AdminSessions";
 import {
   type CardDesign,
@@ -14,7 +15,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
-import { addressOf, Pictures } from "./pictures.server";
+import { Pictures } from "./pictures.server";
 import { Refused } from "./refused.server";
 
 const SAMPLES = 4;

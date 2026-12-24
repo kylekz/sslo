@@ -483,6 +483,16 @@ export const backgroundPicture = (file: File) =>
 /** The items of the original game are this large, in the middle of a much larger empty picture. */
 const ITEM_SIZE = 32;
 
+/** The pictures of an event with missions: its banners, the one behind everything, and the one behind a tab. */
+export const missionEventPictures = {
+  eventBanner: (file: File) =>
+    withPicture(file, (picture) => draw("eventBanner", (context) => fill(context, picture))),
+  eventBackdrop: (file: File) =>
+    withPicture(file, (picture) => draw("eventBackdrop", (context) => fill(context, picture))),
+  eventTab: (file: File) =>
+    withPicture(file, (picture) => draw("eventTab", (context) => fill(context, picture))),
+};
+
 /** What players collect in an event, the picture behind its boxes, and the one in the list of events. */
 export const eventPictures = {
   itemPicture: (file: File) =>

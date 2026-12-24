@@ -1,7 +1,12 @@
 import type { AdminAction } from "@sslo/content/adminActions";
 import type { GameCatalog } from "@sslo/content/catalog";
 import type { GameContent } from "@sslo/content/GameContent";
-import type { EventGoal, MissionLink, RegularGoal } from "@sslo/content/missions";
+import {
+  type EventGoal,
+  FIRST_NEW_MISSION,
+  type MissionLink,
+  type RegularGoal,
+} from "@sslo/content/missions";
 import type { BoxOption, Prize } from "@sslo/content/prizes";
 import { sql } from "drizzle-orm";
 import {
@@ -817,7 +822,8 @@ export const missionTabs = snakeCase.table(
 export const eventMissions = snakeCase.table(
   "event_missions",
   {
-    code: integer().primaryKey(),
+    /** Postgres never gives a number twice, so nobody's progress ends up with another mission. */
+    code: integer().primaryKey().generatedByDefaultAsIdentity({ startWith: FIRST_NEW_MISSION }),
     eventCode: integer().notNull(),
     tab: smallint().notNull(),
     /** The place in the tab. */
@@ -842,9 +848,9 @@ export const eventMissions = snakeCase.table(
 export const missionPeriod = pgEnum("mission_period", ["daily", "weekly"]);
 export const missionUse = pgEnum("mission_use", ["always", "pool", "never"]);
 
-/** Daily and weekly missions. The numbers are those in the game. */
+/** Daily and weekly missions. The numbers are those in the game, and are never given twice either. */
 export const regularMissions = snakeCase.table("regular_missions", {
-  code: smallint().primaryKey(),
+  code: smallint().primaryKey().generatedByDefaultAsIdentity({ startWith: FIRST_NEW_MISSION }),
   period: missionPeriod().notNull(),
   /** The place in the list of its period. */
   position: smallint().notNull(),

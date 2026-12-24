@@ -16,6 +16,7 @@ import { $signOut } from "@/lib/functions/session";
 import { contentQuery } from "@/lib/queries/content";
 import {
   Calendar03Icon,
+  CheckListIcon,
   Clock01Icon,
   CloudUploadIcon,
   FrameIcon,
@@ -50,6 +51,7 @@ const SECTIONS = [
     pages: [
       { to: "/", title: "Schedule", icon: Calendar03Icon },
       { to: "/events", title: "Events", icon: PartyIcon },
+      { to: "/missions", title: "Daily missions", icon: CheckListIcon },
       { to: "/shop", title: "Shop", icon: ShoppingBag01Icon },
       { to: "/rewards", title: "Song rewards", icon: MusicNote01Icon },
       { to: "/publish", title: "Publish", icon: CloudUploadIcon },

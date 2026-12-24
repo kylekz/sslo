@@ -14,6 +14,8 @@ import { EventLibrary } from "./eventLibrary.server";
 import { GameTables } from "./gameTables.server";
 import { Gifts } from "./gifts.server";
 import { GroupLibrary } from "./groupLibrary.server";
+import { MissionEventLibrary } from "./missionEventLibrary.server";
+import { MissionLibrary } from "./missionLibrary.server";
 import { Pictures } from "./pictures.server";
 import { PlayerDirectory } from "./playerDirectory.server";
 import { SongLibrary } from "./songLibrary.server";
@@ -26,6 +28,8 @@ const AppLayer = Layer.mergeAll(
   EventLibrary.layer,
   Gifts.layer,
   GroupLibrary.layer,
+  MissionEventLibrary.layer,
+  MissionLibrary.layer,
   PlayerDirectory.layer,
   SongLibrary.layer,
   ThemeLibrary.layer,

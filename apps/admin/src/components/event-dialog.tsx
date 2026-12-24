@@ -18,48 +18,68 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useChange } from "@/hooks/use-change";
-import { $addEvent, $moveEvent } from "@/lib/functions/events";
-import { contentQuery, eventsQuery } from "@/lib/queries/content";
+import { $addEvent, type $fetchEvents, $moveEvent } from "@/lib/functions/events";
+import { contentQuery, eventsQuery, missionOptionsQuery } from "@/lib/queries/content";
 import { REFUSALS } from "@/lib/refusals";
-import type { EventSummary } from "@/lib/server/eventLibrary.server";
-import type { EventRun } from "@sslo/content/events";
-import { addDays, dayAt, minuteAt } from "@sslo/content/koreanDays";
+import { type EventRun, isRunOf } from "@sslo/content/events";
+import type { ScheduledTheme } from "@sslo/content/GameContent";
+import { addDays, dayAt, minuteAt, momentOf, startOfDay } from "@sslo/content/koreanDays";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
 /** Most events of the original game ran for two or three weeks, and ended at two in the afternoon. */
-const firstTimes = (now: number): Pick<EventRun, "startsAt" | "endsAt"> => ({
+const firstTimes = (now: number): Times => ({
   startsAt: minuteAt(now),
   endsAt: `${addDays(dayAt(now), 14)}T14:00`,
 });
 
+type EventSummary = Awaited<ReturnType<typeof $fetchEvents>>[number];
+type Times = Pick<EventRun, "startsAt" | "endsAt">;
+
+const isSame = (one: EventSummary, other: EventSummary): boolean =>
+  one.kind === other.kind && one.code === other.code;
+
+/** Whether a theme is on sale during a part of the event. */
+const isOnSale = ({ startsOn, endsOn }: ScheduledTheme, { startsAt, endsAt }: Times): boolean =>
+  startOfDay(startsOn) < momentOf(endsAt) && momentOf(startsAt) < startOfDay(endsOn);
+
 /** Puts an event on the schedule, or changes when a run of it begins and ends. */
 export function EventDialog({
   run,
-  code,
+  first,
   onClose,
 }: {
   /** The run to move. Without one, a new one is added. */
   run?: EventRun;
   /** The event to start with. */
-  code?: number;
+  first?: EventSummary;
   onClose: () => void;
 }) {
   const events = useSuspenseQuery(eventsQuery).data;
-  const { now } = useSuspenseQuery(contentQuery).data;
+  const { now, draft } = useSuspenseQuery(contentQuery).data;
+  const { themes } = useSuspenseQuery(missionOptionsQuery).data;
   const id = useId();
   const [event, setEvent] = useState<EventSummary | null>(
-    events.find((candidate) => candidate.code === (run?.event ?? code)) ?? null,
+    (run === undefined ? first : events.find((candidate) => isRunOf(run, candidate))) ?? null,
   );
   const [times, setTimes] = useState(() =>
     run === undefined ? firstTimes(now) : { startsAt: run.startsAt, endsAt: run.endsAt },
   );
+  /** Limited themes that missions ask for, and that players could not get meanwhile. */
+  const missing = themes.filter(
+    ({ code, isLimited, release }) =>
+      isLimited &&
+      event?.kind === "missions" &&
+      event.themes.includes(code) &&
+      !draft.themes.some((theme) => theme.release === release && isOnSale(theme, times)),
+  );
   const save = useChange({
-    change: () =>
-      run === undefined
-        ? $addEvent({ data: { event: event?.code ?? 0, times } })
-        : $moveEvent({ data: { id: run.id, times } }),
+    change: async () => {
+      if (run !== undefined) return $moveEvent({ data: { id: run.id, times } });
+      if (event === null) throw new Error("the button is off without an event");
+      return $addEvent({ data: { kind: event.kind, event: event.code, times } });
+    },
     onSuccess: (result) => {
       if (result !== "saved") return;
       toast.success("Saved to the draft.");
@@ -98,14 +118,14 @@ export function EventDialog({
                   value={event}
                   onValueChange={setEvent}
                   itemToStringLabel={({ name }) => name}
-                  isItemEqualToValue={(one, other) => one.code === other.code}
+                  isItemEqualToValue={isSame}
                 >
                   <ComboboxInput id={`${id}-event`} placeholder="Search events" />
                   <ComboboxContent>
                     <ComboboxEmpty>No event has that name.</ComboboxEmpty>
                     <ComboboxList>
                       {(item: EventSummary) => (
-                        <ComboboxItem key={item.code} value={item}>
+                        <ComboboxItem key={`${item.kind} ${item.code}`} value={item}>
                           {item.name}
                         </ComboboxItem>
                       )}
@@ -136,6 +156,12 @@ export function EventDialog({
             <FieldDescription>
               In Korean time. The game shows these dates in its texts.
             </FieldDescription>
+            {missing.length > 0 && (
+              <FieldDescription>
+                Its missions ask for cards of {missing.map(({ name }) => name).join(", ")}. That is
+                limited, so put it on the schedule for these days as well.
+              </FieldDescription>
+            )}
             {problem && <FieldError>{problem}</FieldError>}
           </FieldGroup>
           <DialogFooter>

@@ -1,4 +1,6 @@
+import { Choice } from "@/components/choice";
 import { NumberField } from "@/components/number-field";
+import { SwitchField } from "@/components/switch-field";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -6,13 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
-import { Switch } from "@/components/ui/switch";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { prizeNames, type PrizeOptions } from "@/lib/describe";
 import { newPrizes } from "@/lib/new-prizes";
 import { prizeOptionsQuery } from "@/lib/queries/content";
@@ -28,7 +24,6 @@ import {
 } from "@sslo/content/prizes";
 import { GIFT_SELECTORS, SELECTORS } from "@sslo/content/selectors";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { type ReactNode, useId } from "react";
 
 const REGULAR: CardPool = { kind: "regular" };
 
@@ -162,8 +157,9 @@ export function PrizeFields({
             options={options}
             onChange={(pool) => onChange({ ...prize, pool })}
           />
-          <PrismField
-            isPrism={prize.isPrism}
+          <SwitchField
+            label="Only prism cards"
+            isOn={prize.isPrism}
             onChange={(isPrism) => onChange({ ...prize, isPrism })}
           />
         </div>
@@ -261,61 +257,6 @@ export function PrizeFields({
   }
 }
 
-function PrismField({
-  isPrism,
-  onChange,
-}: {
-  isPrism: boolean;
-  onChange: (isPrism: boolean) => void;
-}) {
-  const id = useId();
-  return (
-    <Field orientation="horizontal">
-      <FieldLabel htmlFor={id}>Only prism cards</FieldLabel>
-      <Switch id={id} checked={isPrism} onCheckedChange={onChange} />
-    </Field>
-  );
-}
-
-/** A list of values, any of which can be picked. */
-function Choice<Value extends string | number>({
-  label,
-  value,
-  choices,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: Value;
-  choices: ReadonlyArray<{ readonly value: Value; readonly label: string }>;
-  onChange: (value: Value) => void;
-  /** Explains the choice. */
-  children?: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NativeSelect
-        id={id}
-        className="w-full"
-        value={value}
-        onChange={(event) => {
-          const chosen = choices.find((choice) => `${choice.value}` === event.target.value);
-          if (chosen !== undefined) onChange(chosen.value);
-        }}
-      >
-        {choices.map((choice) => (
-          <NativeSelectOption key={choice.value} value={choice.value}>
-            {choice.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-      {children !== undefined && <FieldDescription>{children}</FieldDescription>}
-    </Field>
-  );
-}
-
 /** Text for a pool that a select can have as its value. */
 const keyOf = (pool: CardPool): string => {
   switch (pool.kind) {
@@ -340,61 +281,35 @@ function PoolField({
   options: PrizeOptions;
   onChange: (pool: CardPool) => void;
 }) {
-  const id = useId();
-  const sections: ReadonlyArray<{
-    readonly label: string;
-    readonly pools: ReadonlyArray<{ readonly name: string; readonly pool: CardPool }>;
-  }> = [
-    {
-      label: "Themes",
-      pools: themes.map(({ code, name }) => ({
-        name,
-        pool: { kind: "theme", theme: code, artist: null },
-      })),
-    },
-    {
-      label: "Albums",
-      pools: groups.map(({ code, name }) => ({ name, pool: { kind: "group", group: code } })),
-    },
-    {
-      label: "Artists",
-      pools: artists.map(({ code, name }) => ({ name, pool: { kind: "artist", artist: code } })),
-    },
+  const pools: ReadonlyArray<CardPool> = [
+    REGULAR,
+    { kind: "limited" },
+    ...themes.map(({ code }): CardPool => ({ kind: "theme", theme: code, artist: null })),
+    ...groups.map(({ code }): CardPool => ({ kind: "group", group: code })),
+    ...artists.map(({ code }): CardPool => ({ kind: "artist", artist: code })),
   ];
-  const all = [
-    { name: "All regular themes", pool: REGULAR },
-    { name: "All limited themes", pool: { kind: "limited" } satisfies CardPool },
-    ...sections.flatMap(({ pools }) => pools),
-  ];
+  const choicesOf = (kind: "theme" | "group" | "artist", all: PrizeOptions["themes"]) =>
+    all.map(({ code, name }) => ({ value: `${kind} ${code}`, label: name }));
 
   return (
-    <Field>
-      <FieldLabel htmlFor={id}>Cards from</FieldLabel>
-      <NativeSelect
-        id={id}
-        className="w-full"
-        value={keyOf(pool)}
-        onChange={(event) => {
-          const chosen = all.find((option) => keyOf(option.pool) === event.target.value);
-          if (chosen !== undefined) onChange(chosen.pool);
-        }}
-      >
-        {all.slice(0, 2).map((option) => (
-          <NativeSelectOption key={option.name} value={keyOf(option.pool)}>
-            {option.name}
-          </NativeSelectOption>
-        ))}
-        {sections.map(({ label, pools }) => (
-          <NativeSelectOptGroup key={label} label={label}>
-            {pools.map((option) => (
-              <NativeSelectOption key={keyOf(option.pool)} value={keyOf(option.pool)}>
-                {option.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelectOptGroup>
-        ))}
-      </NativeSelect>
-      <FieldDescription>Albums and artists only have their regular cards.</FieldDescription>
-    </Field>
+    <Choice
+      label="Cards from"
+      value={keyOf(pool)}
+      choices={[
+        { value: "regular", label: "All regular themes" },
+        { value: "limited", label: "All limited themes" },
+      ]}
+      sections={[
+        { label: "Themes", choices: choicesOf("theme", themes) },
+        { label: "Albums", choices: choicesOf("group", groups) },
+        { label: "Artists", choices: choicesOf("artist", artists) },
+      ]}
+      onChange={(key) => {
+        const chosen = pools.find((option) => keyOf(option) === key);
+        if (chosen !== undefined) onChange(chosen);
+      }}
+    >
+      Albums and artists only have their regular cards.
+    </Choice>
   );
 }

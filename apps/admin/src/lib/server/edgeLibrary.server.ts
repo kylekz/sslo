@@ -1,3 +1,4 @@
+import { addressOf } from "@/lib/picture-address";
 import type { Admin } from "@sslo/auth/AdminSessions";
 import {
   type CardEdges,
@@ -13,7 +14,7 @@ import { eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
-import { addressOf, type EdgePictures, Pictures } from "./pictures.server";
+import { type EdgePictures, Pictures } from "./pictures.server";
 import { Refused } from "./refused.server";
 
 const COLUMNS = {

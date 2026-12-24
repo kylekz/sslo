@@ -1,6 +1,7 @@
 import { BoxEditor } from "@/components/box-editor";
 import { NumberField } from "@/components/number-field";
 import { PictureInput } from "@/components/picture-input";
+import { TextFields } from "@/components/text-fields";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,8 +12,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { formOf } from "@/lib/forms";
 import { eventPictures } from "@/lib/pictures";
 import type { EventDesign, EventDetails } from "@/lib/server/eventLibrary.server";
@@ -20,7 +19,7 @@ import { ORIGINAL_BOXES } from "@sslo/content/boxes";
 import { type EventText, PERIOD } from "@sslo/content/events";
 import { BoxOption } from "@sslo/content/prizes";
 import { Schema } from "effect";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 
 type PictureName = keyof typeof eventPictures;
 
@@ -249,61 +248,14 @@ export function EventForm({
   );
 }
 
-/** A text in English, and in Korean if somebody translates it. */
-function TextFields({
-  label,
-  text: { english, korean },
-  maxLength,
-  isLong = false,
-  onChange,
-}: {
-  label: string;
-  text: EventText;
-  maxLength: number;
-  isLong?: boolean;
-  onChange: (text: EventText) => void;
-}) {
-  const id = useId();
-  const Control = isLong ? Textarea : Input;
-  // The game would read these as formatting instead of showing them
-  const clean = (value: string) => value.replaceAll(/[<>]/g, "");
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Field>
-        <FieldLabel htmlFor={`${id}-english`}>{label}</FieldLabel>
-        <Control
-          id={`${id}-english`}
-          required
-          maxLength={maxLength}
-          value={english}
-          onChange={({ target }: { target: { value: string } }) =>
-            onChange({ korean, english: clean(target.value) })
-          }
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-korean`}>In Korean</FieldLabel>
-        <Control
-          id={`${id}-korean`}
-          lang="ko"
-          maxLength={maxLength}
-          value={korean ?? ""}
-          onChange={({ target }: { target: { value: string } }) =>
-            onChange({ english, korean: clean(target.value) || null })
-          }
-        />
-      </Field>
-    </div>
-  );
-}
-
-function EventPicture({
+/** A picture of an event with what it is for. */
+export function EventPicture({
   label,
   hint,
   ...input
 }: { label: string; hint: string } & Pick<
   ComponentProps<typeof PictureInput>,
-  "picture" | "className" | "onPick"
+  "picture" | "className" | "onPick" | "isPending"
 >) {
   return (
     <Field>

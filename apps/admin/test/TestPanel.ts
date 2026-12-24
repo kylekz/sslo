@@ -6,6 +6,8 @@ import { EventLibrary } from "@/lib/server/eventLibrary.server";
 import { GameTables } from "@/lib/server/gameTables.server";
 import { Gifts } from "@/lib/server/gifts.server";
 import { GroupLibrary } from "@/lib/server/groupLibrary.server";
+import { MissionEventLibrary } from "@/lib/server/missionEventLibrary.server";
+import { MissionLibrary } from "@/lib/server/missionLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
 import type { Refused } from "@/lib/server/refused.server";
@@ -166,6 +168,8 @@ export const TestPanel = Layer.mergeAll(
   EventLibrary.layer,
   Gifts.layer,
   GroupLibrary.layer,
+  MissionEventLibrary.layer,
+  MissionLibrary.layer,
   PlayerDirectory.layer,
   SongLibrary.layer,
   ThemeLibrary.layer,

@@ -17,6 +17,7 @@ export function NumberField({
   min = 0,
   max,
   isOptional = false,
+  placeholder = "0",
 }: {
   label: string;
   description?: string;
@@ -26,6 +27,8 @@ export function NumberField({
   min?: number;
   max: number;
   isOptional?: boolean;
+  /** What an empty field means, if it can be empty. */
+  placeholder?: string;
 }) {
   const id = useId();
   return (
@@ -37,7 +40,7 @@ export function NumberField({
           type="number"
           inputMode="numeric"
           required={!isOptional}
-          placeholder={isOptional ? "0" : undefined}
+          placeholder={isOptional ? placeholder : undefined}
           min={min}
           max={max}
           value={Number.isNaN(value) ? "" : value}

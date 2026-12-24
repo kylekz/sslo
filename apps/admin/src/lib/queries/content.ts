@@ -8,6 +8,7 @@ import {
 import { $fetchEdges } from "@/lib/functions/edges";
 import { $fetchEvent, $fetchEvents } from "@/lib/functions/events";
 import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups";
+import { $fetchMissionEvent, $fetchMissionOptions, $fetchMissions } from "@/lib/functions/missions";
 import { $fetchSong, $fetchSongs } from "@/lib/functions/songs";
 import { $fetchTheme, $fetchThemes } from "@/lib/functions/themes";
 import { loadRecording } from "@/lib/song-files";
@@ -78,6 +79,27 @@ export const eventsQuery = queryOptions({
   queryFn: ({ signal }) => $fetchEvents({ signal }),
 });
 
+/** An event with missions. */
+export const missionEventQuery = (code: number) =>
+  queryOptions({
+    queryKey: ["catalog", "mission-events", code],
+    queryFn: ({ signal }) => $fetchMissionEvent({ data: { code }, signal }),
+    retry: false,
+  });
+
+/** The daily and weekly missions. */
+export const missionsQuery = queryOptions({
+  queryKey: ["catalog", "missions"],
+  queryFn: ({ signal }) => $fetchMissions({ signal }),
+});
+
+/** Songs, albums, themes and everything else that a mission can be about or give. */
+export const missionOptionsQuery = queryOptions({
+  queryKey: ["catalog", "mission-options"],
+  queryFn: ({ signal }) => $fetchMissionOptions({ signal }),
+});
+
+/** A collecting event. */
 export const eventQuery = (code: number) =>
   queryOptions({
     queryKey: ["catalog", "events", code],

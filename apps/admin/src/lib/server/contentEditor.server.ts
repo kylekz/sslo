@@ -145,7 +145,9 @@ const make = Effect.gen(function* () {
   const scheduleEvent = Effect.fnUntraced(function* (content: GameContent, run: EventRun) {
     const others = content.events.filter(({ id }) => id !== run.id);
     if (others.some((other) => isClashing(other, run)))
-      return yield* new Refused({ reason: "event_clashes" });
+      return yield* new Refused({
+        reason: run.kind === "collecting" ? "event_clashes" : "event_is_on",
+      });
     return {
       ...content,
       events: [...others, run].toSorted((one, other) => one.startsAt.localeCompare(other.startsAt)),

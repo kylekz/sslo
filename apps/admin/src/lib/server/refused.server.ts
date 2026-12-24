@@ -9,6 +9,7 @@ export const REASONS = [
   "artist_is_used",
   "edges_are_used",
   "event_clashes",
+  "event_is_on",
   "event_is_used",
   "is_live",
   "is_scheduled",

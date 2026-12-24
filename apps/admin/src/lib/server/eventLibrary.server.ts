@@ -1,3 +1,4 @@
+import { addressOf } from "@/lib/picture-address";
 import type { Admin } from "@sslo/auth/AdminSessions";
 import {
   type CollectingEvent,
@@ -12,7 +13,7 @@ import { asc, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
-import { addressOf, Pictures } from "./pictures.server";
+import { Pictures } from "./pictures.server";
 import { Refused } from "./refused.server";
 
 /** Everything an admin writes about an event. */
@@ -101,6 +102,7 @@ const make = Effect.gen(function* () {
     const rows = yield* db.select().from(collectingEvents).orderBy(asc(collectingEvents.code));
     return rows
       .map((row) => ({
+        kind: "collecting" as const,
         code: row.code,
         name: row.name,
         item: row.item,
@@ -193,10 +195,10 @@ const make = Effect.gen(function* () {
 });
 
 type Library = Effect.Success<typeof make>;
-export type EventSummary = Effect.Success<ReturnType<Library["list"]>>[number];
+export type CollectingSummary = Effect.Success<ReturnType<Library["list"]>>[number];
 export type EventDetails = NonNullable<Effect.Success<ReturnType<Library["find"]>>>;
 
-/** The events that can go on the schedule. Only collecting events so far. */
+/** The collecting events, which can go on the schedule like those with missions. */
 export class EventLibrary extends Context.Service<EventLibrary, Library>()(
   "@sslo/admin/EventLibrary",
 ) {

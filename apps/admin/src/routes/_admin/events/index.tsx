@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -19,11 +20,12 @@ import {
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
 import { describeTimes, eventName } from "@/lib/describe";
-import { $removeEvent } from "@/lib/functions/events";
-import { contentQuery, eventsQuery } from "@/lib/queries/content";
+import { plural } from "@/lib/format";
+import { type $fetchEvents, $removeEvent } from "@/lib/functions/events";
+import { contentQuery, eventsQuery, missionOptionsQuery } from "@/lib/queries/content";
 import { MoreHorizontalIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type EventRun, isRunning } from "@sslo/content/events";
+import { type EventRun, isRunning, isRunOf } from "@sslo/content/events";
 import type { GameContent } from "@sslo/content/GameContent";
 import { momentOf } from "@sslo/content/koreanDays";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -32,7 +34,19 @@ import type { VariantProps } from "class-variance-authority";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_admin/events/")({ component: Events });
+export const Route = createFileRoute("/_admin/events/")({
+  loader: ({ context: { queryClient } }) => queryClient.query(missionOptionsQuery),
+  component: Events,
+});
+
+type EventSummary = Awaited<ReturnType<typeof $fetchEvents>>[number];
+
+/** Says what kind of event it is, and where it comes from. */
+const describeEvent = (event: EventSummary): string =>
+  [
+    event.kind === "missions" ? plural(event.missions, "mission") : `Collects ${event.item}`,
+    event.isOriginal ? "from the original game" : "made here",
+  ].join(", ");
 
 type Row = {
   readonly run: EventRun;
@@ -72,27 +86,38 @@ const rowsOf = (live: GameContent, draft: GameContent, now: number): ReadonlyArr
 function Events() {
   const events = useSuspenseQuery(eventsQuery).data;
   const { live, draft, now } = useSuspenseQuery(contentQuery).data;
-  const [dialog, setDialog] = useState<{ readonly run?: EventRun; readonly code?: number }>();
+  const [dialog, setDialog] = useState<{
+    readonly run?: EventRun;
+    readonly first?: EventSummary;
+  }>();
+  const [search, setSearch] = useState("");
   const remove = useChange({
     change: (run: EventRun) => $removeEvent({ data: { id: run.id } }),
     onSuccess: () => toast.success("Removed from the draft."),
   });
   const rows = rowsOf(live, draft, now);
+  const found = events.filter(({ name }) => name.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <Page
       title="Events"
-      description="Players collect an item in songs while an event is on, and open boxes with it."
+      description="Players collect an item in songs and open boxes with it, or finish missions."
       actions={
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link to="/events/collecting/new" />}
-          >
-            <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />
-            New event
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />
+              New event
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto">
+              <DropdownMenuItem render={<Link to="/events/missions/new" />}>
+                With missions
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link to="/events/collecting/new" />}>
+                With something to collect
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button onClick={() => setDialog({})}>Run an event</Button>
         </div>
       }
@@ -113,12 +138,12 @@ function Events() {
           <TableBody>
             {rows.map(({ run, status }) => {
               const name = eventName({ events }, run);
-              const event = events.find(({ code }) => code === run.event);
+              const event = events.find((candidate) => isRunOf(run, candidate));
               return (
                 <TableRow key={run.id}>
                   <TableCell className="max-sm:whitespace-normal">
                     <div className="flex items-center gap-2 font-medium">
-                      {event && (
+                      {event?.kind === "collecting" && (
                         <img
                           src={event.itemPicture}
                           alt=""
@@ -171,7 +196,17 @@ function Events() {
           </TableBody>
         </Table>
       </div>
-      <h2 className="font-medium">All events</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-medium">All events</h2>
+        <Input
+          type="search"
+          className="w-60"
+          aria-label="Search events"
+          placeholder="Search events"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      </div>
       <div className="rounded-lg border">
         <Table>
           <TableHeader>
@@ -184,54 +219,47 @@ function Events() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {events.map(({ code, name, item, isOriginal, itemPicture, banner }) => (
-              <TableRow key={code}>
+            {found.map((event) => (
+              <TableRow key={`${event.kind} ${event.code}`}>
                 <TableCell className="whitespace-normal">
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={itemPicture}
-                      alt={item}
-                      loading="lazy"
-                      className="size-10 rounded-md bg-neutral-800 object-none"
-                    />
-                    <div>
-                      <Link
-                        to="/events/collecting/$code"
-                        params={{ code }}
-                        className="font-medium underline-offset-4 hover:underline"
-                      >
-                        {name}
-                      </Link>
-                      <span className="block text-muted-foreground">
-                        {isOriginal ? "From the original game" : "Made here"}
-                      </span>
-                    </div>
-                  </div>
+                  <Link
+                    to={
+                      event.kind === "missions"
+                        ? "/events/missions/$code"
+                        : "/events/collecting/$code"
+                    }
+                    params={{ code: event.code }}
+                    className="font-medium underline-offset-4 hover:underline"
+                  >
+                    {event.name}
+                  </Link>
+                  <span className="block text-muted-foreground">{describeEvent(event)}</span>
                 </TableCell>
                 <TableCell className="max-sm:hidden">
-                  {banner === null ? (
+                  {event.banner === null ? (
                     <Badge variant="outline">Needs a banner</Badge>
                   ) : (
-                    <img src={banner} alt="" loading="lazy" className="h-12 rounded-md" />
+                    <img src={event.banner} alt="" loading="lazy" className="h-12 rounded-md" />
                   )}
                 </TableCell>
                 <TableCell className="text-right">
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={banner === null}
-                    onClick={() => setDialog({ code })}
+                    disabled={event.banner === null}
+                    onClick={() => setDialog({ first: event })}
                   >
                     Run
                   </Button>
                 </TableCell>
               </TableRow>
             ))}
+            {found.length === 0 && <EmptyRow columns={3}>No event has that name.</EmptyRow>}
           </TableBody>
         </Table>
       </div>
       {dialog && (
-        <EventDialog run={dialog.run} code={dialog.code} onClose={() => setDialog(undefined)} />
+        <EventDialog run={dialog.run} first={dialog.first} onClose={() => setDialog(undefined)} />
       )}
     </Page>
   );

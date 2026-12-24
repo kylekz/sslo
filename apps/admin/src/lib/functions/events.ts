@@ -2,15 +2,25 @@ import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { EventLibrary } from "@/lib/server/eventLibrary.server";
 import { Code, gameText, NumberText, runChange, runFind, Upload } from "@/lib/server/forms.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
+import { MissionEventLibrary } from "@/lib/server/missionEventLibrary.server";
 import { run } from "@/lib/server/runtime.server";
-import { NormalBox, PremiumBox } from "@sslo/content/events";
+import { EVENT_KINDS, NormalBox, PremiumBox } from "@sslo/content/events";
 import { KoreanMinute } from "@sslo/content/koreanDays";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
 
+/** All kinds, with the newest of each first. */
 export const $fetchEvents = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
-  .handler(() => run(Effect.flatMap(EventLibrary, (library) => library.list())));
+  .handler(() =>
+    run(
+      Effect.gen(function* () {
+        const missions = yield* (yield* MissionEventLibrary).list();
+        const collecting = yield* (yield* EventLibrary).list();
+        return [...missions, ...collecting];
+      }),
+    ),
+  );
 
 export const $fetchEvent = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
@@ -87,11 +97,15 @@ const Times = Schema.Struct({ startsAt: KoreanMinute, endsAt: KoreanMinute }).ch
 /** Puts an event on the schedule. */
 export const $addEvent = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .validator(Schema.toStandardSchemaV1(Schema.Struct({ event: Schema.Int, times: Times })))
-  .handler(({ data: { event, times }, context }) =>
+  .validator(
+    Schema.toStandardSchemaV1(
+      Schema.Struct({ kind: Schema.Literals(EVENT_KINDS), event: Schema.Int, times: Times }),
+    ),
+  )
+  .handler(({ data: { kind, event, times }, context }) =>
     runChange(
       Effect.flatMap(ContentEditor, (editor) =>
-        editor.addEvent(context.admin, { kind: "collecting", event, ...times }),
+        editor.addEvent(context.admin, { kind, event, ...times }),
       ),
     ),
   );

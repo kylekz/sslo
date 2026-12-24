@@ -82,7 +82,10 @@ const make = Effect.gen(function* () {
     return row && new Blob([new Uint8Array(row.png)]);
   }, Effect.orDie);
 
-  return { save, saveEdge, read };
+  /** Whether the game could show it. */
+  const exists = (path: string) => Effect.map(read(path), (picture) => picture !== undefined);
+
+  return { save, saveEdge, read, exists };
 });
 
 export class Pictures extends Context.Service<Pictures, Effect.Success<typeof make>>()(
@@ -90,6 +93,3 @@ export class Pictures extends Context.Service<Pictures, Effect.Success<typeof ma
 ) {
   static readonly layer = Layer.effect(Pictures, make);
 }
-
-/** The panel's own address of a picture. */
-export const addressOf = (path: string): string => encodeURI(`/pictures${path}`);

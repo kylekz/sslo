@@ -16,6 +16,7 @@ import { Route as AdminActivityRouteImport } from './routes/_admin/activity'
 import { Route as AdminArtistsRouteImport } from './routes/_admin/artists'
 import { Route as AdminEdgesRouteImport } from './routes/_admin/edges'
 import { Route as AdminGiftsRouteImport } from './routes/_admin/gifts'
+import { Route as AdminMissionsRouteImport } from './routes/_admin/missions'
 import { Route as AdminPublishRouteImport } from './routes/_admin/publish'
 import { Route as AdminRewardsRouteImport } from './routes/_admin/rewards'
 import { Route as AdminShopRouteImport } from './routes/_admin/shop'
@@ -32,6 +33,8 @@ import { Route as AdminThemesIndexRouteImport } from './routes/_admin/themes/ind
 import { Route as AdminThemesCodeRouteImport } from './routes/_admin/themes/$code'
 import { Route as AdminEventsCollectingCodeRouteImport } from './routes/_admin/events/collecting/$code'
 import { Route as AdminEventsCollectingNewRouteImport } from './routes/_admin/events/collecting/new'
+import { Route as AdminEventsMissionsCodeRouteImport } from './routes/_admin/events/missions/$code'
+import { Route as AdminEventsMissionsNewRouteImport } from './routes/_admin/events/missions/new'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
@@ -65,6 +68,11 @@ const AdminEdgesRoute = AdminEdgesRouteImport.update({
 const AdminGiftsRoute = AdminGiftsRouteImport.update({
   id: '/gifts',
   path: '/gifts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMissionsRoute = AdminMissionsRouteImport.update({
+  id: '/missions',
+  path: '/missions',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPublishRoute = AdminPublishRouteImport.update({
@@ -149,6 +157,16 @@ const AdminEventsCollectingNewRoute =
     path: '/events/collecting/new',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminEventsMissionsCodeRoute = AdminEventsMissionsCodeRouteImport.update({
+  id: '/events/missions/$code',
+  path: '/events/missions/$code',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventsMissionsNewRoute = AdminEventsMissionsNewRouteImport.update({
+  id: '/events/missions/new',
+  path: '/events/missions/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
@@ -157,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/artists': typeof AdminArtistsRoute
   '/edges': typeof AdminEdgesRoute
   '/gifts': typeof AdminGiftsRoute
+  '/missions': typeof AdminMissionsRoute
   '/publish': typeof AdminPublishRoute
   '/rewards': typeof AdminRewardsRoute
   '/shop': typeof AdminShopRoute
@@ -173,6 +192,8 @@ export interface FileRoutesByFullPath {
   '/themes/': typeof AdminThemesIndexRoute
   '/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
   '/events/collecting/new': typeof AdminEventsCollectingNewRoute
+  '/events/missions/$code': typeof AdminEventsMissionsCodeRoute
+  '/events/missions/new': typeof AdminEventsMissionsNewRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
@@ -180,6 +201,7 @@ export interface FileRoutesByTo {
   '/artists': typeof AdminArtistsRoute
   '/edges': typeof AdminEdgesRoute
   '/gifts': typeof AdminGiftsRoute
+  '/missions': typeof AdminMissionsRoute
   '/publish': typeof AdminPublishRoute
   '/rewards': typeof AdminRewardsRoute
   '/shop': typeof AdminShopRoute
@@ -197,6 +219,8 @@ export interface FileRoutesByTo {
   '/themes': typeof AdminThemesIndexRoute
   '/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
   '/events/collecting/new': typeof AdminEventsCollectingNewRoute
+  '/events/missions/$code': typeof AdminEventsMissionsCodeRoute
+  '/events/missions/new': typeof AdminEventsMissionsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -206,6 +230,7 @@ export interface FileRoutesById {
   '/_admin/artists': typeof AdminArtistsRoute
   '/_admin/edges': typeof AdminEdgesRoute
   '/_admin/gifts': typeof AdminGiftsRoute
+  '/_admin/missions': typeof AdminMissionsRoute
   '/_admin/publish': typeof AdminPublishRoute
   '/_admin/rewards': typeof AdminRewardsRoute
   '/_admin/shop': typeof AdminShopRoute
@@ -223,6 +248,8 @@ export interface FileRoutesById {
   '/_admin/themes/': typeof AdminThemesIndexRoute
   '/_admin/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
   '/_admin/events/collecting/new': typeof AdminEventsCollectingNewRoute
+  '/_admin/events/missions/$code': typeof AdminEventsMissionsCodeRoute
+  '/_admin/events/missions/new': typeof AdminEventsMissionsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -233,6 +260,7 @@ export interface FileRouteTypes {
     | '/artists'
     | '/edges'
     | '/gifts'
+    | '/missions'
     | '/publish'
     | '/rewards'
     | '/shop'
@@ -249,6 +277,8 @@ export interface FileRouteTypes {
     | '/themes/'
     | '/events/collecting/$code'
     | '/events/collecting/new'
+    | '/events/missions/$code'
+    | '/events/missions/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
@@ -256,6 +286,7 @@ export interface FileRouteTypes {
     | '/artists'
     | '/edges'
     | '/gifts'
+    | '/missions'
     | '/publish'
     | '/rewards'
     | '/shop'
@@ -273,6 +304,8 @@ export interface FileRouteTypes {
     | '/themes'
     | '/events/collecting/$code'
     | '/events/collecting/new'
+    | '/events/missions/$code'
+    | '/events/missions/new'
   id:
     | '__root__'
     | '/_admin'
@@ -281,6 +314,7 @@ export interface FileRouteTypes {
     | '/_admin/artists'
     | '/_admin/edges'
     | '/_admin/gifts'
+    | '/_admin/missions'
     | '/_admin/publish'
     | '/_admin/rewards'
     | '/_admin/shop'
@@ -298,6 +332,8 @@ export interface FileRouteTypes {
     | '/_admin/themes/'
     | '/_admin/events/collecting/$code'
     | '/_admin/events/collecting/new'
+    | '/_admin/events/missions/$code'
+    | '/_admin/events/missions/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -356,6 +392,13 @@ declare module '@tanstack/react-router' {
       path: '/gifts'
       fullPath: '/gifts'
       preLoaderRoute: typeof AdminGiftsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/missions': {
+      id: '/_admin/missions'
+      path: '/missions'
+      fullPath: '/missions'
+      preLoaderRoute: typeof AdminMissionsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/publish': {
@@ -470,6 +513,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEventsCollectingNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/events/missions/$code': {
+      id: '/_admin/events/missions/$code'
+      path: '/events/missions/$code'
+      fullPath: '/events/missions/$code'
+      preLoaderRoute: typeof AdminEventsMissionsCodeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/events/missions/new': {
+      id: '/_admin/events/missions/new'
+      path: '/events/missions/new'
+      fullPath: '/events/missions/new'
+      preLoaderRoute: typeof AdminEventsMissionsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -478,6 +535,7 @@ interface AdminRouteChildren {
   AdminArtistsRoute: typeof AdminArtistsRoute
   AdminEdgesRoute: typeof AdminEdgesRoute
   AdminGiftsRoute: typeof AdminGiftsRoute
+  AdminMissionsRoute: typeof AdminMissionsRoute
   AdminPublishRoute: typeof AdminPublishRoute
   AdminRewardsRoute: typeof AdminRewardsRoute
   AdminShopRoute: typeof AdminShopRoute
@@ -493,6 +551,8 @@ interface AdminRouteChildren {
   AdminThemesIndexRoute: typeof AdminThemesIndexRoute
   AdminEventsCollectingCodeRoute: typeof AdminEventsCollectingCodeRoute
   AdminEventsCollectingNewRoute: typeof AdminEventsCollectingNewRoute
+  AdminEventsMissionsCodeRoute: typeof AdminEventsMissionsCodeRoute
+  AdminEventsMissionsNewRoute: typeof AdminEventsMissionsNewRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -500,6 +560,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminArtistsRoute: AdminArtistsRoute,
   AdminEdgesRoute: AdminEdgesRoute,
   AdminGiftsRoute: AdminGiftsRoute,
+  AdminMissionsRoute: AdminMissionsRoute,
   AdminPublishRoute: AdminPublishRoute,
   AdminRewardsRoute: AdminRewardsRoute,
   AdminShopRoute: AdminShopRoute,
@@ -515,6 +576,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminThemesIndexRoute: AdminThemesIndexRoute,
   AdminEventsCollectingCodeRoute: AdminEventsCollectingCodeRoute,
   AdminEventsCollectingNewRoute: AdminEventsCollectingNewRoute,
+  AdminEventsMissionsCodeRoute: AdminEventsMissionsCodeRoute,
+  AdminEventsMissionsNewRoute: AdminEventsMissionsNewRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
