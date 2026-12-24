@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Magic the ARTMS, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  The letters are Optima ExtraBlack, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: Optima;
+    font-weight: 900;
+  }
+</style>
+<svg width="596" height="88" viewBox="0 0 596 88" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="letters" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.2" stop-color="#fff" />
+      <stop offset="0.85" stop-color="#a9ddf7" />
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+  </defs>
+  <g filter="url(#soft)" opacity="0.8">
+    <text x="584" y="63" text-anchor="end" font-size="57" stroke="#16203f" stroke-width="14">
+      Magic the ARTMS
+    </text>
+  </g>
+  <g id="m"></g>
+  <text
+    id="t"
+    x="584"
+    y="63"
+    text-anchor="end"
+    font-size="57"
+    stroke="#3b4560"
+    stroke-width="9"
+    stroke-linejoin="round"
+    paint-order="stroke"
+    fill="url(#letters)"
+  >
+    Magic the ARTMS
+  </text>
+</svg>
+<script type="module">
+  const NS = "http://www.w3.org/2000/svg";
+  const LINE = "#3b4560";
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS(NS, shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    (typeof layer === "string" ? document.getElementById(layer) : layer).append(element);
+    return element;
+  };
+  const sparkle = (layer, x, y, r, fill = "#fff") =>
+    draw(layer, "path", {
+      d: `M${x} ${y - r}Q${x} ${y} ${x + r * 0.72} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r * 0.72} ${y}Q${x} ${y} ${x} ${y - r}Z`,
+      fill,
+    });
+  /** A moon that is lit from one side. `open` is the angle its opening looks to, in degrees. */
+  const crescent = (
+    layer,
+    x,
+    y,
+    r,
+    open,
+    fill,
+    { hole = 0.78, shift = 0.3, line = 1.1, stroke = LINE, extra = {} } = {},
+  ) => {
+    const R = r * hole,
+      d = r * shift;
+    const a = Math.acos(Math.min(1, (d * d + r * r - R * R) / (2 * d * r)));
+    const p = (angle) => `${Math.cos(angle) * r} ${Math.sin(angle) * r}`;
+    return draw(layer, "path", {
+      d: `M${p(a)}A${r} ${r} 0 1 1 ${p(-a)}A${R} ${R} 0 1 0 ${p(a)}Z`,
+      transform: `translate(${x} ${y}) rotate(${open})`,
+      fill,
+      stroke,
+      "stroke-width": line,
+      "stroke-linejoin": "round",
+      ...extra,
+    });
+  };
+  await document.fonts.ready;
+  const x = document.getElementById("t").getBBox().x;
+  crescent("m", x - 40, 44, 25, -28, "#d7f0fc", { hole: 0.8, shift: 0.38, line: 6 });
+  crescent("m", x - 40, 44, 25, -28, "#d7f0fc", { hole: 0.8, shift: 0.38, line: 0 });
+  sparkle("m", x - 27, 34, 13, "#fff");
+</script>

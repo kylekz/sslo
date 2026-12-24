@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Magic the ARTMS, lettering below decks</title>
+<!--
+  Below the deck. Four times as large as in the game.
+  The letters are Optima ExtraBlack, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: Optima;
+    font-weight: 900;
+  }
+</style>
+<svg width="932" height="180" viewBox="0 0 932 180" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="plaque" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3f4fd" />
+      <stop offset="1" stop-color="#b7e0f5" />
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+  </defs>
+  <g id="shadow" filter="url(#soft)" fill="#16203f" opacity="0.7"></g>
+  <g id="p"></g>
+  <text x="466" y="126" text-anchor="middle" font-size="62" fill="#3b4560">Magic the ARTMS</text>
+</svg>
+<script type="module">
+  const NS = "http://www.w3.org/2000/svg";
+  const LINE = "#3b4560";
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS(NS, shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    (typeof layer === "string" ? document.getElementById(layer) : layer).append(element);
+    return element;
+  };
+  /** The eight phases of the moon as beads. */
+  const phase = (layer, x, y, r, t, lit, dark, line = 0.8) => {
+    draw(layer, "circle", { cx: x, cy: y, r, fill: dark, stroke: LINE, "stroke-width": line });
+    const k = Math.cos(t * 2 * Math.PI),
+      side = t < 0.5 ? 1 : 0;
+    if (t > 0.02 && t < 0.98)
+      draw(layer, "path", {
+        d: `M${x} ${y - r}A${r} ${r} 0 0 ${side} ${x} ${y + r}A${Math.abs(k) * r} ${r} 0 0 ${k > 0 === (side === 1) ? 0 : 1} ${x} ${y - r}Z`,
+        fill: lit,
+      });
+    draw(layer, "circle", { cx: x, cy: y, r, fill: "none", stroke: LINE, "stroke-width": line });
+  };
+  const plate = (l, t, r, b, c) =>
+    `M${l + c} ${t}H${r - c}A${c} ${c} 0 0 0 ${r} ${t + c}V${b - c}A${c} ${c} 0 0 0 ${r - c} ${b}H${l + c}A${c} ${c} 0 0 0 ${l} ${b - c}V${t + c}A${c} ${c} 0 0 0 ${l + c} ${t}Z`;
+  const ink = { stroke: LINE, "stroke-width": 5, "stroke-linejoin": "round" };
+  draw("shadow", "path", { d: "M46 36H886V174H46Z M16 58H916V152H16Z" });
+  draw("p", "path", { d: "M398 44L414 5H518L534 44Z", fill: "#f3ea5c", ...ink });
+  for (const x of [446, 466, 486])
+    draw("p", "path", {
+      d: `M${x - 6} 12h12v3.6h-3.6v11.8h3.6v3.6h-12v-3.6h3.6v-11.8h-3.6Z`,
+      fill: LINE,
+    });
+  draw("p", "path", { d: "M46 36H886V174H46Z", fill: "#8cc4ea", ...ink });
+  draw("p", "path", { d: "M16 58H916V152H16Z", fill: "#b3a3d6", ...ink });
+  draw("p", "path", { d: plate(28, 48, 904, 162, 26), fill: "url(#plaque)", ...ink });
+  [0.02, 0.2, 0.32].forEach((t, i) => {
+    phase("p", 74 + i * 34, 105, 12, t, "#f3ea5c", LINE, 4);
+    phase("p", 858 - i * 34, 105, 12, 1 - t, "#f3ea5c", LINE, 4);
+  });
+</script>

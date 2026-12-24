@@ -1,0 +1,255 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Magic the ARTMS card border</title>
+<!--
+  The border for cards of the theme "Magic the ARTMS": the frame of a tarot card, like those in the first fan club kit.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" />
+    </filter>
+  </defs>
+  <g
+    id="shadow"
+    filter="url(#soft)"
+    fill="#1d2b4d"
+    stroke="none"
+    opacity="0.55"
+    transform="translate(0.6 1.3)"
+  ></g>
+  <g id="frame"></g>
+  <g id="details"></g>
+  <g id="wings"></g>
+  <g id="moon"></g>
+  <g id="arrow" fill="none"></g>
+</svg>
+<script type="module">
+  const NS = "http://www.w3.org/2000/svg";
+  const LINE = "#3b4560";
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS(NS, shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    (typeof layer === "string" ? document.getElementById(layer) : layer).append(element);
+    return element;
+  };
+  const group = (layer, attributes = {}) => draw(layer, "g", attributes);
+  /** A star of long and short points, half of each point in a second colour, like cut paper. */
+  const star = (
+    layer,
+    x,
+    y,
+    long,
+    short,
+    light,
+    dark,
+    { points = 4, turn = 0, between = 0.62, line = 0.9 } = {},
+  ) => {
+    const at = (angle, radius) => [x + Math.sin(angle) * radius, y - Math.cos(angle) * radius];
+    const g = group(layer, { "stroke-linejoin": "round", stroke: LINE, "stroke-width": line });
+    const step = Math.PI / points;
+    const ray = (angle, radius) => {
+      const tip = at(angle, radius),
+        left = at(angle - step / 2, short),
+        right = at(angle + step / 2, short);
+      draw(g, "path", { d: `M${x} ${y}L${left}L${tip}Z`, fill: light });
+      draw(g, "path", { d: `M${x} ${y}L${right}L${tip}Z`, fill: dark });
+    };
+    for (let i = 0; i < points; i++) ray(turn + (2 * i + 1) * step, long * between);
+    for (let i = 0; i < points; i++) ray(turn + 2 * i * step, long);
+    return g;
+  };
+  const sparkle = (layer, x, y, r, fill = "#fff") =>
+    draw(layer, "path", {
+      d: `M${x} ${y - r}Q${x} ${y} ${x + r * 0.72} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r * 0.72} ${y}Q${x} ${y} ${x} ${y - r}Z`,
+      fill,
+    });
+  /** A moon that is lit from one side. `open` is the angle its opening looks to, in degrees. */
+  const crescent = (
+    layer,
+    x,
+    y,
+    r,
+    open,
+    fill,
+    { hole = 0.78, shift = 0.3, line = 1.1, stroke = LINE, extra = {} } = {},
+  ) => {
+    const R = r * hole,
+      d = r * shift;
+    const a = Math.acos(Math.min(1, (d * d + r * r - R * R) / (2 * d * r)));
+    const p = (angle) => `${Math.cos(angle) * r} ${Math.sin(angle) * r}`;
+    return draw(layer, "path", {
+      d: `M${p(a)}A${r} ${r} 0 1 1 ${p(-a)}A${R} ${R} 0 1 0 ${p(a)}Z`,
+      transform: `translate(${x} ${y}) rotate(${open})`,
+      fill,
+      stroke,
+      "stroke-width": line,
+      "stroke-linejoin": "round",
+      ...extra,
+    });
+  };
+  const feather = (layer, x, y, length, width, angle, fill, line = 0.8) =>
+    draw(layer, "path", {
+      d: `M0 ${-width * 0.5}Q${length * 0.62} ${-width * 1.05} ${length} ${-width * 0.1}Q${length * 0.72} ${width * 0.95} 0 ${width * 0.55}Z`,
+      transform: `translate(${x} ${y}) rotate(${angle})`,
+      fill,
+      stroke: LINE,
+      "stroke-width": line,
+      "stroke-linejoin": "round",
+    });
+  /** One wing, drawn from its long feathers to the short ones on top. `side` is 1 for right and -1 for left. */
+  const wing = (layer, x, y, side, size, colours) => {
+    const g = group(layer, { transform: `translate(${x} ${y}) scale(${side * size} ${size})` });
+    const row = (count, [near, far], width, [from, to], colour, reach) => {
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1);
+        // The roots follow the upper edge of the wing, which bends down again at its end
+        feather(
+          g,
+          reach * t * 17,
+          6 - 13 * Math.sin(t * 1.9),
+          near + (far - near) * t,
+          width,
+          from + (to - from) * t ** 0.9,
+          colour,
+          0.8 / size,
+        );
+      }
+    };
+    row(8, [13, 27], 6.2, [74, -14], colours[0], 1);
+    row(6, [8, 16], 5.8, [66, -20], colours[1], 0.92);
+    row(4, [4.5, 8], 5.4, [50, -24], colours[2], 0.8);
+    return g;
+  };
+  /** The eight phases of the moon as beads. */
+  const phase = (layer, x, y, r, t, lit, dark, line = 0.8) => {
+    draw(layer, "circle", { cx: x, cy: y, r, fill: dark, stroke: LINE, "stroke-width": line });
+    const k = Math.cos(t * 2 * Math.PI),
+      side = t < 0.5 ? 1 : 0;
+    if (t > 0.02 && t < 0.98)
+      draw(layer, "path", {
+        d: `M${x} ${y - r}A${r} ${r} 0 0 ${side} ${x} ${y + r}A${Math.abs(k) * r} ${r} 0 0 ${k > 0 === (side === 1) ? 0 : 1} ${x} ${y - r}Z`,
+        fill: lit,
+      });
+    draw(layer, "circle", { cx: x, cy: y, r, fill: "none", stroke: LINE, "stroke-width": line });
+  };
+  const [L, T, R, B] = [22, 21, 248, 339];
+  const BLUE = "#b7e0f5",
+    DEEP = "#8cc4ea",
+    PINK = "#fbdcef",
+    LILAC = "#b3a3d6",
+    LEMON = "#f3ea5c";
+  const notched = (i, c) =>
+    `M${L + i + c} ${T + i}H${R - i - c}A${c} ${c} 0 0 0 ${R - i} ${T + i + c}V${B - i - c}A${c} ${c} 0 0 0 ${R - i - c} ${B - i}H${L + i + c}A${c} ${c} 0 0 0 ${L + i} ${B - i - c}V${T + i + c}A${c} ${c} 0 0 0 ${L + i + c} ${T + i}Z`;
+  const round = (i, r) =>
+    `M${L + i + r} ${T + i}H${R - i - r}a${r} ${r} 0 0 1 ${r} ${r}V${B - i - r}a${r} ${r} 0 0 1 ${-r} ${r}H${L + i + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${T + i + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+  const ink = { stroke: LINE, "stroke-width": 1.2, "stroke-linejoin": "round" };
+  // The steps outside of the card, longer near it and shorter further out
+  const step = (cut, out, fill) => {
+    const s = 2.6;
+    for (const d of [
+      `M${L + cut} ${T + 3}V${T - out + s}l${s} ${-s}H${R - cut - s}l${s} ${s}V${T + 3}Z`,
+      `M${L + cut} ${B - 3}V${B + out - s}l${s} ${s}H${R - cut - s}l${s} ${-s}V${B - 3}Z`,
+      `M${L + 3} ${T + cut}H${L - out + s}l${-s} ${s}V${B - cut - s}l${s} ${s}H${L + 3}Z`,
+      `M${R - 3} ${T + cut}H${R + out - s}l${s} ${s}V${B - cut - s}l${-s} ${s}H${R - 3}Z`,
+    ]) {
+      draw("frame", "path", { d, fill, ...ink });
+      draw("shadow", "path", { d });
+    }
+  };
+  draw("shadow", "path", { d: `${round(-0.6, 10)}${notched(12, 11)}`, "fill-rule": "evenodd" });
+  step(34, 6.5, LILAC);
+  step(20, 3.4, DEEP);
+  draw("frame", "path", {
+    d: `${round(0, 9)}${notched(12, 11)}`,
+    fill: BLUE,
+    "fill-rule": "evenodd",
+    ...ink,
+  });
+  draw("frame", "path", {
+    d: `${notched(7.6, 13.5)}${notched(12, 11)}`,
+    fill: PINK,
+    "fill-rule": "evenodd",
+    ...ink,
+    "stroke-width": 1,
+  });
+  draw("frame", "path", {
+    d: round(1.8, 7.6),
+    fill: "none",
+    stroke: "#fff",
+    "stroke-width": 1.1,
+    opacity: 0.8,
+  });
+  for (const [x, y, t] of [
+    [31, 30, 0.5],
+    [239, 30, 0.25],
+    [239, 330, 0.7],
+  ])
+    phase("details", x, y, 4.1, t, LEMON, LINE);
+  // Moon phases on both sides
+  const phases = [0.03, 0.14, 0.25, 0.37, 0.5, 0.63, 0.75, 0.86, 0.97];
+  phases.forEach((t, i) => {
+    const y = 112 + i * 17;
+    phase("details", 25.6, y, 3, t, LEMON, LINE, 0.7);
+    phase("details", 244.4, y, 3, t, LEMON, LINE, 0.7);
+  });
+  // The moon with wings
+  const wings = ["#8ccbea", "#c3e7f7", "#fff"];
+  for (const layer of ["shadow", "wings"]) {
+    wing(layer, 219.5, 25, 1, 0.98, wings);
+    wing(layer, 193.5, 25, -1, 0.98, wings);
+  }
+  draw("moon", "circle", {
+    cx: 206.5,
+    cy: 21,
+    r: 14.4,
+    fill: "#dff3fc",
+    stroke: LINE,
+    "stroke-width": 1.3,
+  });
+  crescent("moon", 206.5, 21, 14.4, -90, LEMON, { hole: 0.78, shift: 0.4, line: 1.1 });
+  sparkle("moon", 206.5, 15.6, 7, LINE);
+  // The arrow lies along the lower side, with a star for its head. The level number of grade R is left of it
+  const shaft = `M68 333H152`;
+  draw("arrow", "path", { d: shaft, stroke: LINE, "stroke-width": 4.2, "stroke-linecap": "round" });
+  draw("arrow", "path", { d: shaft, stroke: "#fff", "stroke-width": 1.9 });
+  for (const [k, up] of [
+    [0, 1],
+    [1, 1],
+    [2, 1],
+    [0, -1],
+    [1, -1],
+    [2, -1],
+  ])
+    draw("arrow", "path", {
+      d: `M${85 - k * 7} 333l${-5.5} ${-6.6 * up}h${-7}l${5.5} ${6.6 * up}Z`,
+      fill: k % 2 ? "#c3e7f7" : DEEP,
+      stroke: LINE,
+      "stroke-width": 0.9,
+      "stroke-linejoin": "round",
+    });
+  star("shadow", 154, 333, 19.5, 9, "#000", "#000");
+  star("arrow", 154, 333, 19.5, 9, LEMON, "#fffbd0", { line: 0.8, between: 0.68 });
+  phase("details", 31, 330, 4.1, 0.25, LEMON, LINE);
+  sparkle("details", 257, 300, 6);
+  sparkle("details", 13, 96, 6);
+  // III, for the third anniversary, where tarot cards have their number
+  const plate = (o) => `M${120.5 - o} ${15.5 - o}l3 -3h28l3 3v13l-3 3h-28l-3 -3Z`;
+  draw("shadow", "path", { d: plate(0) });
+  draw("arrow", "path", { d: plate(0), fill: "#fff", ...ink });
+  for (const x of [129.5, 137.5, 145.5])
+    draw("arrow", "path", {
+      d: `M${x - 2.9} 17h5.8v1.7h-1.5v6.6h1.5v1.7h-5.8v-1.7h1.5v-6.6h-1.5Z`,
+      fill: LINE,
+    });
+</script>
