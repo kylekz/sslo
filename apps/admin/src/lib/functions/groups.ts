@@ -160,10 +160,10 @@ export const $removeMember = createServerFn({ method: "POST" })
   );
 
 /** A field that was left empty arrives as an empty text. */
-const Empty = Schema.Literal("").pipe(
+const Empty = Schema.Trim.check(Schema.isMaxLength(0)).pipe(
   Schema.decodeTo(Schema.Null, {
     decode: SchemaGetter.transform(() => null),
-    encode: SchemaGetter.transform(() => "" as const),
+    encode: SchemaGetter.transform(() => ""),
   }),
 );
 

@@ -17,9 +17,9 @@ export const CardFiles = Schema.Struct({ small: Upload, large: Upload });
 
 export const Code = Schema.Struct({ code: Schema.Int.check(Schema.isInt32()) });
 
-/** The game reads text between angle brackets as formatting. */
+/** Without the spaces around it. The game reads text between angle brackets as formatting. */
 export const gameText = (maximum: number) =>
-  Schema.Trimmed.check(Schema.isMaxLength(maximum), Schema.isPattern(/^[^<>]*$/));
+  Schema.Trim.check(Schema.isMaxLength(maximum), Schema.isPattern(/^[^<>]*$/));
 
 export const Name = gameText(30).check(Schema.isNonEmpty());
 

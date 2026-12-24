@@ -216,6 +216,7 @@ const causes = new Map(
     buyHeadphone: "Bought headphones",
     buyRhythmPoint: "Bought rhythm points",
     buySpecialItem: "Bought a theme exchanger",
+    grade: "Merged two cards",
     league: "Weekly league",
     limited: "Opened a limited pack",
     mail: "Taken from the mailbox",

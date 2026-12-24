@@ -136,7 +136,7 @@ function Look({ group }: { group: GroupDetails }) {
   const change = useChange({
     change: async (draw?: () => Promise<Fields>) =>
       $changeGroup({
-        data: formOf({ code: `${group.code}`, name: name.trim(), ...(await draw?.()) }),
+        data: formOf({ code: `${group.code}`, name, ...(await draw?.()) }),
       }),
     onSuccess: (result) => report(result, "Saved to the draft."),
   });
