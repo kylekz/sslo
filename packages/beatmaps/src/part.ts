@@ -40,8 +40,15 @@ const changeAt = (levels: Float32Array, second: number): number => {
   return change;
 };
 
-/** Takes the song from its first bar to where a new section begins, such as after the first chorus. */
-export const choosePart = (sound: Sound, { bpm, offset }: Beats, bars?: number): Part => {
+/**
+ * Takes the song from its first bar to where a new section begins, such as after the first chorus. `skipped` bars are
+ * left out before that, for songs with a long intro.
+ */
+export const choosePart = (
+  sound: Sound,
+  { bpm, offset }: Beats,
+  { skipped = 0, bars }: { readonly skipped?: number; readonly bars?: number | undefined } = {},
+): Part => {
   const { middle } = sound;
   const barSeconds = (60 / bpm) * BEATS_PER_BAR;
   const total = middle.length / SAMPLE_RATE;
@@ -50,7 +57,7 @@ export const choosePart = (sound: Sound, { bpm, offset }: Beats, bars?: number):
   // A little late is still the same bar
   const nextBar = Math.ceil(barsBefore - 0.05);
   const hasPickup = nextBar - barsBefore <= 0.5;
-  const start = offset + (hasPickup ? nextBar : nextBar - 1) * barSeconds;
+  const start = offset + ((hasPickup ? nextBar : nextBar - 1) + skipped) * barSeconds;
   const { levels } = readSpectra(sound).middle;
   const endings = Array.from({ length: Math.floor((total - start) / barSeconds) }, (_, bar) => bar)
     .filter(
@@ -64,7 +71,7 @@ export const choosePart = (sound: Sound, { bpm, offset }: Beats, bars?: number):
   const chosen = bars ?? ending?.bar ?? Math.floor((total - start) / barSeconds);
   return {
     start,
-    pickup: Math.max(0, start - firstSound),
+    pickup: skipped > 0 ? 0 : Math.max(0, start - firstSound),
     bars: chosen,
     barSeconds,
     fade: Math.min(FADE, Math.max(0, total - start - chosen * barSeconds)),

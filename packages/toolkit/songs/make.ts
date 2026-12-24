@@ -7,10 +7,11 @@ import { encodeSeq, TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
 /**
  * Makes everything the game needs to play a song, from the full song as a file.
  *
- * bun make.ts <song.flac> <name> [--bpm 90] [--beats 1] [--bars 32] [--amount 1.2]
+ * bun make.ts <song.flac> <name> [--bpm 90] [--beats 1] [--skip 8] [--bars 32] [--amount 1.2]
  *
  * --bpm     the speed, if it was not found correctly
  * --beats   moves the start of the bars by some beats, which can be parts of one
+ * --skip    how many bars to leave out at the start, such as a long intro
  * --bars    how much of the song to use
  * --amount  more or fewer notes than an original chart would have
  *
@@ -36,6 +37,7 @@ const { values, positionals } = parseArgs({
   options: {
     bpm: { type: "string" },
     beats: { type: "string", default: "0" },
+    skip: { type: "string", default: "0" },
     bars: { type: "string" },
     amount: { type: "string", default: "1" },
   },
@@ -55,7 +57,10 @@ const full = await readSound(source);
 const found = findBeats(full, numberFrom(values.bpm));
 const { bpm } = found;
 const beats = { bpm, offset: found.offset + (Number(values.beats) * 60) / bpm };
-const part = choosePart(full, beats, numberFrom(values.bars));
+const part = choosePart(full, beats, {
+  skipped: Number(values.skip),
+  bars: numberFrom(values.bars),
+});
 const targets = { song: pathOf(".ogg"), preview: pathOf("_preview.ogg") };
 await cutSong(source, part, findHighlight(full, part), targets);
 

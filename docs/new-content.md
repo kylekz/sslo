@@ -107,7 +107,7 @@ These labels are only for solo artists. A deck needs at least three cards, so a 
 - **After a new name for an artist,** the panel draws the labels again as well.
 - **In `custom/`,** the position takes the place of the member: `custom/heejin_savior/vocal/card.jpg`. This is our own suggestion.
 
-The next ones would be the ARTMS solos of 2025: HeeJin's Savior, Kim Lip's Can You Entertain, JinSoul's Ring of Chaos and Choerry's Pressure. Each is an album of its own with 3 cards, an emblem, a cover, a background and at least one song.
+The next ones are HeeJin's K and sAvioR, Kim Lip's Can You Entertain?, JinSoul's Ring of Chaos and Choerry's Pressure. Their songs are [made](#the-songs-we-have), their pictures are not. Each is an album of its own with 3 cards, an emblem, a cover, a background and at least one song.
 
 ## Borders
 
@@ -275,15 +275,26 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 - **Easy** follows all the rules of the originals, because they are simple. **Hard** is simpler than the originals: it has no other notes during a long hold, which a third of the original ones have.
 - These numbers do not say whether a chart is fun. Somebody has to listen and play.
 
-### The first five songs
+### The songs we have
 
-| Song                             | BPM | Length | Easy | Normal | Hard | Remarks                                                     |
-| -------------------------------- | --- | ------ | ---- | ------ | ---- | ----------------------------------------------------------- |
-| Hitchhiker's Guide to the Galaxy | 150 | 1:39   | 203  | 392    | 652  |                                                             |
-| Goddess                          | 175 | 1:26   | 165  | 349    | 616  |                                                             |
-| Pixel Memory                     | 90  | 1:25   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well |
-| Virtual Angel                    | 166 | 1:42   | 202  | 403    | 703  | Replaces the fan-made charts                                |
-| Blue Blood                       | 177 | 1:14   | 148  | 286    | 473  | Replaces the fan-made charts                                |
+| Song                             | Album              | Track | Released   | BPM | Length | Easy | Normal | Hard | Remarks                                                     |
+| -------------------------------- | ------------------ | ----- | ---------- | --- | ------ | ---- | ------ | ---- | ----------------------------------------------------------- |
+| Hitchhiker's Guide to the Galaxy | DALL               | 4     | 2024-05-31 | 150 | 1:40   | 203  | 392    | 652  |                                                             |
+| Birth                            | DALL               | 11    | 2024-05-31 | 85  | 1:31   | 131  | 257    | 409  | Without the first 8 bars, and with `--amount 1.2`           |
+| Virtual Angel                    | DALL               | 2     | 2024-05-31 | 166 | 1:42   | 202  | 403    | 703  | Replaces the fan-made charts                                |
+| Icarus                           | Club Icarus        | 2     | 2025-06-13 | 104 | 1:25   | 127  | 263    | 420  |                                                             |
+| Goddess                          | Club Icarus        | 4     | 2025-06-13 | 175 | 1:27   | 165  | 349    | 616  |                                                             |
+| BURN                             | BURN               | 2     | 2025-04-04 | 108 | 1:40   | 165  | 309    | 522  |                                                             |
+| Blue Blood                       | Hyper-Ego          | 3     | 2026       | 177 | 1:15   | 148  | 286    | 473  | Replaces the fan-made charts                                |
+| Pixel Memory                     | Hyper-Ego          | 6     | 2026       | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well |
+| Air Force One                    | Version Up         | 2     | 2023-07-12 | 138 | 1:27   | 173  | 327    | 565  |                                                             |
+| Algorithm                        | K                  | 2     | 2023-10-31 | 115 | 1:18   | 139  | 267    | 436  |                                                             |
+| sAvioR                           | sAvioR             | 1     | 2025-11-13 | 100 | 1:38   | 158  | 310    | 466  | Without the first 8 bars                                    |
+| Can You Entertain?               | Can You Entertain? | 1     | 2025-10-16 | 118 | 1:16   | 132  | 249    | 399  |                                                             |
+| Ring of Chaos                    | Ring of Chaos      | 1     | 2025-10-23 | 109 | 1:39   | 173  | 321    | 518  |                                                             |
+| Pressure                         | Pressure           | 1     | 2025-10-30 | 144 | 1:44   | 215  | 422    | 689  |                                                             |
+
+Titles, tracks and dates come from the bought files. Those of Hyper-Ego only name the year, and the panel needs the day. All 14 stay on the beat from start to end but Pixel Memory. The beatmaps are as generated, and nobody has corrected them yet.
 
 **The fan-made charts are worth replacing.** In Blue Blood, 48% of the easy notes are within 30 ms of an eighth note, where chance would give 35% and an original song such as Hi High has 99%. Its files also state about twice the real length, and hard needs three fingers at one point. Virtual Angel is better in time, with 82%. In both, easy and normal show 13 lanes, and easy has no holds. The song in the game is also the demo version of Blue Blood.
 
@@ -299,8 +310,11 @@ This writes the audio, the preview, three charts and a page to `content/songs/ar
 | -------------- | ---------------------------------------------------------------------------------- |
 | `--bpm 90`     | The tempo is wrong                                                                 |
 | `--beats 1`    | The bars begin on the wrong beat. `0.5` moves them by half a beat                  |
+| `--skip 8`     | The intro is long. This leaves out the first 8 bars                                |
 | `--bars 32`    | The song should be shorter or longer. Otherwise it ends where a new section begins |
 | `--amount 1.2` | It needs more notes, or fewer with `0.8`                                           |
+
+**Check that the first chorus is in it.** The script does not know what a chorus is. sAvioR ended before it, so it now starts later and ends later. Nine of ten original songs are between 70 and 106 seconds long.
 
 `learn.ts` learns from the original songs again and writes `packages/beatmaps/src/model.json`. It holds weights and statistics, and no charts.
 

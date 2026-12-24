@@ -51,6 +51,12 @@ test("takes whole bars from the start of the music", () => {
   expect(secondsOf(part)).toBeCloseTo((part.bars + 1) * 2 + 8, 5);
 });
 
+test("can leave out an intro", () => {
+  const part = choosePart(sound, { bpm: BPM, offset: OFFSET }, { skipped: 4, bars: 32 });
+  expect(part.start).toBeCloseTo(OFFSET + 4 * 2, 3);
+  expect(part).toMatchObject({ bars: 32, pickup: 0 });
+});
+
 test("makes charts the game can play, with fewer notes for easier levels", () => {
   const model: Model = JSON.parse(
     readFileSync(new URL("../src/model.json", import.meta.url), "utf8"),
