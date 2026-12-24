@@ -15,6 +15,7 @@ Also writes work/catalog, the same tables as plain JSON for the server to read i
 import base64
 import gzip
 import json
+import os
 import re
 import struct
 import subprocess
@@ -28,7 +29,8 @@ from urllib.parse import unquote, urlsplit
 
 import seq
 
-ROOT = Path(__file__).resolve().parents[2]
+# The same setting as the server's, so a test setup can have tables with another address
+ROOT = Path(os.environ.get("CONTENT_ROOT") or Path(__file__).resolve().parents[2])
 FAN = ROOT / "work/fan"
 CDN = ROOT / "work/cdn"
 CATALOG = ROOT / "work/catalog"
@@ -213,13 +215,13 @@ CORRECTIONS = {
     "mss": {code: {"conditionCode": condition} for code, condition in {0: 108, 1: 106, 2: 107, 3: 102, 4: 103, 5: 105}.items()},
 }
 
-# Diamonds were only sold for real money. The other special items have a daily limit that the table does not set
+# Diamonds were only sold for real money, and our server cannot deliver the other special items
 FAR_FUTURE = 4102444800000
 
 MISSING_TEXTS = {
-    # The popup for a mission that ended while the list was open
-    200200001: "Mission",
-    200200002: "This mission has ended. The list will be updated.",
+    # The popup for a mission that ended while the list was open: its message and its button
+    200200001: "This mission has ended. The list will be updated.",
+    200200002: "OK",
     # The button in the settings that turns a member back into a guest
     114004403: "Disconnect",
 }

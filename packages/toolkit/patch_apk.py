@@ -15,6 +15,7 @@ from pathlib import Path
 BASE_APK = "com.dalcomsoft.sslo.apk"
 GAME_DATA = "assets/bin/Data/"
 BOOT_CONFIG = GAME_DATA + "boot.config"
+STREAMING_ASSETS = "assets/ss/"
 BUILD_DATE = b"buildDate=638451425768180790"
 # Original address -> path on the replacement server
 SERVED = {
@@ -29,6 +30,8 @@ BLOCKED = [
     b"https://fb.dalcomsoft.net/",
     b"https://failedsong.dalcomsoft.net/",
     b"https://oauth-dev.dalcomsoft.net/",
+    # Emblems of their other games, which the first start would load for its loading animation
+    b"http://d13i7sjdvvio90.cloudfront.net/",
 ]
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "work/patched"
@@ -66,8 +69,10 @@ def change(name: str, data: bytes) -> bytes | None:
     return renew_build_date(data) if name == BOOT_CONFIG else data
 
 
-def patch(source: Path, target: Path, game_data: str, server_url: str, change: Callable[[str, bytes], bytes | None]) -> None:
-    """Copies a package with new server addresses. change can edit each file, or leave it out by returning None."""
+def patch(
+    source: Path, target: Path, folders: str | tuple[str, ...], server_url: str, change: Callable[[str, bytes], bytes | None]
+) -> None:
+    """Copies a package with new server addresses in these folders. change can edit each file, or leave it out by returning None."""
     addresses = replacements(server_url)
     unseen = set(addresses)
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w") as new:
@@ -75,7 +80,7 @@ def patch(source: Path, target: Path, game_data: str, server_url: str, change: C
             data = change(entry.filename, old.read(entry))
             if data is None:
                 continue
-            if entry.filename.startswith(game_data):
+            if entry.filename.startswith(folders):
                 for original, address in addresses.items():
                     if original in data:
                         unseen.discard(original)
@@ -118,7 +123,7 @@ def main(server_url: str) -> None:
             original = Path(archive.extract(name, OUTPUT / "original"))
             unsigned = OUTPUT / f"{name}.unsigned"
             if name == BASE_APK:
-                patch(original, unsigned, GAME_DATA, server_url, change)
+                patch(original, unsigned, (GAME_DATA, STREAMING_ASSETS), server_url, change)
             else:
                 original.rename(unsigned)
             # Every split must carry the same signature or Android refuses the install
