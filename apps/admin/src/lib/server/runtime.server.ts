@@ -19,6 +19,7 @@ import { MissionLibrary } from "./missionLibrary.server";
 import { Pictures } from "./pictures.server";
 import { PlayerDirectory } from "./playerDirectory.server";
 import { SongLibrary } from "./songLibrary.server";
+import { StarPassLibrary } from "./starPassLibrary.server";
 import { ThemeLibrary } from "./themeLibrary.server";
 
 const AppLayer = Layer.mergeAll(
@@ -32,6 +33,7 @@ const AppLayer = Layer.mergeAll(
   MissionLibrary.layer,
   PlayerDirectory.layer,
   SongLibrary.layer,
+  StarPassLibrary.layer,
   ThemeLibrary.layer,
 ).pipe(
   Layer.provideMerge(Pictures.layer),

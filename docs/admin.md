@@ -12,7 +12,7 @@
 | Songs          | Adds songs, changes their facts, beatmaps and look in the list, and hides them         |
 | Card edges     | Borders of cards, made from two colours or a picture                                   |
 | Schedule       | Puts limited themes on sale for some days                                              |
-| Events         | Runs the original events again, and makes new ones, with boxes or missions             |
+| Events         | Runs the original events and star passes again, and makes new ones                     |
 | Daily missions | Changes the daily and weekly missions, and makes new ones                              |
 | Shop           | Prices, what is on sale, and the terms of limited packs                                |
 | Song rewards   | Diamonds for cleared songs and for the first three stars                               |
@@ -68,10 +68,10 @@ A gift can hold diamonds, rhythm points, headphones and theme exchangers. "Add s
 
 ## Events
 
-There are two kinds. While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. An event with missions has a page with tabs full of things to do. [missions.md](missions.md#8-events) has the rules of the game.
+There are three kinds. While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. An event with missions has a page with tabs full of things to do. In a star pass, missions give points, and points give levels with rewards. [missions.md](missions.md#8-events) and [star-passes.md](star-passes.md) have the rules of the game.
 
-- **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 collecting events and 99 with missions are there. They have no dates of their own, and the game's texts show the ones you pick.
-- **Only one collecting event can be on at a time,** because the game only finds one. The next one can start the minute the last one ends. Players who have the game open at that moment see the old count until they play or start it again. Any number of events with missions can be on together, but not the same one twice.
+- **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 collecting events, 99 with missions and 11 star passes are there. They have no dates of their own, and the game's texts show the ones you pick.
+- **Only one collecting event can be on at a time,** because the game only finds one. The next one can start the minute the last one ends. Players who have the game open at that moment see the old count until they play or start it again. Any number of events with missions and star passes can be on together, but not the same one twice.
 - **Players start each run with nothing.** What they did not spend or claim is lost when it ends.
 - **To end an event early,** change its end, or remove it from the schedule. Either way, it closes for everyone with the publication.
 - **Texts** can have a Korean version. `{period}` stands for the dates.
@@ -93,6 +93,17 @@ There are two kinds. While a collecting event is on, some notes in every song ca
 - **Limited themes** are only in packs while they are on the schedule. The panel says so if you run an event whose missions ask for one that is not.
 - **Changes while it is on** keep what players have done. They see new and changed missions after they open the game again. Until then, claiming one whose goal or reward changed restarts their game.
 - **An event waits** if it names something that players do not have, such as a theme that is not released or a hidden song. The publish page lists its missions.
+
+### Star passes
+
+- **A new pass** can start as a copy of any other one, or with 30 levels and missions that fill them in 8 days. It needs a banner and a picture of its best reward. The panel draws the one for the shop from that when you publish, unless you add your own.
+- **Changing many levels at once** saves you from writing each of them. Points can go up step by step, a reward can go to every fifth level, and levels can come from another pass, all of them or only their points or rewards. Do it as often as you like before you save.
+- **A level** has a premium reward, and mostly a free one. Wallpapers and profile pictures only show as a present, so add a picture for them.
+- **Missions** belong to a weekday or a week of the pass. They give points and no other reward. "Use these for every day" copies those of one weekday to the others, and a new week starts with the missions of the one before.
+- **Points** at the bottom of the page compare what missions give after each week with what the last level needs. When you run a pass, the panel says so for your dates, and warns you if nobody could finish it.
+- **Prices** are in diamonds, for one level and for the premium pass. The premium pass is in the shop for as long as the star pass is on.
+- **Changes while it is on** keep the points of players. If the levels or their prices change, the game restarts for players who then take a reward or buy a level, so that they see the new ones. With another price for the premium pass, the shop tells them that it was updated.
+- **A pass waits** if a mission or a reward names something that players do not have. The publish page lists its missions and levels.
 
 ## Daily missions
 
@@ -143,7 +154,7 @@ Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` fo
 - `lib/functions` holds the server functions, which the browser calls like normal ones. Each one uses `adminMiddleware`, except those in `session.ts`, which are about signing in. Hiding a page is not enough, because anyone can call the function behind it. The routes `pictures` and `recordings` check the admin themselves.
 - `lib/server` never reaches the browser. `run` in `runtime.server.ts` runs an Effect with the shared services.
 - `lib/queries` holds what the pages read, through TanStack Query.
-- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedules, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect, `EventLibrary` and `MissionEventLibrary` the events, and `MissionLibrary` the daily and weekly missions.
+- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedules, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect, `EventLibrary`, `MissionEventLibrary` and `StarPassLibrary` the events, and `MissionLibrary` the daily and weekly missions.
 - `ActivityLog` writes down each change in the same transaction. New pictures of single cards show up in the list of what a publication changed.
 - `components/ui` comes from shadcn. Add more with `bunx --bun shadcn add <name>` in `apps/admin`.
 - `main.ts` is the production server. It adds the security headers, so a file from another website has to be allowed there.

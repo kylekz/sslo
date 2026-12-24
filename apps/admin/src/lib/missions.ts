@@ -6,6 +6,7 @@ import {
   DailyMission,
   EventGoal,
   type MissionLink,
+  PassGoal,
   type RegularMission,
   WeeklyMission,
 } from "@sslo/content/missions";
@@ -23,18 +24,20 @@ import { Schema } from "effect";
 export type MissionOptions = Awaited<ReturnType<typeof $fetchMissionOptions>>;
 
 /** Where a mission is, which decides what it can ask for. */
-export type MissionPlace = "event" | RegularMission["period"];
+export type MissionPlace = "event" | "pass" | RegularMission["period"];
 
 export type AnyGoal = EventGoal | RegularMission["goal"];
 
 /** What all missions have in common. */
-export type AnyMission = {
+export type MissionTask = {
   readonly title: EventText;
   readonly text: EventText;
   readonly goal: AnyGoal;
-  readonly reward: Prize;
   readonly link: MissionLink | null;
 };
+
+/** A mission anywhere but in a star pass, where they give points. */
+export type AnyMission = MissionTask & { readonly reward: Prize };
 
 const nameIn = (all: ReadonlyArray<{ readonly code: number; readonly name: string }>) => {
   const names = new Map(all.map(({ code, name }) => [code, name]));
@@ -64,6 +67,7 @@ export const GOAL_KINDS: Readonly<
       { label: "Bonus for this tab", goal: { kind: "missions", of: "tab", count: "all" } },
       { label: "Bonus for the whole event", goal: { kind: "missions", of: "event", count: "all" } },
     ],
+    pass: common,
     daily: [
       ...common,
       { label: "Finish other daily missions", goal: { kind: "missions", count: 4 } },
@@ -82,6 +86,7 @@ export const kindOf = (goal: AnyGoal): string =>
 
 const GOALS = {
   event: Schema.is(EventGoal),
+  pass: Schema.is(PassGoal),
   daily: Schema.is(DailyMission.fields.goal),
   weekly: Schema.is(WeeklyMission.fields.goal),
 };
@@ -97,7 +102,11 @@ export const suggestFor = (goal: AnyGoal, place: MissionPlace, options: MissionO
   return {
     title: { english: suggestTitle(goal), korean: null } satisfies EventText,
     text: {
-      english: suggestText(goal, goalNames(options), place === "event" ? undefined : place),
+      english: suggestText(
+        goal,
+        goalNames(options),
+        place === "daily" || place === "weekly" ? place : undefined,
+      ),
       korean: null,
     } satisfies EventText,
     link: suggestLink(goal, (theme) => limited.has(theme)),
@@ -117,5 +126,5 @@ export const rewardKinds = (
 ];
 
 /** The text as players see it. The number of a bonus changes with the missions it counts. */
-export const textOf = ({ text }: Pick<AnyMission, "text">, count: number): string =>
+export const textOf = ({ text }: Pick<MissionTask, "text">, count: number): string =>
   text.english.replaceAll(COUNT, count.toLocaleString("en"));

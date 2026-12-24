@@ -19,6 +19,7 @@ export const PICTURE_SIZES = {
   eventBanner: { width: 1136, height: 260 },
   eventBackdrop: { width: 1136, height: 640 },
   eventTab: { width: 1136, height: 1134 },
+  passPreview: { width: 190, height: 201 },
 } as const;
 export type PictureKind = keyof typeof PICTURE_SIZES;
 

@@ -81,7 +81,10 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
         to: describeTimes(change.to),
       };
     case "event_changed":
-      return { title: `Event ${change.name}`, to: "Other texts, pictures, boxes or missions" };
+      return {
+        title: `Event ${change.name}`,
+        to: "Other texts, pictures, boxes, missions or levels",
+      };
     case "mission_added":
       return { title: change.name, to: "New daily or weekly mission" };
     case "mission_changed":
@@ -301,6 +304,9 @@ const causes = new Map(
     mission: "Mission",
     nickname: "Changed nickname",
     pack: "Opened a card pack",
+    pass: "Star pass",
+    passLevel: "Bought levels of a star pass",
+    passPremium: "Bought a premium pass",
     playtime: "Time spent in the game",
     refill: "Refilled over time",
     sell: "Sold cards",

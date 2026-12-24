@@ -1,6 +1,7 @@
 import { Choice } from "@/components/choice";
 import { GoalFields } from "@/components/goal-fields";
-import { PrizeFields } from "@/components/prize-picker";
+import { NumberField } from "@/components/number-field";
+import { PrizeChoice } from "@/components/prize-choice";
 import { TextFields } from "@/components/text-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,16 +19,23 @@ import {
   kindOf,
   type MissionOptions,
   type MissionPlace,
-  rewardKinds,
+  type MissionTask,
   suggestFor,
 } from "@/lib/missions";
-import { COUNT, type MissionLink, TODAYS_GROUP, TODAYS_SONG } from "@sslo/content/missions";
+import {
+  COUNT,
+  type MissionLink,
+  PassMission,
+  TODAYS_GROUP,
+  TODAYS_SONG,
+} from "@sslo/content/missions";
 import { Prize } from "@sslo/content/prizes";
 import type { EventText } from "@sslo/content/texts";
 import { Equal, Schema } from "effect";
 import { type ReactNode, useState } from "react";
 
 const isPrize = Schema.is(Prize);
+const isPoints = Schema.is(PassMission.fields.points);
 
 const LINKS = {
   songs: {
@@ -53,31 +61,93 @@ type OwnWords = {
 
 const NOTHING_OWN: OwnWords = { title: undefined, text: undefined, link: undefined };
 
+type DialogProps = {
+  readonly options: MissionOptions;
+  readonly title: string;
+  readonly onClose: () => void;
+  /** More fields, or buttons next to the one that saves. */
+  readonly children?: ReactNode;
+};
+
 /** Everything about one mission: what to do, the reward, the texts and where "Go" leads. */
 export function MissionDialog({
   mission,
   place,
+  onSave,
+  ...dialog
+}: DialogProps & {
+  mission: AnyMission;
+  place: Exclude<MissionPlace, "pass">;
+  onSave: (mission: AnyMission) => void;
+}) {
+  const [reward, setReward] = useState(mission.reward);
+  return (
+    <TaskDialog
+      {...dialog}
+      task={mission}
+      place={place}
+      isReady={isPrize(reward)}
+      gain={<PrizeChoice prize={reward} options={dialog.options} onChange={setReward} />}
+      onSave={(task) => onSave({ ...task, reward })}
+    />
+  );
+}
+
+/** The same for a mission of a star pass, which gives points. */
+export function PassMissionDialog({
+  mission,
+  onSave,
+  ...dialog
+}: DialogProps & {
+  mission: MissionTask & { readonly points: number };
+  onSave: (mission: MissionTask & { readonly points: number }) => void;
+}) {
+  const [points, setPoints] = useState(mission.points);
+  return (
+    <TaskDialog
+      {...dialog}
+      task={mission}
+      place="pass"
+      isReady={isPoints(points)}
+      gain={
+        <NumberField
+          label="Points for the pass"
+          unit="points"
+          min={1}
+          max={10_000}
+          value={points}
+          onChange={setPoints}
+        />
+      }
+      onSave={(task) => onSave({ ...task, points })}
+    />
+  );
+}
+
+function TaskDialog({
+  task,
+  place,
   options,
   title,
+  gain,
+  isReady,
   onSave,
   onClose,
   children,
-}: {
-  mission: AnyMission;
+}: DialogProps & {
+  task: MissionTask;
   place: MissionPlace;
-  options: MissionOptions;
-  title: string;
-  onSave: (mission: AnyMission) => void;
-  onClose: () => void;
-  /** More fields, or buttons next to the one that saves. */
-  children?: ReactNode;
+  /** The fields for what players get. */
+  gain: ReactNode;
+  /** Whether those fields are complete. */
+  isReady: boolean;
+  onSave: (task: MissionTask) => void;
 }) {
-  const [goal, setGoal] = useState(mission.goal);
-  const [reward, setReward] = useState(mission.reward);
+  const [goal, setGoal] = useState(task.goal);
   /** What the admin wrote. Everything else follows the goal. */
   const [own, setOwn] = useState<OwnWords>(() => {
-    const before = suggestFor(mission.goal, place, options);
-    const { title: heading, text, link: to } = mission;
+    const before = suggestFor(task.goal, place, options);
+    const { title: heading, text, link: to } = task;
     return {
       title: Equal.equals(heading, before.title) ? undefined : heading,
       text: Equal.equals(text, before.text) ? undefined : text,
@@ -85,8 +155,6 @@ export function MissionDialog({
     };
   });
   const suggested = suggestFor(goal, place, options);
-  const isUsable = isUsableGoal(place, goal) && isPrize(reward);
-  const kinds = rewardKinds(options);
   const link = Object.entries(LINKS).find(([, choice]) => Equal.equals(choice.link, own.link));
 
   return (
@@ -106,7 +174,6 @@ export function MissionDialog({
             submitted.stopPropagation();
             onSave({
               goal,
-              reward,
               title: own.title ?? suggested.title,
               text: own.text ?? suggested.text,
               link: own.link === undefined ? suggested.link : own.link,
@@ -129,21 +196,7 @@ export function MissionDialog({
             </FieldSet>
             <FieldSet>
               <FieldLegend>Reward</FieldLegend>
-              <Choice
-                label="What players get"
-                value={reward.kind}
-                choices={[
-                  ...kinds.map(({ label, prize }) => ({ value: prize.kind, label })),
-                  ...(reward.kind === "box"
-                    ? [{ value: reward.kind, label: "A random box of the original event" }]
-                    : []),
-                ]}
-                onChange={(kind) => {
-                  const chosen = kinds.find(({ prize }) => prize.kind === kind);
-                  if (chosen !== undefined) setReward(chosen.prize);
-                }}
-              />
-              <PrizeFields prize={reward} options={options} onChange={setReward} />
+              {gain}
             </FieldSet>
             <FieldSet>
               <FieldLegend>Texts</FieldLegend>
@@ -202,7 +255,7 @@ export function MissionDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!isUsable}>
+            <Button type="submit" disabled={!isReady || !isUsableGoal(place, goal)}>
               Done
             </Button>
           </DialogFooter>

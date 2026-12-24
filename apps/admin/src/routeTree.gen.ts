@@ -35,6 +35,8 @@ import { Route as AdminEventsCollectingCodeRouteImport } from './routes/_admin/e
 import { Route as AdminEventsCollectingNewRouteImport } from './routes/_admin/events/collecting/new'
 import { Route as AdminEventsMissionsCodeRouteImport } from './routes/_admin/events/missions/$code'
 import { Route as AdminEventsMissionsNewRouteImport } from './routes/_admin/events/missions/new'
+import { Route as AdminEventsPassesCodeRouteImport } from './routes/_admin/events/passes/$code'
+import { Route as AdminEventsPassesNewRouteImport } from './routes/_admin/events/passes/new'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
@@ -167,6 +169,16 @@ const AdminEventsMissionsNewRoute = AdminEventsMissionsNewRouteImport.update({
   path: '/events/missions/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEventsPassesCodeRoute = AdminEventsPassesCodeRouteImport.update({
+  id: '/events/passes/$code',
+  path: '/events/passes/$code',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventsPassesNewRoute = AdminEventsPassesNewRouteImport.update({
+  id: '/events/passes/new',
+  path: '/events/passes/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
@@ -194,6 +206,8 @@ export interface FileRoutesByFullPath {
   '/events/collecting/new': typeof AdminEventsCollectingNewRoute
   '/events/missions/$code': typeof AdminEventsMissionsCodeRoute
   '/events/missions/new': typeof AdminEventsMissionsNewRoute
+  '/events/passes/$code': typeof AdminEventsPassesCodeRoute
+  '/events/passes/new': typeof AdminEventsPassesNewRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
@@ -221,6 +235,8 @@ export interface FileRoutesByTo {
   '/events/collecting/new': typeof AdminEventsCollectingNewRoute
   '/events/missions/$code': typeof AdminEventsMissionsCodeRoute
   '/events/missions/new': typeof AdminEventsMissionsNewRoute
+  '/events/passes/$code': typeof AdminEventsPassesCodeRoute
+  '/events/passes/new': typeof AdminEventsPassesNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -250,6 +266,8 @@ export interface FileRoutesById {
   '/_admin/events/collecting/new': typeof AdminEventsCollectingNewRoute
   '/_admin/events/missions/$code': typeof AdminEventsMissionsCodeRoute
   '/_admin/events/missions/new': typeof AdminEventsMissionsNewRoute
+  '/_admin/events/passes/$code': typeof AdminEventsPassesCodeRoute
+  '/_admin/events/passes/new': typeof AdminEventsPassesNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -279,6 +297,8 @@ export interface FileRouteTypes {
     | '/events/collecting/new'
     | '/events/missions/$code'
     | '/events/missions/new'
+    | '/events/passes/$code'
+    | '/events/passes/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
@@ -306,6 +326,8 @@ export interface FileRouteTypes {
     | '/events/collecting/new'
     | '/events/missions/$code'
     | '/events/missions/new'
+    | '/events/passes/$code'
+    | '/events/passes/new'
   id:
     | '__root__'
     | '/_admin'
@@ -334,6 +356,8 @@ export interface FileRouteTypes {
     | '/_admin/events/collecting/new'
     | '/_admin/events/missions/$code'
     | '/_admin/events/missions/new'
+    | '/_admin/events/passes/$code'
+    | '/_admin/events/passes/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -527,6 +551,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEventsMissionsNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/events/passes/$code': {
+      id: '/_admin/events/passes/$code'
+      path: '/events/passes/$code'
+      fullPath: '/events/passes/$code'
+      preLoaderRoute: typeof AdminEventsPassesCodeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/events/passes/new': {
+      id: '/_admin/events/passes/new'
+      path: '/events/passes/new'
+      fullPath: '/events/passes/new'
+      preLoaderRoute: typeof AdminEventsPassesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -553,6 +591,8 @@ interface AdminRouteChildren {
   AdminEventsCollectingNewRoute: typeof AdminEventsCollectingNewRoute
   AdminEventsMissionsCodeRoute: typeof AdminEventsMissionsCodeRoute
   AdminEventsMissionsNewRoute: typeof AdminEventsMissionsNewRoute
+  AdminEventsPassesCodeRoute: typeof AdminEventsPassesCodeRoute
+  AdminEventsPassesNewRoute: typeof AdminEventsPassesNewRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -578,6 +618,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEventsCollectingNewRoute: AdminEventsCollectingNewRoute,
   AdminEventsMissionsCodeRoute: AdminEventsMissionsCodeRoute,
   AdminEventsMissionsNewRoute: AdminEventsMissionsNewRoute,
+  AdminEventsPassesCodeRoute: AdminEventsPassesCodeRoute,
+  AdminEventsPassesNewRoute: AdminEventsPassesNewRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

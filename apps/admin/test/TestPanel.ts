@@ -12,6 +12,7 @@ import { Pictures } from "@/lib/server/pictures.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
 import type { Refused } from "@/lib/server/refused.server";
 import { SongLibrary } from "@/lib/server/songLibrary.server";
+import { StarPassLibrary } from "@/lib/server/starPassLibrary.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
@@ -172,6 +173,7 @@ export const TestPanel = Layer.mergeAll(
   MissionLibrary.layer,
   PlayerDirectory.layer,
   SongLibrary.layer,
+  StarPassLibrary.layer,
   ThemeLibrary.layer,
 ).pipe(
   Layer.provideMerge(Pictures.layer),

@@ -4,7 +4,9 @@ For two to four weeks, missions give points, points give levels, and each level 
 
 Facts about the game were read from `libil2cpp.so`, the tables and the in-game texts. **Nothing here is seen live yet**, unless it says so. **Unconfirmed** marks a guess. Files are below `apps/server/src`. Read [missions.md](missions.md) first: a pass is a kind of [event with runs](missions.md#an-event-and-its-runs), and its missions count by [the same rules](missions.md#how-the-server-counts).
 
-The game says "Tier" for a level. The panel and these documents say level.
+The game says "Tier" for a level. The panel and these documents say level. [admin.md](admin.md#star-passes) explains how staff make a pass and run it.
+
+**Pictures:** the banner has 1136 × 260 pixels, a preview 190 × 201, and the one for the shop 230 × 200. The game adds its language to the names of the first two.
 
 ## What must stay true
 

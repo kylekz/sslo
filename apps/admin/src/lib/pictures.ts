@@ -483,14 +483,36 @@ export const backgroundPicture = (file: File) =>
 /** The items of the original game are this large, in the middle of a much larger empty picture. */
 const ITEM_SIZE = 32;
 
-/** The pictures of an event with missions: its banners, the one behind everything, and the one behind a tab. */
-export const missionEventPictures = {
+/** Puts a whole picture into the middle, with nothing around it. */
+const fit = (context: CanvasRenderingContext2D, picture: ImageBitmap) => {
+  const { width, height } = context.canvas;
+  const scale = Math.min(width / picture.width, height / picture.height);
+  const [drawnWidth, drawnHeight] = [picture.width * scale, picture.height * scale];
+  context.imageSmoothingQuality = "high";
+  context.drawImage(
+    picture,
+    (width - drawnWidth) / 2,
+    (height - drawnHeight) / 2,
+    drawnWidth,
+    drawnHeight,
+  );
+};
+
+/**
+ * The pictures of an event with missions: its banners, the one behind everything, and the one behind a tab. Star passes
+ * also show their best rewards, and the premium pass in the shop.
+ */
+export const uploadedPictures = {
   eventBanner: (file: File) =>
     withPicture(file, (picture) => draw("eventBanner", (context) => fill(context, picture))),
   eventBackdrop: (file: File) =>
     withPicture(file, (picture) => draw("eventBackdrop", (context) => fill(context, picture))),
   eventTab: (file: File) =>
     withPicture(file, (picture) => draw("eventTab", (context) => fill(context, picture))),
+  passPreview: (file: File) =>
+    withPicture(file, (picture) => draw("passPreview", (context) => fit(context, picture))),
+  shopPack: (file: File) =>
+    withPicture(file, (picture) => draw("shopPack", (context) => fit(context, picture))),
 };
 
 /** What players collect in an event, the picture behind its boxes, and the one in the list of events. */
@@ -560,6 +582,12 @@ const drawBackdrop = (card: ImageBitmap) => {
     context.fillStyle = "rgb(0 0 0 / 40%)";
     context.fillRect(0, 0, width, height);
   });
+};
+
+/** What the shop shows for the premium side of a star pass, made of its best reward. */
+export const passShopPicture = async (preview: string) => {
+  const response = await fetch(preview);
+  return uploadedPictures.shopPack(new File([await response.blob()], "preview.png"));
 };
 
 /** What the shop shows for a theme that was never sold before, made of its first cards. */

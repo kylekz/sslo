@@ -1,12 +1,13 @@
 import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { Draft } from "@/lib/server/draft.server";
-import { Code, gameText, runChange, runFind, Upload } from "@/lib/server/forms.server";
+import { Code, runChange, runFind, Upload } from "@/lib/server/forms.server";
 import { GameTables } from "@/lib/server/gameTables.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { MissionEventLibrary } from "@/lib/server/missionEventLibrary.server";
 import { MissionLibrary } from "@/lib/server/missionLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
 import { run } from "@/lib/server/runtime.server";
+import { PicturePath, words } from "@/lib/server/words.server";
 import { memberNames } from "@sslo/content/catalog";
 import { PERIOD } from "@sslo/content/events";
 import {
@@ -68,20 +69,6 @@ export const $fetchMissionOptions = createServerFn({ method: "GET" })
       }),
     ),
   );
-
-/** The game would show other words in braces as they are, or stop at them. */
-const words = (maximum: number, ...placeholders: ReadonlyArray<string>) => {
-  const text = gameText(maximum).check(
-    Schema.isNonEmpty(),
-    Schema.makeFilter((value) => {
-      const rest = placeholders.reduce((left, name) => left.replaceAll(name, ""), value);
-      return !/[{}]/.test(rest);
-    }),
-  );
-  return Schema.Struct({ english: text, korean: Schema.NullOr(text) });
-};
-
-const PicturePath = Schema.String.check(Schema.isPattern(/^\/[^?#]+\.png$/i));
 
 const EventDesign = Schema.Struct({
   name: words(60),
@@ -154,7 +141,13 @@ export const $uploadEventPicture = createServerFn({ method: "POST" })
     Schema.toStandardSchemaV1(
       Schema.fromFormData(
         Schema.Struct({
-          kind: Schema.Literals(["eventBanner", "eventBackdrop", "eventTab"]),
+          kind: Schema.Literals([
+            "eventBanner",
+            "eventBackdrop",
+            "eventTab",
+            "passPreview",
+            "shopPack",
+          ]),
           file: Upload,
         }),
       ),

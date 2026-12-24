@@ -26,11 +26,13 @@ import { describeWaiting } from "@/lib/describe";
 import { formatTime, plural } from "@/lib/format";
 import { formOf } from "@/lib/forms";
 import { $discardDraft, $publish } from "@/lib/functions/content";
+import { $putPassShopPicture } from "@/lib/functions/passes";
 import { $putShopPictures } from "@/lib/functions/themes";
-import { shopPictures } from "@/lib/pictures";
-import { contentQuery, publicationsQuery, themesQuery } from "@/lib/queries/content";
+import { passShopPicture, shopPictures } from "@/lib/pictures";
+import { contentQuery, eventsQuery, publicationsQuery, themesQuery } from "@/lib/queries/content";
 import { REFUSALS } from "@/lib/refusals";
 import type { ChangeResult } from "@/lib/server/forms.server";
+import { isRunOf } from "@sslo/content/events";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -48,6 +50,7 @@ function Publish() {
   const { draft, changes, canDiscard, waiting, newcomers, version } =
     useSuspenseQuery(contentQuery).data;
   const releases = useSuspenseQuery(themesQuery).data;
+  const events = useSuspenseQuery(eventsQuery).data;
   const publications = useSuspenseQuery(publicationsQuery).data;
   const publish = useChange({
     change: async () => {
@@ -59,6 +62,18 @@ function Publish() {
         await $putShopPictures({
           data: formOf({ release: `${id}`, ...(await shopPictures(pictures)) }),
         });
+      for (const event of events)
+        if (
+          event.kind === "star_pass" &&
+          event.shopPictureFrom !== null &&
+          draft.events.some((run) => isRunOf(run, event))
+        )
+          await $putPassShopPicture({
+            data: formOf({
+              code: `${event.code}`,
+              picture: await passShopPicture(event.shopPictureFrom),
+            }),
+          });
       return $publish({ data: { version } });
     },
     onSuccess: announce("Published. Players get it the next time they open the game."),

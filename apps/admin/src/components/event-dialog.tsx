@@ -18,13 +18,23 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useChange } from "@/hooks/use-change";
+import { formatNumber } from "@/lib/format";
 import { $addEvent, type $fetchEvents, $moveEvent } from "@/lib/functions/events";
 import { contentQuery, eventsQuery, missionOptionsQuery } from "@/lib/queries/content";
 import { REFUSALS } from "@/lib/refusals";
 import { type EventRun, isRunOf } from "@sslo/content/events";
 import type { ScheduledTheme } from "@sslo/content/GameContent";
-import { addDays, dayAt, minuteAt, momentOf, startOfDay } from "@sslo/content/koreanDays";
+import {
+  addDays,
+  dayAt,
+  KoreanMinute,
+  minuteAt,
+  momentOf,
+  startOfDay,
+} from "@sslo/content/koreanDays";
+import { pointsForAll, pointsInRun } from "@sslo/content/passes";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { Schema } from "effect";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
@@ -70,7 +80,8 @@ export function EventDialog({
   const missing = themes.filter(
     ({ code, isLimited, release }) =>
       isLimited &&
-      event?.kind === "missions" &&
+      event !== null &&
+      event.kind !== "collecting" &&
       event.themes.includes(code) &&
       !draft.themes.some((theme) => theme.release === release && isOnSale(theme, times)),
   );
@@ -163,6 +174,7 @@ export function EventDialog({
                 limited, so put it on the schedule for these days as well.
               </FieldDescription>
             )}
+            {event?.kind === "star_pass" && <PassPoints pass={event.points} times={times} />}
             {problem && <FieldError>{problem}</FieldError>}
           </FieldGroup>
           <DialogFooter>
@@ -179,5 +191,35 @@ export function EventDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+const isMinute = Schema.is(KoreanMinute);
+
+/** Compares what the missions of a star pass give in this time with what its last level needs. */
+function PassPoints({
+  pass,
+  times,
+}: {
+  pass: Extract<EventSummary, { kind: "star_pass" }>["points"];
+  times: Times;
+}) {
+  // A date is empty while somebody changes it
+  if (!isMinute(times.startsAt) || !isMinute(times.endsAt)) return null;
+  const given = pointsInRun(pass, times);
+  const needed = pointsForAll(pass.levels);
+  return (
+    <>
+      <FieldDescription>
+        Missions give up to {formatNumber(given)} points in this time, and the last level needs{" "}
+        {formatNumber(needed)}.
+      </FieldDescription>
+      {given < needed && (
+        <FieldError>
+          Nobody could finish this star pass without buying levels. Let it run for longer, or change
+          its missions or levels.
+        </FieldError>
+      )}
+    </>
   );
 }

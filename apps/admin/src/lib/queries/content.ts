@@ -9,6 +9,7 @@ import { $fetchEdges } from "@/lib/functions/edges";
 import { $fetchEvent, $fetchEvents } from "@/lib/functions/events";
 import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups";
 import { $fetchMissionEvent, $fetchMissionOptions, $fetchMissions } from "@/lib/functions/missions";
+import { $fetchStarPass } from "@/lib/functions/passes";
 import { $fetchSong, $fetchSongs } from "@/lib/functions/songs";
 import { $fetchTheme, $fetchThemes } from "@/lib/functions/themes";
 import { loadRecording } from "@/lib/song-files";
@@ -84,6 +85,13 @@ export const missionEventQuery = (code: number) =>
   queryOptions({
     queryKey: ["catalog", "mission-events", code],
     queryFn: ({ signal }) => $fetchMissionEvent({ data: { code }, signal }),
+    retry: false,
+  });
+
+export const starPassQuery = (code: number) =>
+  queryOptions({
+    queryKey: ["catalog", "star-passes", code],
+    queryFn: ({ signal }) => $fetchStarPass({ data: { code }, signal }),
     retry: false,
   });
 

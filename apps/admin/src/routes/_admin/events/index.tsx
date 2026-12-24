@@ -41,12 +41,26 @@ export const Route = createFileRoute("/_admin/events/")({
 
 type EventSummary = Awaited<ReturnType<typeof $fetchEvents>>[number];
 
+const contentOf = (event: EventSummary): string => {
+  switch (event.kind) {
+    case "collecting":
+      return `Collects ${event.item}`;
+    case "missions":
+      return plural(event.missions, "mission");
+    case "star_pass":
+      return `Star pass, ${plural(event.points.levels.length, "level")}, ${plural(event.missions, "mission")}`;
+  }
+};
+
 /** Says what kind of event it is, and where it comes from. */
 const describeEvent = (event: EventSummary): string =>
-  [
-    event.kind === "missions" ? plural(event.missions, "mission") : `Collects ${event.item}`,
-    event.isOriginal ? "from the original game" : "made here",
-  ].join(", ");
+  [contentOf(event), event.isOriginal ? "from the original game" : "made here"].join(", ");
+
+const PAGES = {
+  collecting: "/events/collecting/$code",
+  missions: "/events/missions/$code",
+  star_pass: "/events/passes/$code",
+} as const satisfies Record<EventSummary["kind"], string>;
 
 type Row = {
   readonly run: EventRun;
@@ -101,7 +115,7 @@ function Events() {
   return (
     <Page
       title="Events"
-      description="Players collect an item in songs and open boxes with it, or finish missions."
+      description="Players collect an item in songs and open boxes with it, or finish missions. In a star pass, missions give points for levels with rewards."
       actions={
         <div className="flex gap-2">
           <DropdownMenu>
@@ -115,6 +129,9 @@ function Events() {
               </DropdownMenuItem>
               <DropdownMenuItem render={<Link to="/events/collecting/new" />}>
                 With something to collect
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link to="/events/passes/new" />}>
+                Star pass
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -223,11 +240,7 @@ function Events() {
               <TableRow key={`${event.kind} ${event.code}`}>
                 <TableCell className="whitespace-normal">
                   <Link
-                    to={
-                      event.kind === "missions"
-                        ? "/events/missions/$code"
-                        : "/events/collecting/$code"
-                    }
+                    to={PAGES[event.kind]}
                     params={{ code: event.code }}
                     className="font-medium underline-offset-4 hover:underline"
                   >

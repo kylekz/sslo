@@ -1,7 +1,6 @@
 import { ConfirmButton } from "@/components/confirm-button";
-import { EmptyRow } from "@/components/empty-row";
-import { EventPicture } from "@/components/event-form";
 import { MissionDialog } from "@/components/mission-dialog";
+import { MissionTable } from "@/components/mission-table";
 import { TextFields } from "@/components/text-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,27 +18,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FieldGroup } from "@/components/ui/field";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useChange } from "@/hooks/use-change";
+import { UploadedPicture } from "@/components/uploaded-picture";
 import { prizeNames } from "@/lib/describe";
 import { plural } from "@/lib/format";
-import { formOf } from "@/lib/forms";
-import { $uploadEventPicture } from "@/lib/functions/missions";
-import { type AnyMission, GOAL_KINDS, suggestFor, textOf } from "@/lib/missions";
-import { addressOf, englishAddressOf } from "@/lib/picture-address";
-import { missionEventPictures } from "@/lib/pictures";
+import { type AnyMission, GOAL_KINDS, suggestFor } from "@/lib/missions";
 import { missionOptionsQuery } from "@/lib/queries/content";
-import { REFUSALS } from "@/lib/refusals";
 import type { MissionDesign, MissionEventDesign } from "@/lib/server/missionEventLibrary.server";
-import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { PERIOD } from "@sslo/content/events";
 import { EventGoal, type MissionEvent, missionsIn, MOST_TABS } from "@sslo/content/missions";
 import { describePrize } from "@sslo/content/prizes";
@@ -47,7 +31,6 @@ import type { EventText } from "@sslo/content/texts";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Schema } from "effect";
 import { type ReactNode, useState } from "react";
-import { toast } from "sonner";
 
 type Tab = MissionEventDesign["tabs"][number];
 
@@ -257,41 +240,6 @@ export function MissionEventForm({
   );
 }
 
-/** A picture that is kept as soon as it is picked, so that the form only has to hold its path. */
-function UploadedPicture({
-  kind,
-  path,
-  isLocalized = false,
-  onUpload,
-  ...picture
-}: {
-  label: string;
-  hint: string;
-  className: string;
-  kind: keyof typeof missionEventPictures;
-  path: string | null;
-  /** Whether the game adds its language to the name of the file. */
-  isLocalized?: boolean;
-  onUpload: (path: string) => void;
-}) {
-  const upload = useChange({
-    change: async (file: File) =>
-      $uploadEventPicture({ data: formOf({ kind, file: await missionEventPictures[kind](file) }) }),
-    onSuccess: (saved) => {
-      if (saved === null) toast.error(REFUSALS.unusable_picture);
-      else onUpload(saved);
-    },
-  });
-  return (
-    <EventPicture
-      {...picture}
-      picture={path && (isLocalized ? englishAddressOf(path) : addressOf(path))}
-      isPending={upload.isPending}
-      onPick={(file) => upload.mutate(file)}
-    />
-  );
-}
-
 function TabCard({
   tab,
   number,
@@ -329,11 +277,6 @@ function TabCard({
         ...suggestFor(goal, "event", options),
       },
     });
-  const move = (index: number, by: number) => {
-    const mission = missions[index];
-    if (mission === undefined) return;
-    onChange({ missions: missions.toSpliced(index, 1).toSpliced(index + by, 0, mission) });
-  };
 
   return (
     <Card>
@@ -366,93 +309,15 @@ function TabCard({
             />
           </div>
         </FieldGroup>
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Mission</TableHead>
-                <TableHead>Reward</TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {missions.map((mission, index) => {
-                const words = textOf(mission, counts[index] ?? 1);
-                return (
-                  <TableRow key={mission.code ?? `new ${index}`}>
-                    <TableCell className="whitespace-normal">
-                      <span className="font-medium">{words}</span>
-                      <span className="block text-muted-foreground">{mission.title.english}</span>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      <span className="inline-block first-letter:uppercase">
-                        {describePrize(mission.reward, names)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setOpen({ index, mission })}
-                      >
-                        Change
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`More for ${words}`}
-                            />
-                          }
-                        >
-                          <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem disabled={index === 0} onClick={() => move(index, -1)}>
-                            Move up
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            disabled={index === missions.length - 1}
-                            onClick={() => move(index, 1)}
-                          >
-                            Move down
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() =>
-                              onChange({
-                                missions: missions.toSpliced(index + 1, 0, {
-                                  ...mission,
-                                  code: null,
-                                }),
-                              })
-                            }
-                          >
-                            Copy
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => onChange({ missions: missions.toSpliced(index, 1) })}
-                          >
-                            Remove
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-              {missions.length === 0 && (
-                <EmptyRow columns={3}>This tab has no missions yet.</EmptyRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <MissionTable
+          missions={missions}
+          counts={counts}
+          worth="Reward"
+          describeWorth={({ reward }) => describePrize(reward, names)}
+          empty="This tab has no missions yet."
+          onOpen={(index, mission) => setOpen({ index, mission })}
+          onChange={(changed) => onChange({ missions: changed })}
+        />
       </CardContent>
       <CardFooter className="gap-2">
         <DropdownMenu>

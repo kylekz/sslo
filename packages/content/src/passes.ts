@@ -51,7 +51,7 @@ export const StarPass = Schema.Struct({
   banner: PicturePath,
   /** The best reward. It is next to the levels where none of them has a preview of its own. */
   preview: PicturePath,
-  /** For the premium pass in the shop. The panel draws one when a pass without it goes on the schedule. */
+  /** For the premium pass in the shop. The panel draws one when it publishes a pass without it. */
   shopPicture: Schema.NullOr(PicturePath),
   /** In diamonds. */
   levelPrice: between(1, 10_000),

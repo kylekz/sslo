@@ -4,6 +4,7 @@ import { Code, gameText, NumberText, runChange, runFind, Upload } from "@/lib/se
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { MissionEventLibrary } from "@/lib/server/missionEventLibrary.server";
 import { run } from "@/lib/server/runtime.server";
+import { StarPassLibrary } from "@/lib/server/starPassLibrary.server";
 import { EVENT_KINDS, NormalBox, PremiumBox } from "@sslo/content/events";
 import { KoreanMinute } from "@sslo/content/koreanDays";
 import { createServerFn } from "@tanstack/react-start";
@@ -15,9 +16,10 @@ export const $fetchEvents = createServerFn({ method: "GET" })
   .handler(() =>
     run(
       Effect.gen(function* () {
+        const passes = yield* (yield* StarPassLibrary).list();
         const missions = yield* (yield* MissionEventLibrary).list();
         const collecting = yield* (yield* EventLibrary).list();
-        return [...missions, ...collecting];
+        return [...passes, ...missions, ...collecting];
       }),
     ),
   );
