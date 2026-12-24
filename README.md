@@ -6,21 +6,21 @@ It works with the Android and iPhone versions. A new player can install the patc
 
 ## Layout
 
-| Path                                   | What it is                                                                   |
-| -------------------------------------- | ---------------------------------------------------------------------------- |
-| `apps/server`                          | The game server: TypeScript on Bun with Effect, and Postgres for player data |
-| `apps/admin`                           | The admin panel, built with TanStack Start                                   |
-| `packages/database`                    | The database schema and its migrations                                       |
-| `apps/cli`                             | The `sslo` command, which runs everything else                               |
-| `packages/auth`                        | Sign-in checks for the game and the admin panel                              |
-| `packages/content`                     | What the admin panel can decide: themes, groups, prices and song rewards     |
-| `packages/lint`, `packages/typescript` | Settings every package shares                                                |
-| `packages/beatmaps`                    | Reads, writes, checks and generates beatmaps                                 |
-| `packages/toolkit`                     | Scripts that unpack, patch and analyse the game, and make new songs          |
-| `custom`                               | Pictures we made for new cards, ready to upload in the admin panel           |
-| `docs`                                 | How the original game works, from reverse engineering it                     |
-| `content`                              | The original game files. Not in git                                          |
-| `work`                                 | Everything generated from them. Not in git                                   |
+| Path                                   | What it is                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `apps/server`                          | The game server: TypeScript on Bun with Effect, and Postgres for player data                      |
+| `apps/admin`                           | The admin panel, built with TanStack Start                                                        |
+| `packages/database`                    | The database schema and its migrations                                                            |
+| `apps/cli`                             | The `sslo` command: its subcommands, options and help                                             |
+| `packages/auth`                        | Sign-in checks for the game and the admin panel                                                   |
+| `packages/content`                     | What the admin panel can decide: themes, groups, prices and song rewards                          |
+| `packages/lint`, `packages/typescript` | Settings every package shares                                                                     |
+| `packages/beatmaps`                    | Reads, writes, checks and generates beatmaps                                                      |
+| `packages/toolkit`                     | The code behind most `sslo` commands: unpacks, patches and looks up the game, and makes new songs |
+| `custom`                               | Pictures and beatmaps we made for new albums                                                      |
+| `docs`                                 | How the original game works, from reverse engineering it                                          |
+| `content`                              | The original game files. Not in git                                                               |
+| `work`                                 | Everything generated from them. Not in git                                                        |
 
 ## Setup
 
