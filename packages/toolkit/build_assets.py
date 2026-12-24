@@ -2,14 +2,14 @@
 
 Usage: build_assets.py <base-url>      e.g. build_assets.py http://10.0.2.2:8080/cdn
 
-Reads work/fan and work/app, writes work/cdn:
+Reads work/fan and work/app, writes cdn/ in the folder GAME_FILES, or in work/ if that is not set:
   tables/       every data table in the format the client expects
   media/        files the client stores byte-reversed, turned back around
-  index.json    path below the base URL -> file in this repository
+  index.json    path below the base URL -> file, as the server sees it
   context.json  the `result` of Platform.checkAssetBundle
   missing.json  URLs the tables lead to that we have no file for
 
-Also writes work/catalog, the same tables as plain JSON for the server to read its rules from.
+Also writes catalog/ there, the same tables as plain JSON for the server to read its rules from.
 """
 
 import base64
@@ -29,11 +29,12 @@ from urllib.parse import unquote, urlsplit
 
 import seq
 
-# The same setting as the server's, so a test setup can have tables with another address
-ROOT = Path(os.environ.get("CONTENT_ROOT") or Path(__file__).resolve().parents[2])
+ROOT = Path(__file__).resolve().parents[2]
 FAN = ROOT / "work/fan"
-CDN = ROOT / "work/cdn"
-CATALOG = ROOT / "work/catalog"
+# The tables contain the address of the server, so two servers need a folder each
+OUTPUT = ROOT / os.environ.get("GAME_FILES", "work")
+CDN = OUTPUT / "cdn"
+CATALOG = OUTPUT / "catalog"
 METADATA = ROOT / "work/app/base/assets/bin/Data/Managed/Metadata/global-metadata.dat"
 MASTER = FAN / "bundle/master"
 RESOURCES = FAN / "bundle/resources"
@@ -463,6 +464,13 @@ def version(content: bytes) -> int:
     return zlib.crc32(content) & 0x7FFFFFFF
 
 
+def served_from(file: Path) -> str:
+    """The server always sees our own files in work/cdn, wherever this computer keeps them."""
+    if file.is_relative_to(CDN):
+        return str("work/cdn" / file.relative_to(CDN))
+    return str(file.relative_to(ROOT))
+
+
 def write_files(key: str, tables: dict[str, str], sizes: dict[str, int], base: str) -> dict[str, Path]:
     """Writes the tables and the asset context, and returns the CDN paths they are served from."""
     context = {"CdnAddress": {"file": f"{base}/", "version": 1}}
@@ -505,7 +513,7 @@ def main() -> None:
     tables["msd"] = correct_note_counts(tables["msd"], files)
     files = {path: restore(file) for path, file in files.items()} | write_files(key, tables, sizes, base)
 
-    index = {path: str(file.relative_to(ROOT)) for path, file in sorted(files.items())}
+    index = {path: served_from(file) for path, file in sorted(files.items())}
     (CDN / "index.json").write_text(json.dumps(index, indent=0, ensure_ascii=False))
     CATALOG.mkdir(parents=True, exist_ok=True)
     for short, text in tables.items():

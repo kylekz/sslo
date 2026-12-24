@@ -212,8 +212,8 @@ const make = Effect.gen(function* () {
   });
 
   /**
-   * Swaps a refresh token for new ones. Without the
-   * short grace, a lost reply would make the client forget its login.
+   * Swaps a refresh token for new ones. Without the short grace for the old one, a lost reply would make the client
+   * forget its login.
    */
   const refresh = Effect.fn("Memberships.refresh")((token: string) =>
     transaction(
@@ -242,8 +242,8 @@ const make = Effect.gen(function* () {
   });
 
   /**
-   * Succeeds for unknown addresses too. The email goes to the stored
-   * address, because one that only looks the same to the database could belong to someone else.
+   * Succeeds for unknown addresses too. The email goes to the stored address, because one that only looks the same to
+   * the database could belong to someone else.
    */
   const sendUsername = Effect.fn("Memberships.sendUsername")(function* (email: string) {
     const member = yield* findByVerifiedEmail(email);

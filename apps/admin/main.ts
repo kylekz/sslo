@@ -1,6 +1,7 @@
 /**
  * The production server: `bun run build`, then `bun run start`. It serves the built files, adds security headers and
- * hands everything else to TanStack Start. Settings: PORT (3100), HOST (127.0.0.1), DATABASE_URL and TRUSTED_PROXIES.
+ * hands everything else to TanStack Start. Settings: PORT (3100), HOST (127.0.0.1), DATABASE_URL, ADMIN_URL
+ * and TRUSTED_PROXIES.
  */
 import { join } from "node:path";
 
@@ -23,7 +24,8 @@ const securityHeaders = (nonce?: string) => ({
     "frame-ancestors 'none'",
   ].join("; "),
   "strict-transport-security": `max-age=${YEAR}`,
-  "referrer-policy": "no-referrer",
+  // Without HTTPS, the check for forged requests in start.ts has only this to go by
+  "referrer-policy": "same-origin",
   "x-content-type-options": "nosniff",
 });
 

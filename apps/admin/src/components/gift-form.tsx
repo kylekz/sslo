@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { GiftRequest } from "@/lib/server/gifts.server";
 import type { GiftItems } from "@sslo/content/adminActions";
+import { SecureRandom } from "effect/crypto";
 import { type ReactNode, useId, useState } from "react";
 
 const EMPTY: GiftItems = {
@@ -33,7 +34,8 @@ export function GiftForm({
   children?: ReactNode;
 }) {
   const id = useId();
-  const [giftId] = useState(() => crypto.randomUUID());
+  // Browsers only have crypto.randomUUID with HTTPS or on localhost
+  const [giftId] = useState(() => SecureRandom.uuidV4Unsafe());
   const [items, setItems] = useState(EMPTY);
   const [subject, setSubject] = useState("A gift from the team");
   const [message, setMessage] = useState("");

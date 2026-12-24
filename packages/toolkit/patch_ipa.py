@@ -1,7 +1,8 @@
 """Points the iPhone game at a replacement server.
 
 Usage: patch_ipa.py <server-url>
-Reads the decrypted IPA from content/ and writes work/patched. The result has to be signed before an iPhone accepts it.
+Reads the decrypted IPA from content/ and writes patched/ in the folder GAME_FILES, or in work/ if that is not set.
+The result has to be signed before an iPhone accepts it.
 """
 
 import plistlib

@@ -10,8 +10,9 @@ dist/
 /content/
 /work/
 
-# Holds the key extracted from the game, and passwords
+# They hold the key extracted from the game, and passwords
 .env
+.env.prod
 
 # Player accounts
 apps/server/data/

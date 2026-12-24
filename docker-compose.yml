@@ -1,4 +1,5 @@
-# The same for development and production. Only the values in .env differ, see .env.example.
+# The same for development and production. Only the values in .env differ, see .env.example. A second copy on the same
+# computer has a file of its own: bun run prod docker compose ... reads .env.prod.
 
 x-service: &service
   restart: unless-stopped
@@ -8,7 +9,7 @@ x-service: &service
 services:
   postgres:
     <<: *service
-    image: postgres:17.6-alpine
+    image: &postgres postgres:18.7-alpine
     environment:
       POSTGRES_USER: sslo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sslo}
@@ -17,7 +18,7 @@ services:
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5442}:5432"
     volumes:
-      - postgres:/var/lib/postgresql/data
+      - postgres:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sslo"]
       interval: 10s
@@ -37,19 +38,19 @@ services:
       FLOCI_SERVICES_SES_SMTP_HOST: mailpit
       FLOCI_SERVICES_SES_SMTP_PORT: 1025
     ports:
-      - "127.0.0.1:4576:4566"
+      - "127.0.0.1:${SES_PORT:-4576}:4566"
     volumes:
       - ./docker/floci/ready.sh:/etc/floci/init/ready.d/sslo.sh:ro
     depends_on:
       - mailpit
 
-  # Shows the emails at http://localhost:8035
+  # Shows the emails, at http://localhost:8035 unless .env has another port
   mailpit:
     <<: *service
     scale: *if-stand-in
     image: axllent/mailpit:v1.31.6
     ports:
-      - "127.0.0.1:8035:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-8035}:8025"
 
   server:
     <<: *service
@@ -71,8 +72,11 @@ services:
       # The stand-in has another address inside of Docker. Empty means Amazon itself
       AWS_ENDPOINT_URL_SESV2: ${AWS_ENDPOINT_URL_SESV2:+http://floci:4566}
       OTEL_EXPORTER_OTLP_ENDPOINT:
-    volumes: &game-files
-      - ${GAME_FILES:-./work}:/content/work:ro
+    volumes:
+      &game-files # The tables contain the address of the server, so each copy has its own. The rest of the game is the same for all
+      - ${GAME_FILES:-./work}/cdn:/content/work/cdn:ro
+      - ${GAME_FILES:-./work}/catalog:/content/work/catalog:ro
+      - ./work/fan:/content/work/fan:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -85,6 +89,7 @@ services:
     environment:
       DATABASE_URL: *database
       TRUSTED_PROXIES: *docker-networks
+      ADMIN_URL:
     volumes: *game-files
     # The server creates the tables and fills them at its first start
     depends_on:
@@ -112,10 +117,10 @@ services:
       - server
       - admin
 
-  # Writes a copy of the database to backups/ once a day
+  # Writes a copy of the database to a folder in backups/ once a day
   backup:
     <<: *service
-    image: postgres:17.6-alpine
+    image: *postgres
     init: true
     command: ["sh", "/backup.sh"]
     environment:
@@ -125,7 +130,8 @@ services:
       PGDATABASE: sslo
     volumes:
       - ./docker/backup/backup.sh:/backup.sh:ro
-      - ./backups:/backups
+      # Named after the copy, so two on the same computer do not overwrite each other's
+      - ./backups/${COMPOSE_PROJECT_NAME}:/backups
     depends_on:
       server:
         condition: service_healthy

@@ -7,8 +7,8 @@ export const readSessionCookie = () => getCookie(ADMIN_SESSION_COOKIE);
 export const writeSessionCookie = (token: string) =>
   setCookie(ADMIN_SESSION_COOKIE, token, {
     httpOnly: true,
-    // The development server has no HTTPS
-    secure: import.meta.env.PROD,
+    // Browsers drop secure cookies at an http:// address, such as one on Tailscale
+    secure: !process.env.ADMIN_URL?.startsWith("http://"),
     sameSite: "strict",
     path: "/",
     maxAge: Duration.toSeconds(ADMIN_SESSION_LIFETIME),

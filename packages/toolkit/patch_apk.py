@@ -1,7 +1,8 @@
 """Points the game at a replacement server and re-signs it.
 
 Usage: patch_apk.py <server-url>
-Reads the original XAPK from content/ and writes work/patched. Source env.sh first, it needs the Java and Android tools.
+Reads the original XAPK from content/ and writes patched/ in the folder GAME_FILES, or in work/ if that is not set.
+Source env.sh first, it needs the Java and Android tools.
 """
 
 import os
@@ -41,7 +42,9 @@ BLOCKED = [
 # Nothing uses this any more, see quiet.py
 SUPPORT = b"support.superstar.loona@dalcomsoft.com"
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "work/patched"
+OUTPUT = ROOT / os.environ.get("GAME_FILES", "work") / "patched"
+# The same for every server, because Android does not replace a game with one that has another signature
+KEYSTORE = ROOT / "work/patched/debug.keystore"
 KEYSTORE_PASSWORD = "android"
 
 
@@ -130,9 +133,9 @@ def main(server_url: str) -> None:
     xapk = next((ROOT / "content").glob("*LOONA*.xapk"))
     build_tools = max((Path(os.environ["ANDROID_HOME"]) / "build-tools").iterdir())
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    keystore = OUTPUT / "debug.keystore"
-    if not keystore.exists():
-        create_keystore(keystore)
+    if not KEYSTORE.exists():
+        KEYSTORE.parent.mkdir(parents=True, exist_ok=True)
+        create_keystore(KEYSTORE)
     with zipfile.ZipFile(xapk) as archive:
         for name in archive.namelist():
             if not name.endswith(".apk"):
@@ -144,7 +147,7 @@ def main(server_url: str) -> None:
             else:
                 patch(original, unsigned, change)
             # Every split must carry the same signature or Android refuses the install
-            sign(unsigned, OUTPUT / name, keystore, build_tools)
+            sign(unsigned, OUTPUT / name, KEYSTORE, build_tools)
             print((OUTPUT / name).relative_to(ROOT))
 
 

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "unpack": "python3 unpack.py",
-    "env": "bun run --env-file=../../.env",
+    "env": "bun run --env-file=../../${COMPOSE_ENV_FILES:-.env}",
     "assets": "bun run env sh -c 'python3 build_assets.py \"${PUBLIC_URL:?is missing in .env}/cdn\"'",
     "patch": "bun run env sh -c '. ./env.sh && python3 patch_apk.py \"${PUBLIC_URL:?is missing in .env}\"'",
     "patch:ios": "bun run env sh -c 'python3 patch_ipa.py \"${PUBLIC_URL:?is missing in .env}\"'",

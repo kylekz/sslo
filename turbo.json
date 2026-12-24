@@ -3,9 +3,11 @@
   "globalPassThroughEnv": [
     "ANDROID_HOME",
     "AWS_*",
+    "COMPOSE_ENV_FILES",
     "CONTENT_ROOT",
     "DATABASE_*",
     "EMAIL_FROM",
+    "GAME_FILES",
     "HOST",
     "JAVA_HOME",
     "OTEL_*",

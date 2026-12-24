@@ -59,15 +59,14 @@ const env = {
   ...process.env,
   DATABASE_URL: `${POSTGRES}/${database}`,
   CONTENT_ROOT: FILES,
+  GAME_FILES: join(FILES, "work"),
   PUBLIC_URL,
   HOST: "127.0.0.1",
 };
 
 mkdirSync(join(FILES, "work"), { recursive: true });
-for (const folder of ["app", "fan"]) {
-  const link = join(FILES, "work", folder);
-  if (!existsSync(link)) symlinkSync(join(REPOSITORY, "work", folder), link);
-}
+const fan = join(FILES, "work/fan");
+if (!existsSync(fan)) symlinkSync(join(REPOSITORY, "work/fan"), fan);
 const assets = Bun.spawnSync(
   ["python3", join(import.meta.dir, "build_assets.py"), `${PUBLIC_URL}/cdn`],
   { env, stderr: "inherit" },
