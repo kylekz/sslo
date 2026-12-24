@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Field, FieldDescription, FieldLabel, FieldSet } from "@/components/ui/field";
+import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import {
   NativeSelect,
   NativeSelectOptGroup,
@@ -25,11 +25,21 @@ import {
   POWER_UPS,
   type Prize,
 } from "@sslo/content/prizes";
-import { GIFT_SELECTORS } from "@sslo/content/selectors";
+import { GIFT_SELECTORS, SELECTORS } from "@sslo/content/selectors";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { type ReactNode, useId } from "react";
 
 const REGULAR: CardPool = { kind: "regular" };
+
+const NO_NAMES = { themes: [], groups: [], artists: [], backgrounds: [], profileSets: [] };
+
+/** Such as "1 R prism card from limited themes". None of them is about a certain theme or artist. */
+const describeSelector = (code: number): string => {
+  const selector = SELECTORS.get(code);
+  return selector === undefined
+    ? `${code}`
+    : describePrize({ kind: "single_cards", quantity: 1, ...selector }, prizeNames(NO_NAMES));
+};
 
 /** What each kind starts with. Boxes are missing, because only events say what is in them. */
 const newPrizes = ({ backgrounds, profileSets }: PrizeOptions) =>
@@ -66,6 +76,9 @@ export function PrizePicker({
     <>
       {prizes.map((prize, index) => (
         <FieldSet key={index} className="rounded-lg border p-3">
+          <FieldLegend className="mb-0 px-1">
+            {kinds.find((kind) => kind.prize.kind === prize.kind)?.label}
+          </FieldLegend>
           <PrizeFields
             prize={prize}
             options={options}
@@ -190,7 +203,7 @@ function PrizeFields({
     case "background":
       return (
         <Choice
-          label="Wallpaper"
+          label="Which one"
           value={prize.code}
           choices={options.backgrounds.map(({ code, name }) => ({ value: code, label: name }))}
           onChange={(code) => onChange({ ...prize, code })}
@@ -201,7 +214,7 @@ function PrizeFields({
     case "profile_set":
       return (
         <Choice
-          label="Pictures"
+          label="Which one"
           value={prize.code}
           choices={options.profileSets.map(({ code, name }) => ({ value: code, label: name }))}
           onChange={(code) => onChange({ ...prize, code })}
@@ -216,7 +229,7 @@ function PrizeFields({
           value={prize.selector}
           choices={GIFT_SELECTORS.map((selector) => ({
             value: selector,
-            label: describePrize({ kind: "card_choice", selector }, prizeNames(options)),
+            label: describeSelector(selector),
           }))}
           onChange={(selector) => onChange({ ...prize, selector })}
         >
