@@ -112,6 +112,7 @@ export const $addEvent = createServerFn({ method: "POST" })
           Schema.Struct({
             name: gameText(60).check(Schema.isNonEmpty()),
             picture: PicturePath,
+            eventPicture: PicturePath,
           }),
         ),
       }),

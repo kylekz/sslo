@@ -17,8 +17,9 @@ import { addressOf } from "@/lib/picture-address";
 import { newsPicture } from "@/lib/pictures";
 import { contentQuery, eventsQuery, missionOptionsQuery, newsQuery } from "@/lib/queries/content";
 import { REFUSALS } from "@/lib/refusals";
+import type { ChangeResult } from "@/lib/server/forms.server";
 import type { NewsDesign, NewsItem } from "@/lib/server/newsLibrary.server";
-import { uploadPicture } from "@/lib/uploads";
+import { uploadEventPicture, uploadPicture } from "@/lib/uploads";
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type EventRun, isRunOf } from "@sslo/content/events";
@@ -154,7 +155,7 @@ function News() {
 }
 
 /** What the window changes. A new banner has no picture yet, and dates of its own that can be empty. */
-type Draft = Omit<NewsDesign, "picture" | "times"> & {
+type Draft = Omit<NewsDesign, "picture" | "eventPicture" | "times"> & {
   readonly picture: string | null;
   readonly followsEvent: boolean;
   readonly startsAt: string | null;
@@ -174,15 +175,29 @@ const newBanner = (now: number): Draft => {
   };
 };
 
-const draftOf = ({ code: _, status: __, times, ...banner }: NewsItem, now: number): Draft => {
+const draftOf = (
+  { code: _, status: __, eventPicture: ___, times, ...banner }: NewsItem,
+  now: number,
+): Draft => {
   const { startsAt, endsAt } = newBanner(now);
   return { startsAt, endsAt, ...banner, followsEvent: times.kind === "event", ...times };
 };
 
 const isAddress = Schema.is(WebAddress);
 
+/** The picture for the window behind the button "Event" is made when it is saved. */
+type Finish = Omit<NewsDesign, "eventPicture">;
+
+const save = async (code: number | null, design: Finish): Promise<ChangeResult> => {
+  const eventPicture =
+    design.link.kind === "event" ? await uploadEventPicture(addressOf(design.picture)) : null;
+  return eventPicture === undefined
+    ? "unusable_picture"
+    : $saveNews({ data: { code, design: { ...design, eventPicture } } });
+};
+
 /** The finished banner, or what it still needs. */
-const finish = (draft: Draft): Finished<NewsDesign> => {
+const finish = (draft: Draft): Finished<Finish> => {
   const { name, picture, language, link, followsEvent, startsAt, endsAt } = draft;
   if (picture === null) return missing("Add a picture, or let the panel draw one.");
   if (link.kind === "web" && !isAddress(link.address))
@@ -212,7 +227,7 @@ function NewsDialog({ banner, onClose }: { banner?: NewsItem; onClose: () => voi
       title={banner?.name ?? "New banner"}
       description="Players see it after the next publication, once it starts."
       finished={finish(draft)}
-      save={(design) => $saveNews({ data: { code: banner?.code ?? null, design } })}
+      save={(design) => save(banner?.code ?? null, design)}
       onClose={onClose}
     >
       <ItemNameField value={draft.name} onChange={(name) => change({ name })} />
@@ -352,7 +367,7 @@ function BannerPicture({
     <div className="flex max-w-80 flex-col gap-2">
       <UploadedPicture
         label="Picture"
-        hint="330 × 120. The game does not make it larger or smaller"
+        hint="330 × 120. The lobby shows a row of dots over the lowest 18"
         className="aspect-[330/120]"
         kind="newsBanner"
         path={picture}

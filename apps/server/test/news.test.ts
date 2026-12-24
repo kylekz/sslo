@@ -26,6 +26,7 @@ const banner = (code: number, changed: Partial<NewsBanner> = {}): NewsBanner => 
   code,
   name: `Banner ${code}`,
   picture: `/banner_${code}.png`,
+  eventPicture: null,
   language: "others",
   link: { kind: "none" },
   times: { kind: "dates", ...TODAY },
@@ -92,13 +93,13 @@ layer(TestApp)("News", (it) => {
         ]);
         assert.deepStrictEqual(summary, [
           [7, 0, 1, 0, 0],
-          [7, 0, 0, 0, 0],
+          [7, 0, 0, 3, 0],
           [7, 1, 1, 0, 0],
-          [7, 1, 0, 0, 0],
+          [7, 1, 0, 3, 0],
           [3, 0, 1, 1, 0],
-          [3, 0, 0, 1, 0],
+          [3, 0, 0, 4, 0],
           [4, 1, 1, 2, 1],
-          [4, 1, 0, 2, 1],
+          [4, 1, 0, 5, 1],
         ]);
         // The game keeps the pictures under these numbers
         assert.strictEqual(new Set(rows.map(({ objectID }) => objectID)).size, rows.length);
@@ -107,6 +108,53 @@ layer(TestApp)("News", (it) => {
         assert.isTrue(
           rows.every(({ textColor, bannerPosition }) => textColor === "" && bannerPosition === 0),
         );
+      }),
+    ),
+  );
+
+  it.effect("about events have a higher picture in the upper half of the window", () =>
+    fromTheStart(
+      Effect.gen(function* () {
+        const run: EventRun = { id: 1, kind: "calendar", event: PLAY_CALENDAR.code, ...TODAY };
+        const link = { kind: "event", run: 1 } as const;
+        yield* show([banner(1, { link, eventPicture: "/high.png" }), banner(2, { link })], {
+          events: [PLAY_CALENDAR],
+          content: { events: [run] },
+        });
+        const rows = yield* rowsOf(yield* newPlayer("ViVi"));
+        assert.deepStrictEqual(
+          rows.map(({ bannerLocate, bannerPosition, image }) => [
+            bannerLocate,
+            bannerPosition,
+            new URL(image).pathname,
+          ]),
+          [
+            [1, 0, "/cdn/banner_1.png"],
+            [0, 1, "/cdn/high.png"],
+            // One from before there were such pictures
+            [1, 0, "/cdn/banner_2.png"],
+            [0, 0, "/cdn/banner_2.png"],
+          ],
+        );
+
+        // The game opens the wrong banner if one of the lower half is between two of the upper one
+        yield* show(
+          [
+            banner(1, { link, eventPicture: "/high.png" }),
+            banner(2),
+            banner(3, { link, eventPicture: "/high.png" }),
+          ],
+          { events: [PLAY_CALENDAR], content: { events: [run] } },
+        );
+        const ordered = (yield* rowsOf(yield* newPlayer("Choerry"))).toSorted(
+          (one, other) => one.orderIndex - other.orderIndex,
+        );
+        const codesIn = (locate: number) =>
+          ordered
+            .filter(({ bannerLocate }) => bannerLocate === locate)
+            .map(({ objectID }) => Math.floor(objectID / 10));
+        assert.deepStrictEqual(codesIn(0), [1, 3, 2]);
+        assert.deepStrictEqual(codesIn(1), [1, 2, 3]);
       }),
     ),
   );

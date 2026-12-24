@@ -117,6 +117,7 @@ describe("News", () => {
     code: 1,
     name: "Christmas",
     picture: "/banner.png",
+    eventPicture: null,
     language: "all",
     link: { kind: "event", run: RUN.id },
     times: { kind: "event" },

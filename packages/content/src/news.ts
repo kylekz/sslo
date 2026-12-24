@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { type EventRun, isRunning } from "./events.ts";
 import { KoreanMinute } from "./koreanDays.ts";
 import { SongScope } from "./missions.ts";
@@ -50,6 +50,10 @@ export const NewsBanner = Schema.Struct({
   /** Only for the panel. Players see the picture. */
   name: Schema.String,
   picture: PicturePath,
+  /** The same, but twice as high, for the events in the window behind the button "Event". Null for all other banners. */
+  eventPicture: Schema.NullOr(PicturePath).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(null)),
+  ),
   language: Schema.Literals(NEWS_LANGUAGES),
   link: NewsLink,
   times: NewsTimes,

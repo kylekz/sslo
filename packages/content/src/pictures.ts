@@ -27,6 +27,7 @@ export const PICTURE_SIZES = {
   artistPack: { width: 236, height: 236 },
   artistPackDetails: { width: 474, height: 424 },
   newsBanner: { width: 330, height: 120 },
+  newsEvent: { width: 330, height: 240 },
 } as const;
 export type PictureKind = keyof typeof PICTURE_SIZES;
 

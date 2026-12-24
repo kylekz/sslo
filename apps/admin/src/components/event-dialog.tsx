@@ -25,7 +25,7 @@ import { $addEvent, $moveEvent } from "@/lib/functions/events";
 import { newsPicture } from "@/lib/pictures";
 import { contentQuery, eventsQuery, missionOptionsQuery } from "@/lib/queries/content";
 import { REFUSALS } from "@/lib/refusals";
-import { uploadPicture } from "@/lib/uploads";
+import { uploadNews } from "@/lib/uploads";
 import { daysOfRun } from "@sslo/content/calendars";
 import { type EventRun, isRunOf } from "@sslo/content/events";
 import type { ScheduledTheme } from "@sslo/content/GameContent";
@@ -87,16 +87,14 @@ export function EventDialog({
     change: async () => {
       if (run !== undefined) return $moveEvent({ data: { id: run.id, times } });
       if (event === null) throw new Error("the button is off without an event");
-      const picture = hasNews
-        ? await uploadPicture("newsBanner", await newsPicture(event.name, banner))
-        : null;
-      if (hasNews && picture === null) return "unusable_picture";
+      const news = hasNews ? await uploadNews(await newsPicture(event.name, banner)) : null;
+      if (news === undefined) return "unusable_picture";
       return $addEvent({
         data: {
           kind: event.kind,
           event: event.code,
           times,
-          banner: picture === null ? null : { name: event.name, picture },
+          banner: news && { name: event.name, ...news },
         },
       });
     },

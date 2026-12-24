@@ -123,21 +123,24 @@ layer(TestPanel)("Calendars", (it) => {
       const news = yield* NewsLibrary;
       const admin = yield* addAdmin("Artist");
       const code = yield* library.create(admin, DESIGN);
-      const picture = yield* (yield* Pictures).save("newsBanner", png("newsBanner", 1));
+      const pictures = yield* Pictures;
+      const picture = yield* pictures.save("newsBanner", png("newsBanner", 1));
+      const eventPicture = yield* pictures.save("newsEvent", png("newsEvent", 1));
       const later = { startsAt: "2027-02-01T00:00", endsAt: "2027-02-10T00:00" };
       const add = (path: string) =>
-        editor.addEvent(admin, run(code, later), { name: "Winter", picture: path });
+        editor.addEvent(admin, run(code, later), { name: "Winter", picture, eventPicture: path });
 
       const { draft: before } = yield* editor.read();
       assert.strictEqual(yield* reasonOf(add("/missing.png")), "unusable_picture");
       assert.deepStrictEqual((yield* editor.read()).draft.events, before.events);
 
-      yield* add(picture);
+      yield* add(eventPicture);
       const { draft } = yield* editor.read();
       const [banner] = yield* news.list();
       assert.deepInclude(banner, {
         name: "Winter",
         picture,
+        eventPicture,
         language: "all",
         link: { kind: "event", run: draft.lastEventId },
         times: { kind: "event" },
@@ -207,7 +210,14 @@ layer(TestPanel)("News", (it) => {
       const admin = yield* addAdmin("Mina");
       const picture = yield* (yield* Pictures).save("newsBanner", png("newsBanner", 1));
       const design = (name: string) =>
-        ({ name, picture, language: "all", link: { kind: "none" }, times: DATES }) as const;
+        ({
+          name,
+          picture,
+          eventPicture: null,
+          language: "all",
+          link: { kind: "none" },
+          times: DATES,
+        }) as const;
       const names = Effect.map(news.list(), (all) => all.map(({ name }) => name));
       for (const name of ["One", "Two", "Three"]) yield* news.save(admin, null, design(name));
       assert.deepStrictEqual(yield* names, ["Three", "Two", "One"]);

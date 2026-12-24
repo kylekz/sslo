@@ -532,6 +532,15 @@ export const uploadedPictures = {
     ),
   newsBanner: (file: File) =>
     withPicture(file, (picture) => draw("newsBanner", (context) => fill(context, picture))),
+  /** A finished banner in the middle of a higher picture, which goes on in its colours above and below. */
+  newsEvent: (file: File) =>
+    withPicture(file, (picture) =>
+      draw("newsEvent", (context, _, height) => {
+        stretchEdge(context, picture, 0, 0, height / 2);
+        stretchEdge(context, picture, (picture.height * 7) / 8, height / 2, height / 2);
+        context.drawImage(picture, 0, (height - picture.height) / 2);
+      }),
+    ),
 };
 
 /** What players collect in an event, the picture behind its boxes, and the one in the list of events. */
@@ -639,6 +648,8 @@ export const bundlePicture = async (
 
 /** The lower part of a banner with a name, in pixels. The banner of an event fills the rest from side to side. */
 const NEWS_NAME = 44;
+/** Where the name is in it. The lobby shows a row of dots below, one for each banner. */
+const NEWS_NAME_MIDDLE = 15;
 
 /** A banner for the lobby with a name on it, below the picture that the event has in the list of events. */
 export const newsPicture = async (name: string, banner: string | null): Promise<File> => {
@@ -656,7 +667,7 @@ export const newsPicture = async (name: string, banner: string | null): Promise<
       context.fillStyle = "white";
       context.textAlign = "center";
       context.textBaseline = "middle";
-      context.fillText(name, width / 2, top + NEWS_NAME / 2);
+      context.fillText(name, width / 2, top + NEWS_NAME_MIDDLE);
     }),
   );
 };

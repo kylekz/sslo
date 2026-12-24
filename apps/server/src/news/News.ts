@@ -94,8 +94,19 @@ const LANGUAGES = { all: [0, 1], korean: [0], others: [1] } satisfies Record<
   ReadonlyArray<number>
 >;
 
-/** The box in the lobby, and the lower half of the window behind the button "Event". Both show the same size. */
-const PLACES = [{ bannerLocate: 1 }, { bannerLocate: 0 }];
+/**
+ * The box in the lobby, and the window behind the button "Event". The upper half of that is for events, and stretches
+ * pictures to its own height. It says that there is no event if it is empty.
+ *
+ * The window needs all events before the others. A tap on the third event opens the third banner of the whole list
+ * (`EventBannersPopup.OnNewsItem`).
+ */
+const placesOf = ({ picture, eventPicture }: NewsBanner, place: number, count: number) => [
+  { bannerLocate: 1, bannerPosition: 0, orderIndex: place, picture },
+  eventPicture === null
+    ? { bannerLocate: 0, bannerPosition: 0, orderIndex: count + place, picture }
+    : { bannerLocate: 0, bannerPosition: 1, orderIndex: place, picture: eventPicture },
+];
 
 /** The game keeps a picture under the number of its banner, and needs a number for each language and place. */
 const ROWS_EACH = 10;
@@ -110,23 +121,21 @@ const make = Effect.gen(function* () {
     const { epochMilliseconds: time } = yield* DateTime.now;
     const newest = yield* live.current;
     const atLogin = yield* live.atLogin;
-    return newest.catalog.news.flatMap((banner, orderIndex) => {
+    return newest.catalog.news.flatMap((banner, place, { length: count }) => {
       const dates = datesOf(banner, newest.content.events);
       const uri = targetOf(banner, newest, atLogin, time);
       if (dates === undefined || uri === undefined || !isRunning(dates, time)) return [];
       return LANGUAGES[banner.language].flatMap((targetLanguage) =>
-        PLACES.map((place, index) => ({
-          objectID: banner.code * ROWS_EACH + targetLanguage * PLACES.length + index,
+        placesOf(banner, place, count).map(({ picture, ...where }, index, { length }) => ({
+          objectID: banner.code * ROWS_EACH + targetLanguage * length + index,
           targetLanguage,
-          image: addressOf(banner.picture),
+          image: addressOf(picture),
           uri,
-          orderIndex,
           // A page in the phone's browser, and not in a window of the game
           externalUrl: banner.link.kind === "web" ? 1 : 0,
           // For the dates in the window, which our banners do not have. The game cannot do without it
           textColor: "",
-          ...place,
-          bannerPosition: 0,
+          ...where,
           startAtuse: false,
           endAtuse: false,
           newIconUse: false,

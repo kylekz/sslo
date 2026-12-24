@@ -1150,6 +1150,8 @@ export const news = snakeCase.table(
     /** Only for the panel. */
     name: text().notNull(),
     picture: text().notNull(),
+    /** For banners that lead to an event. */
+    eventPicture: text(),
     language: newsLanguage().notNull(),
     link: jsonb().$type<NewsLink>().notNull(),
     /** Minutes in Korean time. Both are null for a banner that is there as long as the event it leads to. */

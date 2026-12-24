@@ -1,0 +1,1 @@
+ALTER TABLE "news" ADD COLUMN "event_picture" text;

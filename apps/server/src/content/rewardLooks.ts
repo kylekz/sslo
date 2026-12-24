@@ -258,6 +258,9 @@ export const makePassLooks = (free: Rows, premium: Rows) => {
 };
 export type PassLooks = ReturnType<typeof makePassLooks>;
 
+/** It fills the whole place in a calendar, unlike the others from 1500 on. */
+const LIMITED_PRISM_R = 1688;
+
 /**
  * The pictures of attendance calendars are as large, but most have room for a number below. The others are packs with
  * the number in the picture. The original calendars had both.
@@ -269,7 +272,7 @@ const IN_CALENDAR = {
   prismCards: [1514, 1513, 1512, 1511, 1510],
   /** The game has none for C cards. */
   limitedCards: [1509, 1522, 1322, 1324, 1505],
-  limitedPrismCards: [1514, 1321, 1323, 1724, 1688],
+  limitedPrismCards: [1514, 1321, 1323, 1724, LIMITED_PRISM_R],
   packs: {
     normal: { 1: 208, 5: 209, 10: 1515, 30: 211 },
     premium: { 1: 212, 5: 1516, 10: 214, 30: 1521 },
@@ -277,9 +280,10 @@ const IN_CALENDAR = {
   } satisfies Record<PackKind, Record<PackSize, number>>,
   powerUps: { 10: 1315, 30: 1316, 50: 1519, 70: 1520, 100: 1319 },
 };
-const FIRST_WITH_NUMBER = 1300;
+/** Those before fill the whole place, or have the number in them. */
+const FIRST_WITH_ROOM = 1500;
 
-/** A present, which the game never shows a number with. */
+/** A present. A calendar never shows a number with it, but the list of what a day gives does. */
 export const PRESENT_IN_CALENDAR = 1504;
 
 const calendarIcon = (prize: CalendarPrize): number => {
@@ -304,6 +308,7 @@ const calendarIcon = (prize: CalendarPrize): number => {
       return IN_CALENDAR.powerUps[prize.percent];
     case "card_choice":
       return LARGE.selectorCards[SELECTORS.get(prize.selector)?.grade ?? 0] ?? PRESENT_IN_CALENDAR;
+    // Its own picture only has the size for missions, and would be tiny here
     case "theme_changer":
       return PRESENT_IN_CALENDAR;
   }
@@ -312,5 +317,13 @@ const calendarIcon = (prize: CalendarPrize): number => {
 /** How a calendar shows a gift. */
 export const calendarLook = (prize: CalendarPrize) => {
   const icon = calendarIcon(prize);
-  return { icon, quantity: quantityOf(prize), isNumberShown: icon >= FIRST_WITH_NUMBER };
+  const quantity = quantityOf(prize);
+  const hasRoom =
+    icon >= FIRST_WITH_ROOM && icon !== LIMITED_PRISM_R && icon !== PRESENT_IN_CALENDAR;
+  return {
+    icon,
+    quantity,
+    // It would cover a picture without room for it, so there it only shows if it says something. Packs have it in them
+    isNumberShown: hasRoom || (prize.kind !== "pack" && quantity > 1),
+  };
 };

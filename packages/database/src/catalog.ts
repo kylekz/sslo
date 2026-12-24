@@ -182,6 +182,7 @@ export const newsBannerOf = ({
   code,
   name,
   picture,
+  eventPicture,
   language,
   link,
   startsAt,
@@ -190,6 +191,7 @@ export const newsBannerOf = ({
   code,
   name,
   picture,
+  eventPicture,
   language,
   link,
   times:

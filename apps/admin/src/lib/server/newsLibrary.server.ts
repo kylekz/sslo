@@ -39,8 +39,9 @@ const make = Effect.gen(function* () {
     (admin: Admin, code: number | null, { times, ...design }: NewsDesign) =>
       draft.change(
         Effect.gen(function* () {
-          if (!(yield* pictures.exists(design.picture)))
-            return yield* new Refused({ reason: "unusable_picture" });
+          for (const picture of [design.picture, design.eventPicture])
+            if (picture !== null && !(yield* pictures.exists(picture)))
+              return yield* new Refused({ reason: "unusable_picture" });
           const { startsAt, endsAt } =
             times.kind === "dates" ? times : { startsAt: null, endsAt: null };
           const columns = { ...design, startsAt, endsAt };

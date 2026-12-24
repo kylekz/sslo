@@ -114,6 +114,7 @@ const WITH_CALENDARS = {
         code: 1,
         name: "Play Attendance",
         picture: "/news.png",
+        eventPicture: "/news_event.png",
         language: "others",
         link: { kind: "event", run: CALENDAR_RUN.id },
         times: { kind: "event" },

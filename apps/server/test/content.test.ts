@@ -10,6 +10,7 @@ import {
 } from "@sslo/content/GameContent";
 import { NEW_GOALS } from "@sslo/content/missionTexts";
 import { packOffers } from "@sslo/content/offers";
+import type { CalendarPrize } from "@sslo/content/prizes";
 import { ORIGINAL_MISSIONS } from "@sslo/content/regularMissions";
 import { type Bundle, NO_CLIPS } from "@sslo/content/storeItems";
 import { Database } from "@sslo/database/Database";
@@ -24,6 +25,7 @@ import { GRADE } from "../src/cards/grades.ts";
 import { Catalog } from "../src/catalog/Catalog.ts";
 import { LiveContent } from "../src/content/LiveContent.ts";
 import { LiveTables } from "../src/content/LiveTables.ts";
+import { calendarLook } from "../src/content/rewardLooks.ts";
 import type { Columns, Table } from "../src/content/tables.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Content } from "../src/http/Content.ts";
@@ -1260,13 +1262,27 @@ layer(TablesTest)("Published tables", (it) => {
           // Two things on one day are a present
           [10_006, 2, false, 1504, 1501, 2_000, true, 209, null],
           [10_006, 3, false, 1506, 1506, 1, true, null, null],
-          [10_006, 4, false, 1308, 1308, 1, true, null, null],
+          // A number would cover this picture
+          [10_006, 4, false, 1308, 1308, 1, false, null, null],
         ],
       );
       assert.strictEqual(new Set(days.map(({ code }) => code)).size, days.length);
       assert.deepStrictEqual(yield* changedRows(revision, "cad"), []);
     }),
   );
+
+  it("hide a number in a calendar that would cover the picture and says nothing", () => {
+    const isShown = (prize: CalendarPrize) => calendarLook(prize).isNumberShown;
+    const card = { kind: "single_cards", pool: { kind: "limited" }, isPrism: false } as const;
+    assert.isFalse(isShown({ ...card, grade: 2, quantity: 1 }));
+    assert.isTrue(isShown({ ...card, grade: 2, quantity: 3 }));
+    // This one has room below
+    assert.isTrue(isShown({ ...card, grade: 1, quantity: 1 }));
+    assert.isFalse(isShown({ kind: "theme_changer", quantity: 1 }));
+    assert.isTrue(isShown({ kind: "theme_changer", quantity: 2 }));
+    // The picture of a pack has the number in it
+    assert.isFalse(isShown({ kind: "pack", pack: "normal", pool: { kind: "regular" }, size: 5 }));
+  });
 
   it.effect("only have gifts for new and returning players when those are on", () =>
     Effect.gen(function* () {

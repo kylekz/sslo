@@ -168,7 +168,7 @@ const make = Effect.gen(function* () {
   const addEvent = (
     admin: Admin,
     run: Omit<EventRun, "id">,
-    banner: Pick<NewsDesign, "name" | "picture"> | null = null,
+    banner: Pick<NewsDesign, "name" | "picture" | "eventPicture"> | null = null,
   ) =>
     transaction(
       Effect.gen(function* () {
