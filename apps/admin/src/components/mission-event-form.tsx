@@ -166,7 +166,7 @@ export function MissionEventForm({
         <CardContent className="grid items-start gap-4 sm:grid-cols-2">
           <UploadedPicture
             label="Banner"
-            hint="In the list of events and above the missions, 1136 × 260"
+            hint="In the list of events and above the missions, 1136 × 260. The list cuts off about 60 on the left and on the right"
             className="aspect-[1136/260]"
             kind="eventBanner"
             isLocalized

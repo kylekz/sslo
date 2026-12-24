@@ -190,8 +190,8 @@ describe("The next publication", () => {
     assert.deepStrictEqual(
       findCatalogChanges(catalog([]), catalog([], [changed, ...others, added])),
       [
-        { kind: "mission_removed", name: one.text.english },
-        { kind: "mission_changed", name: two.text.english },
+        { kind: "mission_removed", name: "Clear any song by today’s album (any difficulty)" },
+        { kind: "mission_changed", name: "Clear today’s song by today’s album (any difficulty)" },
         { kind: "mission_added", name: "Something new" },
       ],
     );

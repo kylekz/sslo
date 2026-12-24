@@ -7,6 +7,7 @@ import {
   type MissionLink,
   type MissionPeriod,
   type RegularGoal,
+  type RegularMission,
   type SongGoal,
   TODAYS_GROUP,
   TODAYS_SONG,
@@ -115,6 +116,13 @@ export const suggestText = (
       return `Complete [Daily Mission Clear] ${times(goal.count)}`;
   }
 };
+
+/** The text of a daily or weekly mission outside the game, where nothing fills in what the server picks each day. */
+export const readableText = ({ text, goal }: Pick<RegularMission, "text" | "goal">): string =>
+  text.english
+    .replaceAll(COUNT, number(goal.count))
+    .replaceAll(TODAYS_GROUP, "today’s album")
+    .replaceAll(TODAYS_SONG, "today’s song");
 
 /** The heading above the text. */
 export const suggestTitle = (goal: EventGoal | RegularGoal): string => {

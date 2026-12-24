@@ -287,8 +287,8 @@ layer(TestPanel)("Daily and weekly missions in the panel", (it) => {
       const { changes, version } = yield* editor.read();
       assert.deepStrictEqual(changes, [
         { kind: "mission_pool", from: { daily: 0, weekly: 0 }, to: { daily: 1, weekly: 0 } },
-        { kind: "mission_removed", name: "Clear any song by {group} (any difficulty)" },
-        { kind: "mission_added", name: "Purchase {count} cards" },
+        { kind: "mission_removed", name: "Clear any song by today’s album (any difficulty)" },
+        { kind: "mission_added", name: "Purchase 3 cards" },
       ]);
       yield* TestClock.adjust("1 minute");
       yield* editor.publish(admin, version);

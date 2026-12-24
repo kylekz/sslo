@@ -31,7 +31,7 @@ import {
   type $fetchMissions,
   $saveMissionPool,
 } from "@/lib/functions/missions";
-import { type AnyMission, GOAL_KINDS, suggestFor, textOf } from "@/lib/missions";
+import { type AnyMission, GOAL_KINDS, suggestFor } from "@/lib/missions";
 import { contentQuery, missionOptionsQuery, missionsQuery } from "@/lib/queries/content";
 import { report } from "@/lib/refusals";
 import type { RegularMissionDesign } from "@/lib/server/missionLibrary.server";
@@ -39,10 +39,9 @@ import {
   DailyMission,
   type MissionPeriod,
   type MissionPool,
-  TODAYS_GROUP,
-  TODAYS_SONG,
   WeeklyMission,
 } from "@sslo/content/missions";
+import { readableText } from "@sslo/content/missionTexts";
 import { describePrize } from "@sslo/content/prizes";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -130,11 +129,7 @@ function Missions() {
                     .map((mission) => (
                       <TableRow key={mission.code}>
                         <TableCell className="whitespace-normal">
-                          <span className="font-medium">
-                            {textOf(mission, mission.goal.count)
-                              .replace(TODAYS_GROUP, "today’s album")
-                              .replace(TODAYS_SONG, "today’s song")}
-                          </span>
+                          <span className="font-medium">{readableText(mission)}</span>
                           <span className="block text-muted-foreground">
                             {mission.title.english}
                           </span>

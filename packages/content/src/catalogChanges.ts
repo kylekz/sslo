@@ -12,6 +12,7 @@ import {
   type Theme,
   themesIn,
 } from "./catalog.ts";
+import { readableText } from "./missionTexts.ts";
 
 /** One difference between two versions of what players can collect. It holds names, so it stays readable for good. */
 export type CatalogChange =
@@ -218,10 +219,10 @@ const missionChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<Catal
   return [
     ...from.missions
       .filter(({ code }) => !after.has(code))
-      .map(({ text }) => ({ kind: "mission_removed", name: text.english }) as const),
+      .map((mission) => ({ kind: "mission_removed", name: readableText(mission) }) as const),
     ...to.missions.flatMap((mission): ReadonlyArray<CatalogChange> => {
       const old = before.get(mission.code);
-      const name = mission.text.english;
+      const name = readableText(mission);
       if (old === undefined) return [{ kind: "mission_added", name }];
       return Equal.equals(old, mission) ? [] : [{ kind: "mission_changed", name }];
     }),
