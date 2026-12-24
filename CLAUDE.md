@@ -40,7 +40,7 @@ Read the relevant doc **before** working in an area. The [README](README.md) has
 - Commit finished work straight to `main`. Push only when asked to.
 - Only add things in database migrations. Never edit one that is already committed.
 - Several sessions can work at once. Look before you use port 8080, 3100 or the emulator, and stop only what you started.
-- **`sslo` runs everything** that is about the game: building, the emulator, content, Docker. `sslo --help` lists it. Add new scripts there (`apps/cli`), not to a `package.json`.
+- **`sslo` runs everything** that is about the game: building, the emulator, content, Docker. `sslo --help` lists it. Add new scripts there (`apps/cli`), not to a `package.json`. In a git worktree, use `bun sslo`: plain `sslo` runs the main folder.
 - **`sslo --prod` is the owner's own server,** which they play on. It has its own database, containers and settings (`.env.prod`). Only touch it when asked to. Everything without `--prod` is for development.
 - **For experiments, use `sslo sandbox <name>`.** It starts the server and the panel with a database and game files of their own. A new one needs `--seed custom`, or `--seed retail` for only the original game.
 - **Try changes the game can see in the Android emulator**, as [emulator.md](docs/emulator.md) shows. Tests cannot tell whether the client accepts something.

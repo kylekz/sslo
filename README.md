@@ -46,6 +46,8 @@ You need Bun 1.5 or later, Docker, and for the Android game a JDK and an Android
 
    If your terminal does not find `sslo`, use `bun sslo`. `sslo --help` lists everything it can do.
 
+   `sslo` always runs the folder it was first installed from. In another copy of the project, such as a git worktree, `bun sslo` runs that copy instead. To move the command there for good, run `bun link` in its `apps/cli`.
+
 3. **Start it**, the same way as in production:
 
    ```bash
