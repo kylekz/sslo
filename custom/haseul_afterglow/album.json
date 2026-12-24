@@ -1,0 +1,15 @@
+{
+  "name": "Afterglow",
+  "artists": ["HaSeul"],
+  "theme": "Afterglow",
+  "colour": "#0a8857",
+  "songs": [
+    {
+      "files": "haseul_afterglow",
+      "title": "Afterglow",
+      "trackNumber": 1,
+      "releasedOn": "2026-09-08",
+      "genre": "Soul"
+    }
+  ]
+}

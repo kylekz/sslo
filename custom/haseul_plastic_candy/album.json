@@ -1,0 +1,15 @@
+{
+  "name": "Plastic Candy",
+  "artists": ["HaSeul"],
+  "theme": "Plastic Candy",
+  "colour": "#0a8857",
+  "songs": [
+    {
+      "files": "haseul_plastic_candy",
+      "title": "Plastic Candy",
+      "trackNumber": 1,
+      "releasedOn": "2023-10-26",
+      "genre": "R&B"
+    }
+  ]
+}

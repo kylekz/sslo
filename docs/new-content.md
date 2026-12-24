@@ -169,7 +169,7 @@ Write `custom/<folder>/album.json`:
 
 - `name` is the album, and `theme` the set of cards. They are often the same. At most 30 characters each, and 60 for a song title.
 - `artists` are in the order of the deck, spelled as in the panel. A single one makes a solo album.
-- `colour`, such as `"#4d5e72"`, goes behind the songs in the list. Leave it out to get the strongest colour of the album picture. Solo albums mostly have the colour of the artist: pink `#d9478a` for HeeJin, red `#b8202f` for Kim Lip, blue `#1f4fae` for JinSoul, purple `#6f3f9c` for Choerry.
+- `colour`, such as `"#4d5e72"`, goes behind the songs in the list. Leave it out to get the strongest colour of the album picture. Solo albums mostly have the colour of the artist: pink `#d9478a` for HeeJin, red `#b8202f` for Kim Lip, blue `#1f4fae` for JinSoul, purple `#6f3f9c` for Choerry, green `#0a8857` for HaSeul.
 - `files` is the folder in `custom/songs`. `genre` is one from the list `GENRES` in `packages/content/src/catalog.ts`.
 
 Then stop the sandbox, because `sslo album add` starts a panel of its own, and two cannot run from the same folder. Its database stays. With its `export` line set:

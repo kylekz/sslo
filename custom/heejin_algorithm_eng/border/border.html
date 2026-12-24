@@ -1,0 +1,304 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Algorithm (Eng Ver.) card border</title>
+<!--
+  The border for cards of the theme "Algorithm (Eng Ver.)": doodles with a black marker on pink paper, an electric guitar and a rabbit.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="blur-small" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.3" />
+    </filter>
+    <filter id="blur-large" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.6" />
+    </filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="raised" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0.6" dy="1.2" stdDeviation="1" flood-color="#2a0820" flood-opacity="0.8" />
+    </filter>
+    <filter id="marker" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.09"
+        numOctaves="2"
+        seed="3"
+        result="shake"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="shake"
+        scale="2"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  </defs>
+  <g id="glow" filter="url(#blur-large)" fill="#ff2f92" opacity="0.6"></g>
+  <g
+    id="shadow"
+    filter="url(#blur-small)"
+    fill="#2a0820"
+    opacity="0.8"
+    transform="translate(0.7 1.3)"
+  ></g>
+  <g filter="url(#marker)">
+    <g id="paper" fill="#ffd9f6"></g>
+    <g id="lines" fill="none" stroke="#120b10" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g
+      id="doodles"
+      stroke="#120b10"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    ></g>
+  </g>
+  <g id="stickers" filter="url(#raised)" stroke-linecap="round" stroke-linejoin="round"></g>
+  <g id="sparkles" fill="#fff"></g>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    document.getElementById(layer).append(element);
+    return element;
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** The outline of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  {
+    const { x, y, width, height, corner } = CARD;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    outline.setAttribute(
+      "d",
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+        `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`,
+    );
+  }
+  const LENGTH = outline.getTotalLength();
+
+  /** A point on the outline, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  // Whole numbers of waves make uneven edges meet where they started
+  const wave = (distance, count, shift) =>
+    Math.sin((distance / LENGTH) * Math.PI * 2 * count + shift);
+  const steps = Array.from({ length: 260 }, (_, index) => (index / 260) * LENGTH);
+  const ring = (outer, inner) =>
+    softShape(steps.map((at) => place(at, outer))) + softShape(steps.map((at) => place(at, inner)));
+  const band = (layer, outer, inner, attributes = {}) =>
+    draw(layer, "path", { d: ring(outer, inner), "fill-rule": "evenodd", ...attributes });
+  /** The direction of the outline in degrees. */
+  const direction = (at) => {
+    const [[x, y], [nextX, nextY]] = [place(at - 0.6, 0), place(at + 0.6, 0)];
+    return (Math.atan2(nextY - y, nextX - x) * 180) / Math.PI;
+  };
+
+  for (const layer of ["glow", "shadow"]) band(layer, 1.4, -10);
+  band("paper", 1, -9.8);
+  const line = (outwards) => softShape(steps.map((at) => place(at, outwards)));
+  draw("lines", "path", { d: line(1), "stroke-width": 2 });
+  draw("lines", "path", { d: line(-9.8), "stroke-width": 1.7 });
+
+  // Small drawings, one after another around the frame
+  const PINK = "#ff2f92";
+  const DOODLES = [
+    [
+      [
+        "path",
+        {
+          d: "M0 3.6C-6 -0.4 -4 -4.4 -1.6 -3.8Q-0.4 -3.6 0 -2.2Q0.4 -3.6 1.6 -3.8C4 -4.4 6 -0.4 0 3.6Z",
+          fill: PINK,
+        },
+      ],
+    ],
+    [
+      [
+        "path",
+        {
+          d: "M0 -4.2L1.2 -1.2L4.2 -1L1.9 1L2.7 4L0 2.3L-2.7 4L-1.9 1L-4.2 -1L-1.2 -1.2Z",
+          fill: "#fff",
+        },
+      ],
+    ],
+    [["path", { d: "M1.6 -4.4L-3 0.6H-0.2L-1.6 4.4L3 -0.8H0.4Z", fill: "#120b10" }]],
+    [
+      ["path", { d: "M-2.2 3V-3.4L3 -4.2V2", fill: "none" }],
+      ["ellipse", { cx: -3.2, cy: 3, rx: 1.3, ry: 1, fill: "#120b10" }],
+      ["ellipse", { cx: 2, cy: 2, rx: 1.3, ry: 1, fill: "#120b10" }],
+    ],
+    [["path", { d: "M-3 -3L3 3M3 -3L-3 3", fill: "none", stroke: PINK, "stroke-width": 2.2 }]],
+    [
+      [
+        "path",
+        {
+          d: "M0 -1.4C-3 -6.4 3 -6.4 0 -1.4C5 -4.4 6.4 0.8 1.4 0.4C5 4.4 0 6 0 1C0 6 -5 4.4 -1.4 0.4C-6.4 0.8 -5 -4.4 0 -1.4Z",
+          fill: "#fff",
+          "stroke-width": 1.1,
+        },
+      ],
+      ["circle", { cx: 0, cy: 0, r: 1.1, fill: PINK, "stroke-width": 0.6 }],
+    ],
+    [
+      [
+        "path",
+        {
+          d: "M0.4 0.2C1 -1.2 -1.4 -1.4 -1.4 0.4C-1.2 2.8 2.8 2.4 2.8 -0.4C2.6 -3.6 -3.6 -3.6 -3.8 0.6C-3.6 3.6 -0.6 4.4 1.6 3.8",
+          fill: "none",
+          "stroke-width": 1.2,
+        },
+      ],
+    ],
+    [["path", { d: "M-4.6 0.4L-2.6 -2.6L-0.6 0.8L1.4 -2.6L3.4 0.8L4.8 -1.4", fill: "none" }]],
+  ];
+  const COUNT = 74;
+  for (let index = 0; index < COUNT; index++) {
+    const at = ((index + 0.5) / COUNT) * LENGTH;
+    const [x, y] = place(at, -4.4);
+    for (const [shape, attributes] of DOODLES[(index * 3) % DOODLES.length])
+      draw("doodles", shape, {
+        ...attributes,
+        transform: `translate(${x} ${y}) rotate(${((index * 47) % 50) - 25}) scale(0.94)`,
+      });
+  }
+
+  /** A sticker is drawn twice: a wide white edge, and the drawing on top of it. */
+  const sticker = (parts, transform, edge) => {
+    for (const d of parts.filter(({ inside }) => !inside).map((part) => part.d))
+      draw("stickers", "path", {
+        d,
+        transform,
+        fill: "#fff",
+        stroke: "#fff",
+        "stroke-width": edge,
+      });
+    for (const { d, fill = "none", width = 1.7, stroke = "#120b10" } of parts)
+      draw("stickers", "path", { d, transform, fill, stroke, "stroke-width": width });
+  };
+  // The guitar at the bottom left, with its neck along the edge
+  sticker(
+    [
+      { d: "M-2.6 -10L-1.9 -78H1.9L2.6 -10Z", fill: "#120b10" },
+      { d: "M-1.9 -78L-4.4 -84L-3.4 -95C-1 -98 4 -96 5.6 -92L2.6 -84L1.9 -78Z", fill: "#ff2f92" },
+      {
+        d: "M-3 -14C-6 -22 -14 -24 -15 -16C-15.4 -10 -11.6 -8.6 -12.4 -2C-13.2 4 -17.4 7 -16 14C-14 23 13 24 16 13C17.4 6 12.6 3 12.4 -3C12.2 -8 16.4 -12 14.4 -18C12.4 -22 8 -19 6.4 -14C5 -10 -1.4 -9.6 -3 -14Z",
+        fill: "#ff2f92",
+      },
+      {
+        inside: true,
+        d: "M4 -6C10 -4 10 1 9.6 5C9 11 4 13.6 -1 13C-5 12 -4 7 -3 3C-2 -2 0 -7 4 -6Z",
+        fill: "#fff",
+        width: 1.1,
+      },
+      { inside: true, d: "M-5.4 -3.6H4M-5.4 2.6H4M-6 10H5", width: 2.6 },
+      { inside: true, d: "M-1.2 9V-76M1.2 9V-76", stroke: "#fff", width: 0.4 },
+      {
+        inside: true,
+        d: "M-2 -70H2M-2 -62H2M-2 -54H2M-2 -46H2M-2 -38H2M-2 -30H2M-2 -22H2",
+        stroke: "#ffd9f6",
+        width: 0.8,
+      },
+      { inside: true, d: "M-6.4 -92H-3.8M-6 -88H-3.8M-5.8 -84.4H-4", width: 1.6 },
+      {
+        inside: true,
+        d: "M-12 14C-10 17 -6 18.6 -2 18.8M-12.4 -18C-12.6 -14 -10.6 -12 -10.4 -8",
+        stroke: "#ffc4e4",
+        width: 1.6,
+      },
+    ],
+    "translate(24 328) rotate(-7)",
+    5.4,
+  );
+  // The rabbit at the top right
+  sticker(
+    [
+      {
+        d: "M-9 -5C-15 -21 -10 -28 -6.4 -26.6C-2.6 -25 -2.2 -15 -2 -10H2C2.2 -15 2.6 -25 6.4 -26.6C10 -28 15 -21 9 -5C14 0 13 11 0 11.4C-13 11 -14 0 -9 -5Z",
+        fill: "#fff",
+      },
+      {
+        inside: true,
+        d: "M-7 -10C-9.6 -18 -8 -22 -6.6 -22C-5 -21.6 -4.8 -15 -5 -10ZM7 -10C9.6 -18 8 -22 6.6 -22C5 -21.6 4.8 -15 5 -10Z",
+        fill: "#ff9fd4",
+        width: 0.6,
+      },
+      { inside: true, d: "M-6.6 -2.4L-2.8 1.4M-2.8 -2.4L-6.6 1.4", width: 1.8 },
+      { inside: true, d: "M4.8 -2.4V1.2", width: 3 },
+      {
+        inside: true,
+        d: "M-1.2 3.4H1.2L0 4.8ZM0 4.8V6.4M0 6.4C-1 8 -3 8 -3.6 6.6M0 6.4C1 8 3 8 3.6 6.6",
+        fill: "#ff2f92",
+        width: 1,
+      },
+    ],
+    "translate(243 38) rotate(13) scale(0.86)",
+    4.6,
+  );
+  // A flash next to it, one at the side, and hearts
+  const flash = { d: "M5 -14L-8 2H-1L-5 14L8 -3H1Z", fill: "#ff2f92", width: 1.7 };
+  sticker([flash], "translate(211 22) rotate(18) scale(0.72)", 4.6);
+  sticker([flash], "translate(251 268) rotate(-10) scale(0.84)", 4.6);
+  const heart = {
+    d: "M0 9C-15 -1 -10 -11 -4 -9.6Q-1 -9 0 -5.6Q1 -9 4 -9.6C10 -11 15 -1 0 9Z",
+    fill: "#120b10",
+    width: 1.7,
+  };
+  sticker(
+    [heart, { inside: true, d: "M-6.4 -4.6C-6.8 -2 -5 0.4 -3 2", stroke: "#fff", width: 1.4 }],
+    "translate(66 340) rotate(-14) scale(0.7)",
+    4.6,
+  );
+  sticker([{ ...heart, fill: "#ff2f92" }], "translate(120 24) rotate(12) scale(0.5)", 5);
+  sticker(
+    [
+      {
+        d: "M0 -10L2.9 -2.9L10 -2.4L4.5 2.4L6.4 9.6L0 5.5L-6.4 9.6L-4.5 2.4L-10 -2.4L-2.9 -2.9Z",
+        fill: "#120b10",
+        width: 1.7,
+      },
+    ],
+    "translate(156 339) rotate(10) scale(0.62)",
+    5,
+  );
+</script>

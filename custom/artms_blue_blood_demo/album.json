@@ -1,0 +1,14 @@
+{
+  "name": "Blue Blood (DEMO Ver.)",
+  "artists": ["HeeJin", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "Blue Blood (DEMO Ver.)",
+  "songs": [
+    {
+      "files": "artms_blue_blood_demo",
+      "title": "Blue Blood (DEMO Ver.)",
+      "trackNumber": 1,
+      "releasedOn": "2026-10-22",
+      "genre": "Dance"
+    }
+  ]
+}

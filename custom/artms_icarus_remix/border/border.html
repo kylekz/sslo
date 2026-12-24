@@ -1,0 +1,364 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Club Icarus Remix card border</title>
+<!--
+  The border for cards of the theme "Club Icarus Remix": black glass, the bars of an equalizer in the light of a hologram, and a pair of wings.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter
+      id="glass"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-1.1" dy="-1.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="1.1" dy="1.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="4"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="2"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.20 0.28 0.15 0.07 0.04 0.04 0.06 0.09 0.13 0.20 0.42 0.22 0.11 0.14 0.30 0.58 0.42"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.18 0.25 0.13 0.05 0.03 0.03 0.05 0.07 0.11 0.17 0.38 0.19 0.09 0.12 0.27 0.55 0.39"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.21 0.29 0.16 0.07 0.04 0.04 0.06 0.10 0.14 0.21 0.44 0.23 0.12 0.15 0.32 0.61 0.44"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="blur-small" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.3" />
+    </filter>
+    <filter id="blur-large" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.6" />
+    </filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="raised" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0.6" dy="1.2" stdDeviation="1" flood-color="#07040c" flood-opacity="0.8" />
+    </filter>
+    <linearGradient id="holo" gradientUnits="userSpaceOnUse" x1="20" y1="340" x2="250" y2="20">
+      <stop offset="0" stop-color="#8df3ff" />
+      <stop offset="0.3" stop-color="#86b6ff" />
+      <stop offset="0.55" stop-color="#c3a2ff" />
+      <stop offset="0.75" stop-color="#9fc4ff" />
+      <stop offset="1" stop-color="#8df3ff" />
+    </linearGradient>
+    <filter id="light" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <pattern id="lines" width="4" height="2.2" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2.2" fill="#fff" />
+      <rect width="4" height="0.7" fill="#8a8a8a" />
+    </pattern>
+    <mask id="hologram" maskUnits="userSpaceOnUse" x="0" y="0" width="270" height="360">
+      <rect width="270" height="360" fill="url(#lines)" />
+    </mask>
+  </defs>
+  <g id="glow" filter="url(#blur-large)" fill="url(#holo)" opacity="0.75"></g>
+  <g
+    id="shadow"
+    filter="url(#blur-small)"
+    fill="#07040c"
+    opacity="0.8"
+    transform="translate(0.7 1.3)"
+  ></g>
+  <g id="bars" fill="url(#holo)" filter="url(#light)"></g>
+  <g id="frame" filter="url(#glass)"></g>
+  <g id="neon" fill="url(#holo)" filter="url(#light)"></g>
+  <g filter="url(#raised)">
+    <g id="wing" mask="url(#hologram)"></g>
+  </g>
+  <g id="wing-light" fill="none" filter="url(#light)"></g>
+  <g id="sparkles" fill="#fff"></g>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    document.getElementById(layer).append(element);
+    return element;
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** The outline of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  {
+    const { x, y, width, height, corner } = CARD;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    outline.setAttribute(
+      "d",
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+        `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`,
+    );
+  }
+  const LENGTH = outline.getTotalLength();
+
+  /** A point on the outline, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  // Whole numbers of waves make uneven edges meet where they started
+  const wave = (distance, count, shift) =>
+    Math.sin((distance / LENGTH) * Math.PI * 2 * count + shift);
+  const steps = Array.from({ length: 260 }, (_, index) => (index / 260) * LENGTH);
+  const ring = (outer, inner) =>
+    softShape(steps.map((at) => place(at, outer))) + softShape(steps.map((at) => place(at, inner)));
+  const band = (layer, outer, inner, attributes = {}) =>
+    draw(layer, "path", { d: ring(outer, inner), "fill-rule": "evenodd", ...attributes });
+  /** The direction of the outline in degrees. */
+  const direction = (at) => {
+    const [[x, y], [nextX, nextY]] = [place(at - 0.6, 0), place(at + 0.6, 0)];
+    return (Math.atan2(nextY - y, nextX - x) * 180) / Math.PI;
+  };
+  // The same numbers each time, so that the picture stays the same
+  const random = (seed) => {
+    const value = Math.sin(seed * 12.9898) * 43758.5453;
+    return value - Math.floor(value);
+  };
+
+  for (const layer of ["glow", "shadow"]) band(layer, 0.6, -9);
+  band("frame", 0, -8.6);
+  band("neon", -3.4, -4.6);
+  band("neon", -8.2, -9.2);
+
+  // The bars stand on the rim of the card, and are as tall as the music is loud
+  const BARS = 156;
+  for (let index = 0; index < BARS; index++) {
+    const at = ((index + 0.5) / BARS) * LENGTH;
+    const loud = 0.5 + 0.5 * Math.sin(index * 0.41) * Math.cos(index * 0.17 + 1);
+    const blocks = Math.max(1, Math.min(5, Math.round(loud * 4.4 + random(index) * 1.6)));
+    for (let block = 0; block < blocks; block++) {
+      // Corners instead of a turned rectangle, so that the colour changes along the whole frame
+      const low = 0.8 + block * 2.5;
+      const corners = [
+        place(at - 2.4, low),
+        place(at + 2.4, low),
+        place(at + 2.4, low + 1.7),
+        place(at - 2.4, low + 1.7),
+      ];
+      draw("bars", "path", {
+        d: `M${corners.map((corner) => corner.join(" ")).join("L")}Z`,
+        opacity: 1 - block * 0.12,
+      });
+    }
+  }
+
+  // A round equalizer at the top right
+  const DISC = { x: 239, y: 30 };
+  draw("frame", "circle", { cx: DISC.x, cy: DISC.y, r: 12.5 });
+  for (const radius of [12, 7.6, 3])
+    draw("neon", "path", {
+      d: `M${DISC.x - radius} ${DISC.y}a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0ZM${DISC.x - radius + 1} ${DISC.y}a${radius - 1} ${radius - 1} 0 1 0 ${radius * 2 - 2} 0a${radius - 1} ${radius - 1} 0 1 0 ${2 - radius * 2} 0Z`,
+      "fill-rule": "evenodd",
+    });
+  for (let index = 0; index < 28; index++) {
+    const long = 2 + random(index + 40) * 4.4;
+    draw("neon", "rect", {
+      x: -0.8,
+      y: -14.4 - long,
+      width: 1.6,
+      height: long,
+      rx: 0.5,
+      transform: `translate(${DISC.x} ${DISC.y}) rotate(${(index / 28) * 360})`,
+    });
+  }
+  let feathers = 0;
+  /**
+   * One feather, painted with a bent shaft and fine barbs. It starts at (x, y), and `bend` says how far its tip
+   * leaves the straight line, as a part of the length.
+   */
+  const feather = (x, y, turn, length, width, tone, bend = 0.1) => {
+    const id = `feather-${feathers++}`;
+    draw("wing", "g", {
+      id,
+      transform: `translate(${x} ${y}) rotate(${turn})`,
+      filter: "url(#raised)",
+    });
+    const tones = {
+      light: ["#7df1ff", "#d6fbff", "#ffffff"],
+      middle: ["#5fb0ff", "#b5e4ff", "#f3f8ff"],
+      deep: ["#7a63ff", "#b9a4ff", "#e6d4ff"],
+    }[tone];
+    const shade = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
+    shade.id = `${id}-shade`;
+    tones.forEach((color, index) => {
+      const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+      stop.setAttribute("offset", String([0.05, 0.5, 0.95][index]));
+      stop.setAttribute("stop-color", color);
+      shade.append(stop);
+    });
+    document.getElementById(id).append(shade);
+    // Narrow down at the start, then as wide as it gets, and a round tip
+    const wide = (part) =>
+      (width / 2) *
+      Math.min(1, 0.35 + part * 2.2) *
+      (part > 0.72 ? Math.sqrt(Math.max(0, 1 - ((part - 0.72) / 0.28) ** 2)) : 1);
+    const at = (part, side) => [
+      length * part,
+      bend * length * part ** 2 + side * wide(part) * (side < 0 ? 0.8 : 1),
+    ];
+    const parts = Array.from({ length: 25 }, (_, index) => index / 24);
+    const edge = (side) => parts.map((part) => at(part, side).join(" "));
+    const line = (points) => `M${points.join("L")}`;
+    draw(id, "path", {
+      d: `${line([...edge(-1), ...edge(1).toReversed()])}Z`,
+      fill: `url(#${id}-shade)`,
+    });
+    draw(id, "path", {
+      d: `${line([...edge(1), ...parts.toReversed().map((part) => at(part, 0).join(" "))])}Z`,
+      fill: "#2b2a8c",
+      opacity: 0.16,
+    });
+    const count = Math.round(length / 1.7);
+    for (let index = 2; index < count; index++) {
+      const part = index / count;
+      for (const side of [-1, 1]) {
+        const isSplit = (index + (side > 0 ? 3 : 0)) % 9 === 0;
+        const reach = Math.min(1, part + (width / length) * 0.62);
+        draw(id, "path", {
+          d: line([
+            at(part, 0).join(" "),
+            at((part + reach) / 2, side * 0.62).join(" "),
+            at(reach, side).join(" "),
+          ]),
+          fill: "none",
+          stroke: "#2b2a8c",
+          "stroke-width": isSplit ? 0.6 : 0.26,
+          opacity: isSplit ? 0.55 : 0.26,
+        });
+      }
+    }
+    draw(id, "path", {
+      d: line(parts.slice(0, 23).map((part) => at(part, 0).join(" "))),
+      fill: "none",
+      stroke: "#ffffff",
+      "stroke-width": 0.7,
+      "stroke-linecap": "round",
+    });
+  };
+
+  // The wings from the album cover, one up the side and one along the bottom
+  for (const [index, tone] of ["deep", "middle", "light", "middle", "light"].entries()) {
+    feather(18, 336 - index, -95 + index * 3.4, 116 - index * 18, 12.5, tone, 0.07);
+    feather(24, 344 - index * 0.6, 4 - index * 2.4, 124 - index * 19, 12, tone, -0.05);
+  }
+  for (const [turn, length, width, tone] of [
+    [-78, 34, 10, "deep"],
+    [-4, 34, 10, "deep"],
+    [-66, 24, 9, "middle"],
+    [-14, 24, 9, "middle"],
+    [-45, 16, 8.5, "light"],
+    [152, 14, 8, "deep"],
+    [118, 13, 8, "deep"],
+    [135, 13, 8, "middle"],
+  ])
+    feather(22, 340, turn, length, width, tone, 0);
+  draw("wing-light", "path", {
+    d: "M17 334C11 300 12 262 20 224M26 345C62 353 104 351 146 341",
+    stroke: "#e8fdff",
+    "stroke-width": 0.8,
+    opacity: 0.9,
+    "stroke-linecap": "round",
+  });
+  const sparkle = (x, y, size) =>
+    draw("sparkles", "path", {
+      d:
+        `M${x} ${y - size}Q${x + size * 0.09} ${y - size * 0.09} ${x + size} ${y}Q${x + size * 0.09} ${y + size * 0.09} ${x} ${y + size}` +
+        `Q${x - size * 0.09} ${y + size * 0.09} ${x - size} ${y}Q${x - size * 0.09} ${y - size * 0.09} ${x} ${y - size}Z`,
+      filter: "url(#shine)",
+    });
+  sparkle(22, 338, 8);
+  sparkle(247, 21, 5);
+  sparkle(20, 226, 4);
+  sparkle(146, 342, 4);
+  sparkle(250, 210, 4);
+</script>

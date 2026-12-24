@@ -1,0 +1,28 @@
+{
+  "name": "Club Icarus Remix",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "Club Icarus Remix",
+  "songs": [
+    {
+      "files": "artms_icarus_artronic_waves",
+      "title": "Icarus (Artronic Waves Remix)",
+      "trackNumber": 1,
+      "releasedOn": "2025-08-13",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_icarus_g_high",
+      "title": "Icarus (G-high Remix)",
+      "trackNumber": 2,
+      "releasedOn": "2025-08-13",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_icarus_el_capitxn",
+      "title": "Icarus (EL CAPITXN Remix)",
+      "trackNumber": 3,
+      "releasedOn": "2025-08-13",
+      "genre": "Dance"
+    }
+  ]
+}

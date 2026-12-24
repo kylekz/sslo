@@ -1,0 +1,15 @@
+{
+  "name": "Love Poison",
+  "artists": ["HaSeul"],
+  "theme": "Love Poison",
+  "colour": "#0a8857",
+  "songs": [
+    {
+      "files": "haseul_love_poison",
+      "title": "Love Poison",
+      "trackNumber": 1,
+      "releasedOn": "2025-09-18",
+      "genre": "R&B"
+    }
+  ]
+}

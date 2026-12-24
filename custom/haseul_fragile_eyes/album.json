@@ -1,0 +1,15 @@
+{
+  "name": "Fragile Eyes",
+  "artists": ["HaSeul"],
+  "theme": "Fragile Eyes",
+  "colour": "#0a8857",
+  "songs": [
+    {
+      "files": "haseul_fragile_eyes",
+      "title": "Fragile Eyes",
+      "trackNumber": 1,
+      "releasedOn": "2024-12-09",
+      "genre": "R&B"
+    }
+  ]
+}
