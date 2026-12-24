@@ -163,9 +163,9 @@ The new emblems of Hyper-Ego and DALL and the cover of Hyper-Ego have not been s
 - **Cover:** a wide photo with the faces in the upper half. In a tall group photo, a wide crop loses someone.
 - **Album picture:** the square cover of the album. The originals have a thin frame in the album's colour.
 - **Background:** the originals are a photo in the middle that fades into its own blurred colours above and below. The lanes cover a triangle from the top centre to the lower corners, so faces belong beside it.
-- **Album colours:** each song has a background and a text colour for its place in the list. They must look like `0x1c3f43FF`: red, green, blue, and `FF` at the end.
+- **Album colours:** each song has a background and a text colour for its place in the list. The table has them as `0x1c3f43FF`: red, green, blue, and `FF` at the end. The originals were chosen by hand, and solo albums mostly have the colour of the artist, such as yellow for HyunJin and green for HaSeul. We use pink (`#d9478a`) for HeeJin, red (`#b8202f`) for Kim Lip, blue (`#1f4fae`) for JinSoul and purple (`#6f3f9c`) for Choerry.
 
-**One look for each album.** All songs of a group share the album picture, the colours and the background. The background is on the page of the group. The album picture is on the page of any of its songs, and the panel takes the colours from it. New songs in a group of the original game use the picture that is already there.
+**One look for each album.** All songs of a group share the album picture, the colours and the background. The background is on the page of the group. The album picture is on the page of any of its songs, and the panel suggests its strongest colour, which you can change there. It picks white or dark text by itself. New songs in a group of the original game use the picture that is already there.
 
 ## Songs
 

@@ -13,8 +13,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { useChange } from "@/hooks/use-change";
-import { albumLook } from "@/lib/album-look";
+import { albumLook, textColourOn } from "@/lib/album-look";
 import {
   $changeSong,
   $deleteSong,
@@ -30,7 +31,7 @@ import { chartsForm, type sortFiles } from "@/lib/song-files";
 import type { SongDetails } from "@sslo/content/catalog";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export const Route = createFileRoute("/_admin/songs/$code")({
   params: {
@@ -91,7 +92,7 @@ function SongDetailsPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Facts key={song.name} song={song} />
         <div className="flex flex-col gap-4">
-          <Album group={song.group} />
+          <Album key={song.group.look?.colour} group={song.group} />
           <Recording song={song} />
         </div>
       </div>
@@ -192,18 +193,31 @@ function Album({ group }: { group: SongPage["group"] }) {
     onSuccess: (result) => report(result, "Saved to the draft."),
   });
   const { look } = group;
+  const id = useId();
+  const [colour, setColour] = useState(look?.colour ?? "#000000");
+  const paint = useChange({
+    change: () => {
+      const form = new FormData();
+      form.set("group", `${group.code}`);
+      form.set("colour", colour);
+      form.set("textColour", textColourOn(colour));
+      return $putAlbumLook({ data: form });
+    },
+    onSuccess: (result) => report(result, "Saved to the draft."),
+  });
   return (
     <Card>
       <CardHeader>
         <CardTitle>In the list of songs</CardTitle>
         <CardDescription>
-          All songs of {group.name} share the picture. The colour behind it comes from the picture.
+          All songs of {group.name} share the picture and the colour. A new picture suggests its
+          strongest colour. The original game often used the colour of the artist.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div
           className="flex items-center gap-3 rounded-md border p-2"
-          style={look ? { backgroundColor: look.colour, color: look.textColour } : undefined}
+          style={look ? { backgroundColor: colour, color: textColourOn(colour) } : undefined}
         >
           <PictureInput
             label={`Album picture of ${group.name}`}
@@ -217,6 +231,25 @@ function Album({ group }: { group: SongPage["group"] }) {
           </span>
         </div>
       </CardContent>
+      {look !== null && (
+        <CardFooter className="gap-2">
+          <label htmlFor={`${id}-colour`}>Colour</label>
+          <Input
+            id={`${id}-colour`}
+            type="color"
+            className="w-14 p-1"
+            value={colour}
+            onChange={(event) => setColour(event.target.value)}
+          />
+          <Button
+            variant="outline"
+            disabled={colour === look.colour || paint.isPending}
+            onClick={() => paint.mutate(undefined)}
+          >
+            Use this colour
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   );
 }

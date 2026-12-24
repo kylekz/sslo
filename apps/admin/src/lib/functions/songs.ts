@@ -130,12 +130,17 @@ export const $putAlbumLook = createServerFn({ method: "POST" })
   .validator(
     Schema.toStandardSchemaV1(
       Schema.fromFormData(
-        Schema.Struct({ group: NumberText, picture: Upload, colour: Colour, textColour: Colour }),
+        Schema.Struct({
+          group: NumberText,
+          picture: Schema.optionalKey(Upload),
+          colour: Colour,
+          textColour: Colour,
+        }),
       ),
     ),
   )
   .handler(async ({ data: { group, colour, textColour, ...files }, context }) => {
-    const picture = await bytesOf(files.picture);
+    const picture = files.picture && (await bytesOf(files.picture));
     return runChange(
       Effect.flatMap(SongLibrary, (library) =>
         library.putLook(context.admin, group, { picture, colour, textColour }),

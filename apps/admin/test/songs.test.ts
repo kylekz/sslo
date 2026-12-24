@@ -185,7 +185,14 @@ layer(TestPanel)("Song library", (it) => {
 
       const look = { picture: png("album", 1), colour: "#102030", textColour: "#ffffff" };
       yield* library.putLook(admin, icarus, look);
-      assert.deepInclude((yield* library.find(code))?.group.look, { colour: "#102030" });
+      const first = (yield* library.find(code))?.group.look;
+      assert.deepInclude(first, { colour: "#102030" });
+      yield* library.putLook(admin, icarus, { ...look, picture: undefined, colour: "#d9478a" });
+      assert.deepEqual((yield* library.find(code))?.group.look, {
+        picture: first?.picture ?? "",
+        colour: "#d9478a",
+        textColour: "#ffffff",
+      });
       const after = yield* (yield* ContentEditor).read();
       assert.notInclude(
         after.waiting.map(({ kind }) => kind),

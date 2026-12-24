@@ -286,14 +286,18 @@ const make = Effect.gen(function* () {
     (
       admin: Admin,
       group: number,
-      { picture, colour, textColour }: Omit<AlbumLook, "picture"> & { picture: Uint8Array },
+      {
+        picture,
+        colour,
+        textColour,
+      }: Omit<AlbumLook, "picture"> & { readonly picture: Uint8Array | undefined },
     ) =>
       draft.change(
         Effect.gen(function* () {
           const [changed] = yield* db
             .update(groups)
             .set({
-              albumPicture: yield* pictures.save("album", picture),
+              ...(picture && { albumPicture: yield* pictures.save("album", picture) }),
               albumColour: colour,
               albumTextColour: textColour,
             })
