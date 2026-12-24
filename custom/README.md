@@ -4,7 +4,7 @@ Pictures for cards the original game never had, one folder for each album or the
 
 Two folders are not albums:
 
-- **`seed`** describes everything we changed and added, with its fixed numbers. Every new database starts with it. `sslo seed save` writes it, so do not edit it by hand. [server.md](../docs/server.md#the-seeds) explains it.
+- **`seed`** describes everything we changed and added, with its fixed numbers. A new database starts with it if it is made with `--seed custom`. `sslo seed save` writes it, so do not edit it by hand. [server.md](../docs/server.md#the-seeds) explains it.
 - **`songs`** has the beatmaps that `sslo song make` wrote, with a folder for each song.
 
 The album covers in `group/album.jpg` came with the bought songs, made smaller. The one of Birth is the photo its `cover.jpg` was cut from. These are larger copies of the same covers: Club Icarus Remix, Afterglow and Algorithm (Eng Ver.) from Apple Music, and Love Poison and Plastic Candy from [LOONA the Wiki](https://loonathewiki.miraheze.org/wiki/Love_Poison).

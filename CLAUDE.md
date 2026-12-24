@@ -42,7 +42,7 @@ Read the relevant doc **before** working in an area. The [README](README.md) has
 - Several sessions can work at once. Look before you use port 8080, 3100 or the emulator, and stop only what you started.
 - **`sslo` runs everything** that is about the game: building, the emulator, content, Docker. `sslo --help` lists it. Add new scripts there (`apps/cli`), not to a `package.json`.
 - **`sslo --prod` is the owner's own server,** which they play on. It has its own database, containers and settings (`.env.prod`). Only touch it when asked to. Everything without `--prod` is for development.
-- **For experiments, use `sslo sandbox <name>`.** It starts the server and the panel with a database and game files of their own.
+- **For experiments, use `sslo sandbox <name>`.** It starts the server and the panel with a database and game files of their own. A new one needs `--seed custom`, or `--seed retail` for only the original game.
 - **Try changes the game can see in the Android emulator**, as [emulator.md](docs/emulator.md) shows. Tests cannot tell whether the client accepts something.
 - For a new call, also change its row in [api.md](docs/api.md) and add it to `replies.test.ts`. After a change to a reply on purpose, try it in the game, then run `bun run test -u` in `apps/server`.
 - The panel uses stock shadcn components with Base UI in the Mira style. Do not design its look.
