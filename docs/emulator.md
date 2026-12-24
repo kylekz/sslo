@@ -77,7 +77,28 @@ The boxes accept our own terms and privacy policy (`apps/server/src/http/InfoPag
 
 A song costs a headphone. The first notes come 7 to 10 seconds after the start, or about 19 with a complete theme, because an intro with the cards comes first. If nobody touches the lanes, it is over 4 to 10 seconds later. **Take a picture every second** from 10 to 30 seconds after the start, to see the background and the notes. "TRY AGAIN" has buttons for the song list (683, 308), the lobby (498, 308) and another try (313, 308).
 
-## 5. Cards to look at
+## 5. Let it play a song
+
+Choose a song, a level and a deck, so that the Start button is on the screen. Then:
+
+```bash
+sslo emulator play            # presses Start, plays the song and prints the result
+sslo emulator play --again    # the same from "TRY AGAIN", after a song that ended early
+```
+
+It finds out from the server's database which song the game has started, so nobody has to name it. That is the database of the `export` line. The beatmap is the one that the player's game has, also for songs of the original game.
+
+**What it proves:** the game accepts the beatmap, every note can be hit, the song ends, and the server accepts the result. **What it cannot tell** is whether the notes fit the music. It only follows the beatmap, so it also hits every note of one whose bars begin on the wrong beat. Somebody has to listen.
+
+- The first time, the game asks for the download of the song. Tap Download (610, 396) and then Done (500, 396) in another terminal. The song starts by itself after that.
+- A deck without cards is fine.
+- After the song, tap OK (500, 396) until there are no more rewards, and Music Select (830, 425).
+- It takes as long as the song. You can take screenshots meanwhile, but do nothing heavy on the computer, or notes are missed. It says how late its latest touch was. Usually nearly every note is "super perfect".
+- It only works in the emulator, because it needs root to use the touch screen directly. `sslo emulator tap` is far too slow for notes.
+
+**How it works:** `packages/toolkit/game/touches.ts` turns the beatmap into fingers that press, slide and lift. The game does not say when the music begins, so `first-note.ts` watches the first note fall, in small raw pictures of the screen, and works out when it reaches its ring. From then on, `player.ts` goes by the clock.
+
+## 6. Cards to look at
 
 ```bash
 sslo cards Tester "<theme>"
@@ -91,7 +112,6 @@ The player gets every card of a published theme at the next login. The grades ta
 - **Back to the title screen** means that the server refused a call with -1000. The log of the server names the call.
 - **An old picture:** the game keeps files until their address changes. `reset` removes them all, and the player too. Guests cannot come back after that.
 - **Sound:** the emulator plays it late, by up to 200 ms. Judge timing on a real phone.
-- **Playing a song by program** needs `adb root`, and a program that touches the lanes at the times in the beatmap. With a complete theme, an intro with flashing cards comes first and takes about 13 seconds. Do nothing else on the computer meanwhile, or notes are missed. There is no script for it in the repository.
 
 ## Leave it as you found it
 

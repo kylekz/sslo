@@ -101,6 +101,24 @@ const log = Command.make("log", {}, () =>
   attempt(async () => (await emulatorTools()).readLog()).pipe(Effect.flatMap(Console.log)),
 ).pipe(Command.withDescription("What the game printed since it was opened, with its errors"));
 
+const play = Command.make(
+  "play",
+  {
+    isAgain: Flag.Boolean("again").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Press the button for another try, after a song that ended early"),
+    ),
+  },
+  ({ isAgain }) =>
+    attempt(async () => {
+      const [{ play: playSong, pressStart }, { watchPlay }] = await Promise.all([
+        import("@sslo/toolkit/game/player"),
+        import("@sslo/server/scripts/watch-play"),
+      ]);
+      return watchPlay({ start: () => pressStart(isAgain), play: playSong });
+    }).pipe(Effect.flatMap(Console.log)),
+).pipe(Command.withDescription("Start the song that is chosen in the game, and hit every note"));
+
 export const emulator = Command.make("emulator").pipe(
   Command.withDescription("Drive the game in the Android emulator, see docs/emulator.md"),
   Command.withSubcommands([
@@ -113,6 +131,7 @@ export const emulator = Command.make("emulator").pipe(
     shot,
     tap,
     type,
+    play,
     log,
   ]),
 );

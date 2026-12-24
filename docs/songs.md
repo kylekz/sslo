@@ -199,4 +199,6 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 | Ring of Chaos                    | Hard   | 518   | 518 |
 | Pressure                         | Normal | 422   | 422 |
 
-**Not tried yet:** the nine songs from Icarus (Artronic Waves Remix) on, the beatmaps of Blue Blood that we made after this, the iPhone, and whether the beatmaps are fun.
+**On December 25, `sslo emulator play` hit every note** of Icarus (Artronic Waves Remix) on easy (171) and hard (524), and of Blue Blood (DEMO Ver.) on normal (290). Each time, the server accepted the result.
+
+**Not tried yet:** the other seven songs from Icarus (G-high Remix) on, the beatmaps of Blue Blood that we made after this, the iPhone, and whether the beatmaps are fun.

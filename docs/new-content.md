@@ -202,6 +202,7 @@ sslo cards Tester "<theme>"
 - [ ] **The deck again:** small cards with the border on their rim.
 - [ ] **Each card in large:** the right name, the gold lettering of the theme above it, and the emblem at the top right. The [card book](emulator.md#4-find-your-way) shows all cards at all grades.
 - [ ] **The song itself:** the background and the first notes. No face is hidden by the score or the cards.
+- [ ] **All levels:** `sslo emulator play` [plays the chosen song](emulator.md#5-let-it-play-a-song). Every note can be hit, and the server accepts the result.
 
 **Done when** you have a screenshot of each. Send them to the owner.
 

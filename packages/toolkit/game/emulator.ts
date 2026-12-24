@@ -4,7 +4,7 @@ import { ANDROID_HOME } from "./android-tools.ts";
 import { OUTPUT } from "./folders.ts";
 
 const GAME = "com.dalcomsoft.sslo";
-const ADB = join(ANDROID_HOME, "platform-tools/adb");
+export const ADB = join(ANDROID_HOME, "platform-tools/adb");
 /** Screenshots are 1000 pixels wide, and the screen has 2400. */
 const SCREENSHOT_WIDTH = 1000;
 const SCALE = 2400 / SCREENSHOT_WIDTH;
@@ -21,6 +21,12 @@ const grant = async (): Promise<void> => {
     "READ_MEDIA_AUDIO",
   ])
     await adb("shell", "pm", "grant", GAME, `android.permission.${permission}`);
+};
+
+/** Only root may use the touch screen directly. The connection breaks for a moment, unless it is root already. */
+export const becomeRoot = async (): Promise<void> => {
+  await adb("root").quiet();
+  await adb("wait-for-device");
 };
 
 export const boot = async (): Promise<void> => {
