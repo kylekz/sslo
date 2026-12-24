@@ -245,6 +245,36 @@
       "name": "My Secret Playlist",
       "group_code": 50005,
       "is_hidden": false
+    },
+    {
+      "code": 30042,
+      "name": "Kehwa",
+      "group_code": 50006,
+      "is_hidden": false
+    },
+    {
+      "code": 30043,
+      "name": "Sad Girls Club",
+      "group_code": 50006,
+      "is_hidden": false
+    },
+    {
+      "code": 30044,
+      "name": "Video Game",
+      "group_code": 50006,
+      "is_hidden": false
+    },
+    {
+      "code": 30045,
+      "name": "Nokia",
+      "group_code": 50006,
+      "is_hidden": false
+    },
+    {
+      "code": 30046,
+      "name": "Addiction",
+      "group_code": 50006,
+      "is_hidden": false
     }
   ],
   "changed": [
