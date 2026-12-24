@@ -227,7 +227,7 @@ Only the code is read, and it must be 1000. The server checks the nickname, then
 - `authObjectID` must not be 0, or the client treats the account as missing on the next launch.
 - Renamed keys: `profileImage` (profile code), `device` (channel). `leaderCard` uses `c` (card), `g` (grade), `l` (level).
 - Nullable: `profileImage`, `leaderCard`, `myLobbyBg`, `artistPack`.
-- [missions.md](missions.md#2-attendance) explains `userType` and the two `playTime` values.
+- [missions.md](missions.md#2-attendance) explains the two `playTime` values. `userType` is 0 for none, 1 for new and 2 for returning players. The server sends 1 to everyone, because only shops for real money still use it.
 - If `language` differs from the device language, the client calls `Account.changeLanguage` `[userObjectID, accessToken, language]`, and the server saves it.
 
 ### Access token
@@ -277,8 +277,8 @@ The lobby's own calls are in [missions.md](missions.md#order-in-the-lobby).
 
 ### Pushes the client understands
 
-- Sent by the server: `refreshAccessToken`, `sendCardPackInPostBox`, `exceedMaxCardInventory`, `updateMissionProgress`, `eventSelectCard`, `duplidateBg` and `duplidateProfile` (spelled that way).
-- Not sent: `comebackAttendanceAvailable`, `diamondStatus` `[paid, free]` (does not change the balance), `selectCardAvailable`, `limitedSelectCard`, `limitedRecommendStore`.
+- Sent by the server: `refreshAccessToken`, `sendCardPackInPostBox`, `exceedMaxCardInventory`, `updateMissionProgress`, `eventSelectCard`, `duplidateBg` and `duplidateProfile` (spelled that way), and at login `comebackAttendanceAvailable` for [returning players](missions.md#returning-players).
+- Not sent: `diamondStatus` `[paid, free]` (does not change the balance), `selectCardAvailable`, `limitedSelectCard`, `limitedRecommendStore`.
 
 ## 6. Lobby tutorial
 

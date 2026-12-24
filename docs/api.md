@@ -4,12 +4,12 @@ All 165 calls that the 3.12.4 client can send to the game server, under the name
 
 | Our answer     | Calls | Meaning                                                                                              |
 | -------------- | ----- | ---------------------------------------------------------------------------------------------------- |
-| Yes            | 82    | The server does what the call is for                                                                 |
-| Always …       | 25    | The same reply every time, for things that have ended or that the client only wants to see confirmed |
+| Yes            | 88    | The server does what the call is for                                                                 |
+| Always …       | 22    | The same reply every time, for things that have ended or that the client only wants to see confirmed |
 | Refuses with … | 19    | An error code that the client can handle, mostly for real money                                      |
-| **No**         | 39    | Unknown to the server, which answers -1000. That restarts the game                                   |
+| **No**         | 36    | Unknown to the server, which answers -1000. That restarts the game                                   |
 
-**No player can send one of the 39 today.** The game has no way left to send 11 of them, which say "Never sent". Each of the others needs something that has ended or that we do not send, which the column "When" says after "Only if". Before you bring such a thing back, add its calls.
+**No player can send one of the 36 today.** The game has no way left to send 11 of them, which say "Never sent". Each of the others needs something that has ended or that we do not send, which the column "When" says after "Only if". Before you bring such a thing back, add its calls.
 
 - **Parameters** come after the player ID and the session token, which nearly every call starts with. "**Alone**" marks the ones without them.
 - **More** links to the document that explains the call.
@@ -112,17 +112,17 @@ Both need `sslo setup` once. A call without callers is not always dead: buttons 
 
 ## Attendance
 
-| Call                                         | Parameters                                                                                 | When                                                                                             | Our answer  | More                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------- | ----------------------- |
-| `Attendance.checkAttendance`                 |                                                                                            | Tapping today's gift in the attendance calendar                                                  | Yes         | [missions](missions.md) |
-| `Attendance.checkEventAttendanceInfo`        | attendance groups (string: JSON array of short), now "[]"                                  | Opening the lobby                                                                                | Always `[]` | [missions](missions.md) |
-| `Attendance.comebackAttendanceGetAndTake`    |                                                                                            | Opening the lobby as a returning player. Only if the server pushes `comebackAttendanceAvailable` | **No**      | [missions](missions.md) |
-| `Attendance.getAttendanceInfo`               |                                                                                            | First lobby visit of the day, or opening the attendance calendar                                 | Yes         | [missions](missions.md) |
-| `Attendance.getEventAttendanceInfo`          | attendanceType (int), attendanceGroup (int or null)                                        | Opening the calendar of an event, or changing its day. Only if such an event runs (`amt`)        | **No**      | [missions](missions.md) |
-| `Attendance.getNewAndComebackAttendanceInfo` | user type from login (int), open attendance groups (string: JSON array of short), now "[]" | Opening the lobby                                                                                | Always `[]` | [missions](missions.md) |
-| `Attendance.getPlayTimeAttendanceInfo`       | playtimeAttendanceCode (short), now 1                                                      | Opening the lobby, and opening the play time rewards                                             | Yes         | [missions](missions.md) |
-| `Attendance.newAndComebackAttendance`        | attendanceType (int), attendanceGroup (int or null), day (int, from 1)                     | Claiming a welcome, returning player or event gift. Only if such an event runs (`amt`)           | **No**      | [missions](missions.md) |
-| `Attendance.playtimeAttendance`              | playtimeAttendanceCode (short), rewardNumber (short, 1 to 6)                               | Claiming a play time reward                                                                      | Yes         | [missions](missions.md) |
+| Call                                         | Parameters                                                                       | When                                                                                             | Our answer | More                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------- | ----------------------- |
+| `Attendance.checkAttendance`                 |                                                                                  | Tapping today's gift in the attendance calendar                                                  | Yes        | [missions](missions.md) |
+| `Attendance.checkEventAttendanceInfo`        | attendance groups (string: JSON array of short)                                  | Opening the lobby                                                                                | Yes        | [missions](missions.md) |
+| `Attendance.comebackAttendanceGetAndTake`    |                                                                                  | Opening the lobby as a returning player. Only if the server pushes `comebackAttendanceAvailable` | Yes        | [missions](missions.md) |
+| `Attendance.getAttendanceInfo`               |                                                                                  | First lobby visit of the day, or opening the attendance calendar                                 | Yes        | [missions](missions.md) |
+| `Attendance.getEventAttendanceInfo`          | attendanceType (int), attendanceGroup (int or null)                              | Opening the calendar of an event, or changing its day. Only if such an event runs (`amt`)        | Yes        | [missions](missions.md) |
+| `Attendance.getNewAndComebackAttendanceInfo` | user type from login (int), open attendance groups (string: JSON array of short) | Opening the lobby                                                                                | Yes        | [missions](missions.md) |
+| `Attendance.getPlayTimeAttendanceInfo`       | playtimeAttendanceCode (short), now 1                                            | Opening the lobby, and opening the play time rewards                                             | Yes        | [missions](missions.md) |
+| `Attendance.newAndComebackAttendance`        | attendanceType (int), attendanceGroup (int or null), day (int, from 1)           | Claiming a gift for new players or of an event. Only if such a calendar is on (`amt`)            | Yes        | [missions](missions.md) |
+| `Attendance.playtimeAttendance`              | playtimeAttendanceCode (short), rewardNumber (short, 1 to 6)                     | Claiming a play time reward                                                                      | Yes        | [missions](missions.md) |
 
 ## CardBook
 
@@ -225,7 +225,7 @@ Both need `sslo setup` once. A call without callers is not always dead: buttons 
 | `Promotion.getAdminInfo`        |                                                                          | Every time the lobby opens                                                         | Always the 9 ad places, all switched off | [shop](shop.md)           |
 | `Promotion.getCollectEventInfo` | event code (short)                                                       | Login and lobby during a collecting event. Only if a collecting event runs (`emt`) | Yes                                      | [missions](missions.md)   |
 | `Promotion.getGMEventInfo`      | **Alone:** notice version (int, ServerNoticeControl.ServerNoticeVersion) | Every time the lobby opens                                                         | Always `{"gmEventList":[],"version":0}`  | [cards](cards.md)         |
-| `Promotion.getNewsData`         |                                                                          | Opening the lobby, or tapping a news banner                                        | Always `[]`                              | [server](server.md)       |
+| `Promotion.getNewsData`         |                                                                          | Opening the lobby, or tapping a news banner                                        | Yes                                      | [news](news.md)           |
 | `Promotion.getNoticePopupData`  | **Alone:** nothing                                                       | Loading the tables on the title screen                                             | Always `[]`                              | [boot-flow](boot-flow.md) |
 | `Promotion.playGotcha`          | event code (int), box type (CollectEventBoxOpenType, short: 5 to 8)      | Opening a box in a collecting event. Only if a collecting event runs (`emt`)       | Yes                                      | [missions](missions.md)   |
 | `Promotion.provideAdminReward`  | ad place (ADType, short)                                                 | After watching an ad to the end. Only if an ad place is on                         | Refuses with -9007                       | [shop](shop.md)           |

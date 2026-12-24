@@ -131,8 +131,9 @@ How the original game works:
 - [song-loop.md](docs/song-loop.md): song select, cards, playing and results
 - [cards.md](docs/cards.md): packs, upgrades, selling and the card book
 - [shop.md](docs/shop.md): currencies, the shop, the mailbox and the profile
-- [missions.md](docs/missions.md): missions, attendance, the weekly league, records and events
+- [missions.md](docs/missions.md): missions, attendance, calendars, the weekly league, records and events
 - [star-passes.md](docs/star-passes.md): star passes, their levels and the premium pass for diamonds
+- [news.md](docs/news.md): the banners in the lobby and where they lead
 - [asset-tables.md](docs/asset-tables.md): the data tables and the CDN
 - [charts.md](docs/charts.md): the `.seq` chart format
 

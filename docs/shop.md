@@ -681,7 +681,7 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 - `Account.checkQRCodeCouponUseAndProvide` `[uid, token, coupon]` is only sent when the app is opened from a Firebase link with `qr_code_coupon`. The server refuses it with -3120, "QR code reward acquisition failed." 1000 would show "QR code reward has been obtained. Please check in the message box.", so the reward would go there. -5118 means "already obtained".
 - `Account.requestReward` `[uid, token, "sso"]` is only sent from the link `ss://reward?type=sso`, which no table contains. Dalcomsoft's own "My game" page probably had it (**unconfirmed**). The server answers -3120, and nothing is shown.
 
-`ss://` links work in mailbox messages, news banners, and mission and event rows. Pages in the game's web view can open them too, but only with an encrypted `ss_protocol_unity` message (`WebviewSuperStar.ProcessUriData`).
+`ss://` links work in mailbox messages, [news banners](news.md#links), and mission and event rows. Pages in the game's web view can open them too, but only with an encrypted `ss_protocol_unity` message (`WebviewSuperStar.ProcessUriData`).
 
 ## 7. Profile
 

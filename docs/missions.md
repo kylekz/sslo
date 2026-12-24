@@ -378,30 +378,103 @@ Each month has five rows:
 - What the original counted is **not readable** from the client. `attendance/Attendance.ts` counts unbroken days within the month, so a missed day and the 1st both start the streak again.
 - Each bonus pays at most once a month, or two short streaks would pay twice.
 
-### New player, returning player and event attendance
+### Calendars of events and for new players
 
-All schedules in `amt` except playtime have ended, so the server answers these lists with `[]`.
+A calendar has up to 30 days with one to five gifts each. Each day that a player is there opens the next one, and an open gift can wait until the calendar ends. So a missed day only costs time.
 
-| Call                                         | Params                         | Reply                          |
-| -------------------------------------------- | ------------------------------ | ------------------------------ |
-| `Attendance.getNewAndComebackAttendanceInfo` | `[uid, token, userType, "[]"]` | `[]`                           |
-| `Attendance.checkEventAttendanceInfo`        | `[uid, token, "[]"]`           | code 1000, `result` is ignored |
+Facts about the game were read from its code and layouts. **None of this is seen live yet.** `attendance/Calendars.ts` has the rules, and `content/calendarTables.ts` makes the tables. [admin.md](admin.md#attendance-calendars) explains how staff make them.
 
-The last parameter is a JSON string with the open attendance groups. `userType` is the value from `Account.login`: 0 none, 1 new player, 2 returning player. The server sends 1 to everyone.
+| Calendar    | `amt`                            | Days in `eat`       | When it is on                                                                      |
+| ----------- | -------------------------------- | ------------------- | ---------------------------------------------------------------------------------- |
+| Of an event | Type 0, a new row for each run   | The number of a run | While its [run](#an-event-and-its-runs) is on. The original ones are codes 1 and 4 |
+| New players | Type 1, the original row, code 3 | 2                   | For 14 days, or as many as staff chose, once they switched it on                   |
+| Play time   | Type 3, code 2, see below        | None                | Always                                                                             |
 
-**Not built**, but in the client. To reopen a schedule, change its end date in `amt` (`game/corrections.ts`). The welcome gifts (row 3, group 2) give 7 rewards within 14 days of creating the account:
+The game also knows type 2, for returning players. We do not use it, because they have [a window of their own](#returning-players).
 
-- `getNewAndComebackAttendanceInfo` then returns one object for each group: `{"comebackAttendanceID":0,"isTakeReward1":false, ... "isTakeReward30":false,"consecutiveCount":1,"endAt":1799280000000,"attendanceToken":0}`.
-- `consecutiveCount` is the number of days attended, at least 1. All rewards up to that day can be claimed.
-- Claims use `Attendance.newAndComebackAttendance` `[uid, token, type, group, day]`, where `day` starts at 1. The reply is an array of rewards, tagged `newAndComebackAttendance-new`, `-comeback` or `-event`. Code -12009 means already claimed, -12010 means it has ended.
-- Event schedules (type 0) are opened with `Attendance.getEventAttendanceInfo` `[uid, token, type, group]`, which returns one such object.
+**In the game:**
 
-**Returning players** have an older system that needs no schedule. It is **not built** either:
+- **The lobby has a button only for new players.** It shows as long as `getNewAndComebackAttendanceInfo` returns an object whose `endAt` is still to come. `userType` from the login does not matter for it, so the server still sends 1 to everyone.
+- **The calendar of an event only opens from a link,** `ss://attendance?code=<amt code>`, in a [news banner](news.md) or a mail. The panel offers to make the banner together with the run.
+- **Only one calendar of an event can be on.** `EventAttendanceAssist.OpenEventAttendancePopup` reads day `i` of the calendar number `i`, and stops with an exception if there is none. So a second calendar would break one with a single day, and the panel refuses two at the same time.
+- **The day changes at midnight in Korea.** An open window asks again five seconds later by itself.
+- **The window has 30 fixed places,** and shows the days in the order of the table. A day with several gifts shows a present, and a tap lists what is in it.
+- **`popupStoreType` opens a shop for real money** after the window closes. It is true on days 1, 4 and 7 of the original calendar for new players, and always false in ours.
+- **`eventPeriod`** is never read. The dates of a row and `endAt` decide.
 
-- After the push `{"method":"comebackAttendanceAvailable","params":[]}` at login, the lobby calls `Attendance.comebackAttendanceGetAndTake` `[uid, token]`, which claims the day's gift by itself. The server never pushes it.
-- `result` is `{"status":{"comebackAttendanceID":0,"isTakeReward1":true, ... "isTakeReward7":false,"endAt":1798675200000},"take":[...]}`, with the rewards in `take`.
-- `take` must not be empty, and its first tag must end in `-` and the day number, such as `comeback-2`.
-- The seven gifts are in `cad`, code 0. How long a player had to be away is unknown.
+**What counts as a day:** opening the lobby, or the calendar itself. The lobby sends the open calendars each time, and the original help for the second calendar no longer says that players have to open it. That the original counted this way is **unconfirmed**.
+
+**What players get** is what their own game shows, from the publication that was live at their login.
+
+**If staff end a calendar early,** or switch off the one for new players, it no longer counts days and gives no gifts. But the server still answers for it until the player's next login, as with [the missions of events](#missiongeteventmissionlist-params-uid-token). At midnight, the game asks again for a window that is open. After an error, or without the calendar for new players in the list, it would never stop loading (`EventAttendanceAssist.ChangeDay`). When a calendar ends on its own date, the game stops the countdown and does not ask again.
+
+**Gifts that are missing in the panel:** wallpapers and profile pictures, because the diamonds for one that a player already has come under another tag, and the window would not show them. Random boxes are missing too.
+
+#### `Attendance.getNewAndComebackAttendanceInfo`, params `[uid, token, userType, groups]`
+
+Every time the lobby opens, and after a claim. `groups` is a JSON string with the calendars that the game has open, such as `"[2]"`. It holds those of events if `userType` is 0, so the server ignores both.
+
+The result is a list, with one object while the player is new and staff have switched the calendar on, and `[]` otherwise. It stays there until its last day, also when every gift is taken. If staff switched it off since the login, `endAt` is now, so the button goes away.
+
+```json
+{
+  "comebackAttendanceID": 0,
+  "isTakeReward1": true,
+  "isTakeReward2": false,
+  "consecutiveCount": 2,
+  "endAt": 1799280000000,
+  "attendanceToken": 0
+}
+```
+
+- `isTakeReward1` to `isTakeReward30` say which gifts are taken. All 30 have to be there.
+- `consecutiveCount` is how many days are open, at least 1. A missed day does not lower it. It is never more than the calendar has, or the button would keep its red mark.
+
+#### `Attendance.checkEventAttendanceInfo`, params `[uid, token, groups]`
+
+Right after the one above. The game ignores the result. The server counts the day for the calendars of events that are on.
+
+#### `Attendance.getEventAttendanceInfo`, params `[uid, token, type, group]`
+
+When the player opens the calendar of an event, and at midnight. It returns one such object, and counts the day as well. The answer is only -12010 for a calendar that the player's game does not have.
+
+#### `Attendance.newAndComebackAttendance`, params `[uid, token, type, group, day]`
+
+A tap on an open gift. `day` counts from 1. The reply is a list of [rewards](#reward-objects). Only the ones with exactly the right tag are shown: `newAndComebackAttendance-event` for events, `-new` for new players. An empty list, when all cards went to the mailbox, is safe.
+
+| Code                      | Effect                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| -12009                    | "You have already received the attendance reward", then the window closes                                    |
+| -12010                    | "The attendance period has ended", then the window closes. Also for one that the player's game does not know |
+| Other codes from the list | Error popup, then restart                                                                                    |
+
+### Returning players
+
+Seven gifts, one a day, in a window that opens by itself. They are off until staff switch them on.
+
+- **Who returns:** somebody whose last login was 30 days ago or more, by the date in Korea. The original number is unknown. `players.last_login_at` remembers the login. For players from before we wrote it down, it is their last session, or the last change in the `ledger`.
+- **They have 14 days** for the seven gifts, counting the day of their return. A missed day costs nothing until then. This is our choice too.
+- **At the login,** the server pushes `{"method":"comebackAttendanceAvailable","params":[]}` if there is a gift for today. The lobby then calls `Attendance.comebackAttendanceGetAndTake` `[uid, token]`, which claims it by itself.
+- **The next gift** comes with the first login of another day. If the window is still open past midnight, the game asks for it after a tap.
+- **The gifts** are in `cad`, code 0, with a picture, a text with `{0}` for the number, and the number.
+
+```json
+{
+  "status": {
+    "comebackAttendanceID": 0,
+    "isTakeReward1": true,
+    "isTakeReward2": false,
+    "endAt": 1798675200000
+  },
+  "take": [
+    { "tag": "comeback-1", "item": 29, "quantity": 5, "context": [], "providableItemCode": 0 }
+  ]
+}
+```
+
+- `isTakeReward1` to `isTakeReward7` include the gift of today.
+- **`take` must not be empty,** or the lobby stops. Its first tag has to end in `-` and the number of the gift. If every card went to the mailbox, the server sends 0 rhythm points, which the game does not show.
+- A listed error code lets the lobby go on.
 
 ### Playtime rewards (`pta`)
 
@@ -731,6 +804,8 @@ The client sends plain numbers with no signature. Rewards, dates and periods com
 | Attendance   | player and day             |
 | Streak bonus | player, month and streak   |
 | Playtime     | player, day and number     |
+| Calendar     | player, run and day        |
+| Comeback     | player and return, counted |
 | League       | player and week            |
 
 Missions, the league and records all depend on songs. [song-loop.md](song-loop.md#what-the-server-checks) says which results are believed.
@@ -746,23 +821,25 @@ Missions, the league and records all depend on songs. [song-loop.md](song-loop.m
 | 3           | Star passes               | `sps` | 11                                | Yes           |
 | 4, 5        | New and returning players |       | None                              | Not built     |
 
+[Attendance calendars](#calendars-of-events-and-for-new-players) are not in `emt`, but have runs like the others.
+
 All of them have ended. In our dump, each one even ends a minute before it starts. An unchanged copy of the table, from another fan build, has the real dates. Collecting events ran for two or three weeks, nearly always from 14:00 to 14:00 on a Thursday. The last ones ended on 4 September 2024.
 
 ### An event and its runs
 
 **An event has no dates of its own.** It is on while a run of it is on the schedule, and the same one can run again later. Players start each run with nothing. The [admin panel](admin.md#events) changes both.
 
-| What                                                 | Where                                                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| An event: texts, pictures, boxes, missions or levels | Tables for each kind, such as `collecting_events`. A publication keeps those that it needs |
-| A run: the kind, the event, when it starts and ends  | `events` in `GameContent`, next to the schedule of themes                                  |
-| What a player has in a run                           | `collecting_progress`, `mission_progress` or `pass_progress`, by player and run            |
+| What                                                       | Where                                                                                                  |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| An event: texts, pictures, boxes, missions, levels or days | Tables for each kind, such as `collecting_events`. A publication keeps those that it needs             |
+| A run: the kind, the event, when it starts and ends        | `events` in `GameContent`, next to the schedule of themes                                              |
+| What a player has in a run                                 | `collecting_progress`, `mission_progress`, `pass_progress` or `calendar_attendance`, by player and run |
 
 - **The game sees each run as an event of its own,** with the number 10,000 plus the ID of the run, both in `emt` and in the table of its kind (`content/eventTables.ts`). The original rows stay as they are. IDs are never used again. The game keeps the number in 16 bits, so there is room for 22,767 runs.
 - **The dates in the texts come from the run.** `{period}` stands for them in the texts of an event. So each run gets new texts, and publishing one makes every player load all texts again.
 - **Runs that are over stay in the tables.** Without them, the next publication would change the texts again.
 - **The server only counts a run that the player's game knows,** and that is on by the dates of both the newest publication and the one at their login.
-- **Which can be on together:** only one collecting event, and any number of events with missions and [star passes](star-passes.md), but not the same one twice.
+- **Which can be on together:** only one collecting event and one calendar, and any number of events with missions and [star passes](star-passes.md), but not the same one twice.
 - **For another kind of event,** add its table and a [kind of content](server.md#a-new-kind-of-content), then the kind to `GameEvent` and `EventRun` in `packages/content/src/events.ts`, and its rows to `eventTables.ts`. Each kind needs a table of its own, because an existing database only gets the originals of a kind while its tables are empty.
 
 ### Missions of an event

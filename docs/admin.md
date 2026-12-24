@@ -84,12 +84,13 @@ A gift can hold diamonds, rhythm points, headphones and theme exchangers. "Add s
 
 ## Events
 
-There are three kinds. While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. An event with missions has a page with tabs full of things to do. In a star pass, missions give points, and points give levels with rewards. [missions.md](missions.md#8-events) and [star-passes.md](star-passes.md) have the rules of the game.
+There are four kinds. While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. An event with missions has a page with tabs full of things to do. In a star pass, missions give points, and points give levels with rewards. A calendar has gifts for each day that players come back. [missions.md](missions.md#8-events) and [star-passes.md](star-passes.md) have the rules of the game.
 
-- **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 collecting events, 99 with missions and 11 star passes are there. They have no dates of their own, and the game's texts show the ones you pick.
+- **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 collecting events, 99 with missions, 11 star passes and 2 calendars are there. They have no dates of their own, and the game's texts show the ones you pick.
 - **Only one collecting event can be on at a time,** because the game only finds one. The next one can start the minute the last one ends. Players who have the game open at that moment see the old count until they play or start it again. Any number of events with missions and star passes can be on together, but not the same one twice.
+- **"Show a banner in the lobby"** makes a [banner](#news) that opens the event for as long as it is on. The panel draws it from the name and the picture of the event.
 - **Players start each run with nothing.** What they did not spend or claim is lost when it ends.
-- **To end an event early,** change its end, or remove it from the schedule. Either way, it is over for everyone with the publication. Missions stay on the screen of players who are in the game, but cannot be claimed any more.
+- **To end an event early,** change its end, or remove it from the schedule. Either way, it is over for everyone with the publication. Missions and calendars stay on the screen of players who are in the game, but nothing can be claimed any more.
 - **Texts** can have a Korean version. `{period}` stands for the dates.
 - **An event can be deleted** if it is new and not on the schedule.
 
@@ -120,6 +121,35 @@ There are three kinds. While a collecting event is on, some notes in every song 
 - **Prices** are in diamonds, for one level and for the premium pass. The premium pass is in the shop for as long as the star pass is on.
 - **Changes while it is on** keep the points of players. If the levels or their prices change, the game restarts for players who then take a reward or buy a level, so that they see the new ones. With another price for the premium pass, the shop tells them that it was updated.
 - **A pass waits** if a mission or a reward names something that players do not have. The publish page lists its missions and levels.
+
+### Attendance calendars
+
+- **A calendar** has up to 30 days, with one to five gifts each, a name, a text above the days and one behind the question mark. A new one can start as a copy of any other one.
+- **Changing many days at once** gives the same to some of them, such as every seventh, and more each time if you like. It can add to what the days have already.
+- **Each day that a player comes** opens the next gift, and they can take it until the event ends. When you run a calendar, the panel says how many days they can miss, and warns you if nobody could get the last gift.
+- **Players can only open it from a banner,** so the panel makes one unless you switch that off.
+- **Only one calendar can be on at a time.** The game stops with two.
+- **Wallpapers and profile pictures** cannot be in it. The game would show nothing to players who have them already.
+- **Changes while it is on** reach players when they open the game again. Until then, they get what they see.
+
+## News
+
+Banners in the lobby, and behind its button "Event". [news.md](news.md) explains what the game does with them.
+
+- **A banner** has a picture of 330 × 120, which you can upload or let the panel draw with the name. The name is only for the panel.
+- **It opens** an event on the schedule, a part of the shop, songs, a page on the web, or nothing. The panel makes the link.
+- **It is there** as long as its event, or on dates of its own. A banner that announces an event before it starts needs its own dates. Tapping it then does nothing yet.
+- **The arrows** change the order. A new banner comes first.
+- **A picture has one language.** Make one banner for players in Korean and one for all others if it has words on it.
+- **Players see it** within a minute after the publication, the next time they enter the lobby. If it opens something that their game does not know yet, they first have to open the game again.
+
+## Welcome gifts
+
+Gifts for new and for returning players, one a day. **Both are off until you switch them on** and publish.
+
+- **New players** find a calendar in the lobby, for 14 days after they signed up or as many as you choose. Somebody who signed up earlier than that gets nothing.
+- **Returning players** see a window with the gift of the day when they open the game, after 30 days or as many as you choose without a login. They have 14 days for all seven.
+- **The gifts** start as those of the original game. They can only be about things that are published already.
 
 ## Daily missions
 

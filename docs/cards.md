@@ -601,6 +601,7 @@ A prize is something a player is promised, before chance has decided anything. `
 - **`Rewards.give`** draws the cards, opens boxes, and adds everything to what the player owns. It returns what to put in the reply. Cards without room go to the mailbox, and so do choices.
 - **Wallpapers and sets of the panel** can be prizes like the original ones. A mission, pass or offer that names a new one waits until it is published, and players only get it once their game knows it.
 - **Prizes can also wait in a message** without being drawn, such as gifts from the panel. They are drawn when the player takes them. If the cards do not fit then, they stay in the message as they were drawn.
+- **Attendance calendars** and the gifts for new and returning players take fewer kinds, `CalendarPrize`: no wallpapers, profile pictures or boxes, [because of their tags](missions.md#calendars-of-events-and-for-new-players).
 - **`economy/originalPrizes.ts`** turns the rewards of the original tables into prizes: missions and the league by `item`, attendance and star passes by picture, and the gifts for returning players by the number of their text. `originalPrizes.test.ts` compares them with the names in the game, and gives each one to a player.
 
 The original tables contradict themselves in some places:

@@ -141,4 +141,4 @@ The client caches these stand-ins. If a real file turns up later, its `?v=` has 
 - The tables come from a 3.12.3 build. Every column type fits the 3.12.4 classes.
 - `MajorGroupData` looks like the fan build's own work (**unconfirmed**). The rest matches what its client had cached, plus the ARTMS and Chuu songs, cards and themes that were added to it. The two ARTMS songs have small wide pictures behind the notes, one each.
 - The fan build's changes to event dates (`*_patched.json`) and to one setting (`GameConfigData` 60010) are not used.
-- Every event and shop offer has ended. In `emt` they even end a minute before they start, see [missions.md](missions.md#8-events). Of the attendance schedules, only play time (`AttendanceManagementData` code 2) is still open.
+- Every event and shop offer has ended. In `emt` they even end a minute before they start, see [missions.md](missions.md#8-events). Of the attendance schedules, only play time (`AttendanceManagementData` code 2) is still open. A publication adds [ours](missions.md#calendars-of-events-and-for-new-players).
