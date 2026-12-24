@@ -1,3 +1,4 @@
+import { CalendarLibrary } from "@/lib/server/calendarLibrary.server";
 import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { EventLibrary } from "@/lib/server/eventLibrary.server";
 import { Code, gameText, NumberText, runChange, runFind, Upload } from "@/lib/server/forms.server";
@@ -5,6 +6,7 @@ import { adminMiddleware } from "@/lib/server/middlewares";
 import { MissionEventLibrary } from "@/lib/server/missionEventLibrary.server";
 import { run } from "@/lib/server/runtime.server";
 import { StarPassLibrary } from "@/lib/server/starPassLibrary.server";
+import { PicturePath } from "@/lib/server/words.server";
 import { EVENT_KINDS, NormalBox, PremiumBox } from "@sslo/content/events";
 import { KoreanMinute } from "@sslo/content/koreanDays";
 import { createServerFn } from "@tanstack/react-start";
@@ -19,7 +21,8 @@ export const $fetchEvents = createServerFn({ method: "GET" })
         const passes = yield* (yield* StarPassLibrary).list();
         const missions = yield* (yield* MissionEventLibrary).list();
         const collecting = yield* (yield* EventLibrary).list();
-        return [...passes, ...missions, ...collecting];
+        const calendars = yield* (yield* CalendarLibrary).list();
+        return [...calendars, ...passes, ...missions, ...collecting];
       }),
     ),
   );
@@ -96,18 +99,28 @@ const Times = Schema.Struct({ startsAt: KoreanMinute, endsAt: KoreanMinute }).ch
   Schema.makeFilter(({ startsAt, endsAt }) => startsAt < endsAt),
 );
 
-/** Puts an event on the schedule. */
+/** Puts an event on the schedule, with a banner in the lobby if there is a picture for one. */
 export const $addEvent = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(
     Schema.toStandardSchemaV1(
-      Schema.Struct({ kind: Schema.Literals(EVENT_KINDS), event: Schema.Int, times: Times }),
+      Schema.Struct({
+        kind: Schema.Literals(EVENT_KINDS),
+        event: Schema.Int,
+        times: Times,
+        banner: Schema.NullOr(
+          Schema.Struct({
+            name: gameText(60).check(Schema.isNonEmpty()),
+            picture: PicturePath,
+          }),
+        ),
+      }),
     ),
   )
-  .handler(({ data: { kind, event, times }, context }) =>
+  .handler(({ data: { kind, event, times, banner }, context }) =>
     runChange(
       Effect.flatMap(ContentEditor, (editor) =>
-        editor.addEvent(context.admin, { kind, event, ...times }),
+        editor.addEvent(context.admin, { kind, event, ...times }, banner),
       ),
     ),
   );

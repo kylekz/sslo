@@ -2,6 +2,7 @@ import { Schema } from "effect";
 
 export const REASONS = [
   "already_scheduled",
+  "calendar_clashes",
   "cannot_be_sold",
   "draft_changed",
   "group_is_used",
@@ -21,6 +22,7 @@ export const REASONS = [
   "schedule_not_ready",
   "solo_group",
   "stays_free",
+  "unknown_prize",
   "unusable_audio",
   "unusable_chart",
   "unusable_clip",

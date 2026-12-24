@@ -18,12 +18,14 @@ import { Route as AdminArtistsRouteImport } from './routes/_admin/artists'
 import { Route as AdminEdgesRouteImport } from './routes/_admin/edges'
 import { Route as AdminGiftsRouteImport } from './routes/_admin/gifts'
 import { Route as AdminMissionsRouteImport } from './routes/_admin/missions'
+import { Route as AdminNewsRouteImport } from './routes/_admin/news'
 import { Route as AdminOffersRouteImport } from './routes/_admin/offers'
 import { Route as AdminProfilesRouteImport } from './routes/_admin/profiles'
 import { Route as AdminPublishRouteImport } from './routes/_admin/publish'
 import { Route as AdminRewardsRouteImport } from './routes/_admin/rewards'
 import { Route as AdminShopRouteImport } from './routes/_admin/shop'
 import { Route as AdminWallpapersRouteImport } from './routes/_admin/wallpapers'
+import { Route as AdminWelcomeRouteImport } from './routes/_admin/welcome'
 import { Route as PicturesSplatRouteImport } from './routes/pictures/$'
 import { Route as RecordingsSplatRouteImport } from './routes/recordings/$'
 import { Route as AdminEventsIndexRouteImport } from './routes/_admin/events/index'
@@ -35,6 +37,8 @@ import { Route as AdminSongsIndexRouteImport } from './routes/_admin/songs/index
 import { Route as AdminSongsCodeRouteImport } from './routes/_admin/songs/$code'
 import { Route as AdminThemesIndexRouteImport } from './routes/_admin/themes/index'
 import { Route as AdminThemesCodeRouteImport } from './routes/_admin/themes/$code'
+import { Route as AdminEventsCalendarsCodeRouteImport } from './routes/_admin/events/calendars/$code'
+import { Route as AdminEventsCalendarsNewRouteImport } from './routes/_admin/events/calendars/new'
 import { Route as AdminEventsCollectingCodeRouteImport } from './routes/_admin/events/collecting/$code'
 import { Route as AdminEventsCollectingNewRouteImport } from './routes/_admin/events/collecting/new'
 import { Route as AdminEventsMissionsCodeRouteImport } from './routes/_admin/events/missions/$code'
@@ -86,6 +90,11 @@ const AdminMissionsRoute = AdminMissionsRouteImport.update({
   path: '/missions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminNewsRoute = AdminNewsRouteImport.update({
+  id: '/news',
+  path: '/news',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminOffersRoute = AdminOffersRouteImport.update({
   id: '/offers',
   path: '/offers',
@@ -114,6 +123,11 @@ const AdminShopRoute = AdminShopRouteImport.update({
 const AdminWallpapersRoute = AdminWallpapersRouteImport.update({
   id: '/wallpapers',
   path: '/wallpapers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWelcomeRoute = AdminWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => AdminRoute,
 } as any)
 const PicturesSplatRoute = PicturesSplatRouteImport.update({
@@ -171,6 +185,17 @@ const AdminThemesCodeRoute = AdminThemesCodeRouteImport.update({
   path: '/themes/$code',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEventsCalendarsCodeRoute =
+  AdminEventsCalendarsCodeRouteImport.update({
+    id: '/events/calendars/$code',
+    path: '/events/calendars/$code',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminEventsCalendarsNewRoute = AdminEventsCalendarsNewRouteImport.update({
+  id: '/events/calendars/new',
+  path: '/events/calendars/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEventsCollectingCodeRoute =
   AdminEventsCollectingCodeRouteImport.update({
     id: '/events/collecting/$code',
@@ -213,12 +238,14 @@ export interface FileRoutesByFullPath {
   '/edges': typeof AdminEdgesRoute
   '/gifts': typeof AdminGiftsRoute
   '/missions': typeof AdminMissionsRoute
+  '/news': typeof AdminNewsRoute
   '/offers': typeof AdminOffersRoute
   '/profiles': typeof AdminProfilesRoute
   '/publish': typeof AdminPublishRoute
   '/rewards': typeof AdminRewardsRoute
   '/shop': typeof AdminShopRoute
   '/wallpapers': typeof AdminWallpapersRoute
+  '/welcome': typeof AdminWelcomeRoute
   '/pictures/$': typeof PicturesSplatRoute
   '/recordings/$': typeof RecordingsSplatRoute
   '/groups/$code': typeof AdminGroupsCodeRoute
@@ -230,6 +257,8 @@ export interface FileRoutesByFullPath {
   '/players/': typeof AdminPlayersIndexRoute
   '/songs/': typeof AdminSongsIndexRoute
   '/themes/': typeof AdminThemesIndexRoute
+  '/events/calendars/$code': typeof AdminEventsCalendarsCodeRoute
+  '/events/calendars/new': typeof AdminEventsCalendarsNewRoute
   '/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
   '/events/collecting/new': typeof AdminEventsCollectingNewRoute
   '/events/missions/$code': typeof AdminEventsMissionsCodeRoute
@@ -245,12 +274,14 @@ export interface FileRoutesByTo {
   '/edges': typeof AdminEdgesRoute
   '/gifts': typeof AdminGiftsRoute
   '/missions': typeof AdminMissionsRoute
+  '/news': typeof AdminNewsRoute
   '/offers': typeof AdminOffersRoute
   '/profiles': typeof AdminProfilesRoute
   '/publish': typeof AdminPublishRoute
   '/rewards': typeof AdminRewardsRoute
   '/shop': typeof AdminShopRoute
   '/wallpapers': typeof AdminWallpapersRoute
+  '/welcome': typeof AdminWelcomeRoute
   '/pictures/$': typeof PicturesSplatRoute
   '/recordings/$': typeof RecordingsSplatRoute
   '/': typeof AdminIndexRoute
@@ -263,6 +294,8 @@ export interface FileRoutesByTo {
   '/players': typeof AdminPlayersIndexRoute
   '/songs': typeof AdminSongsIndexRoute
   '/themes': typeof AdminThemesIndexRoute
+  '/events/calendars/$code': typeof AdminEventsCalendarsCodeRoute
+  '/events/calendars/new': typeof AdminEventsCalendarsNewRoute
   '/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
   '/events/collecting/new': typeof AdminEventsCollectingNewRoute
   '/events/missions/$code': typeof AdminEventsMissionsCodeRoute
@@ -280,12 +313,14 @@ export interface FileRoutesById {
   '/_admin/edges': typeof AdminEdgesRoute
   '/_admin/gifts': typeof AdminGiftsRoute
   '/_admin/missions': typeof AdminMissionsRoute
+  '/_admin/news': typeof AdminNewsRoute
   '/_admin/offers': typeof AdminOffersRoute
   '/_admin/profiles': typeof AdminProfilesRoute
   '/_admin/publish': typeof AdminPublishRoute
   '/_admin/rewards': typeof AdminRewardsRoute
   '/_admin/shop': typeof AdminShopRoute
   '/_admin/wallpapers': typeof AdminWallpapersRoute
+  '/_admin/welcome': typeof AdminWelcomeRoute
   '/pictures/$': typeof PicturesSplatRoute
   '/recordings/$': typeof RecordingsSplatRoute
   '/_admin/': typeof AdminIndexRoute
@@ -298,6 +333,8 @@ export interface FileRoutesById {
   '/_admin/players/': typeof AdminPlayersIndexRoute
   '/_admin/songs/': typeof AdminSongsIndexRoute
   '/_admin/themes/': typeof AdminThemesIndexRoute
+  '/_admin/events/calendars/$code': typeof AdminEventsCalendarsCodeRoute
+  '/_admin/events/calendars/new': typeof AdminEventsCalendarsNewRoute
   '/_admin/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
   '/_admin/events/collecting/new': typeof AdminEventsCollectingNewRoute
   '/_admin/events/missions/$code': typeof AdminEventsMissionsCodeRoute
@@ -316,12 +353,14 @@ export interface FileRouteTypes {
     | '/edges'
     | '/gifts'
     | '/missions'
+    | '/news'
     | '/offers'
     | '/profiles'
     | '/publish'
     | '/rewards'
     | '/shop'
     | '/wallpapers'
+    | '/welcome'
     | '/pictures/$'
     | '/recordings/$'
     | '/groups/$code'
@@ -333,6 +372,8 @@ export interface FileRouteTypes {
     | '/players/'
     | '/songs/'
     | '/themes/'
+    | '/events/calendars/$code'
+    | '/events/calendars/new'
     | '/events/collecting/$code'
     | '/events/collecting/new'
     | '/events/missions/$code'
@@ -348,12 +389,14 @@ export interface FileRouteTypes {
     | '/edges'
     | '/gifts'
     | '/missions'
+    | '/news'
     | '/offers'
     | '/profiles'
     | '/publish'
     | '/rewards'
     | '/shop'
     | '/wallpapers'
+    | '/welcome'
     | '/pictures/$'
     | '/recordings/$'
     | '/'
@@ -366,6 +409,8 @@ export interface FileRouteTypes {
     | '/players'
     | '/songs'
     | '/themes'
+    | '/events/calendars/$code'
+    | '/events/calendars/new'
     | '/events/collecting/$code'
     | '/events/collecting/new'
     | '/events/missions/$code'
@@ -382,12 +427,14 @@ export interface FileRouteTypes {
     | '/_admin/edges'
     | '/_admin/gifts'
     | '/_admin/missions'
+    | '/_admin/news'
     | '/_admin/offers'
     | '/_admin/profiles'
     | '/_admin/publish'
     | '/_admin/rewards'
     | '/_admin/shop'
     | '/_admin/wallpapers'
+    | '/_admin/welcome'
     | '/pictures/$'
     | '/recordings/$'
     | '/_admin/'
@@ -400,6 +447,8 @@ export interface FileRouteTypes {
     | '/_admin/players/'
     | '/_admin/songs/'
     | '/_admin/themes/'
+    | '/_admin/events/calendars/$code'
+    | '/_admin/events/calendars/new'
     | '/_admin/events/collecting/$code'
     | '/_admin/events/collecting/new'
     | '/_admin/events/missions/$code'
@@ -480,6 +529,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMissionsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/news': {
+      id: '/_admin/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof AdminNewsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/offers': {
       id: '/_admin/offers'
       path: '/offers'
@@ -520,6 +576,13 @@ declare module '@tanstack/react-router' {
       path: '/wallpapers'
       fullPath: '/wallpapers'
       preLoaderRoute: typeof AdminWallpapersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/welcome': {
+      id: '/_admin/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof AdminWelcomeRouteImport
       parentRoute: typeof AdminRoute
     }
     '/pictures/$': {
@@ -599,6 +662,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminThemesCodeRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/events/calendars/$code': {
+      id: '/_admin/events/calendars/$code'
+      path: '/events/calendars/$code'
+      fullPath: '/events/calendars/$code'
+      preLoaderRoute: typeof AdminEventsCalendarsCodeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/events/calendars/new': {
+      id: '/_admin/events/calendars/new'
+      path: '/events/calendars/new'
+      fullPath: '/events/calendars/new'
+      preLoaderRoute: typeof AdminEventsCalendarsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/events/collecting/$code': {
       id: '/_admin/events/collecting/$code'
       path: '/events/collecting/$code'
@@ -651,12 +728,14 @@ interface AdminRouteChildren {
   AdminEdgesRoute: typeof AdminEdgesRoute
   AdminGiftsRoute: typeof AdminGiftsRoute
   AdminMissionsRoute: typeof AdminMissionsRoute
+  AdminNewsRoute: typeof AdminNewsRoute
   AdminOffersRoute: typeof AdminOffersRoute
   AdminProfilesRoute: typeof AdminProfilesRoute
   AdminPublishRoute: typeof AdminPublishRoute
   AdminRewardsRoute: typeof AdminRewardsRoute
   AdminShopRoute: typeof AdminShopRoute
   AdminWallpapersRoute: typeof AdminWallpapersRoute
+  AdminWelcomeRoute: typeof AdminWelcomeRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminGroupsCodeRoute: typeof AdminGroupsCodeRoute
   AdminPlayersPlayerIdRoute: typeof AdminPlayersPlayerIdRoute
@@ -667,6 +746,8 @@ interface AdminRouteChildren {
   AdminPlayersIndexRoute: typeof AdminPlayersIndexRoute
   AdminSongsIndexRoute: typeof AdminSongsIndexRoute
   AdminThemesIndexRoute: typeof AdminThemesIndexRoute
+  AdminEventsCalendarsCodeRoute: typeof AdminEventsCalendarsCodeRoute
+  AdminEventsCalendarsNewRoute: typeof AdminEventsCalendarsNewRoute
   AdminEventsCollectingCodeRoute: typeof AdminEventsCollectingCodeRoute
   AdminEventsCollectingNewRoute: typeof AdminEventsCollectingNewRoute
   AdminEventsMissionsCodeRoute: typeof AdminEventsMissionsCodeRoute
@@ -682,12 +763,14 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEdgesRoute: AdminEdgesRoute,
   AdminGiftsRoute: AdminGiftsRoute,
   AdminMissionsRoute: AdminMissionsRoute,
+  AdminNewsRoute: AdminNewsRoute,
   AdminOffersRoute: AdminOffersRoute,
   AdminProfilesRoute: AdminProfilesRoute,
   AdminPublishRoute: AdminPublishRoute,
   AdminRewardsRoute: AdminRewardsRoute,
   AdminShopRoute: AdminShopRoute,
   AdminWallpapersRoute: AdminWallpapersRoute,
+  AdminWelcomeRoute: AdminWelcomeRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminGroupsCodeRoute: AdminGroupsCodeRoute,
   AdminPlayersPlayerIdRoute: AdminPlayersPlayerIdRoute,
@@ -698,6 +781,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPlayersIndexRoute: AdminPlayersIndexRoute,
   AdminSongsIndexRoute: AdminSongsIndexRoute,
   AdminThemesIndexRoute: AdminThemesIndexRoute,
+  AdminEventsCalendarsCodeRoute: AdminEventsCalendarsCodeRoute,
+  AdminEventsCalendarsNewRoute: AdminEventsCalendarsNewRoute,
   AdminEventsCollectingCodeRoute: AdminEventsCollectingCodeRoute,
   AdminEventsCollectingNewRoute: AdminEventsCollectingNewRoute,
   AdminEventsMissionsCodeRoute: AdminEventsMissionsCodeRoute,

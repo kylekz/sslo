@@ -20,8 +20,9 @@ import {
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
 import { describeTimes, eventName } from "@/lib/describe";
+import { bannerOf, canRun, type EventSummary } from "@/lib/events";
 import { plural } from "@/lib/format";
-import { type $fetchEvents, $removeEvent } from "@/lib/functions/events";
+import { $removeEvent } from "@/lib/functions/events";
 import { contentQuery, eventsQuery, missionOptionsQuery } from "@/lib/queries/content";
 import { MoreHorizontalIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -39,8 +40,6 @@ export const Route = createFileRoute("/_admin/events/")({
   component: Events,
 });
 
-type EventSummary = Awaited<ReturnType<typeof $fetchEvents>>[number];
-
 const contentOf = (event: EventSummary): string => {
   switch (event.kind) {
     case "collecting":
@@ -49,6 +48,8 @@ const contentOf = (event: EventSummary): string => {
       return plural(event.missions, "mission");
     case "star_pass":
       return `Star pass, ${plural(event.points.levels.length, "level")}, ${plural(event.missions, "mission")}`;
+    case "calendar":
+      return `Attendance calendar, ${plural(event.days, "day")}`;
   }
 };
 
@@ -60,6 +61,7 @@ const PAGES = {
   collecting: "/events/collecting/$code",
   missions: "/events/missions/$code",
   star_pass: "/events/passes/$code",
+  calendar: "/events/calendars/$code",
 } as const satisfies Record<EventSummary["kind"], string>;
 
 type Row = {
@@ -97,6 +99,10 @@ const rowsOf = (live: GameContent, draft: GameContent, now: number): ReadonlyArr
   ].toSorted((one, other) => other.run.startsAt.localeCompare(one.run.startsAt));
 };
 
+function EventBanner({ banner }: { banner: string | null }) {
+  return banner && <img src={banner} alt="" loading="lazy" className="h-12 rounded-md" />;
+}
+
 function Events() {
   const events = useSuspenseQuery(eventsQuery).data;
   const { live, draft, now } = useSuspenseQuery(contentQuery).data;
@@ -115,7 +121,7 @@ function Events() {
   return (
     <Page
       title="Events"
-      description="Players collect an item in songs and open boxes with it, or finish missions. In a star pass, missions give points for levels with rewards."
+      description="Players collect an item in songs and open boxes with it, or finish missions. In a star pass, missions give points for levels with rewards. A calendar has gifts for each day that they come back."
       actions={
         <div className="flex gap-2">
           <DropdownMenu>
@@ -132,6 +138,9 @@ function Events() {
               </DropdownMenuItem>
               <DropdownMenuItem render={<Link to="/events/passes/new" />}>
                 Star pass
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link to="/events/calendars/new" />}>
+                Attendance calendar
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -249,17 +258,14 @@ function Events() {
                   <span className="block text-muted-foreground">{describeEvent(event)}</span>
                 </TableCell>
                 <TableCell className="max-sm:hidden">
-                  {event.banner === null ? (
-                    <Badge variant="outline">Needs a banner</Badge>
-                  ) : (
-                    <img src={event.banner} alt="" loading="lazy" className="h-12 rounded-md" />
-                  )}
+                  {!canRun(event) && <Badge variant="outline">Needs a banner</Badge>}
+                  <EventBanner banner={bannerOf(event)} />
                 </TableCell>
                 <TableCell className="text-right">
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={event.banner === null}
+                    disabled={!canRun(event)}
                     onClick={() => setDialog({ first: event })}
                   >
                     Run

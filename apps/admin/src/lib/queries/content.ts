@@ -1,4 +1,5 @@
 import { type EdgeSource, loadLetters, samplesOf } from "@/lib/edges";
+import { $fetchCalendar } from "@/lib/functions/calendars";
 import {
   $fetchContent,
   $fetchGame,
@@ -9,6 +10,7 @@ import { $fetchEdges } from "@/lib/functions/edges";
 import { $fetchEvent, $fetchEvents } from "@/lib/functions/events";
 import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups";
 import { $fetchMissionEvent, $fetchMissionOptions, $fetchMissions } from "@/lib/functions/missions";
+import { $fetchNews } from "@/lib/functions/news";
 import { $fetchStarPass } from "@/lib/functions/passes";
 import { $fetchSong, $fetchSongs } from "@/lib/functions/songs";
 import { $fetchStoreItems } from "@/lib/functions/store";
@@ -95,6 +97,20 @@ export const starPassQuery = (code: number) =>
     queryFn: ({ signal }) => $fetchStarPass({ data: { code }, signal }),
     retry: false,
   });
+
+/** An attendance calendar. */
+export const calendarQuery = (code: number) =>
+  queryOptions({
+    queryKey: ["catalog", "calendars", code],
+    queryFn: ({ signal }) => $fetchCalendar({ data: { code }, signal }),
+    retry: false,
+  });
+
+/** The banners in the lobby. */
+export const newsQuery = queryOptions({
+  queryKey: ["catalog", "news"],
+  queryFn: ({ signal }) => $fetchNews({ signal }),
+});
 
 /** The daily and weekly missions. */
 export const missionsQuery = queryOptions({

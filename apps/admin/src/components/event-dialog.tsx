@@ -1,3 +1,4 @@
+import { SwitchField } from "@/components/switch-field";
 import { Button } from "@/components/ui/button";
 import {
   Combobox,
@@ -18,10 +19,14 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useChange } from "@/hooks/use-change";
-import { formatNumber } from "@/lib/format";
-import { $addEvent, type $fetchEvents, $moveEvent } from "@/lib/functions/events";
+import { bannerOf, canRun, type EventSummary } from "@/lib/events";
+import { formatNumber, plural } from "@/lib/format";
+import { $addEvent, $moveEvent } from "@/lib/functions/events";
+import { newsPicture } from "@/lib/pictures";
 import { contentQuery, eventsQuery, missionOptionsQuery } from "@/lib/queries/content";
 import { REFUSALS } from "@/lib/refusals";
+import { uploadPicture } from "@/lib/uploads";
+import { daysOfRun } from "@sslo/content/calendars";
 import { type EventRun, isRunOf } from "@sslo/content/events";
 import type { ScheduledTheme } from "@sslo/content/GameContent";
 import {
@@ -44,7 +49,6 @@ const firstTimes = (now: number): Times => ({
   endsAt: `${addDays(dayAt(now), 14)}T14:00`,
 });
 
-type EventSummary = Awaited<ReturnType<typeof $fetchEvents>>[number];
 type Times = Pick<EventRun, "startsAt" | "endsAt">;
 
 const isSame = (one: EventSummary, other: EventSummary): boolean =>
@@ -67,8 +71,7 @@ export function EventDialog({
   onClose: () => void;
 }) {
   const events = useSuspenseQuery(eventsQuery).data;
-  const { now, draft } = useSuspenseQuery(contentQuery).data;
-  const { themes } = useSuspenseQuery(missionOptionsQuery).data;
+  const { now } = useSuspenseQuery(contentQuery).data;
   const id = useId();
   const [event, setEvent] = useState<EventSummary | null>(
     (run === undefined ? first : events.find((candidate) => isRunOf(run, candidate))) ?? null,
@@ -76,20 +79,26 @@ export function EventDialog({
   const [times, setTimes] = useState(() =>
     run === undefined ? firstTimes(now) : { startsAt: run.startsAt, endsAt: run.endsAt },
   );
-  /** Limited themes that missions ask for, and that players could not get meanwhile. */
-  const missing = themes.filter(
-    ({ code, isLimited, release }) =>
-      isLimited &&
-      event !== null &&
-      event.kind !== "collecting" &&
-      event.themes.includes(code) &&
-      !draft.themes.some((theme) => theme.release === release && isOnSale(theme, times)),
-  );
+  const banner = event && bannerOf(event);
+  /** Undefined until somebody decides. Without a banner, players would have no way to open a calendar. */
+  const [wantsNews, setWantsNews] = useState<boolean>();
+  const hasNews = wantsNews ?? event?.kind === "calendar";
   const save = useChange({
     change: async () => {
       if (run !== undefined) return $moveEvent({ data: { id: run.id, times } });
       if (event === null) throw new Error("the button is off without an event");
-      return $addEvent({ data: { kind: event.kind, event: event.code, times } });
+      const picture = hasNews
+        ? await uploadPicture("newsBanner", await newsPicture(event.name, banner))
+        : null;
+      if (hasNews && picture === null) return "unusable_picture";
+      return $addEvent({
+        data: {
+          kind: event.kind,
+          event: event.code,
+          times,
+          banner: picture === null ? null : { name: event.name, picture },
+        },
+      });
     },
     onSuccess: (result) => {
       if (result !== "saved") return;
@@ -121,33 +130,8 @@ export function EventDialog({
           }}
         >
           <FieldGroup>
-            {run === undefined && (
-              <Field>
-                <FieldLabel htmlFor={`${id}-event`}>Event</FieldLabel>
-                <Combobox
-                  items={events.filter(({ banner }) => banner !== null)}
-                  value={event}
-                  onValueChange={setEvent}
-                  itemToStringLabel={({ name }) => name}
-                  isItemEqualToValue={isSame}
-                >
-                  <ComboboxInput id={`${id}-event`} placeholder="Search events" />
-                  <ComboboxContent>
-                    <ComboboxEmpty>No event has that name.</ComboboxEmpty>
-                    <ComboboxList>
-                      {(item: EventSummary) => (
-                        <ComboboxItem key={`${item.kind} ${item.code}`} value={item}>
-                          {item.name}
-                        </ComboboxItem>
-                      )}
-                    </ComboboxList>
-                  </ComboboxContent>
-                </Combobox>
-              </Field>
-            )}
-            {event !== null && event.banner !== null && (
-              <img src={event.banner} alt="" className="rounded-md border" />
-            )}
+            {run === undefined && <EventChoice event={event} onChange={setEvent} />}
+            {banner !== null && <img src={banner} alt="" className="rounded-md border" />}
             {(["startsAt", "endsAt"] as const).map((end) => (
               <Field key={end}>
                 <FieldLabel htmlFor={`${id}-${end}`}>
@@ -168,13 +152,14 @@ export function EventDialog({
               In Korean time. The game shows these dates in its texts, but leaves out the minutes in
               its list of events.
             </FieldDescription>
-            {missing.length > 0 && (
-              <FieldDescription>
-                Its missions ask for cards of {missing.map(({ name }) => name).join(", ")}. That is
-                limited, so put it on the schedule for these days as well.
-              </FieldDescription>
+            {event !== null && <EventNotes event={event} times={times} />}
+            {run === undefined && (
+              <NewsField
+                isCalendar={event?.kind === "calendar"}
+                isOn={hasNews}
+                onChange={setWantsNews}
+              />
             )}
-            {event?.kind === "star_pass" && <PassPoints pass={event.points} times={times} />}
             {problem && <FieldError>{problem}</FieldError>}
           </FieldGroup>
           <DialogFooter>
@@ -194,7 +179,111 @@ export function EventDialog({
   );
 }
 
+function EventChoice({
+  event,
+  onChange,
+}: {
+  event: EventSummary | null;
+  onChange: (event: EventSummary | null) => void;
+}) {
+  const events = useSuspenseQuery(eventsQuery).data;
+  const id = useId();
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>Event</FieldLabel>
+      <Combobox
+        items={events.filter(canRun)}
+        value={event}
+        onValueChange={onChange}
+        itemToStringLabel={({ name }) => name}
+        isItemEqualToValue={isSame}
+      >
+        <ComboboxInput id={id} placeholder="Search events" />
+        <ComboboxContent>
+          <ComboboxEmpty>No event has that name.</ComboboxEmpty>
+          <ComboboxList>
+            {(item: EventSummary) => (
+              <ComboboxItem key={`${item.kind} ${item.code}`} value={item}>
+                {item.name}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
+  );
+}
+
+/** What an admin should know about these dates. */
+function EventNotes({ event, times }: { event: EventSummary; times: Times }) {
+  const { draft } = useSuspenseQuery(contentQuery).data;
+  const { themes } = useSuspenseQuery(missionOptionsQuery).data;
+  /** Limited themes that missions ask for, and that players could not get meanwhile. */
+  const missing = themes.filter(
+    ({ code, isLimited, release }) =>
+      isLimited &&
+      "themes" in event &&
+      event.themes.includes(code) &&
+      !draft.themes.some((theme) => theme.release === release && isOnSale(theme, times)),
+  );
+  return (
+    <>
+      {missing.length > 0 && (
+        <FieldDescription>
+          Its missions ask for cards of {missing.map(({ name }) => name).join(", ")}. That is
+          limited, so put it on the schedule for these days as well.
+        </FieldDescription>
+      )}
+      {event.kind === "star_pass" && <PassPoints pass={event.points} times={times} />}
+      {event.kind === "calendar" && <CalendarLength days={event.days} times={times} />}
+    </>
+  );
+}
+
+/** Whether the event gets a banner in the lobby in the same step. */
+function NewsField({
+  isCalendar,
+  isOn,
+  onChange,
+}: {
+  isCalendar: boolean;
+  isOn: boolean;
+  onChange: (isOn: boolean) => void;
+}) {
+  return (
+    <>
+      <SwitchField label="Show a banner in the lobby" isOn={isOn} onChange={onChange} />
+      <FieldDescription>
+        It is there as long as the event, and opens it. The panel draws it with the name, and you
+        can change it on the page News.
+      </FieldDescription>
+      {isCalendar && !isOn && (
+        <FieldError>
+          Players can only open a calendar from a banner. Make one on the page News.
+        </FieldError>
+      )}
+    </>
+  );
+}
+
 const isMinute = Schema.is(KoreanMinute);
+
+/** Says whether there are enough days for all of a calendar. */
+function CalendarLength({ days, times }: { days: number; times: Times }) {
+  if (!isMinute(times.startsAt) || !isMinute(times.endsAt)) return null;
+  const spare = daysOfRun(times) - days;
+  return spare < 0 ? (
+    <FieldError>
+      This is {plural(-spare, "day")} too short for its {plural(days, "day")}, so nobody could get
+      all gifts. Let it run for longer.
+    </FieldError>
+  ) : (
+    <FieldDescription>
+      Players get its {plural(days, "day")} of gifts{" "}
+      {spare === 0 ? "if they come every day" : `even if they miss ${plural(spare, "day")}`}.
+    </FieldDescription>
+  );
+}
 
 /** Compares what the missions of a star pass give in this time with what its last level needs. */
 function PassPoints({

@@ -1,5 +1,6 @@
 import { Choice } from "@/components/choice";
 import { NumberField } from "@/components/number-field";
+import { SongChoice } from "@/components/song-choice";
 import { SwitchField } from "@/components/switch-field";
 import {
   type AnyGoal,
@@ -7,26 +8,15 @@ import {
   kindOf,
   type MissionOptions,
   type MissionPlace,
+  TODAYS_SONGS,
 } from "@/lib/missions";
 import { GRADE_LETTERS } from "@sslo/content/grades";
 import type { CardScope } from "@sslo/content/missions";
 
 type SongGoal = Extract<AnyGoal, { kind: "songs" }>;
-type SongScope = SongGoal["songs"];
 
 const ANY = "any";
 const ALL = 0;
-
-const songKey = (scope: SongScope): string => {
-  switch (scope.kind) {
-    case "group":
-      return `group ${scope.group}`;
-    case "song":
-      return `song ${scope.song}`;
-    default:
-      return scope.kind;
-  }
-};
 
 const cardKey = (scope: CardScope): string => {
   switch (scope.kind) {
@@ -196,7 +186,7 @@ function Details({
 function SongFields({
   goal,
   place,
-  options: { songs, groups },
+  options,
   onChange,
 }: {
   goal: SongGoal;
@@ -204,28 +194,6 @@ function SongFields({
   options: MissionOptions;
   onChange: (goal: SongGoal) => void;
 }) {
-  const scopes: ReadonlyArray<{ readonly scope: SongScope; readonly label: string }> = [
-    { scope: { kind: "any" }, label: "Any song" },
-    ...(place === "daily"
-      ? ([
-          { scope: { kind: "group_of_the_day" }, label: "Any song of today’s album" },
-          { scope: { kind: "song_of_the_day" }, label: "Today’s song" },
-        ] as const)
-      : []),
-  ];
-  const albums = groups.map(({ code, name }) => ({
-    scope: { kind: "group", group: code } as const,
-    label: name,
-  }));
-  const single = groups.map(({ code, name }) => ({
-    label: name,
-    choices: songs
-      .filter(({ group }) => group === code)
-      .map((song) => ({ scope: { kind: "song", song: song.code } as const, label: song.name })),
-  }));
-  const all = [...scopes, ...albums, ...single.flatMap(({ choices }) => choices)];
-  const choicesOf = (some: typeof scopes) =>
-    some.map(({ scope, label }) => ({ value: songKey(scope), label }));
   /** An empty field sets no limit. */
   const limit = (name: "maxMisses" | "maxGoods" | "minSuperPerfects" | "minScore") => ({
     isOptional: true,
@@ -236,18 +204,11 @@ function SongFields({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Choice
-        label="Song"
-        value={songKey(goal.songs)}
-        choices={choicesOf(scopes)}
-        sections={[
-          { label: "All songs of an album", choices: choicesOf(albums) },
-          ...single.map(({ label, choices }) => ({ label, choices: choicesOf(choices) })),
-        ]}
-        onChange={(key) => {
-          const chosen = all.find(({ scope }) => songKey(scope) === key);
-          if (chosen !== undefined) onChange({ ...goal, songs: chosen.scope });
-        }}
+      <SongChoice
+        scope={goal.songs}
+        options={options}
+        more={place === "daily" ? TODAYS_SONGS : []}
+        onChange={(songs) => onChange({ ...goal, songs })}
       />
       <Choice
         label="Difficulty"

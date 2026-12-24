@@ -530,6 +530,8 @@ export const uploadedPictures = {
     withPicture(file, (picture) =>
       draw("artistPackDetails", (context) => fill(context, picture, FACE)),
     ),
+  newsBanner: (file: File) =>
+    withPicture(file, (picture) => draw("newsBanner", (context) => fill(context, picture))),
 };
 
 /** What players collect in an event, the picture behind its boxes, and the one in the list of events. */
@@ -633,6 +635,30 @@ export const bundlePicture = async (
       context.drawImage(face, left, top, size, size);
     }
   });
+};
+
+/** The lower part of a banner with a name, in pixels. The banner of an event fills the rest from side to side. */
+const NEWS_NAME = 44;
+
+/** A banner for the lobby with a name on it, below the picture that the event has in the list of events. */
+export const newsPicture = async (name: string, banner: string | null): Promise<File> => {
+  await document.fonts.load(`700 34px ${FONT}`, name);
+  if (banner === null) return draw("newsBanner", (context) => drawTitle(context, name, 34));
+  return withPicture(await (await fetch(banner)).blob(), (picture) =>
+    draw("newsBanner", (context, width, height) => {
+      const top = height - NEWS_NAME;
+      stretchEdge(context, picture, (picture.height * 7) / 8, 0, height);
+      context.fillStyle = "rgb(0 0 0 / 55%)";
+      context.fillRect(0, top, width, NEWS_NAME);
+      const shown = (picture.height * width) / picture.width;
+      context.drawImage(picture, 0, (top - shown) / 2, width, shown);
+      fitFont(context, name, "700", 22, width - 20);
+      context.fillStyle = "white";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(name, width / 2, top + NEWS_NAME / 2);
+    }),
+  );
 };
 
 /** What the shop shows for the premium side of a star pass, made of its best reward. */

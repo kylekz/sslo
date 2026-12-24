@@ -151,6 +151,7 @@ export const $uploadPicture = createServerFn({ method: "POST" })
             "handwriting",
             "artistPack",
             "artistPackDetails",
+            "newsBanner",
           ]),
           file: Upload,
         }),

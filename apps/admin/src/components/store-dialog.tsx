@@ -10,14 +10,15 @@ import {
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { useChange } from "@/hooks/use-change";
 import type { Finished } from "@/lib/finished";
+import { $deleteNews } from "@/lib/functions/news";
 import { $deleteStoreItem } from "@/lib/functions/store";
 import { report } from "@/lib/refusals";
 import type { ChangeResult } from "@/lib/server/forms.server";
 import type { Status } from "@/lib/server/themeLibrary.server";
-import type { StoreItem } from "@sslo/content/catalogChanges";
+import type { Item } from "@sslo/content/catalogChanges";
 import type { ReactNode } from "react";
 
-/** The window that changes something in the shop, or adds it. */
+/** The window that changes something in the shop or a banner in the lobby, or adds it. */
 export function StoreDialog<Design>({
   item,
   saved,
@@ -28,7 +29,7 @@ export function StoreDialog<Design>({
   onClose,
   children,
 }: {
-  item: StoreItem;
+  item: Item;
   /** Undefined for something new. */
   saved: { readonly code: number; readonly status: Status } | undefined;
   title: string;
@@ -43,10 +44,15 @@ export function StoreDialog<Design>({
   };
   const change = useChange({ change: save, onSuccess: closeAfter("Saved to the draft.") });
   const remove = useChange({
-    change: (code: number) => $deleteStoreItem({ data: { item, code } }),
+    change: (code: number) =>
+      item === "news"
+        ? $deleteNews({ data: { code } })
+        : $deleteStoreItem({ data: { item, code } }),
     onSuccess: closeAfter("Deleted."),
   });
   const isPending = change.isPending || remove.isPending;
+  // Players own things from the shop, but no banners
+  const canDelete = item === "news" || saved?.status !== "live";
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
@@ -66,7 +72,7 @@ export function StoreDialog<Design>({
             {finished.kind === "missing" && <FieldError>{finished.what}</FieldError>}
           </FieldGroup>
           <DialogFooter>
-            {saved !== undefined && saved.status !== "live" && (
+            {saved !== undefined && canDelete && (
               <Button
                 type="button"
                 variant="destructive"

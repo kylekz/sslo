@@ -1,4 +1,5 @@
 import { ActivityLog } from "@/lib/server/activityLog.server";
+import { CalendarLibrary } from "@/lib/server/calendarLibrary.server";
 import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { Draft } from "@/lib/server/draft.server";
 import { EdgeLibrary } from "@/lib/server/edgeLibrary.server";
@@ -8,6 +9,7 @@ import { Gifts } from "@/lib/server/gifts.server";
 import { GroupLibrary } from "@/lib/server/groupLibrary.server";
 import { MissionEventLibrary } from "@/lib/server/missionEventLibrary.server";
 import { MissionLibrary } from "@/lib/server/missionLibrary.server";
+import { NewsLibrary } from "@/lib/server/newsLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
 import type { Refused } from "@/lib/server/refused.server";
@@ -164,6 +166,7 @@ const addOriginalGame = Effect.gen(function* () {
 });
 
 export const TestPanel = Layer.mergeAll(
+  CalendarLibrary.layer,
   ContentEditor.layer,
   EdgeLibrary.layer,
   EventLibrary.layer,
@@ -177,6 +180,7 @@ export const TestPanel = Layer.mergeAll(
   StoreLibrary.layer,
   ThemeLibrary.layer,
 ).pipe(
+  Layer.provideMerge(NewsLibrary.layer),
   Layer.provideMerge(Layer.mergeAll(Pictures.layer, SongFiles.layer)),
   Layer.provideMerge(Layer.mergeAll(ActivityLog.layer, Draft.layer, GameTablesTest)),
   Layer.provideMerge(Layer.effectDiscard(Effect.andThen(Database.migrate, addOriginalGame))),

@@ -7,6 +7,8 @@ import { toast } from "sonner";
 export const REFUSALS = {
   already_scheduled: "This theme is already on during some of these days.",
   artist_is_used: "This artist is still in a group, or has an artist pack.",
+  calendar_clashes:
+    "Another calendar is on during some of this time. The game cannot open several of them.",
   cannot_be_sold: "This theme has no cards yet, or is not a limited one.",
   draft_changed: "Someone changed the draft just now. Check it again.",
   edges_are_used: "A theme still uses these card edges.",
@@ -29,6 +31,7 @@ export const REFUSALS = {
     "Players could not get the cards of a theme on the schedule. Nothing was published.",
   solo_group: "Themes cannot move to or from a solo artist.",
   stays_free: "Everyone has this wallpaper already, so it has to stay free.",
+  unknown_prize: "One of these gifts is not in the game yet. Publish it first.",
   unusable_audio:
     "The game cannot play this audio. It needs the .ogg files that `sslo song make` wrote.",
   unusable_chart: "The game cannot play one of these beatmaps. Each level needs its own file.",

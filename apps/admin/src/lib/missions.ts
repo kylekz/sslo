@@ -8,6 +8,7 @@ import {
   type MissionLink,
   PassGoal,
   type RegularMission,
+  type SongScope,
   WeeklyMission,
 } from "@sslo/content/missions";
 import {
@@ -49,6 +50,15 @@ export const goalNames = (options: MissionOptions): GoalNames => ({
   song: nameIn(options.songs),
   member: nameIn(options.groups.flatMap(({ members }) => members)),
 });
+
+/** Songs that change every day, which only daily missions can be about. */
+export type TodaysSongs = Exclude<Extract<AnyGoal, { kind: "songs" }>["songs"], SongScope>;
+
+export const TODAYS_SONGS: ReadonlyArray<{ readonly scope: TodaysSongs; readonly label: string }> =
+  [
+    { scope: { kind: "group_of_the_day" }, label: "Any song of today’s album" },
+    { scope: { kind: "song_of_the_day" }, label: "Today’s song" },
+  ];
 
 /** What a new mission can be about, with what it starts from. */
 export const GOAL_KINDS: Readonly<

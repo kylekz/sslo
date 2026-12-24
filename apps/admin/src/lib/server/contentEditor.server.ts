@@ -1,4 +1,5 @@
 import type { Admin } from "@sslo/auth/AdminSessions";
+import { availabilityIn } from "@sslo/content/availability";
 import { findCatalogChanges } from "@sslo/content/catalogChanges";
 import { findChanges } from "@sslo/content/changes";
 import { type EventRun, isClashing, isRunOf } from "@sslo/content/events";
@@ -20,7 +21,8 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
-import { Refused } from "./refused.server";
+import { type NewsDesign, NewsLibrary } from "./newsLibrary.server";
+import { type Reason, Refused } from "./refused.server";
 
 const HISTORY = 10;
 
@@ -30,11 +32,20 @@ const SINGLE_CARDS = 2;
 /** Long enough for players who take a break. */
 const WELCOME_CARDS_KEPT_FOR = { days: 365 };
 
+/** Why two runs cannot be on together. */
+const CLASHES = {
+  collecting: "event_clashes",
+  missions: "event_is_on",
+  star_pass: "event_is_on",
+  calendar: "calendar_clashes",
+} satisfies Record<EventRun["kind"], Reason>;
+
 const make = Effect.gen(function* () {
   const { db, transaction } = yield* Database;
   const log = yield* ActivityLog;
 
   const draft = yield* Draft;
+  const news = yield* NewsLibrary;
 
   const read = Effect.fn("ContentEditor.read")(function* () {
     const live = yield* draft.live;
@@ -145,9 +156,7 @@ const make = Effect.gen(function* () {
   const scheduleEvent = Effect.fnUntraced(function* (content: GameContent, run: EventRun) {
     const others = content.events.filter(({ id }) => id !== run.id);
     if (others.some((other) => isClashing(other, run)))
-      return yield* new Refused({
-        reason: run.kind === "collecting" ? "event_clashes" : "event_is_on",
-      });
+      return yield* new Refused({ reason: CLASHES[run.kind] });
     return {
       ...content,
       events: [...others, run].toSorted((one, other) => one.startsAt.localeCompare(other.startsAt)),
@@ -155,15 +164,32 @@ const make = Effect.gen(function* () {
     };
   });
 
-  const addEvent = (admin: Admin, run: Omit<EventRun, "id">) =>
-    edit(
-      admin,
-      Effect.fnUntraced(function* (content) {
-        const { events } = (yield* draft.catalogs).draft;
-        // Events without a banner are not in the catalog
-        if (!events.some((event) => isRunOf(run, event)))
-          return yield* new Refused({ reason: "no_banner" });
-        return yield* scheduleEvent(content, { ...run, id: content.lastEventId + 1 });
+  /** Can also make a banner for the lobby, which leads to the event for as long as that is on. */
+  const addEvent = (
+    admin: Admin,
+    run: Omit<EventRun, "id">,
+    banner: Pick<NewsDesign, "name" | "picture"> | null = null,
+  ) =>
+    transaction(
+      Effect.gen(function* () {
+        yield* edit(
+          admin,
+          Effect.fnUntraced(function* (content) {
+            const { events } = (yield* draft.catalogs).draft;
+            // Events without a banner are not in the catalog
+            if (!events.some((event) => isRunOf(run, event)))
+              return yield* new Refused({ reason: "no_banner" });
+            return yield* scheduleEvent(content, { ...run, id: content.lastEventId + 1 });
+          }),
+        );
+        if (banner === null) return;
+        const { content } = yield* draft.current;
+        yield* news.save(admin, null, {
+          ...banner,
+          language: "all",
+          link: { kind: "event", run: content.lastEventId },
+          times: { kind: "event" },
+        });
       }),
     );
 
@@ -180,6 +206,21 @@ const make = Effect.gen(function* () {
   const removeEvent = (admin: Admin, id: number) =>
     edit(admin, (content) =>
       Effect.succeed({ ...content, events: content.events.filter((run) => run.id !== id) }),
+    );
+
+  /** Players can get these gifts right after the next publication, so everything in them has to be in the game. */
+  const savePlayerGifts = (
+    admin: Admin,
+    gifts: Pick<GameContent, "welcome"> | Pick<GameContent, "comeback">,
+  ) =>
+    edit(
+      admin,
+      Effect.fnUntraced(function* (content) {
+        const { hasPrize } = availabilityIn((yield* draft.live).catalog);
+        const prizes = "welcome" in gifts ? gifts.welcome.days.flat() : gifts.comeback.gifts;
+        if (!prizes.every(hasPrize)) return yield* new Refused({ reason: "unknown_prize" });
+        return { ...content, ...gifts };
+      }),
     );
 
   /** Finishes the draft that was on the screen, unless it has changed since. */
@@ -308,6 +349,7 @@ const make = Effect.gen(function* () {
     addEvent,
     moveEvent,
     removeEvent,
+    savePlayerGifts,
     publish,
     discard,
   };
