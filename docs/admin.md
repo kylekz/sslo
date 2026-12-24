@@ -130,18 +130,19 @@ There are four kinds. While a collecting event is on, some notes in every song c
 - **Players can only open it from a banner,** so the panel makes one unless you switch that off.
 - **Only one calendar can be on at a time.** The game stops with two.
 - **Wallpapers and profile pictures** cannot be in it. The game would show nothing to players who have them already.
-- **Changes while it is on** reach players when they open the game again. Until then, they get what they see.
+- **Changes while it is on** reach players when they open the game again. Until then, they get what they see, also from a day that you removed.
 
 ## News
 
 Banners in the lobby, and behind its button "Event". [news.md](news.md) explains what the game does with them.
 
-- **A banner** has a picture of 330 × 120, which you can upload or let the panel draw with the name. The name is only for the panel.
+- **A banner** has a picture of 330 × 120, which you can upload or let the panel draw with the name. Leave the lowest 18 pixels free, because the lobby shows its dots there. The name is only for the panel.
 - **It opens** an event on the schedule, a part of the shop, songs, a page on the web, or nothing. The panel makes the link.
 - **It is there** as long as its event, or on dates of its own. A banner that announces an event before it starts needs its own dates. Tapping it then does nothing yet.
-- **The arrows** change the order. A new banner comes first.
+- **Behind the button "Event",** banners of events are at the top in a higher place. The panel makes the picture for it from yours.
+- **The arrows** change the order. A new banner comes first. Each one shows for 5 seconds.
 - **A picture has one language.** Make one banner for players in Korean and one for all others if it has words on it.
-- **Players see it** within a minute after the publication, the next time they enter the lobby. If it opens something that their game does not know yet, they first have to open the game again.
+- **Players see it** the next time they enter the lobby, from a minute after the last time on. If it opens something that their game does not know yet, they first have to open the game again.
 
 ## Welcome gifts
 

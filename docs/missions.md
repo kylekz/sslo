@@ -382,7 +382,7 @@ Each month has five rows:
 
 A calendar has up to 30 days with one to five gifts each. Each day that a player is there opens the next one, and an open gift can wait until the calendar ends. So a missed day only costs time.
 
-Facts about the game were read from its code and layouts. **None of this is seen live yet.** `attendance/Calendars.ts` has the rules, and `content/calendarTables.ts` makes the tables. [admin.md](admin.md#attendance-calendars) explains how staff make them.
+Facts about the game were read from its code and layouts. Both original calendars of events, the one for new players, one with 30 days and every kind of gift, midnight in Korea, the end of a calendar and changes by staff while a player was in the game were **seen live** on December 25, 2026. `attendance/Calendars.ts` has the rules, and `content/calendarTables.ts` makes the tables. [admin.md](admin.md#attendance-calendars) explains how staff make them.
 
 | Calendar    | `amt`                            | Days in `eat`       | When it is on                                                                      |
 | ----------- | -------------------------------- | ------------------- | ---------------------------------------------------------------------------------- |
@@ -397,16 +397,17 @@ The game also knows type 2, for returning players. We do not use it, because the
 - **The lobby has a button only for new players.** It shows as long as `getNewAndComebackAttendanceInfo` returns an object whose `endAt` is still to come. `userType` from the login does not matter for it, so the server still sends 1 to everyone.
 - **The calendar of an event only opens from a link,** `ss://attendance?code=<amt code>`, in a [news banner](news.md) or a mail. The panel offers to make the banner together with the run.
 - **Only one calendar of an event can be on.** `EventAttendanceAssist.OpenEventAttendancePopup` reads day `i` of the calendar number `i`, and stops with an exception if there is none. So a second calendar would break one with a single day, and the panel refuses two at the same time.
-- **The day changes at midnight in Korea.** An open window asks again five seconds later by itself.
-- **The window has 30 fixed places,** and shows the days in the order of the table. A day with several gifts shows a present, and a tap lists what is in it.
+- **The day changes at midnight in Korea.** An open window asks again five seconds later by itself, and opens the next day (**seen live**).
+- **The window has 30 fixed places,** and shows the days in the order of the table. It scrolls to the last open day. A day with several gifts shows a present. A tap lists what is in it, as long as the day is not open yet (**seen live**).
+- **Most pictures have room for the number** below. Limited cards from A on, power-up cards and cards to choose do not, so theirs is hidden if it is 1. A theme exchanger shows as a present, because its own picture would be tiny.
 - **`popupStoreType` opens a shop for real money** after the window closes. It is true on days 1, 4 and 7 of the original calendar for new players, and always false in ours.
 - **`eventPeriod`** is never read. The dates of a row and `endAt` decide.
 
 **What counts as a day:** opening the lobby, or the calendar itself. The lobby sends the open calendars each time, and the original help for the second calendar no longer says that players have to open it. That the original counted this way is **unconfirmed**.
 
-**What players get** is what their own game shows, from the publication that was live at their login.
+**What players get** is what their own game shows, from the publication that was live at their login. If staff change a gift or remove days meanwhile, players still get what they see (**seen live**).
 
-**If staff end a calendar early,** or switch off the one for new players, it no longer counts days and gives no gifts. But the server still answers for it until the player's next login, as with [the missions of events](#missiongeteventmissionlist-params-uid-token). At midnight, the game asks again for a window that is open. After an error, or without the calendar for new players in the list, it would never stop loading (`EventAttendanceAssist.ChangeDay`). When a calendar ends on its own date, the game stops the countdown and does not ask again.
+**If staff end a calendar early,** or switch off the one for new players, it no longer counts days and gives no gifts. But the server still answers for it until the player's next login, as with [the missions of events](#missiongeteventmissionlist-params-uid-token). At midnight, the game asks again for a window that is open. After an error, or without the calendar for new players in the list, it would never stop loading (`EventAttendanceAssist.ChangeDay`). With the answer, the window goes on, and a claim says that the period has ended (**seen live**). When a calendar ends on its own date, the countdown stops at zero and the game does not ask again (**seen live**).
 
 **Gifts that are missing in the panel:** wallpapers and profile pictures, because the diamonds for one that a player already has come under another tag, and the window would not show them. Random boxes are missing too.
 
@@ -440,22 +441,22 @@ When the player opens the calendar of an event, and at midnight. It returns one 
 
 #### `Attendance.newAndComebackAttendance`, params `[uid, token, type, group, day]`
 
-A tap on an open gift. `day` counts from 1. The reply is a list of [rewards](#reward-objects). Only the ones with exactly the right tag are shown: `newAndComebackAttendance-event` for events, `-new` for new players. An empty list, when all cards went to the mailbox, is safe.
+A tap on an open gift. `day` counts from 1. The reply is a list of [rewards](#reward-objects). Only the ones with exactly the right tag are shown: `newAndComebackAttendance-event` for events, `-new` for new players. Several gifts come one after the other. An empty list, when all cards went to the mailbox, is safe: the game says that the inventory is full (**seen live**).
 
-| Code                      | Effect                                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| -12009                    | "You have already received the attendance reward", then the window closes                                    |
-| -12010                    | "The attendance period has ended", then the window closes. Also for one that the player's game does not know |
-| Other codes from the list | Error popup, then restart                                                                                    |
+| Code                      | Effect                                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -12009                    | "You have already received the attendance reward", and then the calendar again (**seen live**). It still shows the day as open                             |
+| -12010                    | "The attendance period has ended. The reward is not available.", then the window closes (**seen live**). Also for one that the player's game does not know |
+| Other codes from the list | Error popup, then restart                                                                                                                                  |
 
 ### Returning players
 
-Seven gifts, one a day, in a window that opens by itself. They are off until staff switch them on.
+Seven gifts, one a day, in a window that opens by itself, after the one about the sign-up event for guests (**seen live**). They are off until staff switch them on.
 
 - **Who returns:** somebody whose last login was 30 days ago or more, by the date in Korea. The original number is unknown. `players.last_login_at` remembers the login. For players from before we wrote it down, it is their last session, or the last change in the `ledger`.
 - **They have 14 days** for the seven gifts, counting the day of their return. A missed day costs nothing until then. This is our choice too.
 - **At the login,** the server pushes `{"method":"comebackAttendanceAvailable","params":[]}` if there is a gift for today. The lobby then calls `Attendance.comebackAttendanceGetAndTake` `[uid, token]`, which claims it by itself.
-- **The next gift** comes with the first login of another day. If the window is still open past midnight, the game asks for it after a tap.
+- **The next gift** comes with the first login of another day. If the window is still open past midnight, the game asks for it after a tap (**seen live**).
 - **The gifts** are in `cad`, code 0, with a picture, a text with `{0}` for the number, and the number.
 
 ```json
@@ -473,8 +474,8 @@ Seven gifts, one a day, in a window that opens by itself. They are off until sta
 ```
 
 - `isTakeReward1` to `isTakeReward7` include the gift of today.
-- **`take` must not be empty,** or the lobby stops. Its first tag has to end in `-` and the number of the gift. If every card went to the mailbox, the server sends 0 rhythm points, which the game does not show.
-- A listed error code lets the lobby go on.
+- **`take` must not be empty,** or the lobby stops. Its first tag has to end in `-` and the number of the gift. If every card went to the mailbox, the server sends 0 rhythm points, which the game does not show. It says that the inventory is full, and the lobby goes on (**seen live**).
+- A listed error code lets the lobby go on, without a window (**seen live**).
 
 ### Playtime rewards (`pta`)
 
