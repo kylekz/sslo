@@ -39,9 +39,12 @@ export const $fetchBalanceHistory = createServerFn({ method: "GET" })
     ),
   );
 
-/** The game reads Locale@ as the number of one of its own texts. */
+/**
+ * The game reads Locale@ as the number of one of its own texts, and a brace as JSON with a picture and a link. A link
+ * can open screens that our server does not know, which restarts the game.
+ */
 const mailText = (maximum: number) =>
-  gameText(maximum).check(Schema.isNonEmpty(), Schema.isPattern(/^(?!Locale@)/));
+  gameText(maximum).check(Schema.isNonEmpty(), Schema.isPattern(/^(?!Locale@|\{)/));
 
 const GiftRequest = Schema.Struct({
   id: Schema.String.check(Schema.isUUID()),
