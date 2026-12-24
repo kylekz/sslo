@@ -293,6 +293,6 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 | Nokia                         | Easy   | 99    |
 | Addiction                     | Hard   | 379   |
 
-In Plastic Candy it needed three attempts: twice, it missed one note after a combo of 361. The fingers have to be quick there.
+In Plastic Candy it needed three attempts: twice, it missed one note after a combo of 361. The beatmap has nothing unusual there, and the reason is not known.
 
 **Not tried yet:** the other levels of these songs, the iPhone, and whether the beatmaps are fun.
