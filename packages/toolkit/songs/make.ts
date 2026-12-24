@@ -1,6 +1,13 @@
 /** Makes everything the game needs to play a song, from the full song as a file. */
 import { findBeats } from "@sslo/beatmaps/beats";
-import { type Chart, countNotes, findFaults, LEVELS, toSeq } from "@sslo/beatmaps/chart";
+import {
+  type Chart,
+  countNotes,
+  findFaults,
+  type Level,
+  LEVELS,
+  toSeq,
+} from "@sslo/beatmaps/chart";
 import { describeSlots } from "@sslo/beatmaps/features";
 import { generateNotes, type Model } from "@sslo/beatmaps/generate";
 import { choosePart, findHighlight, type Part, secondsOf } from "@sslo/beatmaps/part";
@@ -9,6 +16,8 @@ import { Schema } from "effect";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { cutSong } from "./cut.ts";
+import { beatsToMove, checkSong, describeCheckup } from "./fit.ts";
+import { beatmapsOf, musicOf } from "./folders.ts";
 import { MODEL_FILE } from "./model-file.ts";
 import { writePreview } from "./preview.ts";
 import { readSound } from "./read-sound.ts";
@@ -33,12 +42,6 @@ export interface SongOptions {
   /** More or fewer notes than an original chart would have. */
   readonly amount: number;
 }
-
-const REPOSITORY = join(import.meta.dirname, "../../..");
-/** The beatmaps, which are ours, and what they were made for. */
-const beatmapsOf = (name: string) => join(REPOSITORY, "custom/songs", name);
-/** The music, which git ignores. */
-const musicOf = (name: string) => join(REPOSITORY, "content/songs", name);
 
 /** Which part of the full song the beatmaps belong to, in seconds. */
 const Description = Schema.Struct({
@@ -82,7 +85,8 @@ export const makeSong = async ({ source, name, ...options }: SongOptions): Promi
   const ticksPerSecond = (bpm / 60) * TICKS_PER_BEAT;
   const seconds = secondsOf(part) + AFTER_AUDIO;
   const ticks = Math.ceil((seconds * ticksPerSecond) / HALF_BAR) * HALF_BAR + 1;
-  const slots = describeSlots(await readSound(targets.song), {
+  const sound = await readSound(targets.song);
+  const slots = describeSlots(sound, {
     bpm,
     offset: 0,
     beats: Math.floor(ticks / TICKS_PER_BEAT),
@@ -90,12 +94,13 @@ export const makeSong = async ({ source, name, ...options }: SongOptions): Promi
   const model: Model = await Bun.file(MODEL_FILE).json();
   const notes = generateNotes(model, slots, { amount: options.amount });
 
-  const charts = LEVELS.map((level): Chart => ({
+  const chartOf = (level: Level): Chart => ({
     level,
     tempos: [{ ticks, bpm, beatsPerBar: BEATS_PER_BAR }],
     audioName: `${name}.ogg`,
     notes: notes[level],
-  }));
+  });
+  const charts = LEVELS.map(chartOf);
   for (const chart of charts) {
     const faults = findFaults(chart);
     if (faults.length > 0)
@@ -121,5 +126,13 @@ export const makeSong = async ({ source, name, ...options }: SongOptions): Promi
     seconds: Number((ticks / ticksPerSecond).toFixed(1)),
     notes: Object.fromEntries(charts.map(({ level, notes: own }) => [level, countNotes(own)])),
   });
+  const checkup = checkSong(sound, {
+    easy: chartOf("easy"),
+    normal: chartOf("normal"),
+    hard: chartOf("hard"),
+  });
+  for (const line of describeCheckup(checkup)) console.warn(line);
+  const move = beatsToMove(checkup);
+  if (move !== 0) console.warn(`  Try it with --beats ${(options.beats + move) % BEATS_PER_BAR}`);
   console.warn(`Listen to it in ${page}`);
 };

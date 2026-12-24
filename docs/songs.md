@@ -97,6 +97,7 @@ Measured in the 92 songs of the original studio, or in the 88 of them with one t
 - `beats.ts` finds the tempo and the bars, and `part.ts` chooses which part of the song is played.
 - `features.ts`, `network.ts` and `generate.ts` place the notes. `style.ts` has the habits of the original charts.
 - `chart.ts` and `seq.ts` check charts and write them for the game.
+- `fit.ts` and `first-beat.ts` [check](#do-the-notes-fit-the-music) finished songs. They listen with `pitches.ts` and not with `audio.ts`, which places the notes, because the same ears would repeat its mistakes.
 - `edit.ts` holds what the editor can do with notes. The editor is `apps/admin/src/components/beatmap-editor.tsx`.
 - `sslo song learn` learns from the original songs again and writes `packages/beatmaps/src/model.json`. It holds weights and statistics, and no charts.
 
@@ -118,6 +119,30 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 - **Songs that change their tempo** are not supported. The file format and `seq.ts` can do it.
 - **Easy** follows all the rules of the originals, because they are simple. **Hard** is simpler than the originals: it has no other notes during a long hold, which a third of the original ones have.
 - These numbers do not say whether a chart is fun. Somebody has to listen and play.
+
+## Do the notes fit the music?
+
+`sslo song make` checks each new song, and `sslo song fit` the ones we have. Name some of them, or none for all:
+
+```bash
+sslo song fit artms_goddess
+```
+
+**The notes** fit if something starts where they are: a drum, or a new note of a voice or an instrument. The score is how often a sixteenth with a note is louder than one without. By chance it is 0.5.
+
+|                             | Easy | Normal | Hard |
+| --------------------------- | ---- | ------ | ---- |
+| Half of the original songs  | 0.83 | 0.82   | 0.87 |
+| Nine of ten are better than | 0.75 | 0.74   | 0.80 |
+| The same, a sixteenth late  | 0.30 | 0.31   | 0.31 |
+| Half of our songs           | 0.89 | 0.91   | 0.94 |
+
+**The bars** begin where chords, bass notes and whole sections change. This is right in 82 of 88 original songs, and the command only speaks up when it is surer than it was in any of the other 6. So it can miss a song, but rarely blames one that is right.
+
+- **A high score is not a better beatmap.** Ours are higher than the original ones because the generator puts notes on sounds. A person also leaves sounds out on purpose.
+- **It only looks for whole beats.** If bars begin some sixteenths off, it can name the wrong number, as in Pixel Memory. Then try parts of a beat, such as `--beats 0.25`.
+- **It does not check** lanes, how long holds are, whether the chorus is complete, or whether a beatmap is fun.
+- `sslo song fit --originals` measures the original songs again, which takes 40 seconds. The limits are in `packages/toolkit/songs/fit.ts`.
 
 ## Publishing and taking back
 
@@ -146,7 +171,7 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 | Goddess                          | Club Icarus            | 4     | 2025-06-13 | 175 | 1:27   | 165  | 349    | 616  |                                                                                                              |
 | BURN                             | BURN                   | 2     | 2025-04-04 | 108 | 1:40   | 165  | 309    | 522  |                                                                                                              |
 | Blue Blood                       | Hyper-Ego              | 3     | 2026-08-07 | 177 | 1:17   | 147  | 283    | 465  | Replaces the fan-made charts and their music, the demo. Made with `--beats 2`                                |
-| Pixel Memory                     | Hyper-Ego              | 6     | 2026-08-07 | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well                                                  |
+| Pixel Memory                     | Hyper-Ego              | 6     | 2026-08-07 | 90  | 1:26   | 116  | 248    | 390  | The bars probably begin a sixteenth later, with `--beats 0.25`. Listen well                                  |
 | Air Force One                    | Version Up             | 2     | 2023-07-12 | 138 | 1:27   | 173  | 327    | 565  |                                                                                                              |
 | Algorithm                        | K                      | 2     | 2023-10-31 | 115 | 1:18   | 139  | 267    | 436  |                                                                                                              |
 | sAvioR                           | sAvioR                 | 1     | 2025-11-13 | 100 | 1:57   | 183  | 355    | 594  | With its whole intro, so it is longer than most                                                              |
@@ -163,7 +188,7 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 | Plastic Candy                    | Plastic Candy          | 1     | 2023-10-26 | 158 | 1:27   | 171  | 367    | 606  | Without the first 10 bars, which have no steady beat. Made with `--beats 2`                                  |
 | Algorithm (Eng Rock Ver.)        | Algorithm (Eng Ver.)   | 2     | 2024-09-23 | 115 | 1:37   | 174  | 319    | 552  |                                                                                                              |
 
-Titles, tracks and dates come from the bought files. All of them stay on the beat from start to end but Pixel Memory. The beatmaps are as generated, and nobody has corrected them yet. Nobody has listened to the last nine yet either: their tempo, bars and choruses were only measured.
+Titles, tracks and dates come from the bought files. All of them stay on the beat from start to end. Pixel Memory fits least, because after 20 seconds something starts on every sixteenth, and all are about as loud. The beatmaps are as generated, and nobody has corrected them yet. Nobody has listened to the last nine yet either: their tempo, bars and choruses were only measured.
 
 **The fan-made charts are worth replacing.** In Blue Blood, 48% of the easy notes are within 30 ms of an eighth note, where chance would give 35% and an original song such as Hi High has 99%. Its files also state about twice the real length, and hard needs three fingers at one point. Virtual Angel is better in time, with 82%. In both, easy and normal show 13 lanes, and easy has no holds. The fan build's Blue Blood is also the demo version, and ours is the one from Hyper-Ego.
 

@@ -107,6 +107,22 @@ const check = Command.make("check", {}, () =>
   attempt(async () => (await import("@sslo/toolkit/songs/check")).checkFormat()),
 ).pipe(Command.withDescription("Prove that we write beatmaps exactly like the original studio"));
 
+const fit = Command.make(
+  "fit",
+  {
+    names: songName.pipe(Argument.variadic()),
+    isOriginal: Flag.Boolean("originals").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Measure the original songs instead, which ours are compared with"),
+    ),
+  },
+  ({ names, isOriginal }) =>
+    attempt(async () => {
+      const { checkOriginals, checkOurs } = await import("@sslo/toolkit/songs/fit");
+      return isOriginal ? checkOriginals() : checkOurs(names);
+    }).pipe(Effect.flatMap(Console.log)),
+).pipe(Command.withDescription("Check whether the notes and bars of our songs fit their music"));
+
 const showSong = Command.make(
   "show",
   { file: Argument.File("beatmap.seq", { mustExist: true }) },
@@ -118,7 +134,7 @@ const showSong = Command.make(
 
 export const song = Command.make("song").pipe(
   Command.withDescription("Songs and beatmaps, see docs/songs.md"),
-  Command.withSubcommands([makeSong, cutSong, showSong, learn, check]),
+  Command.withSubcommands([makeSong, cutSong, fit, showSong, learn, check]),
 );
 
 const save = Command.make("save", {}, () =>

@@ -1,4 +1,5 @@
 /** Turns music into numbers: how much louder each range of pitches gets from one moment to the next. */
+import { makeFourier } from "./fourier.ts";
 
 export const SAMPLE_RATE = 22_050;
 const WINDOW = 1_024;
@@ -23,43 +24,7 @@ export const toSound = (left: Float32Array, right: Float32Array): Sound => ({
   sides: left.map((sample, index) => (sample - (right[index] ?? 0)) / 2),
 });
 
-const REVERSED = Uint16Array.from({ length: WINDOW }, (_, index) => {
-  let reversed = 0;
-  for (let bit = 1; bit < WINDOW; bit *= 2) reversed = reversed * 2 + (index & bit ? 1 : 0);
-  return reversed;
-});
-const TURNS = Float64Array.from({ length: WINDOW }, (_, index) =>
-  Math.cos((2 * Math.PI * index) / WINDOW),
-);
-const HANN = Float64Array.from(
-  { length: WINDOW },
-  (_, index) => 0.5 - 0.5 * Math.cos((2 * Math.PI * index) / WINDOW),
-);
-
-/** A fast Fourier transform in place. */
-const transform = (real: Float64Array, imaginary: Float64Array): void => {
-  for (let size = 2; size <= WINDOW; size *= 2) {
-    const half = size / 2;
-    const step = WINDOW / size;
-    for (let start = 0; start < WINDOW; start += size) {
-      for (let offset = 0; offset < half; offset++) {
-        const cosine = TURNS[offset * step] ?? 0;
-        // A quarter turn earlier the cosine is the sine
-        const sine = -(TURNS[(offset * step + WINDOW * 0.75) % WINDOW] ?? 0);
-        const low = start + offset;
-        const high = low + half;
-        const highReal = real[high] ?? 0;
-        const highImaginary = imaginary[high] ?? 0;
-        const turnedReal = highReal * cosine - highImaginary * sine;
-        const turnedImaginary = highReal * sine + highImaginary * cosine;
-        real[high] = (real[low] ?? 0) - turnedReal;
-        imaginary[high] = (imaginary[low] ?? 0) - turnedImaginary;
-        real[low] = (real[low] ?? 0) + turnedReal;
-        imaginary[low] = (imaginary[low] ?? 0) + turnedImaginary;
-      }
-    }
-  }
-};
+const transform = makeFourier(WINDOW);
 
 /** The band each frequency belongs to, spaced evenly to the ear. */
 const BAND_OF = Int16Array.from({ length: WINDOW / 2 }, (_, bin) => {
@@ -78,23 +43,14 @@ export interface Spectrum {
 const toLevels = (energies: Float32Array): Float32Array =>
   energies.map((energy) => Math.log1p(100 * Math.sqrt(energy)));
 
-/** Listens to the middle and the sides at once, because one transform has room for two sounds. */
+/** Listens to the middle and the sides at once, and then takes them apart again. */
 export const readSpectra = ({ middle, sides }: Sound) => {
   const frames = Math.ceil(middle.length / HOP);
   const middleEnergy = new Float32Array(frames * BANDS);
   const sidesEnergy = new Float32Array(frames * BANDS);
-  const real = new Float64Array(WINDOW);
-  const imaginary = new Float64Array(WINDOW);
   for (let frame = 0; frame < frames; frame++) {
     // The middle of the window is the moment it describes
-    const start = frame * HOP - WINDOW / 2;
-    for (let index = 0; index < WINDOW; index++) {
-      const place = REVERSED[index] ?? 0;
-      const weight = HANN[index] ?? 0;
-      real[place] = (middle[start + index] ?? 0) * weight;
-      imaginary[place] = (sides[start + index] ?? 0) * weight;
-    }
-    transform(real, imaginary);
+    const { real, imaginary } = transform(frame * HOP - WINDOW / 2, middle, sides);
     for (let bin = 1; bin < WINDOW / 2; bin++) {
       const band = BAND_OF[bin] ?? -1;
       if (band < 0) continue;

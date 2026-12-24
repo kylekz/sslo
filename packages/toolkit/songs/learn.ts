@@ -16,6 +16,7 @@ import { learnStyle } from "@sslo/beatmaps/style";
 import { MODEL_FILE } from "./model-file.ts";
 import { isFanMade, type Original, readOriginals } from "./originals.ts";
 import { readSound } from "./read-sound.ts";
+import { shareWork } from "./workers.ts";
 
 const HIDDEN = 32;
 const EPOCHS = 6;
@@ -72,29 +73,6 @@ const readLesson = async ({
   const beats = Math.floor(tempo.ticks / TICKS_PER_BEAT);
   const slots = describeSlots(await readSound(audio), { bpm: tempo.bpm, offset: 0, beats });
   return { code, title, slots, charts, answers: answersOf(charts, slots.count) };
-};
-
-/** Listening to all songs takes a while, so several workers share them. */
-const readLessons = async (songs: ReadonlyArray<Original>): Promise<ReadonlyArray<Lesson>> => {
-  const waiting = [...songs];
-  const work = async (): Promise<ReadonlyArray<Lesson>> => {
-    const worker = new Worker(import.meta.url);
-    const lessons: Array<Lesson> = [];
-    for (let song = waiting.pop(); song !== undefined; song = waiting.pop()) {
-      const { promise, resolve, reject } = Promise.withResolvers<Lesson | undefined>();
-      worker.onmessage = ({ data }: MessageEvent<Lesson | undefined>) => resolve(data);
-      worker.onerror = ({ message }) => reject(new Error(message));
-      worker.postMessage(song);
-      const lesson = await promise;
-      if (lesson !== undefined) lessons.push(lesson);
-    }
-    worker.terminate();
-    return lessons;
-  };
-  const workers = Math.ceil(navigator.hardwareConcurrency / 2);
-  const lessons = (await Promise.all(Array.from({ length: workers }, work))).flat();
-  // The same order every time, so that learning gives the same result
-  return lessons.sort((one, other) => one.code - other.code);
 };
 
 const join32 = (parts: ReadonlyArray<Float32Array>): Float32Array => {
@@ -170,8 +148,14 @@ if (!Bun.isMainThread)
     self.postMessage(await readLesson(data));
   };
 
-const readOriginalLessons = async () =>
-  readLessons((await readOriginals()).filter((song) => !isFanMade(song)));
+const readOriginalLessons = async (): Promise<ReadonlyArray<Lesson>> => {
+  const songs = (await readOriginals()).filter((song) => !isFanMade(song));
+  const lessons = await shareWork<Original, Lesson | undefined>(import.meta.url, songs);
+  // The same order every time, so that learning gives the same result
+  return lessons
+    .filter((lesson) => lesson !== undefined)
+    .sort((one, other) => one.code - other.code);
+};
 
 /** Learns from all songs, in a few seconds. */
 export const learnFromOriginals = async (): Promise<void> => {

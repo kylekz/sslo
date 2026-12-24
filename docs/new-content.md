@@ -137,6 +137,7 @@ This cuts a part of 60 to 95 seconds and makes three beatmaps. The beatmaps go t
 | `--bars 44`    | The song should be longer or shorter. Otherwise it ends where a new section begins |
 | `--amount 1.2` | It needs more notes, or fewer with `0.8`                                           |
 
+- **It checks itself** whether the notes fit the music and whether the bars begin on the right beat, and says which option to try if not. [What the numbers mean](songs.md#do-the-notes-fit-the-music).
 - **Check that the whole first chorus is in it.** The script does not know what a chorus is. It prints `start` and `end`, the seconds of the original it used, and many files have their lyrics in them (`ffprobe <file>`).
 - **After `--skip`,** the song should begin where a new part of the music does. Check the end again as well, because it moves too.
 - **If you cannot listen,** say so to the owner, and leave that part to them.
@@ -144,7 +145,7 @@ This cuts a part of 60 to 95 seconds and makes three beatmaps. The beatmaps go t
 
 [songs.md](songs.md) has everything else about songs, and a table of the ones we have.
 
-**Done when** the clicks are on the beat from start to end, and the whole chorus is in it.
+**Done when** the command has no complaints, the clicks are on the beat from start to end, and the whole chorus is in it.
 
 ## 6. Into the panel
 
