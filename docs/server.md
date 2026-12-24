@@ -74,7 +74,7 @@ The original server's values are lost, so these are ours:
 
 ## Configuration
 
-`.env.example` in the root folder lists every setting except `NODE_ENV`. The server, the panel and Docker Compose all read the same `.env`. The server checks its settings and all tables when it starts, and stops if something is missing.
+`.env.example` in the root folder lists every setting except `NODE_ENV`. The server, the panel, the `sslo` command and Docker Compose all read the same `.env`, or `.env.prod` after `sslo --prod`. The server checks its settings and all tables when it starts, and stops if something is missing.
 
 ## Emails
 

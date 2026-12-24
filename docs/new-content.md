@@ -36,7 +36,7 @@ Make the folders with `mkdir -p custom/<folder>/{group,border,<member>,<member>}
 ```bash
 docker compose up -d postgres floci mailpit
 docker compose stop caddy
-bun run sandbox <name>
+sslo sandbox <name>
 ```
 
 This starts a server and a panel of your own. [emulator.md](emulator.md#1-start-a-sandbox) explains it. Run the `export` line it prints in every terminal you use. You need the sandbox from step 6 on.
@@ -114,8 +114,7 @@ ffmpeg -i ../<member>/card.jpg -i emblem.png -filter_complex "[0]scale=904:1272[
 [card-borders.md](card-borders.md) explains how to draw one. In short: copy the `border` folder of an album that is close to your idea, change `border.html` and the `README.md` next to it, and look at it:
 
 ```bash
-cd apps/admin
-bun run preview:border <folder>
+sslo album border <folder>
 ```
 
 **Done when** it looks right at all five grades, on normal, prism and small cards, with a dark and a light photo, and there is no warning that it touches the edge of the picture.
@@ -125,10 +124,10 @@ bun run preview:border <folder>
 At least one, because cards of an album without songs can be collected, but not played. Songs as you bought them are in `content/music`, which is not in git.
 
 ```bash
-bun packages/toolkit/songs/make.ts "content/music/<album>/<song>.flac" <group>_<title>
+sslo song make "content/music/<album>/<song>.flac" <group>_<title>
 ```
 
-This cuts a part of 60 to 95 seconds, makes three beatmaps, and writes a page to `content/songs/<group>_<title>/`. Open the page to hear the song with a click on every note. If something is wrong, run it again with an option:
+This cuts a part of 60 to 95 seconds and makes three beatmaps. The beatmaps go to `custom/songs/<group>_<title>/` and into git, and the music to `content/songs/<group>_<title>/`, which git ignores. Next to the music is a page. Open it to hear the song with a click on every note. If something is wrong, run it again with an option:
 
 | Option         | When                                                                               |
 | -------------- | ---------------------------------------------------------------------------------- |
@@ -171,13 +170,12 @@ Write `custom/<folder>/album.json`:
 - `name` is the album, and `theme` the set of cards. They are often the same. At most 30 characters each, and 60 for a song title.
 - `artists` are in the order of the deck, spelled as in the panel. A single one makes a solo album.
 - `colour`, such as `"#4d5e72"`, goes behind the songs in the list. Leave it out to get the strongest colour of the album picture. Solo albums mostly have the colour of the artist: pink `#d9478a` for HeeJin, red `#b8202f` for Kim Lip, blue `#1f4fae` for JinSoul, purple `#6f3f9c` for Choerry.
-- `files` is the folder in `content/songs`. `genre` is one from the list `GENRES` in `packages/content/src/catalog.ts`.
+- `files` is the folder in `custom/songs`. `genre` is one from the list `GENRES` in `packages/content/src/catalog.ts`.
 
-Then, with the sandbox running and its `export` line set:
+Then, with the `export` line of the sandbox set:
 
 ```bash
-cd apps/admin
-bun run add:album <folder> --publish
+sslo album add <folder> --publish
 ```
 
 - It says which database it writes to, which files are missing, and what is not ready yet.
@@ -196,8 +194,7 @@ This is the only real test. [emulator.md](emulator.md) shows how to start the ga
 Then give the player the cards, restart the game, and use "Auto Equip":
 
 ```bash
-cd apps/server
-bun run give:cards Tester "<theme>"
+sslo cards Tester "<theme>"
 ```
 
 - [ ] **The deck again:** small cards with the border on their rim.
@@ -213,13 +210,13 @@ bun run give:cards Tester "<theme>"
 3. Commit `custom/<folder>` and the documents. Files in `content` stay out of git.
 4. Stop the sandbox, and delete it once nobody needs it.
 
-**Into the iPhone build's database** only when the owner asks: start the server and the panel with `bun run dev` instead of the sandbox, open a new terminal without the `export` line, and run `add:album` there. It publishes everything else in the draft too, so look at the page "Publish" first.
+**Onto the server somebody plays on** only when the owner asks. Open a new terminal without the `export` line, and run `sslo --prod album add <folder> --publish`. It prints the database it writes to.
 
 ## Other things you may want to add
 
 | What                                | How                                                                                                                                                                            |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Another song for an album           | Step 5, add it to `album.json`, and run `add:album` again                                                                                                                      |
+| Another song for an album           | Step 5, add it to `album.json`, and run `sslo album add` again                                                                                                                 |
 | Another regular theme for an album  | In the panel: "Card edges", then "Themes". Upload the photos on the page of the theme                                                                                          |
 | A limited theme                     | The same, as "Limited", then put it on the "Schedule". It is only sold on those days. That cannot be changed later                                                             |
 | A member the original game left out | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way      |

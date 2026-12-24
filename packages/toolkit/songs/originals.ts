@@ -1,8 +1,8 @@
 import type { Level } from "@sslo/beatmaps/chart";
-/** Finds the songs of the original game in work/, which the toolkit's assets command fills. */
+/** Finds the songs of the original game in work/, which `sslo build tables` fills. */
 import { join } from "node:path";
 
-const ROOT = join(import.meta.dir, "../../..");
+const ROOT = join(import.meta.dirname, "../../..");
 
 /** The columns of the music table that we read. */
 interface SongRow {

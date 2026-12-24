@@ -7,20 +7,16 @@
     "packages/*"
   ],
   "scripts": {
-    "unpack": "turbo run unpack",
-    "assets": "turbo run assets",
-    "patch": "turbo run patch",
-    "patch:ios": "turbo run patch:ios",
+    "sslo": "apps/cli/bin/sslo",
     "dev": "docker compose stop caddy server admin && docker compose up -d --wait postgres floci mailpit && turbo run dev",
-    "prod": "COMPOSE_ENV_FILES=.env.prod",
-    "sandbox": "bun packages/toolkit/sandbox.ts",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "format": "turbo run format",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "postinstall": "[ ! -d apps/cli ] || bun link --cwd apps/cli --silent"
   },
   "devDependencies": {
     "oxlint": "^1.99.0",

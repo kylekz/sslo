@@ -58,7 +58,11 @@ const complete = Effect.fnUntraced(function* ([
   const outcome = { score, miss, good, perfect, superPerfect, maxCombo };
   const { play, isNew } = yield* (yield* Songs).complete(player, playId, outcome, leaderId);
   if (isNew)
-    yield* (yield* Missions).record(player.id, { kind: "song_cleared", groupCode: play.groupCode });
+    yield* (yield* Missions).record(player.id, {
+      kind: "song_cleared",
+      songCode: play.songCode,
+      groupCode: play.groupCode,
+    });
   const rewards = [
     rewardView("clearReward", RewardItem.RhythmPoints, play.rhythmPoints),
     rewardView("leagueBonus", RewardItem.RhythmPoints, play.leagueBonus),

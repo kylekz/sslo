@@ -203,7 +203,7 @@ total = score + floor(score * anniversary / 100)
 - An unknown play and negative numbers get -1000.
 - The highest combo is not compared with the note count, because combo keeps rising during holds.
 - The last parameter of `stageComplete` is not checked. Its `o` should each be a card of the deck or -1, and `start` plus all its `s` should give the score, within 2 points, when no anniversary applies.
-- **`noteCount` comes from the chart.** `msd` is wrong for 21 of the 291 original charts: all of 7003, 21002, 22001, 23001 and 23002, easy and normal of 24001 and 24002, 1004 easy and 3005 hard. `build_assets.py` counts them again. The client counts every event on a lane the mode uses, whatever its `objectId`. Stars use the same number.
+- **`noteCount` comes from the chart.** `msd` is wrong for 21 of the 291 original charts: all of 7003, 21002, 22001, 23001 and 23002, easy and normal of 24001 and 24002, 1004 easy and 3005 hard. `sslo build tables` counts them again. The client counts every event on a lane the mode uses, whatever its `objectId`. Stars use the same number.
 
 This proves a score is possible, not that it was played.
 
@@ -259,7 +259,7 @@ This shows a "purchase failed" popup and goes no further. It works whatever the 
 
 ### Tables we change
 
-The tables only decide what players see. `build_assets.py` changes them, and [the admin panel](server.md#what-the-admin-panel-publishes) adds prices and limited packs.
+The tables only decide what players see. `sslo build tables` changes them, and [the admin panel](server.md#what-the-admin-panel-publishes) adds prices and limited packs.
 
 **Why a locked diamond tab hangs:** `StoreAssist.Start` first shows the loading indicator, then looks up the tab for the requested kind. A locked tab is not in that lookup, so it throws and the indicator stays. The Special kind has the same problem, and the "+" for coins and the "not enough theme changers" popup use it. Inside the shop there is a fallback to Home, so only opening it from outside hangs.
 

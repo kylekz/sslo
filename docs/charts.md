@@ -1,8 +1,8 @@
 # The .seq chart format
 
-What the fields in a `.seq` file mean. `packages/beatmaps` reads, checks and writes charts for new songs, and `packages/toolkit/seq.py` prints and copies them. How the original charts are made, and how we make new ones, is in [songs.md](songs.md#how-the-original-charts-are-made).
+What the fields in a `.seq` file mean. `packages/beatmaps` reads, checks and writes charts for new songs, and `packages/toolkit/re/seq.py` prints and copies them. How the original charts are made, and how we make new ones, is in [songs.md](songs.md#how-the-original-charts-are-made).
 
-This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was compared with the two bundled charts and the 360 files in `work/fan`. Charts we made ourselves run in the game, with every note counted (**seen live**). Guesses are marked **unconfirmed**.
+This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was compared with the two bundled charts and the 360 files of the fan build. Charts we made ourselves run in the game, with every note counted (**seen live**). Guesses are marked **unconfirmed**.
 
 ## Lanes
 
@@ -82,6 +82,6 @@ Charts with several tempos also need `isMultiTempo` set in the music table. With
 
 ## Checks against real charts
 
-- `seq.py` rebuilds all 360 files byte for byte: 291 in the cache and 69 in the bundle, which partly are the same. `packages/toolkit/songs/check.ts` works out every header field again from the notes and the tempo.
+- `seq.py` rebuilds all 360 files byte for byte: 291 in the cache and 69 in the bundle, which partly are the same. `sslo song check` works out every header field again from the notes and the tempo.
 - In all of them, events are in tick order, channel counts are exact, and there is one music event at tick 0.
 - Songs 24001 and 24002 (ARTMS, "Blue Blood" and "Virtual Angel") look fan-made. Their easy and normal files say type 113, so the client shows 13 lanes, unless the panel replaces them.

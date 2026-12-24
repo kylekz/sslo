@@ -6,14 +6,32 @@ node_modules/
 dist/
 *.pkl
 
-# Original and patched game files are copyrighted and stay local
+# The original game, its patched copies and all music belong to others and stay local
 /content/
 /work/
+*.apk
+*.apkm
+*.apks
+*.xapk
+*.ipa
+*.flac
+*.m4a
+*.mp3
+*.ogg
+*.wav
+# Our own silence, for sounds that nobody has
+!/packages/toolkit/stand-ins/silent.ogg
 
 # They hold the key extracted from the game, and passwords
 .env
-.env.prod
+.env.*
+*.env
+!.env.example
 
 # Player accounts
 apps/server/data/
 /backups/
+
+# Settings of single computers
+/.claude/*
+!/.claude/settings.json

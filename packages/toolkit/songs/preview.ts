@@ -2,7 +2,7 @@ import { BOARDS, type Chart, countNotes } from "@sslo/beatmaps/chart";
 /** Writes a page that plays the song and shows the notes on it, so that people can judge a chart without the game. */
 import { join } from "node:path";
 
-const TEMPLATE = join(import.meta.dir, "preview.html");
+const TEMPLATE = join(import.meta.dirname, "preview.html");
 
 export const writePreview = async (
   name: string,

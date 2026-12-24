@@ -40,7 +40,7 @@ The account panel depends on the kind of account:
 |           | Disconnect       | [Section 3](#3-disconnecting-a-dalcom-id)               |
 
 - **A Dalcom ID player has no "Delete Account" button.** They have to disconnect first, which makes them a guest, or use "My game".
-- The last button uses text 114004403, which the original `lcd` lacks. `build_assets.py` adds "Disconnect".
+- The last button uses text 114004403, which the original `lcd` lacks. `sslo build tables` adds "Disconnect".
 - A member sees "My game", and below it "Edit Information", "Sign Out" and "Disconnect" in this order (**seen live**). For guests, the matching of labels to buttons comes from the layout file.
 - With `gcd` 50 to 52 set to false, only the Dalcom ID remains under "Select the account type".
 - `gcd` 60011 (true) switches the Dalcom ID on. If false, the buttons only show "This service is to be added later."

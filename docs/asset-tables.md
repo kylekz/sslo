@@ -1,6 +1,6 @@
 # Data tables and CDN files
 
-How 3.12.4 gets its data tables and media, and how `packages/toolkit/build_assets.py` makes them from the fan build in `work/fan`.
+How 3.12.4 gets its data tables and media, and how `sslo build tables` makes them out of a dump of the original ones.
 Everything about the game was read from `libil2cpp.so` and checked against the real files, unless marked **seen live** or **unconfirmed**. What the admin panel adds to the tables is in [server.md](server.md#what-the-admin-panel-publishes).
 
 ## Table file format
@@ -11,7 +11,7 @@ Everything about the game was read from `libil2cpp.so` and checked against the r
 - ECB has no IV. The key is a 32-character string in `CipherSimple.open`. It is the same one that the game encrypts its requests with, so the server makes tables too (`content/LiveTables.ts`). The build tool finds it in the game's metadata.
 - `AssetURLData` is the exception: no gzip, and the JSON is one object of `{url: size in bytes}`. The client only uses it to show download sizes.
 - Send `.json.gz` files as they are. A `Content-Encoding: gzip` header would make Unity unpack them a second time (**unconfirmed**).
-- All 7 tables in `work/fan/cache/data` decode this way.
+- All 7 tables that the fan build has as the CDN sent them decode this way.
 
 ## How the client finds the tables
 
@@ -30,7 +30,7 @@ It calls `Platform.checkAssetBundle` with `[assetVersion]`. The `result` is:
 - `file` is used unchanged as the download URL. `CdnAddress` is not added in front of it. Without `CdnAddress`, downloads go to a dummy address and fail.
 - A table is downloaded again whenever its `version` differs from the cached one. Newer or older does not matter. Ours are checksums of the content.
 - The top-level `version` is then sent as `X-SuperStar-Asset-Version`.
-- Keys are class names. `TABLES` in `build_assets.py` maps all of them to the client's short file names. Other keys, such as `URLs`, are ignored.
+- Keys are class names. `TABLES` in `packages/toolkit/game/tables.ts` maps all of them to the client's short file names. Other keys, such as `URLs`, are ignored.
 
 ## What stops the game from starting
 
@@ -49,27 +49,45 @@ A table left out of the context is not fatal by itself, but looking something up
   - Shop and event images get `_enUS` or `_koKR` before `.png`.
   - Card edges (`ThemeTypeData`) get `_Large`, `_Small`, `_Collection` or `_Zoom`.
 - Card edges are 270 × 360 in `_Large`, with the card at 22, 21 and 226 × 318 in size. The basic ones are only as large as the card. `_Small` and `_Collection` are 116 × 156, with the card at 11, 12 and 94 × 132 in size. That is larger than its photo of 85 × 120, because the game stretches those. The letter, the stars and the dark parts belong to the picture.
-- Cached files are named after the row's code, for example `dslkjfsdalhh/1001.a.bytes` for a song. `COLUMNS` in the build tool lists these rules.
+- Cached files are named after the row's code, for example `dslkjfsdalhh/1001.a.bytes` for a song. `COLUMNS` in `packages/toolkit/game/tables.ts` lists these rules.
 - Live theme images are stored byte-reversed in the cache but served normally.
 - The client keeps a picture under the code of its row. It only asks for it again when the number after `?v=` changes, not when the rest of the address does (**seen live**).
 
+## The dump
+
+`content/dump` holds what the original game downloads, in a form that does not depend on where it comes from. Git ignores it.
+
+- **`tables/<name>.json`** is a table as plain JSON, with the original addresses in it. The names are the class names, such as `tables/MusicData.json`, and `TABLES` in `packages/toolkit/game/tables.ts` lists all 82. Our dump has 74 of them, and the others are served as `[]`.
+- **`files/<path>`** is a download, by its path on the CDN. `http://d3exy8s96shf22.cloudfront.net/resources/images/card/a.png?v=2` is `files/resources/images/card/a.png`.
+
+Missing files get a stand-in, an empty picture or silence. `missing.json` lists them after a build, so a better dump only needs more files in the right places.
+
+**`sslo dump <build.apk>`** makes it from a fan-made build that carries the downloads (`game/dump.ts`). It has been tried with one, `build11`. That build holds the cache of a phone, where the client had renamed every file, and tables in three versions. The build is only read. Never install one.
+
+**Our dump has four pictures from another build,** because `build11` put a logo over them: `c_l_wow_choerry.png`, `c_s_wow_choerry.png` and both with `_prism`, in `files/resources/live/2023/0112/choerryWOW`. In `tables/CardData.json`, their `?v=` is 23011201, and 23011203 for prism, as in the original.
+
+The original's own list of files, which came with the same build, says that 273 of the 756 files we lack never existed. Most are `_Zoom` pictures of card edges.
+
 ## Building the CDN
 
-`bun run assets` runs `build_assets.py` with the address from `PUBLIC_URL`. It writes `work/cdn/`:
+`sslo build tables` (`packages/toolkit/game/assets.ts`) writes `cdn/` into `work/`, or into the folder in `GAME_FILES`:
 
 - `context.json` is the `result` for `checkAssetBundle`.
-- `index.json` maps a path below the base URL to a file in this repository.
-- `tables/` and `media/` hold generated files.
+- `index.json` maps a path below the base URL to a file, as the server sees it.
+- `tables/` holds the tables with the address from `PUBLIC_URL`.
 - `missing.json` lists every original URL we have no file for.
 
-It also writes `work/catalog/`, the same tables as plain JSON. The server reads its rules and prices from there when it starts, so restart it afterwards. `CONTENT_ROOT` names another folder that holds `work/`, for the build tool and the server alike.
+It also writes `catalog/`, the same tables as plain JSON. The server reads its rules and prices from there when it starts, so restart it afterwards. `CONTENT_ROOT` tells the server where to find `work/` and `content/`, if not in the repository.
+
+Numbers keep the way they were written, such as `7.0`, because the client may tell it from `7`.
 
 ## What the build tool changes
 
 | Table                                 | Change                                                                               | Why                                                                |
 | ------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | `add`, `acd`                          | Repeats 2024 for every year until the end of 2030                                    | The lobby crashes on a day without a row                           |
-| `mss` 0 to 5                          | `conditionCode` 108, 106, 107, 102, 103, 105 instead of 210, 200, 256, 320, 210, 210 | The daily missions had the texts and links of an old event         |
+| `mss` 0 to 5                          | `conditionCode` 108, 106, 107, 102, 103, 105 instead of 210, 200, 256, 320, 210, 210 | The fan build changed them, so the daily missions had wrong links  |
+| `mss` 2                               | `descLocale` 70004107 instead of 70004106                                            | The fan build's text does not name the song                        |
 | `lcd` 200200001, 200200002, 114004403 | Adds texts                                                                           | Popup 6058 for ended missions and the "Disconnect" button had none |
 | `msd`                                 | Counts the notes from the charts                                                     | The numbers were wrong for 21 charts, and stars depend on them     |
 | `gcd` 50, 51, 52                      | false                                                                                | Hides the Google, Facebook and Apple buttons                       |

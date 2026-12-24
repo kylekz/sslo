@@ -122,8 +122,8 @@ function NewSong({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>New song</DialogTitle>
           <DialogDescription>
-            The script make.ts cuts the audio and makes the first beatmaps. You can change those
-            here afterwards.
+            In a terminal, sslo song make cuts the audio and makes the first beatmaps. You can
+            change those here afterwards.
           </DialogDescription>
         </DialogHeader>
         <form

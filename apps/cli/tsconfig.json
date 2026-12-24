@@ -1,0 +1,9 @@
+{
+  "extends": "@sslo/typescript/tsconfig.bun.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src", "*.config.ts"]
+}

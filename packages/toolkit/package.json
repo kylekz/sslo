@@ -3,22 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "unpack": "python3 unpack.py",
-    "env": "bun run --env-file=../../${COMPOSE_ENV_FILES:-.env}",
-    "assets": "bun run env sh -c 'python3 build_assets.py \"${PUBLIC_URL:?is missing in .env}/cdn\"'",
-    "patch": "bun run env sh -c '. ./env.sh && python3 patch_apk.py \"${PUBLIC_URL:?is missing in .env}\"'",
-    "patch:ios": "bun run env sh -c 'python3 patch_ipa.py \"${PUBLIC_URL:?is missing in .env}\"'",
     "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "bun run lint --fix",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "test": "bun --bun vitest run"
+  },
+  "exports": {
+    "./*": "./*.ts"
   },
   "dependencies": {
-    "@sslo/beatmaps": "workspace:*"
+    "@sslo/beatmaps": "workspace:*",
+    "effect": "catalog:"
   },
   "devDependencies": {
     "@sslo/lint": "workspace:*",
     "@sslo/typescript": "workspace:*",
     "@types/bun": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

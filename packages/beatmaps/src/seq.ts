@@ -1,5 +1,5 @@
 /**
- * Reads and writes .seq chart files. Unlike packages/toolkit/seq.py, which copies every field, this works out all the
+ * Reads and writes .seq chart files. Unlike packages/toolkit/re/seq.py, which copies every field, this works out all the
  * header fields from the tempo and the events, as docs/charts.md describes them. That makes writing new charts possible.
  */
 

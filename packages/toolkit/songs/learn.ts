@@ -12,12 +12,7 @@ import { generateNotes, type Model, QUESTIONS } from "@sslo/beatmaps/generate";
 import { train } from "@sslo/beatmaps/network";
 import { decodeSeq, TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
 import { learnStyle } from "@sslo/beatmaps/style";
-/**
- * Learns from the charts of the original game where notes go, and writes the model of packages/beatmaps.
- *
- * bun learn.ts          learns from all songs, in a few seconds
- * bun learn.ts check    learns from some songs and compares its charts of the others with the original ones
- */
+/** Learns from the charts of the original game where notes go, and writes the model of packages/beatmaps. */
 import { MODEL_FILE } from "./model-file.ts";
 import { isFanMade, type Original, readOriginals } from "./originals.ts";
 import { readSound } from "./read-sound.ts";
@@ -175,15 +170,18 @@ if (!Bun.isMainThread)
     self.postMessage(await readLesson(data));
   };
 
-if (import.meta.main && Bun.isMainThread) {
-  const lessons = await readLessons((await readOriginals()).filter((song) => !isFanMade(song)));
-  if (process.argv[2] === "check") {
-    check(lessons);
-  } else {
-    const { network, styles } = learn(lessons);
-    // Three digits are plenty, and keep the file small
-    const weights = Array.from(network.weights, (weight) => Number(weight.toFixed(3)));
-    await Bun.write(MODEL_FILE, JSON.stringify({ network: { ...network, weights }, styles }));
-    console.warn(`Learned from ${lessons.length} songs`);
-  }
-}
+const readOriginalLessons = async () =>
+  readLessons((await readOriginals()).filter((song) => !isFanMade(song)));
+
+/** Learns from all songs, in a few seconds. */
+export const learnFromOriginals = async (): Promise<void> => {
+  const lessons = await readOriginalLessons();
+  const { network, styles } = learn(lessons);
+  // Three digits are plenty, and keep the file small
+  const weights = Array.from(network.weights, (weight) => Number(weight.toFixed(3)));
+  await Bun.write(MODEL_FILE, JSON.stringify({ network: { ...network, weights }, styles }));
+  console.warn(`Learned from ${lessons.length} songs`);
+};
+
+/** Learns from some songs and compares its charts of the others with the original ones. */
+export const tryModel = async (): Promise<void> => check(await readOriginalLessons());

@@ -71,7 +71,7 @@ export function SongFacts({
   );
 }
 
-/** The five files that make.ts writes, chosen all at once. */
+/** The five files of a song. They are in two folders, so what is picked later adds to what is there. */
 export function SongFiles({
   files,
   onPick,
@@ -89,12 +89,14 @@ export function SongFiles({
         multiple
         required
         accept=".ogg,.seq"
-        onChange={(event) => onPick(sortFiles(event.target.files ?? []))}
+        onChange={(event) =>
+          onPick(sortFiles([...(files?.found.values() ?? []), ...(event.target.files ?? [])]))
+        }
       />
       <FieldDescription>
         {files !== undefined && files.missing.length > 0
-          ? `Still missing: ${files.missing.join(", ")}. Choose all files at once.`
-          : "All .ogg and .seq files from the folder of the song in content/songs."}
+          ? `Still missing: ${files.missing.join(", ")}. Choose them as well.`
+          : "The .ogg files are in content/songs, and the .seq files in custom/songs. Choose one after the other."}
       </FieldDescription>
     </Field>
   );

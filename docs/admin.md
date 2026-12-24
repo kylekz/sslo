@@ -71,23 +71,22 @@ A gift holds diamonds, rhythm points, headphones and theme exchangers, and each 
 Members sign in with the ID and password they use in the game, if their `is_admin` flag is set. Guests have no password, so they cannot be admins.
 
 ```bash
-cd apps/admin
-bun run admin <ID>
-bun run admin <ID> off
+sslo admin <ID>
+sslo admin <ID> --off
 ```
 
-- Only this script changes the flag. The panel itself cannot make anyone an admin.
+- Only this command changes the flag. The panel itself cannot make anyone an admin.
 - Taking the flag away locks an admin out at once, because every request looks at it.
 - A login lasts 12 hours. It is separate from logins to the game, and ends when the password is reset.
 - One network can try 20 passwords in 15 minutes for one ID, and all networks together 300, not counting those where the member signed in during the last 30 days. The panel and the game server each count for themselves.
 
 ## Running it
 
-`docker compose up -d --build` starts everything, with the panel at <http://localhost:3100>. To work on the code, `bun run dev` runs the game server and the panel from the source instead. The panel reads `.env` in the root folder, like the server. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
+`sslo up` starts everything, with the panel at <http://localhost:3100>. To work on the code, `bun run dev` runs the game server and the panel from the source instead. The panel reads `.env` in the root folder, like the server. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
 
-For experiments, `bun run sandbox <name>` starts both with a database and game files of their own. `bun run add:album <folder>` in `apps/admin` brings an album from `custom/` into the panel, and `bun run give:cards <nickname> "<theme>"` in `apps/server` gives a player its cards.
+For experiments, `sslo sandbox <name>` starts both with a database and game files of their own. `sslo album add <folder>` brings an album from `custom/` into the panel, and `sslo cards <nickname> "<theme>"` gives a player its cards.
 
-[deployment.md](deployment.md) runs it for real, from its own Docker image. Without Docker, use `bun run build` and `bun run start` in `apps/admin`. It has to be reached through HTTPS, because browsers only store its cookie then.
+[deployment.md](deployment.md) runs it for real, from its own Docker image. Without Docker, use `bun run build` and `bun run start` in `apps/admin`. Set `ADMIN_URL` to the address people use. With `https://`, or without the setting, browsers only store the panel's cookie over HTTPS. An `http://` address is fine in a private network that encrypts everything itself, such as Tailscale.
 
 Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` for one on the same computer. Otherwise every request seems to come from the proxy, and a stranger who enters wrong passwords locks out the admins as well.
 

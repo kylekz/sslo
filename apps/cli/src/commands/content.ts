@@ -1,0 +1,113 @@
+import { Option } from "effect";
+import { Argument, Command, Flag } from "effect/cli";
+import { resolve } from "node:path";
+import { attempt } from "../shell.ts";
+
+const folder = Argument.String("folder").pipe(Argument.withDescription("A folder in custom/"));
+
+const addAlbum = Command.make(
+  "add",
+  {
+    folders: folder.pipe(Argument.variadic({ min: 1 })),
+    isPublishing: Flag.Boolean("publish").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Publish the draft afterwards, with everything in it"),
+    ),
+    isReplacingSongs: Flag.Boolean("replace-songs").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Also songs that may have been corrected in the panel"),
+    ),
+  },
+  ({ folders, ...options }) =>
+    attempt(async () =>
+      (await import("@sslo/admin/scripts/add-album")).addAlbums(folders, options),
+    ),
+).pipe(Command.withDescription("Bring albums into the admin panel, or up to date there"));
+
+const showBorder = Command.make("border", { folder }, (options) =>
+  attempt(async () =>
+    (await import("@sslo/admin/scripts/preview-border")).previewBorder(options.folder),
+  ),
+).pipe(Command.withDescription("Export the border of an album and show it on cards"));
+
+export const album = Command.make("album").pipe(
+  Command.withDescription("Albums we made, see docs/new-content.md"),
+  Command.withSubcommands([addAlbum, showBorder]),
+);
+
+const source = Argument.File("song.flac", { mustExist: true }).pipe(
+  Argument.withDescription("The full song"),
+);
+const songName = Argument.String("name").pipe(
+  Argument.withDescription("Its folder in custom/songs, such as artms_birth"),
+  Argument.filter(
+    (name) => /^[a-z0-9_]+$/.test(name),
+    () => "only small letters, numbers and _",
+  ),
+);
+
+const makeSong = Command.make(
+  "make",
+  {
+    source,
+    name: songName,
+    bpm: Flag.Finite("bpm").pipe(
+      Flag.optional,
+      Flag.withDescription("The speed, if it was not found correctly"),
+    ),
+    beats: Flag.Finite("beats").pipe(
+      Flag.withDefault(0),
+      Flag.withDescription("Move the start of the bars by some beats, which can be parts of one"),
+    ),
+    skip: Flag.Int("skip").pipe(
+      Flag.withDefault(0),
+      Flag.withDescription("Bars to leave out at the start, such as a long intro"),
+    ),
+    bars: Flag.Int("bars").pipe(Flag.optional, Flag.withDescription("How much of the song to use")),
+    amount: Flag.Finite("amount").pipe(
+      Flag.withDefault(1),
+      Flag.withDescription("More or fewer notes than an original beatmap would have"),
+    ),
+  },
+  (options) =>
+    attempt(async () =>
+      (await import("@sslo/toolkit/songs/make")).makeSong({
+        ...options,
+        source: resolve(options.source),
+        bpm: Option.getOrUndefined(options.bpm),
+        bars: Option.getOrUndefined(options.bars),
+      }),
+    ),
+).pipe(Command.withDescription("Cut a song and make its first beatmaps"));
+
+const cutSong = Command.make("cut", { name: songName, source }, (options) =>
+  attempt(async () =>
+    (await import("@sslo/toolkit/songs/make")).cutAgain(options.name, resolve(options.source)),
+  ),
+).pipe(
+  Command.withDescription("Cut your own copy of a song to fit the beatmaps that we already have"),
+);
+
+const learn = Command.make(
+  "learn",
+  {
+    isTrial: Flag.Boolean("trial").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Compare with original beatmaps it did not learn from. Saves nothing"),
+    ),
+  },
+  ({ isTrial }) =>
+    attempt(async () => {
+      const { learnFromOriginals, tryModel } = await import("@sslo/toolkit/songs/learn");
+      await (isTrial ? tryModel : learnFromOriginals)();
+    }),
+).pipe(Command.withDescription("Learn from the original beatmaps where notes go"));
+
+const check = Command.make("check", {}, () =>
+  attempt(async () => (await import("@sslo/toolkit/songs/check")).checkFormat()),
+).pipe(Command.withDescription("Prove that we write beatmaps exactly like the original studio"));
+
+export const song = Command.make("song").pipe(
+  Command.withDescription("Songs and beatmaps, see docs/songs.md"),
+  Command.withSubcommands([makeSong, cutSong, learn, check]),
+);

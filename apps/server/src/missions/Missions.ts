@@ -13,7 +13,7 @@ import type { Player } from "../players/Players.ts";
 
 /** Something a player did that a mission may count. */
 export type Deed =
-  | { readonly kind: "song_cleared"; readonly groupCode: number }
+  | { readonly kind: "song_cleared"; readonly songCode: number; readonly groupCode: number }
   | { readonly kind: "cards_upgraded"; readonly count: number }
   | { readonly kind: "cards_bought"; readonly count: number };
 
@@ -21,7 +21,7 @@ type Progress = typeof missionProgress.$inferSelect;
 
 const MissionCode = {
   SongOfGroup: 1,
-  SongOfSongGroup: 2,
+  SongOfTheDay: 2,
   DailyUpgrades: 3,
   DailyPurchases: 4,
   AllDaily: 5,
@@ -71,7 +71,6 @@ const make = Effect.gen(function* () {
     return {
       group: groups[(index * 5) % groups.length],
       song: song?.code,
-      songGroup: song?.groupData,
     };
   });
   type Picks = Effect.Success<typeof picks>;
@@ -132,11 +131,11 @@ const make = Effect.gen(function* () {
       progress: row.progress,
       progressId: row.id,
       createdAt: row.createdAt.getTime(),
-      /** Fills in the name of the group in the mission's text. */
+      /** Fills in the names of the group and the song in the mission's text. */
       conditionScript:
         mission.code === MissionCode.SongOfGroup
           ? { group }
-          : mission.code === MissionCode.SongOfSongGroup
+          : mission.code === MissionCode.SongOfTheDay
             ? { music: song }
             : null,
     };
@@ -147,8 +146,8 @@ const make = Effect.gen(function* () {
     switch (code) {
       case MissionCode.SongOfGroup:
         return deed.kind === "song_cleared" && deed.groupCode === today.group ? 1 : 0;
-      case MissionCode.SongOfSongGroup:
-        return deed.kind === "song_cleared" && deed.groupCode === today.songGroup ? 1 : 0;
+      case MissionCode.SongOfTheDay:
+        return deed.kind === "song_cleared" && deed.songCode === today.song ? 1 : 0;
       case MissionCode.WeeklySongs:
         return deed.kind === "song_cleared" ? 1 : 0;
       case MissionCode.DailyUpgrades:

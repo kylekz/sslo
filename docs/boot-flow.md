@@ -297,4 +297,4 @@ The lobby's own calls are in [missions.md](missions.md#order-in-the-lobby).
 - **In-app purchase setup can stall login.** If Unity Gaming Services throws, the callback never runs, and the timeout argument is unused. A missing Play Store reports failure normally, which is fine.
 - **Tables come before login.** The title loads every data table before the login button appears.
 - **Table contents affect login.** Several steps look up league, profile, group and mission codes, so replies and tables must agree.
-- **Exceptions are silent.** A reply of the wrong shape usually throws inside a callback and looks like endless loading. Check `packages/toolkit/phone.sh log` first.
+- **Exceptions are silent.** A reply of the wrong shape usually throws inside a callback and looks like endless loading. Check `sslo emulator log` first.

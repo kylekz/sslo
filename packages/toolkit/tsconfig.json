@@ -5,5 +5,5 @@
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["songs", "*.ts"]
+  "include": ["game", "songs", "test", "*.ts"]
 }

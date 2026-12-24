@@ -61,7 +61,7 @@ An `ffmpeg` that was built with libvorbis can write the file directly, with `-c:
 
 ## Can we write charts the game accepts?
 
-Yes: it played [all of ours](#tried-in-the-game). [charts.md](charts.md) describes the format, and `packages/toolkit/songs/check.ts` proves that we understand it. It takes only the tempo and the notes of each chart, works out everything else again, and compares the bytes:
+Yes: it played [all of ours](#tried-in-the-game). [charts.md](charts.md) describes the format, and `sslo song check` proves that we understand it. It takes only the tempo and the notes of each chart, works out everything else again, and compares the bytes:
 
 - **262 of 291 charts are identical.** This includes the rounding of the original editor.
 - **23 differ in one number,** the count of beats, which is 0 in the original and which the game does not use.
@@ -98,13 +98,13 @@ Measured in the 92 songs of the original studio, or in the 88 of them with one t
 - `features.ts`, `network.ts` and `generate.ts` place the notes. `style.ts` has the habits of the original charts.
 - `chart.ts` and `seq.ts` check charts and write them for the game.
 - `edit.ts` holds what the editor can do with notes. The editor is `apps/admin/src/components/beatmap-editor.tsx`.
-- `packages/toolkit/songs/learn.ts` learns from the original songs again and writes `packages/beatmaps/src/model.json`. It holds weights and statistics, and no charts.
+- `sslo song learn` learns from the original songs again and writes `packages/beatmaps/src/model.json`. It holds weights and statistics, and no charts.
 
 We generate a first version and correct it by hand, because existing editors, such as the one for osu!mania, have no holds that slide between lanes, and most long notes in normal and hard are such holds.
 
 ## How good are generated ones?
 
-The generator learned from 88 original songs. To test it fairly, it made charts for songs it had not learned from, and we compared them with the original ones (`learn.ts check`):
+The generator learned from 88 original songs. To test it fairly, it made charts for songs it had not learned from, and we compared them with the original ones (`sslo song learn --trial`):
 
 |                                               | Easy        | Normal      | Hard        |
 | --------------------------------------------- | ----------- | ----------- | ----------- |

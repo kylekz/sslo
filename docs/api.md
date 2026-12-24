@@ -46,11 +46,11 @@ The C# method often has the same name as the call. These differ:
 | `Store.getSelectArtistCardItem`, `Store.getSelectCardItem` | `Store.selectItem`                |
 
 ```bash
-packages/toolkit/re/dis.sh work/app 'StarPass::buyTier$'      # its code, with the names and parameters it sends
-packages/toolkit/re/callers.sh work/app 'StarPass::buyTier$'  # what calls it
+sslo code android 'StarPass::buyTier$'             # its code, with the names and parameters it sends
+sslo code android 'StarPass::buyTier$' --callers   # what calls it
 ```
 
-Both need `bun run unpack` once. A call without callers is not always dead: buttons are connected in scene files, and coroutines and delegates hide their callers. `Account.loginResult`, `Game.ResultPlayComplete` and `Game.setFavorite` look like calls, but send nothing.
+Both need `sslo setup` once, and Python. A call without callers is not always dead: buttons are connected in scene files, and coroutines and delegates hide their callers. `Account.loginResult`, `Game.ResultPlayComplete` and `Game.setFavorite` look like calls, but send nothing.
 
 ## Account
 

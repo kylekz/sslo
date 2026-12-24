@@ -87,7 +87,7 @@ How `missions/Missions.ts` counts them:
 
 - Missions 1 and 2 have a `{0}` in their text or link that the client fills from the server's `conditionScript`.
 - Mission 1 needs `{"group":1001}`. The Go button opens that group.
-- Mission 2 needs `{"music":1001}`. The text only names the song's group, but the Go button opens the song. That is why the server accepts any song of the group.
+- Mission 2 needs `{"music":1001}`. The client fills in the name of the song and its group, and only that song counts.
 - Both codes must exist in `grd` and `msd`. If `music` is missing, the mission popup breaks.
 - How the original chose them is unknown. The server picks them from the mission date, the same for everyone. Hidden songs are left out, and songs published during the day wait until tomorrow.
 
@@ -233,7 +233,7 @@ Three rows contradict their text. The text wins:
 - Script 107 has `miss: 0`, while the mission says any difficulty and no more.
 - Some type 6001 rows use `success` instead of `upgradeout`.
 
-The original tables also gave the daily missions the conditions of an old event, and had no text for popup 6058. `build_assets.py` corrects both, see [asset-tables.md](asset-tables.md#what-the-build-tool-changes).
+The fan build had other conditions for the daily missions, and the text of mission 2 without the song. An unchanged copy of the original table, from another fan build, confirms both corrections. The original had no text for popup 6058. `sslo build tables` corrects both, see [asset-tables.md](asset-tables.md#what-the-build-tool-changes).
 
 ### Closed kinds
 
@@ -329,7 +329,7 @@ The row is found by `years`, `months`, `days`. Columns 1 to 8 are independent re
 
 For packs, the quantity is the number of cards, not of packs. The meaning of each icon comes from its image name.
 
-- The original tables end in 2024, and the lobby crashes on a day without a row. `build_assets.py` repeats 2024 until the end of 2030.
+- The original tables end in 2024, and the lobby crashes on a day without a row. `sslo build tables` repeats 2024 until the end of 2030.
 - **Birthdays** are ordinary rows with an extra prism pack in column 1. There are 11 a year, one for each member. `birthdayName` holds artist codes for the message.
 
 ### Streak bonuses (`acd`)
@@ -355,7 +355,7 @@ All schedules in `amt` except playtime have ended, so the server answers these l
 
 The last parameter is a JSON string with the open attendance groups. `userType` is the value from `Account.login`: 0 none, 1 new player, 2 returning player. The server sends 1 to everyone.
 
-**Not built**, but in the client. To reopen a schedule, change its end date in `amt` (`build_assets.py`). The welcome gifts (row 3, group 2) give 7 rewards within 14 days of creating the account:
+**Not built**, but in the client. To reopen a schedule, change its end date in `amt` (`game/corrections.ts`). The welcome gifts (row 3, group 2) give 7 rewards within 14 days of creating the account:
 
 - `getNewAndComebackAttendanceInfo` then returns one object for each group: `{"comebackAttendanceID":0,"isTakeReward1":false, ... "isTakeReward30":false,"consecutiveCount":1,"endAt":1799280000000,"attendanceToken":0}`.
 - `consecutiveCount` is the number of days attended, at least 1. All rewards up to that day can be claimed.

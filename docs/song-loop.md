@@ -1,7 +1,7 @@
 # Song loop: lobby to result
 
 How a player picks a song, equips cards, plays and sees the result, in the order it happens, and what our server does with each call.
-Everything about the game was read from `libil2cpp.so` and the tables in `work/fan`. Song select, equipped cards, `stageStart`, `stageComplete`, the result screen and starting a song without cards were **seen live**, and so were stars, records and league scores that are still there after a restart. **Unconfirmed** marks what is inferred rather than read.
+Everything about the game was read from `libil2cpp.so` and the tables in `content/dump`. Song select, equipped cards, `stageStart`, `stageComplete`, the result screen and starting a song without cards were **seen live**, and so were stars, records and league scores that are still there after a restart. **Unconfirmed** marks what is inferred rather than read.
 
 The general response rules are in [boot-flow.md](boot-flow.md). `uid` and `token` are the first two parameters of every call. On the server, `songs/SongCalls.ts` answers the calls and `songs/Songs.ts` holds the rules.
 
@@ -419,7 +419,7 @@ One entry per song the player has cleared. This is where stars and high scores c
 | more     | 1     | 0    | 3      | 6    |
 
 - The limits are `threeStarMaxMiss`, `twoStarMaxMiss` and `oneStarMaxMiss` in `msd`. All songs share the same values.
-- The client divides by the chart's note count. The original `easyPatternCount`, `normalPatternCount` and `hardPatternCount` in `msd` are wrong for 21 charts, mostly of songs the fan build added, so `build_assets.py` counts them again.
+- The client divides by the chart's note count. The original `easyPatternCount`, `normalPatternCount` and `hardPatternCount` in `msd` are wrong for 21 charts, mostly of songs the fan build added, so `sslo build tables` counts them again.
 - The `AllPerfect` flags mean every note was super perfect. The client leaves out notes without a judgement, and the server does not.
 
 ### Balances in `Account.login`

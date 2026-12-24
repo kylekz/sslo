@@ -5,66 +5,90 @@ import { Database } from "@sslo/database/Database";
 import { adminSessions, memberships } from "@sslo/database/schema";
 import { asc, eq } from "drizzle-orm";
 import { Config, DateTime, Effect, Layer, Schema } from "effect";
-/**
- * Brings an album from custom/ into the admin panel, or up to date there:
- * bun run add:album <folder> [--publish] [--replace-songs]
- */
+/** Brings albums from custom/ into the admin panel, or up to date there. */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Album, filesOf } from "./add-album/album";
 import { runInPage } from "./chrome";
 
 const REPOSITORY = join(import.meta.dir, "../../..");
-const PANEL = "http://localhost:3100";
+const PANEL_FOLDER = join(import.meta.dir, "..");
+const PATIENCE = 60_000;
 
-const [folder, ...options] = process.argv.slice(2);
-const known = ["--publish", "--replace-songs"];
-const description = Bun.file(join(REPOSITORY, "custom", folder ?? "", "album.json"));
-if (folder === undefined || options.some((option) => !known.includes(option))) {
-  console.error("Usage: bun run add:album <folder in custom/> [--publish] [--replace-songs]");
-  process.exit(1);
-}
-if (!(await description.exists())) {
-  console.error(`custom/${folder}/album.json is missing. docs/new-content.md shows what goes in.`);
-  process.exit(1);
-}
-const album = Schema.decodeUnknownSync(Schema.fromJsonString(Album))(await description.text());
-
-const { members, songs, ...pictures } = filesOf(folder, album);
-const files = [...Object.values(pictures), ...[...members, ...songs].flatMap(Object.values)];
-const missing = files.filter((file) => !existsSync(join(REPOSITORY, file)));
-if (missing.length > 0) {
-  console.error(`These files are missing:\n  ${missing.join("\n  ")}`);
-  process.exit(1);
+export interface AddOptions {
+  readonly isPublishing: boolean;
+  readonly isReplacingSongs: boolean;
 }
 
-// The panel in Docker is finished, and does not hand out its source files like the one for development
-const script = await fetch(`${PANEL}/scripts/add-album/page.ts`).catch(() => undefined);
-if (script?.ok !== true) {
-  console.error(`This needs the panel from "bun run dev" or "bun run sandbox <name>" at ${PANEL}.`);
-  process.exit(1);
-}
-
-const args = {
-  repository: REPOSITORY,
-  folder,
-  isPublishing: options.includes("--publish"),
-  isReplacingSongs: options.includes("--replace-songs"),
+const readAlbum = async (folder: string): Promise<Album> => {
+  const description = Bun.file(join(REPOSITORY, "custom", folder, "album.json"));
+  if (!(await description.exists()))
+    throw new Error(
+      `custom/${folder}/album.json is missing. docs/new-content.md shows what goes in`,
+    );
+  const album = Schema.decodeUnknownSync(Schema.fromJsonString(Album))(await description.text());
+  const { members, songs, ...pictures } = filesOf(folder, album);
+  const files = [...Object.values(pictures), ...[...members, ...songs].flatMap(Object.values)];
+  const missing = files.filter((file) => !existsSync(join(REPOSITORY, file)));
+  if (missing.length > 0) throw new Error(`These files are missing:\n  ${missing.join("\n  ")}`);
+  return album;
 };
 
-const addAlbum = Effect.gen(function* () {
+const findFreePort = async (): Promise<number> => {
+  const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response() });
+  const { port } = server;
+  await server.stop();
+  if (port === undefined) throw new Error("There is no free port");
+  return port;
+};
+
+/**
+ * Runs a panel of its own for the import, with the same settings and so the same database as this script. The finished
+ * panel in Docker does not hand out its source files, which draw the pictures.
+ */
+const withPanel = async (use: (address: string) => Promise<void>): Promise<void> => {
+  const port = await findFreePort();
+  const address = `http://localhost:${port}`;
+  const panel = Bun.spawn(["bun", "--bun", "node_modules/vite/bin/vite.js", "--port", `${port}`], {
+    cwd: PANEL_FOLDER,
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  try {
+    const end = Date.now() + PATIENCE;
+    const isReady = () =>
+      fetch(`${address}/sign-in`).then(
+        ({ ok }) => ok,
+        () => false,
+      );
+    while (!(await isReady())) {
+      if (panel.exitCode !== null || Date.now() > end) throw new Error("The panel did not start");
+      await Bun.sleep(100);
+    }
+    await use(address);
+  } finally {
+    panel.kill();
+    await panel.exited;
+  }
+};
+
+const add = Effect.fn("addAlbum")(function* (
+  panel: string,
+  folder: string,
+  album: Album,
+  options: AddOptions,
+) {
   const { db } = yield* Database;
   const tokens = yield* Tokens;
-  // Whoever forgot to choose a sandbox should notice it here
-  const { host, pathname } = yield* Config.URL("DATABASE_URL");
-  console.info(`Database ${pathname.slice(1)} at ${host}`);
   const [admin] = yield* db
     .select()
     .from(memberships)
     .where(eq(memberships.isAdmin, true))
     .orderBy(asc(memberships.id))
     .limit(1);
-  if (admin === undefined) return yield* Effect.fail(new Error("nobody can sign in to the panel"));
+  if (admin === undefined)
+    return yield* Effect.fail(
+      new Error("Nobody can sign in to the panel yet. `sslo admin <ID>` changes that"),
+    );
 
   /** A login of its own, which the panel only accepts if it uses the same database. */
   const session = Effect.gen(function* () {
@@ -79,9 +103,9 @@ const addAlbum = Effect.gen(function* () {
       Effect.tryPromise({
         try: () =>
           runInPage(
-            `${PANEL}/sign-in`,
+            `${panel}/sign-in`,
             { name: ADMIN_SESSION_COOKIE, value: token },
-            `return import("/scripts/add-album/page.ts").then((page) => page.addAlbum(${JSON.stringify(album)}, ${JSON.stringify(args)}));`,
+            `return import("/scripts/add-album/page.ts").then((page) => page.addAlbum(${JSON.stringify(album)}, ${JSON.stringify({ ...options, repository: REPOSITORY, folder })}));`,
           ),
         catch: (cause) => new Error(cause instanceof Error ? cause.message : String(cause)),
       }),
@@ -89,16 +113,31 @@ const addAlbum = Effect.gen(function* () {
   );
 });
 
-await Effect.runPromise(
-  addAlbum.pipe(
-    Effect.provide(
-      Tokens.layer.pipe(Layer.provideMerge(Database.layer), Layer.provide(BunCrypto.layer)),
-    ),
-    Effect.catch((error) =>
-      Effect.sync(() => {
-        console.error(error.message);
-        process.exitCode = 1;
-      }),
-    ),
-  ),
+const Services = Tokens.layer.pipe(
+  Layer.provideMerge(Database.layer),
+  Layer.provide(BunCrypto.layer),
 );
+
+/** Publishes after the last one, so that players do not get the texts of the game again for each album. */
+export const addAlbums = async (
+  folders: ReadonlyArray<string>,
+  { isPublishing, isReplacingSongs }: AddOptions,
+): Promise<void> => {
+  // Reads all of them first, so that a missing file does not stop the work halfway
+  const albums = await Promise.all(
+    folders.map(async (folder) => ({ folder, album: await readAlbum(folder) })),
+  );
+  // Whoever forgot to choose a sandbox should notice it here
+  const { host, pathname } = await Effect.runPromise(Config.URL("DATABASE_URL"));
+  console.info(`Database ${pathname.slice(1)} at ${host}`);
+  await withPanel(async (panel) => {
+    for (const [index, { folder, album }] of albums.entries()) {
+      const isLast = index === albums.length - 1;
+      await Effect.runPromise(
+        add(panel, folder, album, { isPublishing: isPublishing && isLast, isReplacingSongs }).pipe(
+          Effect.provide(Services),
+        ),
+      );
+    }
+  });
+};

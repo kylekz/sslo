@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts the sslo command with the settings in .env, or with those in .env.prod after "sslo --prod"
+root=$(dirname "$(realpath "$0")")/../../..
+settings=$root/.env
+if [ "$1" = --prod ]; then
+  shift
+  settings=$root/.env.prod
+  [ -f "$settings" ] || { echo "There is no .env.prod. docs/deployment.md explains how to make one" >&2; exit 1; }
+fi
+COMPOSE_ENV_FILES=$settings exec bun --disable-warning=ExperimentalWarning --env-file="$settings" "$root/apps/cli/src/main.ts" "$@"

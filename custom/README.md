@@ -1,6 +1,6 @@
 # Custom pictures
 
-Pictures for cards the original game never had, one folder for each album or theme. A folder with an `album.json` is a whole album: `bun run add:album <folder>` in `apps/admin` brings it into the admin panel. [new-content.md](../docs/new-content.md) explains how to make one.
+Pictures for cards the original game never had, one folder for each album or theme. A folder with an `album.json` is a whole album: `sslo album add <folder>` brings it into the admin panel. [new-content.md](../docs/new-content.md) explains how to make one.
 
 The album covers in `group/album.jpg` came with the bought songs, made smaller. The one of Birth is the photo its `cover.jpg` was cut from.
 

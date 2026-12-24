@@ -1,25 +1,13 @@
+/** Makes everything the game needs to play a song, from the full song as a file. */
 import { findBeats } from "@sslo/beatmaps/beats";
-import { BOARDS, type Chart, countNotes, findFaults, LEVELS, toSeq } from "@sslo/beatmaps/chart";
+import { type Chart, countNotes, findFaults, LEVELS, toSeq } from "@sslo/beatmaps/chart";
 import { describeSlots } from "@sslo/beatmaps/features";
 import { generateNotes, type Model } from "@sslo/beatmaps/generate";
-import { choosePart, findHighlight, secondsOf } from "@sslo/beatmaps/part";
+import { choosePart, findHighlight, type Part, secondsOf } from "@sslo/beatmaps/part";
 import { encodeSeq, TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
-/**
- * Makes everything the game needs to play a song, from the full song as a file.
- *
- * bun make.ts <song.flac> <name> [--bpm 90] [--beats 1] [--skip 8] [--bars 32] [--amount 1.2]
- *
- * --bpm     the speed, if it was not found correctly
- * --beats   moves the start of the bars by some beats, which can be parts of one
- * --skip    how many bars to leave out at the start, such as a long intro
- * --bars    how much of the song to use
- * --amount  more or fewer notes than an original chart would have
- *
- * Writes content/songs/<name>/, which git ignores.
- */
+import { Schema } from "effect";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { parseArgs } from "node:util";
 import { cutSong } from "./cut.ts";
 import { MODEL_FILE } from "./model-file.ts";
 import { writePreview } from "./preview.ts";
@@ -30,77 +18,108 @@ const BEATS_PER_BAR = 4;
 const HALF_BAR = (TICKS_PER_BEAT * BEATS_PER_BAR) / 2;
 const AFTER_AUDIO = 0.6;
 
-const SEQ_ENDINGS = { easy: "4", normal: "7", hard: "13" } as const;
-
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    bpm: { type: "string" },
-    beats: { type: "string", default: "0" },
-    skip: { type: "string", default: "0" },
-    bars: { type: "string" },
-    amount: { type: "string", default: "1" },
-  },
-});
-const [source, name] = positionals;
-if (source === undefined || name === undefined || !/^[a-z0-9_]+$/.test(name))
-  throw new Error("usage: make.ts <song.flac> <name in small letters>");
-
-const numberFrom = (text: string | undefined): number | undefined =>
-  text === undefined ? undefined : Number(text);
-
-const folder = join(import.meta.dir, "../../../content/songs", name);
-await mkdir(folder, { recursive: true });
-const pathOf = (ending: string): string => join(folder, `${name}${ending}`);
-
-const full = await readSound(source);
-const found = findBeats(full, numberFrom(values.bpm));
-const { bpm } = found;
-const beats = { bpm, offset: found.offset + (Number(values.beats) * 60) / bpm };
-const part = choosePart(full, beats, {
-  skipped: Number(values.skip),
-  bars: numberFrom(values.bars),
-});
-const targets = { song: pathOf(".ogg"), preview: pathOf("_preview.ogg") };
-await cutSong(source, part, findHighlight(full, part), targets);
-
-const ticksPerSecond = (bpm / 60) * TICKS_PER_BEAT;
-const seconds = secondsOf(part) + AFTER_AUDIO;
-const ticks = Math.ceil((seconds * ticksPerSecond) / HALF_BAR) * HALF_BAR + 1;
-const slots = describeSlots(await readSound(targets.song), {
-  bpm,
-  offset: 0,
-  beats: Math.floor(ticks / TICKS_PER_BEAT),
-});
-const model: Model = await Bun.file(MODEL_FILE).json();
-const notes = generateNotes(model, slots, { amount: Number(values.amount) });
-
-const charts = LEVELS.map((level): Chart => ({
-  level,
-  tempos: [{ ticks, bpm, beatsPerBar: BEATS_PER_BAR }],
-  audioName: `${name}.ogg`,
-  notes: notes[level],
-}));
-for (const chart of charts) {
-  const faults = findFaults(chart);
-  if (faults.length > 0)
-    throw new Error(
-      `${chart.level}: ${faults.map(({ tick, problem }) => `${problem} at tick ${tick}`).join("\n")}`,
-    );
-  await Bun.write(pathOf(`_${SEQ_ENDINGS[chart.level]}.seq`), encodeSeq(toSeq(chart)));
+export interface SongOptions {
+  /** The full song. */
+  readonly source: string;
+  readonly name: string;
+  /** The speed, if it is not found correctly. */
+  readonly bpm: number | undefined;
+  /** Moves the start of the bars by some beats, which can be parts of one. */
+  readonly beats: number;
+  /** How many bars to leave out at the start. */
+  readonly skip: number;
+  /** How much of the song to use. */
+  readonly bars: number | undefined;
+  /** More or fewer notes than an original chart would have. */
+  readonly amount: number;
 }
-await writePreview(name, targets.song, charts, pathOf(".html"));
 
-const report = {
-  source,
-  bpm,
-  // Seconds in the original, to look up in the lyrics which part it is
-  start: Number(part.start.toFixed(3)),
-  end: Number((part.start + part.bars * part.barSeconds).toFixed(3)),
-  bars: part.bars,
-  seconds: Number((ticks / ticksPerSecond).toFixed(1)),
-  notes: Object.fromEntries(charts.map(({ level, notes: own }) => [level, countNotes(own)])),
-  lanes: Object.fromEntries(charts.map(({ level }) => [level, BOARDS[level].lanes.length])),
+const REPOSITORY = join(import.meta.dirname, "../../..");
+/** The beatmaps, which are ours, and what they were made for. */
+const beatmapsOf = (name: string) => join(REPOSITORY, "custom/songs", name);
+/** The music, which git ignores. */
+const musicOf = (name: string) => join(REPOSITORY, "content/songs", name);
+
+/** Which part of the full song the beatmaps belong to, in seconds. */
+const Description = Schema.Struct({
+  bpm: Schema.Finite,
+  start: Schema.Finite,
+  pickup: Schema.Finite,
+  bars: Schema.Int,
+  fade: Schema.Finite,
+});
+
+const cut = async (name: string, source: string, part: Part, highlight: number) => {
+  await mkdir(musicOf(name), { recursive: true });
+  const targets = {
+    song: join(musicOf(name), `${name}.ogg`),
+    preview: join(musicOf(name), `${name}_preview.ogg`),
+  };
+  await cutSong(source, part, highlight, targets);
+  return targets;
 };
-await Bun.write(pathOf(".json"), JSON.stringify(report, undefined, 2));
-console.warn(report);
+
+/** Cuts somebody's own copy of a song so that it fits the beatmaps in the repository. */
+export const cutAgain = async (name: string, source: string): Promise<void> => {
+  const file = Bun.file(join(beatmapsOf(name), "song.json"));
+  if (!(await file.exists())) throw new Error(`There are no beatmaps in custom/songs/${name}`);
+  const { bpm, ...where } = Schema.decodeUnknownSync(Schema.fromJsonString(Description))(
+    await file.text(),
+  );
+  const part = { ...where, barSeconds: (60 / bpm) * BEATS_PER_BAR };
+  const { song } = await cut(name, source, part, findHighlight(await readSound(source), part));
+  console.warn(`Wrote ${song}`);
+};
+
+export const makeSong = async ({ source, name, ...options }: SongOptions): Promise<void> => {
+  const full = await readSound(source);
+  const found = findBeats(full, options.bpm);
+  const { bpm } = found;
+  const beats = { bpm, offset: found.offset + (options.beats * 60) / bpm };
+  const part = choosePart(full, beats, { skipped: options.skip, bars: options.bars });
+  const targets = await cut(name, source, part, findHighlight(full, part));
+
+  const ticksPerSecond = (bpm / 60) * TICKS_PER_BEAT;
+  const seconds = secondsOf(part) + AFTER_AUDIO;
+  const ticks = Math.ceil((seconds * ticksPerSecond) / HALF_BAR) * HALF_BAR + 1;
+  const slots = describeSlots(await readSound(targets.song), {
+    bpm,
+    offset: 0,
+    beats: Math.floor(ticks / TICKS_PER_BEAT),
+  });
+  const model: Model = await Bun.file(MODEL_FILE).json();
+  const notes = generateNotes(model, slots, { amount: options.amount });
+
+  const charts = LEVELS.map((level): Chart => ({
+    level,
+    tempos: [{ ticks, bpm, beatsPerBar: BEATS_PER_BAR }],
+    audioName: `${name}.ogg`,
+    notes: notes[level],
+  }));
+  for (const chart of charts) {
+    const faults = findFaults(chart);
+    if (faults.length > 0)
+      throw new Error(
+        `${chart.level}: ${faults.map(({ tick, problem }) => `${problem} at tick ${tick}`).join("\n")}`,
+      );
+    await Bun.write(join(beatmapsOf(name), `${chart.level}.seq`), encodeSeq(toSeq(chart)));
+  }
+  const page = join(musicOf(name), `${name}.html`);
+  await writePreview(name, targets.song, charts, page);
+
+  const { start, pickup, bars, fade, barSeconds } = part;
+  await Bun.write(
+    join(beatmapsOf(name), "song.json"),
+    `${JSON.stringify({ bpm, start, pickup, bars, fade }, undefined, 2)}\n`,
+  );
+  console.warn({
+    bpm,
+    // Seconds in the original, to look up in the lyrics which part it is
+    start: Number(start.toFixed(3)),
+    end: Number((start + bars * barSeconds).toFixed(3)),
+    bars,
+    seconds: Number((ticks / ticksPerSecond).toFixed(1)),
+    notes: Object.fromEntries(charts.map(({ level, notes: own }) => [level, countNotes(own)])),
+  });
+  console.warn(`Listen to it in ${page}`);
+};

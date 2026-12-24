@@ -19,7 +19,7 @@ The device has one slot for a login, so saving one kind overwrites the other:
 | Also       |                 | refresh token and expiry time        |
 | Login call | `Account.login` | `GET /user`, then `Account.loginSNS` |
 
-The Google, Facebook and Apple buttons are switched off by rows 50, 51 and 52 of `GameConfigData`. `build_assets.py` sets them to false.
+The Google, Facebook and Apple buttons are switched off by rows 50, 51 and 52 of `GameConfigData`. `sslo build tables` sets them to false.
 
 ## Account service
 

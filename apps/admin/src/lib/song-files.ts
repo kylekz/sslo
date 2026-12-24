@@ -7,13 +7,13 @@ import type { SongFile } from "@sslo/content/songFiles";
 
 export type Charts = Readonly<Record<Level, Chart>>;
 
-/** How make.ts and the original game name the files of a song. The preview has to come before the audio. */
+/** How `sslo song make` and the original game name the files of a song. The preview has to come before the audio. */
 const ENDINGS: ReadonlyArray<readonly [file: SongFile, ending: RegExp, name: string]> = [
   ["preview", /_preview\.ogg$/i, "the preview"],
   ["audio", /\.ogg$/i, "the audio"],
-  ["easy", /_4\.seq$/i, "the easy beatmap"],
-  ["normal", /_7\.seq$/i, "the normal beatmap"],
-  ["hard", /_13\.seq$/i, "the hard beatmap"],
+  ["easy", /(_4|^easy)\.seq$/i, "the easy beatmap"],
+  ["normal", /(_7|^normal)\.seq$/i, "the normal beatmap"],
+  ["hard", /(_13|^hard)\.seq$/i, "the hard beatmap"],
 ];
 
 /** Finds out which file is which by their names, and which ones are missing. Other files are left out. */

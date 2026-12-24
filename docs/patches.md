@@ -4,18 +4,18 @@ Everything that differs from the original SuperStar LOONA 3.12.4, on Android and
 
 We replace addresses in its text, a few settings, and rows of its tables. About 15 instructions in its code are changed, to [switch off the ads and trackers](#ads-and-trackers). The iPhone version also loads a small library of ours. Everything else is decided by [our server](server.md).
 
-| Script in `packages/toolkit`         | Reads                                 | Writes                                                 |
-| ------------------------------------ | ------------------------------------- | ------------------------------------------------------ |
-| `patch_apk.py` (`bun run patch`)     | The original XAPK in `content/`       | Two signed APKs in `work/patched`                      |
-| `patch_ipa.py` (`bun run patch:ios`) | The decrypted IPA in `content/`       | `work/patched/SuperStarLOONA.ipa`, unsigned            |
-| `iphone.sh sign`                     | That IPA                              | The signed app in `work/iphone`                        |
-| `build_assets.py` (`bun run assets`) | The tables and files of the fan build | `work/cdn` for the game, `work/catalog` for the server |
+| Script in `packages/toolkit`             | Reads                                | Writes                                                 |
+| ---------------------------------------- | ------------------------------------ | ------------------------------------------------------ |
+| `game/android.ts` (`sslo build android`) | The Android game in `content/`       | Two signed APKs in `work/patched/android`              |
+| `game/iphone.ts` (`sslo build iphone`)   | The decrypted IPA in `content/`      | `work/patched/SuperStarLOONA.ipa`, unsigned            |
+| `iphone.sh` (`sslo iphone sign`)         | That IPA                             | The signed app in `work/iphone`                        |
+| `game/assets.ts` (`sslo build tables`)   | The [dump](asset-tables.md#the-dump) | `work/cdn` for the game, `work/catalog` for the server |
 
 In the tables below, **seen live** is "yes" if a doc or the git history says that the running game showed it. Everything else was read from code and files.
 
 ## Addresses
 
-Both patchers use the same two lists in `patch_apk.py`. They replace each address wherever it appears in the game's data files, and stop if one is not found.
+Both patchers use the same two lists in `game/addresses.ts`. They replace each address wherever it appears in the game's data files, and stop if one is not found.
 
 **`SERVED`: addresses that now lead to our server.** `…` is `PUBLIC_URL`.
 
@@ -64,25 +64,25 @@ Both patchers use the same two lists in `patch_apk.py`. They replace each addres
 
 iOS reads `global-metadata.dat` from the app itself, so there is no build date to renew. The IPA has to be decrypted first, see the [README](../README.md#iphone).
 
-| Change                                                                                            | Why                                                                                       | Without it                                        | Code                         | Seen live |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------- | --------- |
-| `GADApplicationIdentifier` in `Info.plist` is Google's public test ID                             | The game's own ID brings up a consent form for ads                                        | The form covers the title screen                  | `SETTINGS` in `patch_ipa.py` | Yes       |
-| `FacebookAutoLogAppEventsEnabled` and `FacebookAdvertiserIDCollectionEnabled` are false, not true | Facebook's SDK reports what happens in the app                                            | It reports to Facebook                            | `SETTINGS` in `patch_ipa.py` | No        |
-| `GADDelayInitialization` is true                                                                  | Google's code looks for it at launch, and then does nothing. It is not in their documents | It checks whether `www.google.com` can be reached | `SETTINGS` in `patch_ipa.py` | No        |
-| `MinimumOSVersion` is 13.0, not 12.0                                                              | The first version with scenes                                                             | iOS 12 would accept a game it cannot run          | `SETTINGS` in `scenes.py`    | No        |
-| `UIApplicationSceneManifest` is new and names `SceneAdapter`                                      | [The iPhone Duo's screen](#filling-the-iphone-duos-screen)                                | iOS closes the game                               | `SETTINGS` in `scenes.py`    | Yes       |
-| The SDK version in the executable `SuperStarLOONA` is 27.1, not 17.2                              | Same                                                                                      | A black strip on the outer screen                 | `adapt` in `scenes.py`       | Yes       |
-| The executable loads `Frameworks/SceneAdapter.dylib`, which is new                                | Same                                                                                      | iOS closes the game                               | `adapt`, `SceneAdapter.m`    | Yes       |
-| The `_CodeSignature` folders are left out                                                         | They no longer fit                                                                        | Nothing. Signing replaces them                    | `change` in `patch_ipa.py`   | -         |
-| `iTunesMetadata.plist` is left out                                                                | It describes the purchase, with the country and the Apple account                         | The IPA would contain private data                | `change` in `patch_ipa.py`   | -         |
+| Change                                                                                            | Why                                                                                       | Without it                                        | Code                           | Seen live |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------ | --------- |
+| `GADApplicationIdentifier` in `Info.plist` is Google's public test ID                             | The game's own ID brings up a consent form for ads                                        | The form covers the title screen                  | `SETTINGS` in `game/iphone.ts` | Yes       |
+| `FacebookAutoLogAppEventsEnabled` and `FacebookAdvertiserIDCollectionEnabled` are false, not true | Facebook's SDK reports what happens in the app                                            | It reports to Facebook                            | `SETTINGS` in `game/iphone.ts` | No        |
+| `GADDelayInitialization` is true                                                                  | Google's code looks for it at launch, and then does nothing. It is not in their documents | It checks whether `www.google.com` can be reached | `SETTINGS` in `game/iphone.ts` | No        |
+| `MinimumOSVersion` is 13.0, not 12.0                                                              | The first version with scenes                                                             | iOS 12 would accept a game it cannot run          | `SETTINGS` in `game/iphone.ts` | No        |
+| `UIApplicationSceneManifest` is new and names `SceneAdapter`                                      | [The iPhone Duo's screen](#filling-the-iphone-duos-screen)                                | iOS closes the game                               | `SETTINGS` in `game/iphone.ts` | Yes       |
+| The SDK version in the executable `SuperStarLOONA` is 27.1, not 17.2                              | Same                                                                                      | A black strip on the outer screen                 | `adapt` in `game/iphone.ts`    | Yes       |
+| The executable loads `Frameworks/SceneAdapter.dylib`, which is new                                | Same                                                                                      | iOS closes the game                               | `adapt`, `SceneAdapter.m`      | Yes       |
+| The `_CodeSignature` folders are left out                                                         | They no longer fit                                                                        | Nothing. Signing replaces them                    | `change` in `game/iphone.ts`   | -         |
+| `iTunesMetadata.plist` is left out                                                                | It describes the purchase, with the country and the Apple account                         | The IPA would contain private data                | `change` in `game/iphone.ts`   | -         |
 
-`iphone.sh sign` then changes the bundle ID from `com.dalcomsoft.sslo` to `org.sslorevival.game` (or `IPHONE_BUNDLE_ID`), because only one Apple account can register an ID. It adds the developer's provisioning profile and signs every framework and the app. Only Xcode can get a profile for a free account, so the script builds the empty app in `iphone/Placeholder.xcodeproj` for it.
+`sslo iphone sign` then changes the bundle ID from `com.dalcomsoft.sslo` to `org.sslorevival.game` (or `IPHONE_BUNDLE_ID`), because only one Apple account can register an ID. It adds the developer's provisioning profile and signs every framework and the app. Only Xcode can get a profile for a free account, so the script builds the empty app in `iphone/Placeholder.xcodeproj` for it.
 
 ### Filling the iPhone Duo's screen
 
 The game was built with the iOS 17.2 SDK, so iOS 27 treats it as an old app and leaves a black strip on the outer screen. Two parts in `packages/toolkit/iphone` fix this:
 
-- **`scenes.py`** raises the SDK version to 27.1. With 27.0 the strip stays. It also writes the command that loads the adapter into the free space before the code of the executable.
+- **`game/iphone.ts`** raises the SDK version to 27.1. With 27.0 the strip stays. It also writes the command that loads the adapter into the free space before the code of the executable.
 - **`SceneAdapter.m`** adds scenes. iOS closes apps with a 27 SDK that do not use them, and this version of Unity predates them.
 
 What the adapter changes:
@@ -96,7 +96,7 @@ Seen live on iOS 27, on both screens, in both landscape directions, when closing
 
 ## Data tables
 
-`build_assets.py` starts from the tables of the fan build in `work/fan`. These are all its changes to their contents:
+`game/corrections.ts` changes the original tables, and `game/assets.ts` counts the notes. These are all changes to their contents:
 
 | Table and rows                   | Column                     | Change                                                                             | Why                                                                                                                                                                    | Code                  | Seen live |
 | -------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------- |
@@ -108,7 +108,8 @@ Seen live on iOS 27, on both screens, in both landscape directions, when closing
 | `dis`, all 30 rows               | `sellStartAt`, `sellEndAt` | → the year 2100, → null                                                            | Hides diamonds, which cost real money. The rows stay, because login gives their product names to the billing library. Whether it works without them is **unconfirmed** | `withdraw`            | No        |
 | `dcs` 1 to 16                    | `sellStartAt`              | → the year 2100                                                                    | Hides the special items that our server cannot deliver, see [shop.md](shop.md#special-items)                                                                           | `withdraw`            | No        |
 | `dcs` 0, the theme exchanger     | `paymentIcon1`             | 610 → 608                                                                          | It costs diamonds, but showed the icon of an unused currency                                                                                                           | `CORRECTIONS`         | No        |
-| `mss` 0 to 5, the daily missions | `conditionCode`            | 210, 200, 256, 320, 210, 210 → 108, 106, 107, 102, 103, 105                        | They pointed at an old event, which gave them the wrong text and link                                                                                                  | `CORRECTIONS`         | No        |
+| `mss` 0 to 5, the daily missions | `conditionCode`            | 210, 200, 256, 320, 210, 210 → 108, 106, 107, 102, 103, 105                        | The fan build changed them, which gave them the wrong link                                                                                                             |
+| `mss` 2                          | `descLocale`               | 70004106 → 70004107                                                                | The fan build's text does not name the song                                                                                                                            |
 | `lcd` 200200001, 200200002       | New rows                   | "This mission has ended. The list will be updated." and "OK" in all nine languages | The popup for a mission that ended had no message and no text on its button (`lpd` 6058)                                                                               | `MISSING_TEXTS`       | No        |
 | `lcd` 114004403                  | New row                    | "Disconnect" in all nine languages                                                 | The button that turns a member back into a guest had no text, see [account-linking.md](account-linking.md)                                                             | `MISSING_TEXTS`       | Yes       |
 | `mgd`, both rows                 | `localeName`               | Renamed to `integrateLocale`                                                       | The client reads that name. The only copy of the table is the fan build's                                                                                              | `read_tables`         | No        |
@@ -123,15 +124,19 @@ Some changes affect all tables:
 - **Missing pictures and sounds** are answered with a blank picture or silence, because one failed download can stop the start (`STAND_INS`).
 - **The list of download sizes** (`AssetURLData`) is made new, and the game is told that there are no zip packs (`write_files`).
 
-Other differences from the JSON files in `work/fan/bundle/master` are not ours. The script prefers what the CDN last sent and what the client had saved, so it does not take over the fan build's edit of `gcd` 60010, for example.
+Other differences from the JSON files that the fan build made itself are not ours. `sslo dump` prefers what the CDN last sent and what the client had saved, so it does not take over the fan build's edit of `gcd` 60010, for example.
 
 Six tables already contain changes by the fan build, such as links to its own server: `tmd`, `atd`, `mgd`, `grd`, `msd` and `cdd`. We have no original versions to compare them with.
 
 When the admin panel publishes something, the server changes some of these tables again, see [server.md](server.md#what-the-admin-panel-publishes). The format of the tables is in [asset-tables.md](asset-tables.md).
 
+## Without the tutorial
+
+Only with `sslo build … --skip-tutorial`, or `SKIP_TUTORIAL=true` in the settings. `TutorialControl.get_InGameTutorialDone` always answers yes, so the title screen does not ask whether to play the [tutorial](boot-flow.md#in-game-tutorial). Nothing else uses it. **Seen live** on Android.
+
 ## Ads and trackers
 
-At its first start, before anybody accepts the terms, the original looks up about 25 addresses of advertising and tracking services. Firebase reports to Dalcomsoft's own project. We switch all of it off, in `quiet.py`, which both patchers use.
+At its first start, before anybody accepts the terms, the original looks up about 25 addresses of advertising and tracking services. Firebase reports to Dalcomsoft's own project. We switch all of it off, in `game/code.ts`, which both patchers use.
 
 **Seen live** on Android on December 24, 2026: from a first start through signing up, a song and the settings, the game sent about 335,000 packets to our server and none to any other address. The rest is only as sure as the code we read. **The iPhone version has not been tried yet.**
 
@@ -164,7 +169,7 @@ At its first start, before anybody accepts the terms, the original looks up abou
 This counts what the game itself sends in the emulator, to our server and to anywhere else. Lookups of names are not in it, because Android does those. `tcpdump` shows them, together with those of all other apps.
 
 ```bash
-source packages/toolkit/env.sh && adb root
+adb root
 adb shell dumpsys package com.dalcomsoft.sslo | grep -m1 userId
 adb shell "iptables -N GAME; iptables -A GAME -d 10.0.2.2 -j RETURN; iptables -A GAME -j RETURN; iptables -I OUTPUT -m owner --uid-owner <userId> -j GAME"
 adb shell iptables -nvL GAME     # the same with ip6tables
@@ -188,15 +193,16 @@ The address of the server is in the app, in every table and in the server's sett
 Set `PUBLIC_URL` in `.env`, and `HOST` too, so that other devices can reach the server. Then:
 
 ```bash
-bun run assets               # the tables
-bun run patch                # Android. For the iPhone, patch:ios
-docker compose up -d         # the server
+sslo build tables android    # or iphone
+sslo up                      # the server
 ```
+
+A server of your own next to the one for development has its settings in `.env.prod`, see [deployment.md](deployment.md#next-to-development-on-the-same-computer). `sslo --prod` uses them.
 
 - **`PUBLIC_URL` can have 27 characters at most**, with `http://` and the port. The shortest limit comes from `https://sslo-login.dalcomsoft.net/`: 34 characters, minus 7 for `/queue/`. The patchers stop if it is too long.
 - HTTP and HTTPS both work.
-- `.env` starts with the emulator's `http://10.0.2.2:8080`. `patch:ios` refuses that one, because an iPhone cannot reach it.
-- `work/cdn` has the tables for one address at a time. After switching, run `assets` again and restart the server.
+- `.env` starts with the emulator's `http://10.0.2.2:8080`. `build iphone` refuses that one, because an iPhone cannot reach it.
+- A folder has the tables and games for one address at a time. `GAME_FILES` names another one.
 
 ## Adding a patch
 
@@ -205,11 +211,11 @@ docker compose up -d         # the server
 1. **A reply of the server**, if the game asks for it.
 2. **A row of a table.** Players get it at their next start. Add it to `CORRECTIONS`, or write a function like `withdraw` and call it in `read_tables`. What staff should decide belongs into the [admin panel](admin.md).
 3. **Text or a setting in the app.** Every player has to install the new build.
-4. **The game's code.** Find the method with `re/dis.sh`, and add a `Change` for each version in `quiet.py`: the place in the file, the bytes that are there, and the new instructions. In `libil2cpp.so` and `UnityFramework`, the address of code is also its place in the file. Keep it to a few instructions, such as returning at once or jumping to another method with the same parameters. Methods in Objective-C, such as Unity's own on the iPhone, can also be replaced in `SceneAdapter.m`.
+4. **The game's code.** Find the method with `sslo code`, and add a change for each version in `game/code.ts`: the place in the file, the bytes that are there, and the new instructions. In `libil2cpp.so` and `UnityFramework`, the address of code is also its place in the file. Keep it to a few instructions, such as returning at once or jumping to another method with the same parameters. Methods in Objective-C, such as Unity's own on the iPhone, can also be replaced in `SceneAdapter.m`.
 
 ### Find the text
 
-`bun run unpack` puts the original files into `work/app`. This finds the files with a text:
+`sslo setup` puts the original files into `work/app`. This finds the files with a text:
 
 ```bash
 grep -rlaF 'sslo-login' work/app/base
@@ -229,7 +235,7 @@ for length, offset in struct.iter_unpack("<Ii", data[entries : entries + size]):
         print(hex(text + offset), length, string.decode())
 ```
 
-`packages/toolkit/re/dis.sh work/app 'Class::method'` shows the code of a method with the strings it uses, and `callers.sh` what calls it. For the iPhone, give them the folder of the unpacked app, `…/SuperStarLOONA.app`, instead of `work/app`. Search for exact text, because `KeyVaultData` and the metadata also contain keys, which must not be printed.
+`sslo code android 'Class::method'` shows the code of a method with the strings it uses, and with `--callers` what calls it. For the iPhone, give them the folder of the unpacked app, `…/SuperStarLOONA.app`, instead of `work/app`. Search for exact text, because `KeyVaultData` and the metadata also contain keys, which must not be printed.
 
 ### Change an address
 
@@ -243,15 +249,15 @@ for length, offset in struct.iter_unpack("<Ii", data[entries : entries + size]):
 
 ### Change something else
 
-- **Another file:** add a case to `change` in `patch_apk.py` or `patch_ipa.py`. It gets the name and content of each file, and returns the new content, or `None` to leave the file out. `main` in `patch_ipa.py` shows how to add a file.
-- **A setting on the iPhone:** add it to `SETTINGS` in `patch_ipa.py`.
+- **Another file:** add a case to `change` in `game/android.ts` or `game/iphone.ts`. It gets the name and content of each file, and returns the new content, or `"drop"` to leave the file out. `main` in `game/iphone.ts` shows how to add a file.
+- **A setting on the iPhone:** add it to `SETTINGS` in `game/iphone.ts`.
 - **A setting on Android:** there is no code for it yet. `AndroidManifest.xml` is in a binary format.
 - **Always keep the new build date.** Without it, players who update keep the old text.
 
 ### Signing
 
-- **Android:** the first run creates `work/patched/debug.keystore`. Keep this file. Android does not install a build with another key over the old one, and removing the game deletes the login of a guest. The original game has to be removed first for the same reason.
-- **iPhone:** `iphone.sh install` signs and installs. Any change after that needs a new signature.
+- **Android:** the first run creates `work/debug.keystore`. Keep this file. Android does not install a build with another key over the old one, and removing the game deletes the login of a guest. The original game has to be removed first for the same reason.
+- **iPhone:** `sslo iphone install` signs and installs. Any change after that needs a new signature.
 
 ### Check the result
 
@@ -259,7 +265,7 @@ for length, offset in struct.iter_unpack("<Ii", data[entries : entries + size]):
 
    ```bash
    list() { unzip -v $1 | awk '{print $8, $7}' | sort; }
-   diff <(list work/app/com.dalcomsoft.sslo.apk) <(list work/patched/com.dalcomsoft.sslo.apk)
+   diff <(list work/app/packages/com.dalcomsoft.sslo.apk) <(list work/patched/android/com.dalcomsoft.sslo.apk)
    ```
 
    Today these are `AndroidManifest.xml`, `boot.config`, `global-metadata.dat`, `loading.csv`, the three [assets](#addresses), `stamp-cert-sha256` and the signature. For the iPhone, compare the IPA in `content/` with the one in `work/patched`: `global-metadata.dat`, `resources.assets`, `loading.csv`, `globalgamemanagers`, `Info.plist`, the executable, `UnityFramework`, `SceneAdapter.dylib`, `_CodeSignature` and `iTunesMetadata.plist`.
@@ -267,9 +273,9 @@ for length, offset in struct.iter_unpack("<Ii", data[entries : entries + size]):
 2. Look for hosts of Dalcomsoft and its CDNs that are left. Today this only prints `dalcomsoft.com`, from the ends of email addresses:
 
    ```bash
-   unzip -p work/patched/com.dalcomsoft.sslo.apk 'assets/*' | grep -aoE '[a-z0-9.-]*(dalcomsoft\.(net|com)|cloudfront\.net)' | sort | uniq -c
+   unzip -p work/patched/android/com.dalcomsoft.sslo.apk 'assets/*' | grep -aoE '[a-z0-9.-]*(dalcomsoft\.(net|com)|cloudfront\.net)' | sort | uniq -c
    ```
 
-3. For a table, compare `work/catalog/<table>.json` from before and after `bun run assets`.
-4. Install it **over** the previous build in the emulator with `packages/toolkit/phone.sh install`, and try it. `phone.sh log` shows Unity's messages.
+3. For a table, compare `work/catalog/<table>.json` from before and after `sslo build tables`.
+4. Install it **over** the previous build in the emulator with `sslo emulator install`, and try it. `sslo emulator log` shows Unity's messages.
 5. Add it to this document, with what happens without it and whether you saw it live.

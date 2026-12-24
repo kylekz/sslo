@@ -1,32 +1,31 @@
 # Trying things in the game
 
-How to see a change in the real game, in the Android emulator, without touching what the iPhone build plays on. Everything here was **seen live** on December 24, 2026.
+How to see a change in the real game, in the Android emulator, without touching the server somebody plays on. Everything here was **seen live** on December 24, 2026.
 
-The [README](../README.md#setup) has the one-time setup: `unpack`, `assets`, `patch`, and an emulator called `sslo`.
+The [README](../README.md#setup) has the one-time setup, with an emulator called `sslo`.
 
 ## 1. Start a sandbox
 
 ```bash
 docker compose up -d postgres floci mailpit
 docker compose stop caddy                 # it has the ports of the sandbox, if it runs
-bun run sandbox <name>
+sslo sandbox <name>
 ```
 
-It is a game server and an admin panel with a database (`sandbox_<name>`) and game files (`work/sandbox`) of their own. It prints the address of the panel, a file with a login, and one `export` line. **Run that line in every other terminal,** or commands such as `add:album` work on the database of the iPhone build.
+It is a game server and an admin panel with a database (`sandbox_<name>`) and game files (`work/sandbox`) of their own. It prints the address of the panel, a file with a login, and one `export` line. **Run that line in every other terminal,** or commands such as `sslo album add` work on the database for development.
 
 - Run it in the background if you are an agent, and stop it with `kill` or Ctrl+C. The same name continues where you stopped.
-- `bun run sandbox <name> delete` removes the database. Stop the sandbox first.
+- `sslo sandbox <name> --delete` removes the database. Stop the sandbox first.
 - Only one can run at a time, because the patched game always uses port 8080. If something answers there, find out whose it is before you stop it.
-- The panel reads the login file's ID and password. You rarely need them, because `add:album` signs in by itself.
+- The panel reads the login file's ID and password. You rarely need them, because `sslo album add` signs in by itself.
 
 ## 2. Start the game
 
 ```bash
-source packages/toolkit/env.sh      # makes `adb` known in this terminal
-packages/toolkit/phone.sh boot      # if `adb devices` shows no emulator
-packages/toolkit/phone.sh install   # once, and after each `patch`
-packages/toolkit/phone.sh reset     # a new phone: no account, no downloads
-packages/toolkit/phone.sh start
+sslo emulator boot      # if it does not run yet
+sslo emulator install   # once, and after each `sslo build android`
+sslo emulator reset     # a new phone: no account, no downloads
+sslo emulator start
 ```
 
 | Command         | What it does                                                                        |
@@ -46,7 +45,7 @@ Take a screenshot after each step, because loading times differ.
 | Screen                                                      | Tap                                                            |
 | ----------------------------------------------------------- | -------------------------------------------------------------- |
 | Terms, after about 25 seconds                               | Both boxes (155, 387) and (446, 387), then OK (800, 387)       |
-| Tutorial?                                                   | Skip (390, 396)                                                |
+| Tutorial? Not in a game built with `--skip-tutorial`        | Skip (390, 396)                                                |
 | Loading for up to a minute, then a download of about 480 MB | Download (610, 396), then wait about a minute                  |
 | "Touch to start"                                            | Anywhere (500, 260)                                            |
 | Kind of account, Guest is chosen                            | OK (500, 396)                                                  |
@@ -80,15 +79,14 @@ A song costs a headphone. The first notes come 7 to 10 seconds after the start, 
 ## 5. Cards to look at
 
 ```bash
-cd apps/server
-bun run give:cards Tester "<theme>"
+sslo cards Tester "<theme>"
 ```
 
 The player gets every card of a published theme at the next login. The grades take turns, so you see all five borders. Restart the game, then use "Auto Equip".
 
 ## When something is wrong
 
-- **Endless loading** is usually an exception in the game, because a reply has the wrong shape. `phone.sh log` shows it, and `work/sandbox/<name>.server.log` the last call before it.
+- **Endless loading** is usually an exception in the game, because a reply has the wrong shape. `sslo emulator log` shows it, and `work/sandbox/<name>.server.log` the last call before it.
 - **Back to the title screen** means that the server refused a call with -1000. The log of the server names the call.
 - **An old picture:** the game keeps files until their address changes. `reset` removes them all, and the player too. Guests cannot come back after that.
 - **Sound:** the emulator plays it late, by up to 200 ms. Judge timing on a real phone.
@@ -96,4 +94,4 @@ The player gets every card of a published theme at the next login. The grades ta
 
 ## Leave it as you found it
 
-Stop the game with `phone.sh stop`, the emulator with `adb emu kill` if you started it, and the sandbox. Delete the sandbox when nobody needs its content.
+Stop the game with `sslo emulator stop`, the emulator with `sslo emulator off` if you started it, and the sandbox. Delete the sandbox when nobody needs its content.

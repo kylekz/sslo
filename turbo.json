@@ -3,11 +3,9 @@
   "globalPassThroughEnv": [
     "ANDROID_HOME",
     "AWS_*",
-    "COMPOSE_ENV_FILES",
     "CONTENT_ROOT",
     "DATABASE_*",
     "EMAIL_FROM",
-    "GAME_FILES",
     "HOST",
     "JAVA_HOME",
     "OTEL_*",
@@ -18,18 +16,6 @@
     "TRUSTED_PROXIES"
   ],
   "tasks": {
-    "unpack": {
-      "cache": false
-    },
-    "assets": {
-      "cache": false
-    },
-    "patch": {
-      "cache": false
-    },
-    "patch:ios": {
-      "cache": false
-    },
     "dev": {
       "cache": false,
       "persistent": true

@@ -10,7 +10,7 @@ import { TestClock } from "effect/testing";
 import { GameCode } from "../src/game/GameError.ts";
 import { App } from "../src/http/App.ts";
 import { GODDESS, ORIGINAL_CATALOG, publish } from "./originalCatalog.ts";
-import { codeOf, newPlayer, resultOf, TestApp, type TestPlayer } from "./TestApp.ts";
+import { codeOf, newPlayer, playSong, resultOf, TestApp, type TestPlayer } from "./TestApp.ts";
 
 /** The first song of the original game, and those from the panel. */
 const withSongs = (...songs: ReadonlyArray<Song>) =>
@@ -102,30 +102,36 @@ layer(TestApp)("New songs", (it) => {
     }),
   );
 
-  it.effect("can only be the song of the day from the next day on", () =>
-    Effect.gen(function* () {
-      const Missions = Schema.Array(
-        Schema.Struct({
-          code: Schema.Int,
-          conditionScript: Schema.NullOr(Schema.Record(Schema.String, Schema.Int)),
-        }),
-      );
-      const songOfToday = (player: Pick<TestPlayer, "call">) =>
-        Effect.map(
-          resultOf(player.call("Mission.getMissionList"), Missions),
-          (missions) => missions.find(({ code }) => code === 2)?.conditionScript?.music,
+  it.effect(
+    "can only be the song of the day from the next day on, and then others do not count",
+    () =>
+      Effect.gen(function* () {
+        const Missions = Schema.Array(
+          Schema.Struct({
+            code: Schema.Int,
+            progress: Schema.Int,
+            conditionScript: Schema.NullOr(Schema.Record(Schema.String, Schema.Int)),
+          }),
         );
-      // Two o'clock in the morning in Korea, when missions change. The day has an odd number, so it picks the second song
-      const morning = Date.UTC(1970, 0, 9, 17);
-      yield* TestClock.setTime(morning - 60_000);
-      yield* withSongs();
-      yield* TestClock.setTime(morning + 60_000);
-      yield* withSongs(GODDESS);
-      const player = yield* newPlayer("YeoJin");
-      assert.strictEqual(yield* songOfToday(player), 1);
-      yield* TestClock.setTime(morning + 2 * 24 * 60 * 60 * 1_000);
-      assert.strictEqual(yield* songOfToday(yield* player.relogin), GODDESS.code);
-    }),
+        const songOfToday = (player: Pick<TestPlayer, "call">) =>
+          Effect.map(resultOf(player.call("Mission.getMissionList"), Missions), (missions) => {
+            const mission = missions.find(({ code }) => code === 2);
+            return { song: mission?.conditionScript?.music, progress: mission?.progress };
+          });
+        // Two o'clock in the morning in Korea, when missions change. The day has an odd number, so it picks the second song
+        const morning = Date.UTC(1970, 0, 9, 17);
+        yield* TestClock.setTime(morning - 60_000);
+        yield* withSongs();
+        yield* TestClock.setTime(morning + 60_000);
+        yield* withSongs(GODDESS);
+        const player = yield* newPlayer("YeoJin");
+        yield* playSong(player);
+        assert.deepStrictEqual(yield* songOfToday(player), { song: 1, progress: 1 });
+        yield* TestClock.setTime(morning + 2 * 24 * 60 * 60 * 1_000);
+        const later = yield* player.relogin;
+        yield* playSong(later);
+        assert.deepStrictEqual(yield* songOfToday(later), { song: GODDESS.code, progress: 0 });
+      }),
   );
 });
 

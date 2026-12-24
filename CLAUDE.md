@@ -29,18 +29,20 @@ Read the relevant doc **before** working in an area. The [README](README.md) has
 ## Never
 
 - **Contact Dalcomsoft's servers**, from the game, a script or a test. Some may still be online.
-- **Install or run the fan build** (`content/build11-aligned-debugSigned.apk`). Its files are only read.
+- **Install or run a fan build.** Their files are only read, with `sslo dump`.
 - **Let a purchase with real money begin.** Every `…Begin` call has to be refused.
-- **Commit files of the original game.** They stay in `content/` and `work/`, which git ignores. Pictures for new content go into `custom/`.
-- **Commit anything private**: accounts, certificates, devices, or the address of someone's computer. Write `100.x.y.z`.
+- **Commit files of the original game, or music.** They stay in `content/` and `work/`, which git ignores. Pictures and beatmaps for new content go into `custom/`.
+- **Commit anything private**: accounts, certificates, devices, or the address of someone's computer. Write `100.x.y.z`. Security notes stay out of git as well, also out of docs, comments and commit messages.
 
 ## Working here
 
 - Use Bun and the scripts in the root `package.json`, not npm or pnpm. `bun run test` needs the containers `postgres`, `floci` and `mailpit`: `docker compose up -d postgres floci mailpit`.
-- Commit finished work straight to `main`. There is no remote.
+- Commit finished work straight to `main`. Push only when asked to.
 - Only add things in database migrations. Never edit one that is already committed.
 - Several sessions can work at once. Look before you use port 8080, 3100 or the emulator, and stop only what you started.
-- **For experiments, use `bun run sandbox <name>`.** It starts the server and the panel with a database and game files of their own. The database `sslo` and the files in `work/cdn` and `work/catalog` belong to the iPhone build, so do not run `bun run assets` for an experiment. Publish to `sslo` only when asked to.
+- **`sslo` runs everything** that is about the game: building, the emulator, content, Docker. `sslo --help` lists it. Add new scripts there (`apps/cli`), not to a `package.json`.
+- **`sslo --prod` is the owner's own server,** which they play on. It has its own database, containers and settings (`.env.prod`). Only touch it when asked to. Everything without `--prod` is for development.
+- **For experiments, use `sslo sandbox <name>`.** It starts the server and the panel with a database and game files of their own.
 - **Try changes the game can see in the Android emulator**, as [emulator.md](docs/emulator.md) shows. Tests cannot tell whether the client accepts something.
 - For a new call, also change its row in [api.md](docs/api.md) and add it to `replies.test.ts`. After a change to a reply on purpose, try it in the game, then run `bun run test -u` in `apps/server`.
 - The panel uses stock shadcn components with Base UI in the Mira style. Do not design its look.

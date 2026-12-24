@@ -76,7 +76,7 @@ services:
       &game-files # The tables contain the address of the server, so each copy has its own. The rest of the game is the same for all
       - ${GAME_FILES:-./work}/cdn:/content/work/cdn:ro
       - ${GAME_FILES:-./work}/catalog:/content/work/catalog:ro
-      - ./work/fan:/content/work/fan:ro
+      - ./content/dump/files:/content/content/dump/files:ro
     depends_on:
       postgres:
         condition: service_healthy

@@ -5,8 +5,7 @@
 After a change, export it again. This also shows it on cards:
 
 ```bash
-cd apps/admin
-bun run preview:border artms_blue_blood
+sslo album border artms_blue_blood
 ```
 
 [card-borders.md](../../../docs/card-borders.md) explains how to upload it, and how to make another border.

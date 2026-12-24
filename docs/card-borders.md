@@ -11,12 +11,12 @@ A border is one transparent picture. The admin panel adds the letters, stars, da
 
    ```bash
    cd apps/admin
-   bun run preview:border <folder>
+   sslo album border <folder>
    ```
 
    This writes `border.png` next to the page, and prints where the preview is. The preview shows the border on normal, prism and small cards. It uses `custom/<folder>/<member>/card.jpg`, or the cards of other themes if there are none yet. Only the emblem and the name are stand-ins.
 
-5. **Bring it into the panel** with `bun run add:album`, see [new-content.md](new-content.md#6-into-the-panel). By hand, upload `border.png` under "Card edges", and pick it on the page of the theme.
+5. **Bring it into the panel** with `sslo album add`, see [new-content.md](new-content.md#6-into-the-panel). By hand, upload `border.png` under "Card edges", and pick it on the page of the theme.
 
 Start with two or three rough drafts of different ideas, and compare them on a card before finishing one. On an empty background, all of them look good.
 

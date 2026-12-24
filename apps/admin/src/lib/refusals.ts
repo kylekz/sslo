@@ -22,7 +22,8 @@ export const REFUSALS = {
   schedule_not_ready:
     "Players could not get the cards of a theme on the schedule. Nothing was published.",
   solo_group: "Themes cannot move to or from a solo artist.",
-  unusable_audio: "The game cannot play this audio. It needs the .ogg files that make.ts wrote.",
+  unusable_audio:
+    "The game cannot play this audio. It needs the .ogg files that `sslo song make` wrote.",
   unusable_chart: "The game cannot play one of these beatmaps. Each level needs its own file.",
   unusable_picture: "The game cannot show this picture. Try another one.",
 } satisfies Record<Reason, string>;

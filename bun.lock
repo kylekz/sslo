@@ -58,6 +58,25 @@
         "vitest": "catalog:",
       },
     },
+    "apps/cli": {
+      "name": "@sslo/cli",
+      "bin": {
+        "sslo": "bin/sslo",
+      },
+      "dependencies": {
+        "@effect/platform-bun": "catalog:",
+        "@sslo/admin": "workspace:*",
+        "@sslo/server": "workspace:*",
+        "@sslo/toolkit": "workspace:*",
+        "effect": "catalog:",
+      },
+      "devDependencies": {
+        "@sslo/lint": "workspace:*",
+        "@sslo/typescript": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "apps/server": {
       "name": "@sslo/server",
       "dependencies": {
@@ -152,12 +171,14 @@
       "name": "@sslo/toolkit",
       "dependencies": {
         "@sslo/beatmaps": "workspace:*",
+        "effect": "catalog:",
       },
       "devDependencies": {
         "@sslo/lint": "workspace:*",
         "@sslo/typescript": "workspace:*",
         "@types/bun": "catalog:",
         "typescript": "catalog:",
+        "vitest": "catalog:",
       },
     },
     "packages/typescript": {
@@ -501,6 +522,8 @@
     "@sslo/auth": ["@sslo/auth@workspace:packages/auth"],
 
     "@sslo/beatmaps": ["@sslo/beatmaps@workspace:packages/beatmaps"],
+
+    "@sslo/cli": ["@sslo/cli@workspace:apps/cli"],
 
     "@sslo/content": ["@sslo/content@workspace:packages/content"],
 

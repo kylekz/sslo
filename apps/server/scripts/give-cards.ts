@@ -1,7 +1,4 @@
-/**
- * Gives a player every card of a theme, to look at them in the game: bun run give:cards <nickname> <theme>
- * The player gets them at the next login.
- */
+/** Gives a player every card of a theme, to look at them in the game. The player gets them at the next login. */
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { AuthLayer, PasswordHashing } from "@sslo/auth/layer";
 import { themesIn } from "@sslo/content/catalog";
@@ -18,25 +15,21 @@ import { LiveContent } from "../src/content/LiveContent.ts";
 import { GameServicesLive } from "../src/GameServices.ts";
 import { EmailSender } from "../src/identity/EmailSender.ts";
 
-const [nickname, name] = process.argv.slice(2);
-if (nickname === undefined || name === undefined) {
-  console.error('Usage: bun run give:cards <nickname> "<theme>"');
-  process.exit(1);
-}
-
 /** Normal cards get one grade each, so that the borders of all of them can be seen. */
 const GRADES = [GRADE.R, GRADE.S, GRADE.A, GRADE.B, GRADE.C];
 
-const giveCards = Effect.gen(function* () {
+const give = Effect.fn("giveCards")(function* (nickname: string, name: string) {
   const { db } = yield* Database;
   const [player] = yield* db
     .select({ id: players.id })
     .from(players)
     .where(eq(sql`lower(${players.nickname})`, nickname.toLowerCase()));
-  if (player === undefined) return `There is no player called ${nickname}.`;
+  if (player === undefined)
+    return yield* Effect.fail(new Error(`There is no player called ${nickname}`));
   const { catalog } = yield* (yield* LiveContent).current;
   const theme = themesIn(catalog).find((candidate) => candidate.name === name);
-  if (theme === undefined) return `No theme called ${name} is published.`;
+  if (theme === undefined)
+    return yield* Effect.fail(new Error(`No theme called ${name} is published`));
   const given = yield* (yield* Cards).create(
     player.id,
     theme.cards.map(({ code }, index) => ({
@@ -45,7 +38,7 @@ const giveCards = Effect.gen(function* () {
       level: 1,
     })),
   );
-  return `${nickname} gets ${given.length} cards of ${name} at the next login.`;
+  return `${nickname} gets ${given.length} cards of ${name} at the next login`;
 });
 
 const Services = GameServicesLive.pipe(
@@ -60,4 +53,5 @@ const Services = GameServicesLive.pipe(
   ),
 );
 
-console.warn(await Effect.runPromise(Effect.provide(giveCards, Services)));
+export const giveCards = (nickname: string, theme: string): Promise<string> =>
+  Effect.runPromise(Effect.provide(give(nickname, theme), Services));

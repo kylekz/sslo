@@ -8,7 +8,7 @@
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "bun --env-file=../../${COMPOSE_ENV_FILES:-.env} src/migrate.ts",
+    "db:migrate": "bun --env-file=../../.env src/migrate.ts",
     "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "bun run lint --fix",
     "format": "bun fmt",

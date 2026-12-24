@@ -11,6 +11,7 @@ It works with the Android and iPhone versions. A new player can install the patc
 | `apps/server`                          | The game server: TypeScript on Bun with Effect, and Postgres for player data |
 | `apps/admin`                           | The admin panel, built with TanStack Start                                   |
 | `packages/database`                    | The database schema and its migrations                                       |
+| `apps/cli`                             | The `sslo` command, which runs everything else                               |
 | `packages/auth`                        | Sign-in checks for the game and the admin panel                              |
 | `packages/content`                     | What the admin panel can decide: themes, groups, prices and song rewards     |
 | `packages/lint`, `packages/typescript` | Settings every package shares                                                |
@@ -23,44 +24,52 @@ It works with the Android and iPhone versions. A new player can install the patc
 
 ## Setup
 
-You need Bun 1.5 or later, Docker, Python 3, a JDK, Xcode's command line tools, and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. `packages/toolkit/env.sh` holds the paths. Making new content also takes Google Chrome, and `ffmpeg` and `libsndfile` from Homebrew.
+You need Bun 1.5 or later, Docker, and for the Android game a JDK and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. They are found where Homebrew and Android Studio put them, or in `JAVA_HOME` and `ANDROID_HOME`. The iPhone game needs a Mac with Xcode. Making new content also takes Google Chrome, and `ffmpeg` and `libsndfile` from Homebrew.
 
-1. Put these in `content/`:
-   - The original game, `SUPERSTAR+LOONA_3.12.4.xapk`.
-   - The game's downloads: its songs, images and data tables.
-2. Build everything:
+1. **Put the original game into `content/`.** The files can have any name, because the setup looks inside:
+
+   | What                          | Needed for           | Where to get it                                                                                                                                                        |
+   | ----------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | The Android game, 3.12.4      | Everything           | An `.apk`, `.apks`, `.apkm` or `.xapk` for arm64-v8a                                                                                                                   |
+   | `dump/`, the game's downloads | Everything           | Tables, pictures and songs, as [asset-tables.md](docs/asset-tables.md#the-dump) describes.                                                                             |
+   | The iPhone game, 3.12.4       | Playing on an iPhone | A decrypted `.ipa`, [see below](#iphone)                                                                                                                               |
+
+   They belong to their owners. Git ignores the folder, so do not add them by force.
+
+2. **Install and build:**
 
    ```bash
-   bun install
-   bun run unpack
-   bun run assets
-   bun run patch
+   bun install                # also makes the `sslo` command available
+   sslo setup                 # unpacks the game, writes .env and builds the tables
+   sslo build android         # the game, for the emulator
    ```
 
-3. Start everything, the same way as in production. The settings are in `.env`, which `unpack` wrote:
+   If your terminal does not find `sslo`, use `bun sslo`. `sslo --help` lists everything it can do.
+
+3. **Start it**, the same way as in production:
 
    ```bash
-   docker compose up -d --build
+   sslo up
    ```
 
    The admin panel is at <http://localhost:3100>, and emails with sign-up codes arrive at <http://localhost:8035>.
 
-   To work on the code, use `bun run dev` instead. It stops the containers of the server and the panel, and runs both from the source, so changes take effect at once. `docker compose up -d` brings the containers back.
+   To work on the code, use `bun run dev` instead. It stops the containers of the server and the panel, and runs both from the source, so changes take effect at once. `sslo up` brings the containers back.
 
-4. Create an emulator called `sslo` once, then start it, and install and open the game:
+4. **Play.** Create an emulator called `sslo` once, then start it, and install and open the game:
 
    ```bash
    avdmanager create avd -n sslo -k "system-images;android-33;google_apis;arm64-v8a" -d pixel_6
-   packages/toolkit/phone.sh boot
-   packages/toolkit/phone.sh install
-   packages/toolkit/phone.sh start
+   sslo emulator boot
+   sslo emulator install
+   sslo emulator start
    ```
 
-The game reaches the server at `http://10.0.2.2:8080`, which is the host machine as seen from the Android emulator. To use another address, set `PUBLIC_URL` in `.env`, then run `assets` and `patch` again. It must be 27 characters or shorter, because it replaces text of a fixed length inside the game.
+The game reaches the server at `http://10.0.2.2:8080`, which is the host machine as seen from the Android emulator. The address is `PUBLIC_URL` in `.env`, and part of the game and its tables. After changing it, run `sslo build tables android` and `sslo up`. It must be 27 characters or shorter, because it replaces text of a fixed length inside the game.
 
-Only this computer can connect. Set `HOST` in `.env` to listen on another network address.
+`sslo build android --skip-tutorial` makes a game that never asks whether to play the tutorial, and `SKIP_TUTORIAL=true` in `.env` does the same for every build.
 
-After running `assets`, restart the server: `docker compose restart server admin`.
+Only this computer can connect. [A server of your own](docs/deployment.md) is for playing on real phones, also next to the one for development on the same computer.
 
 [emulator.md](docs/emulator.md) shows how to get around in the game, and how to try something with a database of its own.
 
@@ -69,32 +78,25 @@ After running `assets`, restart the server: `docker compose restart server admin
 This needs a Mac with Apple silicon and Xcode, an Apple account that has owned the game, and an iPhone that can reach the server. [Tailscale](https://tailscale.com) works well for that.
 
 1. Get the game from your own purchases. [ipatool](https://github.com/majd/ipatool) downloads it from your own purchases with `ipatool download -i 1639298401`, even though it is no longer in the App Store. The build needs a decrypted copy without your Apple account details, which the download contains.
-2. Save it as `content/SuperStarLOONA_3.12.4.decrypted.ipa`.
+2. Put it into `content/`. Any name will do.
 3. In Xcode, add your Apple account under **Settings > Accounts**, then create an **Apple Development** certificate under **Manage Certificates**. `security find-identity -v -p codesigning` should list it. If it does not, install the WWDR G3 certificate from [Apple](https://www.apple.com/certificateauthority/).
 4. Connect the iPhone and turn on **Settings > Privacy & Security > Developer Mode** on it.
-5. Set `HOST=100.x.y.z` and `PUBLIC_URL=http://100.x.y.z:8080` in `.env`, with the address the iPhone will use. Then build everything and start the server on it:
+5. Set up [a server the iPhone can reach](docs/deployment.md#next-to-development-on-the-same-computer), with its settings in `.env.prod`. Then build the game for it and install it:
 
    ```bash
-   bun run assets
-   bun run patch:ios
-   docker compose up -d --build
-   ```
-
-6. Install the game:
-
-   ```bash
-   packages/toolkit/iphone.sh install
+   sslo --prod build iphone
+   sslo --prod iphone install
    ```
 
    Choose **Always Allow** when macOS asks for access to the signing key.
 
-7. The first time, trust the certificate on the iPhone under **Settings > General > VPN & Device Management**.
+6. The first time, trust the certificate on the iPhone under **Settings > General > VPN & Device Management**.
 
-With a free Apple account the game stops opening after 7 days. Run `iphone.sh install` again to renew it.
+Later installs also work over Wi-Fi, if the iPhone is near and on the same network.
 
-`assets` writes the address into every data table, so run it again when switching between the emulator and an iPhone.
+With a free Apple account the game stops opening after 7 days. Run `sslo --prod iphone install` again to renew it.
 
-`patch:ios` writes `work/patched/SuperStarLOONA.ipa`. It is complete but unsigned, so it can also be installed with another sideloading tool instead of `iphone.sh`. It only works with the server address it was built for. It contains the game itself, so do not publish it.
+`build iphone` writes `patched/SuperStarLOONA.ipa` into the folder for that server. It is complete but unsigned, so it can also be installed with another sideloading tool. It contains the game itself, so do not publish it.
 
 An ID can only be registered by one Apple account. If `org.sslorevival.game` is taken, set `IPHONE_BUNDLE_ID` to one of your own.
 

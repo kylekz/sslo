@@ -1,10 +1,8 @@
 #!/bin/zsh
-# Puts the patched game on a connected iPhone. Usage: iphone.sh sign | install | start
+# Puts the patched game on a connected iPhone, see "bun sslo iphone --help"
 set -e
 toolkit=${0:A:h}
 root=${0:A:h:h:h}
-# "bun run prod packages/toolkit/iphone.sh install" installs the one for the server in .env.prod
-game_files=$(sed -n 's/^GAME_FILES=//p' $root/${COMPOSE_ENV_FILES:-.env})
 output=$root/work/iphone
 app=$output/Payload/SuperStarLOONA.app
 # Only one Apple account can register an ID, so set another one if this is taken
@@ -26,7 +24,7 @@ sign() {
   local profile=$output/build/Build/Products/Debug-iphoneos/Placeholder.app/embedded.mobileprovision
   security cms -D -i $profile | plutil -extract Entitlements xml1 -o $output/entitlements.plist -
   rm -rf $output/Payload
-  ditto -x -k $root/${game_files:-work}/patched/SuperStarLOONA.ipa $output
+  ditto -x -k $root/${GAME_FILES:-work}/patched/SuperStarLOONA.ipa $output
   plutil -replace CFBundleIdentifier -string $game $app/Info.plist
   cp $profile $app/embedded.mobileprovision
   codesign --force --sign "Apple Development" --timestamp=none $app/Frameworks/*

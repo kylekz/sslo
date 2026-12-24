@@ -1,0 +1,27 @@
+{
+  "name": "@sslo/cli",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "sslo": "bin/sslo"
+  },
+  "scripts": {
+    "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "bun run lint --fix",
+    "format": "bun fmt",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "catalog:",
+    "@sslo/admin": "workspace:*",
+    "@sslo/server": "workspace:*",
+    "@sslo/toolkit": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@sslo/lint": "workspace:*",
+    "@sslo/typescript": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

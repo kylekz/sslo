@@ -14,7 +14,7 @@ export const Album = Schema.Struct({
   colour: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^#[0-9a-f]{6}$/))),
   songs: Schema.Array(
     Schema.Struct({
-      /** The folder below content/songs that make.ts wrote. */
+      /** Its folder in custom/songs and content/songs, which `sslo song make` wrote. */
       files: Schema.NonEmptyString,
       title: Schema.NonEmptyString,
       trackNumber: Schema.Int,
@@ -31,17 +31,14 @@ export const placesOf = ({ artists }: Album): ReadonlyArray<string> =>
     ? ["vocal", "dance", "rhythm"]
     : artists.map((artist) => artist.toLowerCase().replaceAll(" ", ""));
 
-/** The files make.ts writes for a song. */
-export const songFiles = (song: string) => {
-  const path = `content/songs/${song}/${song}`;
-  return {
-    audio: `${path}.ogg`,
-    preview: `${path}_preview.ogg`,
-    easy: `${path}_4.seq`,
-    normal: `${path}_7.seq`,
-    hard: `${path}_13.seq`,
-  };
-};
+/** The beatmaps are ours. The music is not, so it stays out of the repository. */
+export const songFiles = (song: string) => ({
+  audio: `content/songs/${song}/${song}.ogg`,
+  preview: `content/songs/${song}/${song}_preview.ogg`,
+  easy: `custom/songs/${song}/easy.seq`,
+  normal: `custom/songs/${song}/normal.seq`,
+  hard: `custom/songs/${song}/hard.seq`,
+});
 
 /** Every file of an album, from the root of the repository. */
 export const filesOf = (folder: string, album: Album) => {
