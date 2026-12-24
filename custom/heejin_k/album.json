@@ -10,6 +10,41 @@
       "trackNumber": 2,
       "releasedOn": "2023-10-31",
       "genre": "Dance"
+    },
+    {
+      "files": "heejin_kehwa",
+      "title": "Kehwa",
+      "trackNumber": 1,
+      "releasedOn": "2023-10-31",
+      "genre": "Dance"
+    },
+    {
+      "files": "heejin_sad_girls_club",
+      "title": "Sad Girls Club",
+      "trackNumber": 3,
+      "releasedOn": "2023-10-31",
+      "genre": "Soul"
+    },
+    {
+      "files": "heejin_video_game",
+      "title": "Video Game",
+      "trackNumber": 4,
+      "releasedOn": "2023-10-31",
+      "genre": "Soul"
+    },
+    {
+      "files": "heejin_nokia",
+      "title": "Nokia",
+      "trackNumber": 5,
+      "releasedOn": "2023-10-31",
+      "genre": "Soul"
+    },
+    {
+      "files": "heejin_addiction",
+      "title": "Addiction",
+      "trackNumber": 6,
+      "releasedOn": "2023-10-31",
+      "genre": "Soul"
     }
   ]
 }

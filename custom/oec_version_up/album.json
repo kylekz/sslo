@@ -9,6 +9,41 @@
       "trackNumber": 2,
       "releasedOn": "2023-07-12",
       "genre": "Dance"
+    },
+    {
+      "files": "oec_did_you_wait",
+      "title": "Did You Wait?",
+      "trackNumber": 1,
+      "releasedOn": "2023-07-12",
+      "genre": "Dance"
+    },
+    {
+      "files": "oec_je_ne_sais_quoi",
+      "title": "Je Ne Sais Quoi",
+      "trackNumber": 3,
+      "releasedOn": "2023-07-12",
+      "genre": "Soul"
+    },
+    {
+      "files": "oec_lucid",
+      "title": "Lucid",
+      "trackNumber": 4,
+      "releasedOn": "2023-07-12",
+      "genre": "Soul"
+    },
+    {
+      "files": "oec_love_me_like",
+      "title": "Love Me Like",
+      "trackNumber": 5,
+      "releasedOn": "2023-07-12",
+      "genre": "Soul"
+    },
+    {
+      "files": "oec_my_secret_playlist",
+      "title": "My Secret Playlist",
+      "trackNumber": 6,
+      "releasedOn": "2023-07-12",
+      "genre": "Soul"
     }
   ]
 }

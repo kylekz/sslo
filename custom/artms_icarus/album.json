@@ -16,6 +16,27 @@
       "trackNumber": 4,
       "releasedOn": "2025-06-13",
       "genre": "Dance"
+    },
+    {
+      "files": "artms_club_for_the_broken",
+      "title": "Club for the Broken",
+      "trackNumber": 1,
+      "releasedOn": "2025-06-13",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_obsessed",
+      "title": "Obsessed",
+      "trackNumber": 3,
+      "releasedOn": "2025-06-13",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_verified_beauty",
+      "title": "Verified Beauty",
+      "trackNumber": 5,
+      "releasedOn": "2025-06-13",
+      "genre": "Dance"
     }
   ]
 }

@@ -16,6 +16,62 @@
       "trackNumber": 4,
       "releasedOn": "2024-05-31",
       "genre": "Dance"
+    },
+    {
+      "files": "artms_url",
+      "title": "url",
+      "trackNumber": 1,
+      "releasedOn": "2024-05-31",
+      "genre": "Soul"
+    },
+    {
+      "files": "artms_sparkle",
+      "title": "Sparkle",
+      "trackNumber": 3,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_flower_rhythm",
+      "title": "Flower Rhythm",
+      "trackNumber": 5,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_candy_crush",
+      "title": "Candy Crush",
+      "trackNumber": 6,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_air",
+      "title": "Air",
+      "trackNumber": 7,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_unf_air",
+      "title": "Unf/Air",
+      "trackNumber": 8,
+      "releasedOn": "2024-05-31",
+      "genre": "Soul"
+    },
+    {
+      "files": "artms_distress",
+      "title": "Distress",
+      "trackNumber": 9,
+      "releasedOn": "2024-05-31",
+      "genre": "Soul"
+    },
+    {
+      "files": "artms_butterfly_effect",
+      "title": "Butterfly Effect",
+      "trackNumber": 10,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
     }
   ]
 }
