@@ -56,7 +56,7 @@ One photo for each artist, all from the same photo shoot. For one artist, three 
 - The middle of the face is near x 50%, y 38% of the card. The hair begins about 12% below the top, and from hair to chin it takes 40 to 50% of the height. If the photo ends just above the head, less space is fine.
 - So measure in the photo where the hair begins and where the chin ends. The card is as high as that distance divided by 0.45, and its top is 12% of its height above the hair.
 - Leave out logos, watermarks and small print. They are often at the top centre and at the bottom.
-- A dark band with the name covers the lowest quarter. In close photos, it begins right below the mouth.
+- A dark band with the name covers the lowest quarter. In close photos, it begins right below the mouth. A lighter one covers the top fifth, so keep the eyes below it.
 - Colours rarely need a change. If one photo differs from the others, compare a plain area, such as the wall, and look at the face enlarged afterwards.
 
 **The portrait** is a square from the same photo. The head fills about 80% of it. The panel cuts the circle.
@@ -82,7 +82,7 @@ With `scale=85:120`, the second one shows the cards as small as in the deck.
 ## 3. Album art
 
 - **Emblem:** the album's own title or sign, at the top right of every card. It is only about 52 pixels wide there, so put words below each other and make thin lines bolder. The panel cuts a circle out of the picture, so the corners are lost.
-- **Cover:** a wide photo with the eyes 30 to 40% below the top. It is also the background of the songs. There, the lanes cover a triangle from the top centre to the lower corners, and the score and the cards of the deck cover the top 20%, on the left and in the middle. A crop from a tall group photo loses someone, so look for a wide one, or continue a plain background to the sides.
+- **Cover:** a wide photo with the eyes 30 to 40% below the top. It is also the background of the songs. There, the lanes cover a triangle from the top centre to the lower corners, and the score and the cards of the deck cover the top 20%, on the left and in the middle. A single face stays clear of the lanes if its middle is about a quarter of the width from the left or right edge. A crop from a tall group photo loses someone, so look for a wide one, or continue a plain background to the sides.
 - **Album picture:** the official square cover. The panel takes its strongest colour for the list of songs, unless `album.json` names one.
 
 Crop the cover like a card, then bring it to its size with `sips -z 1056 1920 cover.jpg`.
