@@ -163,7 +163,7 @@ The new emblems of Hyper-Ego and DALL and the cover of Hyper-Ego have not been s
 - **Cover:** a wide photo with the faces in the upper half. In a tall group photo, a wide crop loses someone.
 - **Album picture:** the square cover of the album. The originals have a thin frame in the album's colour.
 - **Background:** the originals are a photo in the middle that fades into its own blurred colours above and below. The lanes cover a triangle from the top centre to the lower corners, so faces belong beside it.
-- **Album colours:** each song has a background and a text colour for its place in the list. The table has them as `0x1c3f43FF`: red, green, blue, and `FF` at the end. The originals were chosen by hand, and solo albums mostly have the colour of the artist, such as yellow for HyunJin and green for HaSeul. We use pink (`#d9478a`) for HeeJin, red (`#b8202f`) for Kim Lip, blue (`#1f4fae`) for JinSoul and purple (`#6f3f9c`) for Choerry.
+- **Album colours:** each song has a background and a text colour for its place in the list. The table has them as `0x1c3f43FF`: red, green, blue, and `FF` at the end. The originals were chosen by hand, and solo albums mostly have the colour of the artist, such as yellow for HyunJin and green for HaSeul. We use pink (`#d9478a`) for HeeJin, red (`#b8202f`) for Kim Lip, blue (`#1f4fae`) for JinSoul and purple (`#6f3f9c`) for Choerry. HeeJin's album K keeps the slate blue of its cover (`#4d5e72`).
 
 **One look for each album.** All songs of a group share the album picture, the colours and the background. The background is on the page of the group. The album picture is on the page of any of its songs, and the panel suggests its strongest colour, which you can change there. It picks white or dark text by itself. New songs in a group of the original game use the picture that is already there.
 
@@ -376,4 +376,25 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 
 **The sound is late in the emulator,** by up to 200 ms on easy and less on harder levels. Original songs are late as well: on hard, Stylish by 9 ms and Satellite by 100, with Goddess in between at 35. So timing by ear has to be judged on a real phone.
 
-**Not tried yet:** the iPhone, the other new songs, and whether the beatmaps are fun.
+**All 14 songs were played in the emulator** on December 24, 2026, each on one level, with the cards, borders and backgrounds of their albums. The game and the server counted the same number of notes for each, and the server accepted every result:
+
+| Song                             | Level  | Notes | Hit |
+| -------------------------------- | ------ | ----- | --- |
+| Virtual Angel                    | Normal | 403   | 403 |
+| Hitchhiker's Guide to the Galaxy | Easy   | 203   | 203 |
+| Birth                            | Hard   | 409   | 408 |
+| Icarus                           | Normal | 263   | 263 |
+| Goddess                          | Easy   | 165   | 165 |
+| BURN                             | Hard   | 522   | 522 |
+| Blue Blood                       | Hard   | 473   | 473 |
+| Pixel Memory                     | Normal | 248   | 248 |
+| Air Force One                    | Easy   | 173   | 173 |
+| Algorithm                        | Hard   | 436   | 433 |
+| sAvioR                           | Normal | 355   | 355 |
+| Can You Entertain?               | Easy   | 132   | 132 |
+| Ring of Chaos                    | Hard   | 518   | 518 |
+| Pressure                         | Normal | 422   | 422 |
+
+**How to play a song by program:** the emulator needs `adb root`. The program watches the first note fall and then touches the lanes at the times of the beatmap. With a complete theme, the game shows an intro with flashing cards for about 13 seconds first, which must not be mistaken for a note. Nothing else should use much of the computer meanwhile, or notes are missed.
+
+**Not tried yet:** the iPhone, and whether the beatmaps are fun.

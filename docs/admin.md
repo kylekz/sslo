@@ -48,6 +48,7 @@ Published cards stay in the game, because players can own them. There is one exc
 It holds a few changes to the original game, which nobody sees until they are published:
 
 - Chuu has her place in the six albums of LOONA that the game left her out of. She waits there for her first cards.
+- The group of yyxy is called beauty&thebeat, after the album.
 - ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul. Their songs also get the backgrounds the fan build has for them, instead of the small pictures from the card book.
 - Four members of ARTMS get their right names, and Chuu her own dates. The fan build had mixed them up. It also showed names in yyxy and ARTMS as on solo cards, such as "HeeJin Vocal".
 - 5 diamonds for each of 10 songs a day, and 10 for three stars.

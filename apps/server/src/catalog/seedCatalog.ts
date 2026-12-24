@@ -106,6 +106,8 @@ const HYPER_EGO = {
   song: 24001,
   artists: ["HeeJin", "Kim Lip", "JinSoul", "Choerry"],
 };
+/** Groups are named after their album, which the fan build did not do for the unit yyxy. */
+const YYXY = { code: 23001, album: "beauty&thebeat" };
 /** The songs of ARTMS show the small pictures of the card book, although the fan build has the right ones as well. */
 const ARTMS_BACKGROUNDS = {
   dall: "/resources/images/game_bg/game_bg_artms_va.png",
@@ -141,6 +143,8 @@ const prepareDraft = Effect.gen(function* () {
         inArray(groupMembers.groupCode, GROUPS_WITH_SOLO_NAMES),
       ),
     );
+
+  yield* db.update(groups).set({ name: YYXY.album }).where(eq(groups.code, YYXY.code));
 
   const [artms] = yield* db.select().from(groups).where(eq(groups.code, ARTMS));
   if (artms !== undefined) {
