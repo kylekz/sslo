@@ -52,4 +52,4 @@ An overview of how the original game works. [patches.md](patches.md) describes w
 - `packages/toolkit/seq.py <file.seq>` inspects a chart.
 - `packages/toolkit/re/dis.sh <unpacked-dir> 'Class::method'` prints annotated disassembly. `class:Name` prints fields, and `--sig` prints signatures only.
   - The unpacked directory needs `base/` and `arm64/`, one for each APK inside the XAPK.
-  - The table addresses in `dis.py` only apply to this exact build.
+  - It works on both versions: `<unpacked-dir>` is `work/app`, or the unpacked `SuperStarLOONA.app`.

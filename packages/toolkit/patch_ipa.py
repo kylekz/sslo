@@ -8,15 +8,19 @@ import plistlib
 import sys
 import zipfile
 
+import quiet
 from iphone import scenes
-from patch_apk import OUTPUT, ROOT, patch
+from patch_apk import OUTPUT, ROOT, patch, replacements
 
 APP = "Payload/SuperStarLOONA.app/"
+CODE = f"{APP}Frameworks/UnityFramework.framework/UnityFramework"
 SETTINGS = {
     # Google's public test ID. The game's own ID brings up an ad consent form that blocks the title screen.
     "GADApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511",
     "FacebookAutoLogAppEventsEnabled": False,
     "FacebookAdvertiserIDCollectionEnabled": False,
+    # Google's code looks for this before it does anything at launch. It is not in their documents
+    "GADDelayInitialization": True,
 }
 
 
@@ -26,6 +30,8 @@ def change(name: str, data: bytes) -> bytes | None:
         return None
     if name == f"{APP}Info.plist":
         return plistlib.dumps(plistlib.loads(data) | SETTINGS | scenes.SETTINGS)
+    if name == CODE:
+        return quiet.change_code(data, quiet.IPHONE_CODE)
     return scenes.adapt(data) if name == f"{APP}SuperStarLOONA" else data
 
 
@@ -33,7 +39,7 @@ def main(server_url: str) -> None:
     ipa = next((ROOT / "content").glob("*LOONA*.decrypted.ipa"))
     OUTPUT.mkdir(parents=True, exist_ok=True)
     patched = OUTPUT / "SuperStarLOONA.ipa"
-    patch(ipa, patched, f"{APP}Data/", server_url, change)
+    patch(ipa, patched, change, f"{APP}Data/", replacements(server_url))
     adapter = zipfile.ZipInfo(f"{APP}Frameworks/SceneAdapter.dylib")
     adapter.external_attr = 0o755 << 16
     with zipfile.ZipFile(patched, "a") as package:

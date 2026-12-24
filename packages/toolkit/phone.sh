@@ -10,8 +10,7 @@ case $1 in
     emulator -avd sslo -no-snapshot-save -no-boot-anim >/dev/null 2>&1 &!
     adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' ;;
   install)
-    adb install-multiple -r $root/work/patched/$game.apk $root/work/patched/config.arm64_v8a.apk
-    grant ;;
+    adb install-multiple -r $root/work/patched/$game.apk $root/work/patched/config.arm64_v8a.apk && grant ;;
   start) adb logcat -c; adb shell monkey -p $game -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
   # The game only remembers which files it has when it goes to the background. Otherwise it may keep outdated ones
   stop) adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am force-stop $game ;;

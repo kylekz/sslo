@@ -12,6 +12,8 @@ import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
+import quiet
+
 BASE_APK = "com.dalcomsoft.sslo.apk"
 GAME_DATA = "assets/bin/Data/"
 BOOT_CONFIG = GAME_DATA + "boot.config"
@@ -24,6 +26,9 @@ SERVED = {
     b"http://d3exy8s96shf22.cloudfront.net/": b"/cdn/",
     b"https://sslo-login.dalcomsoft.net/": b"/queue/",
     b"https://oauth.dalcomsoft.net/v1/": b"/id/",
+    # Terms, privacy policy and a sign-up form
+    b"https://account.dalcomsoft.com/": b"/p/",
+    b"https://{0}account.dalcomsoft.com/": b"/p/",
 }
 # Dalcomsoft's live services. The revived game must never contact them.
 BLOCKED = [
@@ -33,6 +38,8 @@ BLOCKED = [
     # Emblems of their other games, which the first start would load for its loading animation
     b"http://d13i7sjdvvio90.cloudfront.net/",
 ]
+# Nothing uses this any more, see quiet.py
+SUPPORT = b"support.superstar.loona@dalcomsoft.com"
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "work/patched"
 KEYSTORE_PASSWORD = "android"
@@ -50,7 +57,9 @@ def replacements(server_url: str) -> dict[bytes, bytes]:
     server = server_url.rstrip("/").encode()
     served = {original: pad(original, server + path[:-1], b"/") for original, path in SERVED.items()}
     # The .invalid domain is reserved, so these can never resolve
-    return served | {original: pad(original, b"https://", b".invalid/") for original in BLOCKED}
+    blocked = {original: pad(original, b"https://", b".invalid/") for original in BLOCKED}
+    support = {SUPPORT: pad(SUPPORT, b"nobody@", b".invalid")}
+    return served | blocked | support | quiet.UNITY_SETTINGS
 
 
 def renew_build_date(boot_config: bytes) -> bytes:
@@ -66,14 +75,22 @@ def renew_build_date(boot_config: bytes) -> bytes:
 def change(name: str, data: bytes) -> bytes | None:
     if name.startswith("META-INF/") and name.endswith((".SF", ".RSA", ".MF")):
         return None
+    if name == "AndroidManifest.xml":
+        return quiet.change_manifest(data)
+    if name == "lib/arm64-v8a/libil2cpp.so":
+        return quiet.change_code(data, quiet.ANDROID_CODE)
     return renew_build_date(data) if name == BOOT_CONFIG else data
 
 
 def patch(
-    source: Path, target: Path, folders: str | tuple[str, ...], server_url: str, change: Callable[[str, bytes], bytes | None]
+    source: Path,
+    target: Path,
+    change: Callable[[str, bytes], bytes | None],
+    folders: str | tuple[str, ...] = (),
+    addresses: dict[bytes, bytes] | None = None,
 ) -> None:
-    """Copies a package with new server addresses in these folders. change can edit each file, or leave it out by returning None."""
-    addresses = replacements(server_url)
+    """Copies a package. change can edit each file, or leave it out by returning None. addresses are replaced in folders."""
+    addresses = addresses or {}
     unseen = set(addresses)
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w") as new:
         for entry in old.infolist():
@@ -123,9 +140,9 @@ def main(server_url: str) -> None:
             original = Path(archive.extract(name, OUTPUT / "original"))
             unsigned = OUTPUT / f"{name}.unsigned"
             if name == BASE_APK:
-                patch(original, unsigned, (GAME_DATA, STREAMING_ASSETS), server_url, change)
+                patch(original, unsigned, change, (GAME_DATA, STREAMING_ASSETS), replacements(server_url))
             else:
-                original.rename(unsigned)
+                patch(original, unsigned, change)
             # Every split must carry the same signature or Android refuses the install
             sign(unsigned, OUTPUT / name, keystore, build_tools)
             print((OUTPUT / name).relative_to(ROOT))

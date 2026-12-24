@@ -293,7 +293,7 @@ The lobby's own calls are in [missions.md](missions.md#order-in-the-lobby).
 
 ## Risks
 
-- **Firebase can block SDKInitialize forever.** The client continues only if Google Play services reports as available, and there is no timeout. Use an emulator image with Google APIs. The check is in `FirebaseControl.<>c__DisplayClass11_0::<Initialize>b__0`. This does not affect the in-game tutorial.
+- **In the original, Firebase can block SDKInitialize forever.** It continues only if Google Play services reports as available, and there is no timeout. Our build [skips Firebase](patches.md#ads-and-trackers). The check is in `FirebaseControl.<>c__DisplayClass11_0::<Initialize>b__0`. This does not affect the in-game tutorial.
 - **In-app purchase setup can stall login.** If Unity Gaming Services throws, the callback never runs, and the timeout argument is unused. A missing Play Store reports failure normally, which is fine.
 - **Tables come before login.** The title loads every data table before the login button appears.
 - **Table contents affect login.** Several steps look up league, profile, group and mission codes, so replies and tables must agree.

@@ -2,7 +2,7 @@
 
 Everything that differs from the original SuperStar LOONA 3.12.4, on Android and iPhone, and in the data tables it downloads. Compared file by file with the originals.
 
-**The game's own code is unchanged.** We replace addresses in its text, a few settings, and rows of its tables. The iPhone version also loads a small library of ours. Everything else is decided by [our server](server.md).
+We replace addresses in its text, a few settings, and rows of its tables. About 15 instructions in its code are changed, to [switch off the ads and trackers](#ads-and-trackers). The iPhone version also loads a small library of ours. Everything else is decided by [our server](server.md).
 
 | Script in `packages/toolkit`         | Reads                                 | Writes                                                 |
 | ------------------------------------ | ------------------------------------- | ------------------------------------------------------ |
@@ -26,17 +26,20 @@ Both patchers use the same two lists in `patch_apk.py`. They replace each addres
 | `http://d3exy8s96shf22.cloudfront.net/`                            | `…/cdn__/`     | 12    | T    | The 12 pictures of the [tutorial](boot-flow.md#in-game-tutorial). Without them it cannot be played                                                                   | Yes       |
 | `https://sslo-login.dalcomsoft.net/`                               | `…/queue__/`   | 2     | K    | The [login queue](boot-flow.md#login-queue): `/enter` at every start, and `/leave` when the game goes to the background with a number, which our server always gives | No        |
 | `https://oauth.dalcomsoft.net/v1/`                                 | `…/id__/`      | 22    | M    | Usernames and passwords, see [accounts.md](accounts.md#account-service)                                                                                              | Yes       |
+| `https://account.dalcomsoft.com/`                                  | `…/p__/`       | 4     | K    | Terms and privacy policy, at the first start, in the settings and while creating an ID. Ours are in `http/InfoPages.ts`                                              | Yes       |
+| `https://{0}account.dalcomsoft.com/`                               | `…/p__/`       | 1     | K    | A form for people who say that they are under 14. Ours says that an ID is only for older ones. It opens in the phone's browser                                       | Yes       |
 
 **`BLOCKED`: Dalcomsoft's services that must not be contacted.** They become `https://______.invalid/`. The `.invalid` ending is reserved, so it never leads anywhere.
 
-| Original                                | Times | File | Used for                                                                                                                                                                                                       |
-| --------------------------------------- | ----- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `https://fb.dalcomsoft.net/`            | 2     | M    | Gets the push token with the player's ID, language and device ID after a login or a change of the language, and is told when a notification opened the game                                                    |
-| `https://failedsong.dalcomsoft.net/`    | 1     | M    | Is told about failed and abandoned songs. The game ignores the reply                                                                                                                                           |
-| `https://oauth-dev.dalcomsoft.net/`     | 22    | M    | The test version of the account service. Our manifest does not select it (`DalcomAccountDev`)                                                                                                                  |
-| `http://d13i7sjdvvio90.cloudfront.net/` | 49    | E    | One of the original CDNs. The first start asks it for the emblems of 49 other games, for the loading animation. The game goes on without them, and later starts use a list made from our tables. **Seen live** |
+| Original                                 | Times | File | Used for                                                                                                                                                                                                          |
+| ---------------------------------------- | ----- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `https://fb.dalcomsoft.net/`             | 2     | M    | Gets the push token with the player's ID, language and device ID after a login or a change of the language, and is told when a notification opened the game                                                       |
+| `https://failedsong.dalcomsoft.net/`     | 1     | M    | Is told about failed and abandoned songs. The game ignores the reply                                                                                                                                              |
+| `https://oauth-dev.dalcomsoft.net/`      | 22    | M    | The test version of the account service. Our manifest does not select it (`DalcomAccountDev`)                                                                                                                     |
+| `http://d13i7sjdvvio90.cloudfront.net/`  | 49    | E    | One of the original CDNs. The first start asks it for the emblems of 49 other games, for the loading animation. The game goes on without them, and later starts use a list made from our tables. **Seen live**    |
+| `support.superstar.loona@dalcomsoft.com` | 1     | K    | The support button in the settings wrote an email there, with the player's name and ID, and the model and language of the phone. Now the button [opens our page](#ads-and-trackers), and nothing uses the address |
 
-**Seen live** on Android on December 24, 2026: from a first start to the title screen, the game looked up no address of Dalcomsoft. That was recorded with `tcpdump`. Nobody has watched the whole game that way yet.
+[Watching the network](#watch-the-network) shows that all of them stay silent on Android.
 
 | File | Android, below `assets/bin/Data/`                                                                       | iPhone, below `Data/`                  |
 | ---- | ------------------------------------------------------------------------------------------------------- | -------------------------------------- |
@@ -56,22 +59,22 @@ Both patchers use the same two lists in `patch_apk.py`. They replace each addres
 
 - `config.arm64_v8a.apk`, which holds the libraries, only gets the new signature.
 - Signing also removes `stamp-cert-sha256`, a mark from Google Play.
-- Nothing about ads or trackers is changed on Android, see [Not blocked](#not-blocked).
 
 ## iPhone
 
 iOS reads `global-metadata.dat` from the app itself, so there is no build date to renew. The IPA has to be decrypted first, see the [README](../README.md#iphone).
 
-| Change                                                                                            | Why                                                               | Without it                               | Code                         | Seen live |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------- | ---------------------------- | --------- |
-| `GADApplicationIdentifier` in `Info.plist` is Google's public test ID                             | The game's own ID brings up a consent form for ads                | The form covers the title screen         | `SETTINGS` in `patch_ipa.py` | Yes       |
-| `FacebookAutoLogAppEventsEnabled` and `FacebookAdvertiserIDCollectionEnabled` are false, not true | Facebook's SDK reports what happens in the app                    | It reports to Facebook                   | `SETTINGS` in `patch_ipa.py` | No        |
-| `MinimumOSVersion` is 13.0, not 12.0                                                              | The first version with scenes                                     | iOS 12 would accept a game it cannot run | `SETTINGS` in `scenes.py`    | No        |
-| `UIApplicationSceneManifest` is new and names `SceneAdapter`                                      | [The iPhone Duo's screen](#filling-the-iphone-duos-screen)        | iOS closes the game                      | `SETTINGS` in `scenes.py`    | Yes       |
-| The SDK version in the executable `SuperStarLOONA` is 27.1, not 17.2                              | Same                                                              | A black strip on the outer screen        | `adapt` in `scenes.py`       | Yes       |
-| The executable loads `Frameworks/SceneAdapter.dylib`, which is new                                | Same                                                              | iOS closes the game                      | `adapt`, `SceneAdapter.m`    | Yes       |
-| The `_CodeSignature` folders are left out                                                         | They no longer fit                                                | Nothing. Signing replaces them           | `change` in `patch_ipa.py`   | -         |
-| `iTunesMetadata.plist` is left out                                                                | It describes the purchase, with the country and the Apple account | The IPA would contain private data       | `change` in `patch_ipa.py`   | -         |
+| Change                                                                                            | Why                                                                                       | Without it                                        | Code                         | Seen live |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------- | --------- |
+| `GADApplicationIdentifier` in `Info.plist` is Google's public test ID                             | The game's own ID brings up a consent form for ads                                        | The form covers the title screen                  | `SETTINGS` in `patch_ipa.py` | Yes       |
+| `FacebookAutoLogAppEventsEnabled` and `FacebookAdvertiserIDCollectionEnabled` are false, not true | Facebook's SDK reports what happens in the app                                            | It reports to Facebook                            | `SETTINGS` in `patch_ipa.py` | No        |
+| `GADDelayInitialization` is true                                                                  | Google's code looks for it at launch, and then does nothing. It is not in their documents | It checks whether `www.google.com` can be reached | `SETTINGS` in `patch_ipa.py` | No        |
+| `MinimumOSVersion` is 13.0, not 12.0                                                              | The first version with scenes                                                             | iOS 12 would accept a game it cannot run          | `SETTINGS` in `scenes.py`    | No        |
+| `UIApplicationSceneManifest` is new and names `SceneAdapter`                                      | [The iPhone Duo's screen](#filling-the-iphone-duos-screen)                                | iOS closes the game                               | `SETTINGS` in `scenes.py`    | Yes       |
+| The SDK version in the executable `SuperStarLOONA` is 27.1, not 17.2                              | Same                                                                                      | A black strip on the outer screen                 | `adapt` in `scenes.py`       | Yes       |
+| The executable loads `Frameworks/SceneAdapter.dylib`, which is new                                | Same                                                                                      | iOS closes the game                               | `adapt`, `SceneAdapter.m`    | Yes       |
+| The `_CodeSignature` folders are left out                                                         | They no longer fit                                                                        | Nothing. Signing replaces them                    | `change` in `patch_ipa.py`   | -         |
+| `iTunesMetadata.plist` is left out                                                                | It describes the purchase, with the country and the Apple account                         | The IPA would contain private data                | `change` in `patch_ipa.py`   | -         |
 
 `iphone.sh sign` then changes the bundle ID from `com.dalcomsoft.sslo` to `org.sslorevival.game` (or `IPHONE_BUNDLE_ID`), because only one Apple account can register an ID. It adds the developer's provisioning profile and signs every framework and the app. Only Xcode can get a profile for a free account, so the script builds the empty app in `iphone/Placeholder.xcodeproj` for it.
 
@@ -126,39 +129,57 @@ Six tables already contain changes by the fan build, such as links to its own se
 
 When the admin panel publishes something, the server changes some of these tables again, see [server.md](server.md#what-the-admin-panel-publishes). The format of the tables is in [asset-tables.md](asset-tables.md).
 
+## Ads and trackers
+
+At its first start, before anybody accepts the terms, the original looks up about 25 addresses of advertising and tracking services. Firebase reports to Dalcomsoft's own project. We switch all of it off, in `quiet.py`, which both patchers use.
+
+**Seen live** on Android on December 24, 2026: from a first start through signing up, a song and the settings, the game sent about 335,000 packets to our server and none to any other address. The rest is only as sure as the code we read. **The iPhone version has not been tried yet.**
+
+**Changes in the compiled C# code** (`ANDROID_CODE` and `IPHONE_CODE`). Most make a method return at once:
+
+| Method                                                                                                    | What it would start                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FirebaseControl::Initialize`                                                                             | Firebase, and the title screen waits for it. Without the test whether it has started already, the game goes on at once, also without Google Play services |
+| `FirebaseControl::OnDestroy`, `DeepLinkControl::Start`                                                    | Firebase too, because its classes start it when they are first used. `DeepLinkControl` only handles links with coupons                                    |
+| `GoogleMobileAdsScript::InitADX`, `StartPreload`                                                          | Google ads and all networks behind AdX: AppLovin, Pangle, Fyber, Unity Ads, Meta, Kakao, AdPie, Mintegral                                                 |
+| `TrackingControl::Open`, `SetUserID`, `TapjoyComponent::Start`, `ADControl.OfferwallTapjoy::SetPlacement` | Tapjoy                                                                                                                                                    |
+| `AdPopcornControl::get_IsOnAdPopcorn`                                                                     | AdPopcorn, in Korea. It now answers no                                                                                                                    |
+| `FacebookControl::Init`                                                                                   | Facebook. Signing in with it would crash now, but its buttons are hidden (`gcd` 51)                                                                       |
+| `UnityServices::InitializeAsync`                                                                          | Reports of the billing library. It jumps to `Task.CompletedTask`, so the shop goes on                                                                     |
+| `SettingAssist::OnEventSupport`                                                                           | An email to Dalcomsoft. It jumps to `OnEventTermAndCondition`, so both buttons open `/terms`                                                              |
+| `+[FBUnityInterface load]`, only iPhone                                                                   | Facebook, which starts there without C#. No setting in `Info.plist` stops that                                                                            |
+| `application:didFinishLaunchingWithOptions:`, only iPhone                                                 | The question whether the app may track the player                                                                                                         |
+
+**The rest:**
+
+- **Android's manifest** (`change_manifest`): 124 entries of these services are gone. Android starts some of them with the app, before any code of the game, such as `FirebaseInitProvider` and `FacebookInitProvider`. So are the permissions for the advertising ID, and a list of 160 other apps, such as banks, that ad networks look for on the phone.
+- **Unity's own reports** (`UNITY_SETTINGS`): the first byte of `UnityConnectSettings` in `globalgamemanagers` is a switch for all of its cloud services.
+
+**What no longer works:** push messages, coupons in links, and signing in with Google or Facebook, which was hidden already. On the iPhone, the game no longer registers for local notifications itself (**unconfirmed** whether they still appear).
+
+**Do not patch `TapjoyUnityInit::Awake`.** Another part of Tapjoy uses what it creates in every frame.
+
+### Watch the network
+
+This counts what the game itself sends in the emulator, to our server and to anywhere else. Lookups of names are not in it, because Android does those. `tcpdump` shows them, together with those of all other apps.
+
+```bash
+source packages/toolkit/env.sh && adb root
+adb shell dumpsys package com.dalcomsoft.sslo | grep -m1 userId
+adb shell "iptables -N GAME; iptables -A GAME -d 10.0.2.2 -j RETURN; iptables -A GAME -j RETURN; iptables -I OUTPUT -m owner --uid-owner <userId> -j GAME"
+adb shell iptables -nvL GAME     # the same with ip6tables
+adb shell 'tcpdump -l -n -i any udp port 53'
+```
+
 ## Not blocked
 
-The patched game can still contact the hosts below. The packages contain more, but only in example code, fonts, certificates and other places where nothing was found that opens a connection.
-
-**Dalcomsoft:**
-
-| Address                                            | Where                           | When                                                                                                                                                                                                                                           |
-| -------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account.dalcomsoft.com`, five pages               | `KeyVaultData`                  | Only when the player taps something: the terms and privacy policy at the first start, the terms in the settings, and the privacy policy while creating a Dalcom ID. Without the tick for "over 14", a web form opens instead of the sign-up    |
-| `sslo-portal.dalcomsoft.net/support` and `/forgot` | Table `erd`, rows 1101 and 1102 | Never. `/forgot` belongs to "forgot password" in the old email login. The title always hides the button for that login (`TitleLoginPopup.OnBuild`), whatever `gcd` says. The Dalcom ID login asks our server instead. Nothing opens `/support` |
-| An email address at `dalcomsoft.com`               | `KeyVaultData`                  | The support button in the settings opens the phone's mail app with an email to it. The text has the player's name and ID, the model and language of the phone, and the versions of its system and the game. The player still has to send it    |
-
-**Ads and trackers.** No patch turns these SDKs off. When they start was read from the Android code. **Seen live:** at a first start, before the terms are accepted, the game already looks up addresses of Google ads, AdX, AppLovin, Pangle, Fyber, Tapjoy, Unity, Facebook, Firebase and Crashlytics. What they send is **unconfirmed**.
-
-| SDK                       | Starts                                                                                                                             | Hosts, for example                                                                                                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Google ads, through AdX   | At every start. It loads ads before the login, although our server switches off every place that shows them (`game/LobbyCalls.ts`) | `googleads.g.doubleclick.net`, `pagead2.googlesyndication.com`, `fundingchoicesmessages.google.com`, `api.adxcorp.kr`                                                         |
-| Ad networks that AdX uses | Through AdX. AppLovin, Meta and Kakao also have their own start on Android                                                         | `applovin.com`, `applvn.com`, `an.facebook.com`, `display.ad.daum.net`, `pangle.io`, `fyber.com`, `inner-active.mobi`, `scar.unityads.unity3d.com`, `adpies.com`, `tnkad.net` |
-| Tapjoy                    | At every start. Gets the player's ID at login                                                                                      | `connect.tapjoy.com`, `placements.tapjoy.com`, `ws.tapjoyads.com`                                                                                                             |
-| AdPopcorn                 | At the start, only if the saved region is Korea                                                                                    | `apapi.adpopcorn.com`                                                                                                                                                         |
-| Firebase Analytics        | At every start. Gets the player's ID at login                                                                                      | `app-measurement.com`                                                                                                                                                         |
-| Firebase Crashlytics      | At every start. Sends crash reports                                                                                                | `firebase-settings.crashlytics.com`, `reports.crashlytics.com`, `crashlyticsreports-pa.googleapis.com`                                                                        |
-| Firebase push and links   | At every start                                                                                                                     | `fcmtoken.googleapis.com`, `firebaseinstallations.googleapis.com`, `firebasedynamiclinks.googleapis.com`                                                                      |
-| Facebook                  | At every start. The iPhone settings only stop automatic reports. The game also reports the start itself (`FB.ActivateApp`)         | `graph.facebook.com`                                                                                                                                                          |
-| Unity                     | With the billing library                                                                                                           | `operate-sdk-telemetry.unity3d.com`, and four hosts for analytics below `cloud.unity3d.com`                                                                                   |
-
-Firebase reports to Dalcomsoft's own project, `superstar-loona`. Blocking it needs care, because the title waits for it, see [boot-flow.md](boot-flow.md#risks).
-
-**Others:**
-
+- **The store's billing service**, Google Play or the App Store. The game connects to it, but [no purchase can begin](shop.md#real-money).
+- `sslo-portal.dalcomsoft.net/support` and `/forgot` are in table `erd`, rows 1101 and 1102. Nothing opens them. `/forgot` belongs to "forgot password" in the old email login, whose button is always hidden (`TitleLoginPopup.OnBuild`).
 - `dn-qmtt.5dsy.cn` is in table `erd`, row 101. Nothing was found that asks for it.
 - `dalcomsoft.com` is in `AndroidManifest.xml`, for web links that open the game. The game does not contact it.
 - Links to the App Store, Google Play and Twitter.
+
+The packages contain more addresses, but only in the code of services that never start, in examples, fonts and certificates.
 
 ## Building for another address
 
@@ -183,7 +204,7 @@ bun run dev      # the server. Set HOST too, so that other devices can reach it
 1. **A reply of the server**, if the game asks for it.
 2. **A row of a table.** Players get it at their next start. Add it to `CORRECTIONS`, or write a function like `withdraw` and call it in `read_tables`. What staff should decide belongs into the [admin panel](admin.md).
 3. **Text or a setting in the app.** Every player has to install the new build.
-4. **The game's code.** We have no tool for this. The C# code is compiled into `libil2cpp.so`, in the APK that `patch_apk.py` only signs, and into `UnityFramework` on the iPhone, where everything is in another position. Only methods in Objective-C, such as Unity's own on the iPhone, can be replaced in `SceneAdapter.m`.
+4. **The game's code.** Find the method with `re/dis.sh`, and add a `Change` for each version in `quiet.py`: the place in the file, the bytes that are there, and the new instructions. In `libil2cpp.so` and `UnityFramework`, the address of code is also its place in the file. Keep it to a few instructions, such as returning at once or jumping to another method with the same parameters. Methods in Objective-C, such as Unity's own on the iPhone, can also be replaced in `SceneAdapter.m`.
 
 ### Find the text
 
@@ -207,7 +228,7 @@ for length, offset in struct.iter_unpack("<Ii", data[entries : entries + size]):
         print(hex(text + offset), length, string.decode())
 ```
 
-`packages/toolkit/re/dis.sh work/app 'Class::method'` shows the code of a method with the strings it uses, and `callers.sh` what calls it. Both only work on the Android files. Search for exact text, because `KeyVaultData` and the metadata also contain keys, which must not be printed.
+`packages/toolkit/re/dis.sh work/app 'Class::method'` shows the code of a method with the strings it uses, and `callers.sh` what calls it. For the iPhone, give them the folder of the unpacked app, `…/SuperStarLOONA.app`, instead of `work/app`. Search for exact text, because `KeyVaultData` and the metadata also contain keys, which must not be printed.
 
 ### Change an address
 
@@ -240,9 +261,9 @@ for length, offset in struct.iter_unpack("<Ii", data[entries : entries + size]):
    diff <(list work/app/com.dalcomsoft.sslo.apk) <(list work/patched/com.dalcomsoft.sslo.apk)
    ```
 
-   Today these are `boot.config`, `global-metadata.dat`, `loading.csv`, the three [assets](#addresses), `stamp-cert-sha256` and the signature. For the iPhone, compare the IPA in `content/` with the one in `work/patched`: `global-metadata.dat`, `resources.assets`, `loading.csv`, `Info.plist`, the executable, `SceneAdapter.dylib`, `_CodeSignature` and `iTunesMetadata.plist`.
+   Today these are `AndroidManifest.xml`, `boot.config`, `global-metadata.dat`, `loading.csv`, the three [assets](#addresses), `stamp-cert-sha256` and the signature. For the iPhone, compare the IPA in `content/` with the one in `work/patched`: `global-metadata.dat`, `resources.assets`, `loading.csv`, `globalgamemanagers`, `Info.plist`, the executable, `UnityFramework`, `SceneAdapter.dylib`, `_CodeSignature` and `iTunesMetadata.plist`.
 
-2. Look for hosts of Dalcomsoft and its CDNs that are left. Today this only prints `account.dalcomsoft.com` and the ends of email addresses:
+2. Look for hosts of Dalcomsoft and its CDNs that are left. Today this only prints `dalcomsoft.com`, from the ends of email addresses:
 
    ```bash
    unzip -p work/patched/com.dalcomsoft.sslo.apk 'assets/*' | grep -aoE '[a-z0-9.-]*(dalcomsoft\.(net|com)|cloudfront\.net)' | sort | uniq -c

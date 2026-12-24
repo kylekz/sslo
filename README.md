@@ -134,6 +134,8 @@ How the original game works:
 - Events, passes, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
 - The new server has not been tried with an iPhone yet.
 
+The patched game has no ads or trackers any more, and talks to nothing but our server and the store's billing service. [patches.md](docs/patches.md#ads-and-trackers) has the details. The iPhone version of that has not been tried yet.
+
 Before opening the server to other people, read [Running it for real](docs/server.md#running-it-for-real). Running the game for the public also needs permission from the owners of its music and artwork.
 
 The music, artwork and code of the game belong to their owners. This repository contains none of them.
