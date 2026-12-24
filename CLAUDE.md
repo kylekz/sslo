@@ -9,6 +9,7 @@ Read the relevant doc **before** working in an area. The [README](README.md) has
 | When you work on…                                                    | Read                                                                                   |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | The server: calls, services, database, tests                         | [server.md](docs/server.md)                                                            |
+| Docker, `.env`, running it on a real server                          | [deployment.md](docs/deployment.md)                                                    |
 | Any game call: its real name, whether we answer it, who describes it | [api.md](docs/api.md)                                                                  |
 | Launch, login, or what every reply needs                             | [boot-flow.md](docs/boot-flow.md)                                                      |
 | Accounts, tokens, linking, deleting                                  | [accounts.md](docs/accounts.md), [account-linking.md](docs/account-linking.md)         |

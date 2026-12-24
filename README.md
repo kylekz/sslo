@@ -37,7 +37,7 @@ You need Bun 1.5 or later, Docker, Python 3, a JDK, Xcode's command line tools, 
    bun run patch
    ```
 
-3. Start the database and the email stand-ins, then the server:
+3. Start the database and the email stand-ins, then the server and the admin panel. All of them read `.env`, which `unpack` wrote:
 
    ```bash
    docker compose up -d
@@ -109,7 +109,8 @@ Start here to make or try something:
 
 What we built:
 
-- [server.md](docs/server.md): how our server works, the values we chose, and running it for real
+- [server.md](docs/server.md): how our server works, and the values we chose
+- [deployment.md](docs/deployment.md): running everything on a server of your own, with updates and backups
 - [admin.md](docs/admin.md): the admin panel, who can sign in, and running it
 - [patches.md](docs/patches.md): everything we change in the game itself, on Android and iPhone
 - [api.md](docs/api.md): every call the client can make, and whether our server answers it
@@ -136,6 +137,6 @@ How the original game works:
 
 The patched game has no ads or trackers any more, and talks to nothing but our server and the store's billing service. [patches.md](docs/patches.md#ads-and-trackers) has the details. The iPhone version of that has not been tried yet.
 
-Before opening the server to other people, read [Running it for real](docs/server.md#running-it-for-real). Running the game for the public also needs permission from the owners of its music and artwork.
+Before opening the server to other people, read [deployment.md](docs/deployment.md) and the [known limits](docs/server.md#known-limits). Running the game for the public also needs permission from the owners of its music and artwork.
 
 The music, artwork and code of the game belong to their owners. This repository contains none of them.

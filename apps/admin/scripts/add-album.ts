@@ -49,8 +49,8 @@ const addAlbum = Effect.gen(function* () {
   const { db } = yield* Database;
   const tokens = yield* Tokens;
   // Whoever forgot to choose a sandbox should notice it here
-  const { pathname } = yield* Config.URL("DATABASE_URL");
-  console.info(`Database ${pathname.slice(1)}`);
+  const { host, pathname } = yield* Config.URL("DATABASE_URL");
+  console.info(`Database ${pathname.slice(1)} at ${host}`);
   const [admin] = yield* db
     .select()
     .from(memberships)

@@ -87,11 +87,11 @@ bun run admin <ID> off
 bun run dev
 ```
 
-This starts the game server and the admin panel, at <http://localhost:3100>. The panel reads `apps/server/.env`. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
+This starts the game server and the admin panel, at <http://localhost:3100>. The panel reads `.env` in the root folder, like the server. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
 
 For experiments, `bun run sandbox <name>` starts both with a database and game files of their own. `bun run add:album <folder>` in `apps/admin` brings an album from `custom/` into the panel, and `bun run give:cards <nickname> "<theme>"` in `apps/server` gives a player its cards.
 
-`bun run build` and `bun run start` in `apps/admin` run it for real. Set `DATABASE_URL`, and `CONTENT_ROOT`, `HOST` and `PORT` if the defaults do not fit. It has to be reached through HTTPS, because browsers only store its cookie then.
+[deployment.md](deployment.md) runs it for real, from its own Docker image. Without Docker, use `bun run build` and `bun run start` in `apps/admin`. It has to be reached through HTTPS, because browsers only store its cookie then.
 
 Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` for one on the same computer. Otherwise every request seems to come from the proxy, and a stranger who enters wrong passwords locks out the admins as well.
 

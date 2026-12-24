@@ -1,4 +1,4 @@
-"""Unpacks the game files in content/ into work/, and writes the server's .env."""
+"""Unpacks the game files in content/ into work/, and writes .env."""
 
 import re
 import shutil
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "content"
 APP = ROOT / "work/app"
 FAN = ROOT / "work/fan"
-SERVER_ENV = ROOT / "apps/server/.env"
+SETTINGS = ROOT / ".env"
 
 
 def find(pattern: str) -> Path:
@@ -45,21 +45,21 @@ def unpack_fan_build(apk: Path) -> None:
             archive.unlink()
 
 
-def write_server_env() -> None:
+def write_settings() -> None:
     """The game encrypts its requests with the first of the 32-character keys in this library."""
     library = (APP / "arm64/lib/arm64-v8a/libssnative.so").read_bytes()
     key = re.search(rb"(?<![!-~])[!-~]{32}(?=\0)", library)
     if key is None:
         sys.exit("no key in libssnative.so")
-    if SERVER_ENV.exists():
-        print(f"{SERVER_ENV.relative_to(ROOT)} already exists, so it was left alone")
+    if SETTINGS.exists():
+        print(f"{SETTINGS.relative_to(ROOT)} already exists, so it was left alone")
         return
-    template = SERVER_ENV.with_name(".env.example").read_text()
-    SERVER_ENV.write_text(template.replace("SSLO_AES_KEY=", f"SSLO_AES_KEY={key[0].decode()}"))
-    print(SERVER_ENV.relative_to(ROOT))
+    template = SETTINGS.with_name(".env.example").read_text()
+    SETTINGS.write_text(template.replace("SSLO_AES_KEY=", f"SSLO_AES_KEY={key[0].decode()}"))
+    print(SETTINGS.relative_to(ROOT))
 
 
 if __name__ == "__main__":
     unpack_game(find("*LOONA*.xapk"))
     unpack_fan_build(find("build11*.apk"))
-    write_server_env()
+    write_settings()

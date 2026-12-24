@@ -1,0 +1,7 @@
+{$PUBLIC_URL} {
+	reverse_proxy server:8080
+}
+
+{$ADMIN_URL} {
+	reverse_proxy admin:3100
+}

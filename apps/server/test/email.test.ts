@@ -3,7 +3,7 @@ import { Effect, Schedule, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import { EmailSender } from "../src/identity/EmailSender.ts";
 
-/** Where compose.yaml puts the inbox. */
+/** Where docker-compose.yml puts the inbox. */
 const MAILPIT = "http://127.0.0.1:8035/api/v1";
 
 const Inbox = Schema.Struct({

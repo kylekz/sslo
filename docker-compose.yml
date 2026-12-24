@@ -1,0 +1,129 @@
+# For development and production. COMPOSE_PROFILES in .env decides what starts besides Postgres, see .env.example.
+
+x-app: &app
+  profiles: [production]
+  restart: unless-stopped
+  logging:
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sslo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sslo}
+      POSTGRES_DB: sslo
+    # Only for programs on the same computer
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5442}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sslo"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  # Stands in for Amazon SES and passes every email on to Mailpit
+  floci:
+    profiles: [development]
+    # This variant includes the AWS command line tool that ready.sh uses
+    image: floci/floci:2.4.0-compat
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      EMAIL_FROM: ${EMAIL_FROM:-no-reply@example.com}
+      FLOCI_SERVICES_SES_SMTP_HOST: mailpit
+      FLOCI_SERVICES_SES_SMTP_PORT: 1025
+    ports:
+      - "127.0.0.1:4576:4566"
+    volumes:
+      - ./docker/floci/ready.sh:/etc/floci/init/ready.d/sslo.sh:ro
+    depends_on:
+      - mailpit
+
+  # Shows the emails at http://localhost:8035
+  mailpit:
+    profiles: [development]
+    image: axllent/mailpit:v1.31.6
+    ports:
+      - "127.0.0.1:8035:8025"
+
+  server:
+    <<: *app
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    environment:
+      DATABASE_URL: &database postgres://sslo:${POSTGRES_PASSWORD:-sslo}@postgres:5432/sslo
+      # Only the proxy can reach the apps, over Docker's own network
+      TRUSTED_PROXIES: &docker-networks 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Settings without a value come from .env, and are left out if they are not in it
+      SSLO_AES_KEY:
+      PUBLIC_URL:
+      DATABASE_CONNECTIONS:
+      EMAIL_FROM:
+      AWS_REGION:
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
+      AWS_ENDPOINT_URL_SESV2:
+      OTEL_EXPORTER_OTLP_ENDPOINT:
+    volumes: &game-files
+      - ${GAME_FILES:-./work}:/content/work:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  admin:
+    <<: *app
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+    environment:
+      DATABASE_URL: *database
+      TRUSTED_PROXIES: *docker-networks
+    volumes: *game-files
+    # The server creates the tables and fills them at its first start
+    depends_on:
+      server:
+        condition: service_healthy
+
+  # Gets the certificates and passes requests on to the apps
+  caddy:
+    <<: *app
+    image: caddy:2.11.9-alpine
+    environment:
+      PUBLIC_URL:
+      ADMIN_URL:
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - server
+      - admin
+
+  # Writes a copy of the database to backups/ once a day
+  backup:
+    <<: *app
+    image: postgres:17.6-alpine
+    init: true
+    command: ["sh", "/backup.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: sslo
+      PGPASSWORD: ${POSTGRES_PASSWORD:-sslo}
+      PGDATABASE: sslo
+    volumes:
+      - ./docker/backup/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  postgres:
+  caddy:

@@ -74,11 +74,11 @@ The original server's values are lost, so these are ours:
 
 ## Configuration
 
-`apps/server/.env.example` lists every setting except `NODE_ENV`. The server checks its settings and all tables when it starts, and stops if something is missing.
+`.env.example` in the root folder lists every setting except `NODE_ENV`. The server, the panel and Docker Compose all read the same `.env`. The server checks its settings and all tables when it starts, and stops if something is missing.
 
 ## Emails
 
-Emails go through Amazon SES. For development, `compose.yaml` runs [floci](https://github.com/floci-io/floci), which stands in for SES, and Mailpit, which shows the emails at <http://localhost:8035>. The code is the same for both. Only `AWS_ENDPOINT_URL_SESV2` differs, and production leaves it out. Without `EMAIL_FROM`, emails are only written to the log.
+Emails go through Amazon SES. For development, `docker-compose.yml` runs [floci](https://github.com/floci-io/floci), which stands in for SES, and Mailpit, which shows the emails at <http://localhost:8035>. The code is the same for both. Only `AWS_ENDPOINT_URL_SESV2` differs, and production leaves it out. Without `EMAIL_FROM`, emails are only written to the log.
 
 A new SES account can only send to addresses it has verified, until Amazon lifts that limit.
 
@@ -99,16 +99,11 @@ Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and op
 
 ## Running it for real
 
-```bash
-docker build -f apps/server/Dockerfile -t sslo-server .
-```
+[deployment.md](deployment.md) has the steps. What else is good to know:
 
-- Mount the repository's `work` folder at `/content/work`. The image does not contain the game's files, because they are copyrighted.
-- Serve HTTPS, either with `TLS_CERT_FILE` and `TLS_KEY_FILE` or with a proxy in front. Name the proxy's network in `TRUSTED_PROXIES`, or all players share one rate limit.
-- `PUBLIC_URL` must be 27 characters or shorter, and the same one that `assets` and `patch` were run with.
-- Read the terms and the privacy policy in `http/InfoPages.ts`. They say what the server stores, so change them together with it, and name someone to contact.
+- Without Docker Compose, mount the game's files at `/content/work`, and serve HTTPS with `TLS_CERT_FILE` and `TLS_KEY_FILE` or a proxy. Name the proxy's network in `TRUSTED_PROXIES`, or all players share one rate limit.
 - `/health` answers 200 when the server and its database work, and 503 otherwise.
-- One network can make 600 game calls a minute. [accounts.md](accounts.md) has the limits for signing in. Rate limits and short caches live in memory, so with several servers, each one counts for itself.
+- One network can make 600 game calls a minute. [accounts.md](accounts.md#limits) has the limits for signing in. Rate limits and short caches live in memory, so with several servers, each one counts for itself.
 - Logs are JSON when `NODE_ENV` is `production`. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces, metrics and logs to a collector.
 
 ### Known limits
