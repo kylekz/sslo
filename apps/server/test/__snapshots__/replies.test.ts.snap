@@ -181,6 +181,7 @@ exports[`Replies > have everything the client expects, for every call there is >
   "invoke": [],
   "result": [
     1012,
+    1013,
   ],
 }
 `;
@@ -469,7 +470,7 @@ exports[`Replies > have everything the client expects, for every call there is >
         1003,
       ],
       "freeDalcomCoin": 0,
-      "freeDiamond": 9880,
+      "freeDiamond": 9910,
       "freeHeadphone": 91,
       "freeRhythmPoint": 101761,
       "headphone": 0,
@@ -1872,15 +1873,7 @@ exports[`Replies > have everything the client expects, for every call there is >
       ],
     },
   ],
-  "result": [
-    {
-      "context": [],
-      "item": 95,
-      "providableItemCode": 30055,
-      "quantity": 1,
-      "tag": "takeAttachment",
-    },
-  ],
+  "result": [],
 }
 `;
 
@@ -2036,6 +2029,12 @@ exports[`Replies > have everything the client expects, for every call there is >
           "owner": 2,
           "profileCode": 1012,
         },
+        {
+          "createdAt": "<now>",
+          "objectID": 1013,
+          "owner": 2,
+          "profileCode": 1013,
+        },
       ],
       "item": 27,
       "providableItemCode": 0,
@@ -2096,6 +2095,7 @@ exports[`Replies > have everything the client expects, for every call there is >
       "method": "duplidateProfile",
       "params": [
         1012,
+        1013,
       ],
     },
   ],
@@ -2104,7 +2104,7 @@ exports[`Replies > have everything the client expects, for every call there is >
       "context": [],
       "item": 9,
       "providableItemCode": 0,
-      "quantity": 430,
+      "quantity": 460,
       "tag": "duplicateItemReward",
     },
   ],

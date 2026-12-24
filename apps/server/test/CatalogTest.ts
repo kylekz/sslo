@@ -152,6 +152,7 @@ export const CatalogTest = Layer.succeed(Catalog, {
   profilePictures: byCode([
     { code: 1001, eventType: 0 },
     { code: 1012, eventType: 25005 },
+    { code: 1013, eventType: 25005 },
   ]),
   nicknameCharacters: byCode([
     { code: 1, min: "0x0020", max: "0x007E" },

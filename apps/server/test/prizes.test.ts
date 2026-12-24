@@ -34,6 +34,8 @@ const LIMITED: CardPool = { kind: "limited" };
 /** What the test's catalog has. */
 const WALLPAPER = 1012;
 const PICTURE = 1012;
+/** Everything in the set. */
+const PICTURES = [PICTURE, 1013];
 const PROFILE_SET = 25_005;
 const PRISM_CARDS = [7202, 7302];
 
@@ -132,6 +134,7 @@ layer(TestApp)("Prizes", (it) => {
           [87, 10],
           [98, 5],
           [56, 1],
+          // One set, whatever the number of its pictures. The game hangs otherwise
           [27, 1],
         ],
       );
@@ -325,7 +328,7 @@ layer(TestApp)("Wallpapers and profile pictures", (it) => {
       assert.deepInclude(owned, { bgCode: WALLPAPER });
       assert.deepStrictEqual(
         yield* resultOf(player.call("Account.getBuyProfileImage"), Schema.Array(Schema.Int)),
-        [PICTURE],
+        PICTURES,
       );
       assert.strictEqual(yield* equip(WALLPAPER), GameCode.Ok);
       assert.strictEqual(yield* show, GameCode.Ok);
@@ -370,12 +373,12 @@ layer(TestApp)("Wallpapers and profile pictures", (it) => {
       assert.deepStrictEqual(
         both.result.map(({ tag, quantity }) => [tag, quantity]),
         [
-          ["duplicateItemReward", 30],
+          ["duplicateItemReward", 60],
           ["missionReward", 5],
         ],
       );
-      assert.deepStrictEqual(both.invoke, [{ method: "duplidateProfile", params: [PICTURE] }]);
-      assert.strictEqual((yield* getPlayer(player.id)).diamonds, diamonds + 435);
+      assert.deepStrictEqual(both.invoke, [{ method: "duplidateProfile", params: PICTURES }]);
+      assert.strictEqual((yield* getPlayer(player.id)).diamonds, diamonds + 465);
     }),
   );
 });
@@ -413,8 +416,10 @@ layer(TestApp)("A choice between cards", (it) => {
       const all = player.call("PostBox.takeAttachmentAll");
       assert.deepStrictEqual(yield* resultOf(all, RewardList), []);
       for (const _ of [1, 2]) {
-        const { code, invoke } = yield* take(player, id);
+        const { code, result: rewards, invoke } = yield* take(player, id);
         assert.strictEqual(code, GameCode.Ok);
+        // A reward here would open a popup that says to look in the mailbox
+        assert.deepStrictEqual(rewards, []);
         const [push] = invoke;
         assert.strictEqual(push?.method, "eventSelectCard");
         assert.deepStrictEqual(yield* Schema.decodeUnknownEffect(Offer)(push?.params[0]), {
@@ -450,10 +455,8 @@ layer(TestApp)("A choice between cards", (it) => {
       yield* fillInventory(player);
       yield* give(player, choice);
       const [message] = yield* messagesOf(player);
-      assert.strictEqual(
-        yield* codeOf(pick(player, message?.objectID, 7202)),
-        GameCode.InventoryFull,
-      );
+      for (const full of [take(player, message?.objectID), pick(player, message?.objectID, 7202)])
+        assert.strictEqual(yield* codeOf(full), GameCode.InventoryFull);
       const thief = yield* newPlayer("Thief");
       assert.strictEqual(yield* codeOf(pick(thief, message?.objectID, 7202)), GameCode.MessageGone);
       yield* player.call("Store.buyInvenExpand");

@@ -23,6 +23,19 @@ const MISSING_TEXTS = [
   { code: 114_004_403, text: "Disconnect" },
 ];
 
+/** Choices between cards whose own pictures nobody has any more. The one of the usual card selector looks alike. */
+const SELECTOR_PICTURES = Object.entries({
+  R: [30_001, 30_053, 30_055, 30_063, 30_072],
+  S: [30_062],
+  B: [30_060],
+}).flatMap(([grade, codes]) => {
+  const file = `resources/images/icon/353x232/cardselector_${grade}.png?v=22083001`;
+  return codes.map((code): [number, Columns] => [
+    code,
+    { productImage: `http://d3exy8s96shf22.cloudfront.net/${file}` },
+  ]);
+});
+
 const correct =
   (corrections: ReadonlyMap<number, Columns>): Correction =>
   (rows) =>
@@ -101,6 +114,7 @@ export const CORRECTIONS: ReadonlyArray<{
     table: "mss",
     correction: correct(new Map([[SONG_OF_THE_DAY, { descLocale: CLEAR_THIS_SONG }]])),
   },
+  { table: "smesc", correction: correct(new Map(SELECTOR_PICTURES)) },
   // Diamonds were only sold for real money, and our server cannot deliver the other special items
   { table: "dis", correction: withdraw() },
   { table: "dcs", correction: withdraw([THEME_EXCHANGER]) },

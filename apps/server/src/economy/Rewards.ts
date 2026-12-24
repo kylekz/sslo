@@ -115,10 +115,11 @@ const make = Effect.gen(function* () {
     const views: Array<RewardView> = [];
     if (added.length > 0)
       views.push(
+        // A set of pictures counts as one. The game opens a popup for each, and would look for more sets
         rewardView(
           tag,
           item,
-          added.length,
+          1,
           added.map((owned) => view(owned)),
         ),
       );
@@ -212,8 +213,10 @@ const make = Effect.gen(function* () {
   });
 
   /** Opens the list of cards in the game. The choice itself comes with another call. */
-  const offer = Effect.fn("Rewards.offer")(function* (tag: string, choice: CardChoice) {
+  const offer = Effect.fn("Rewards.offer")(function* (player: Player, choice: CardChoice) {
     const selector = yield* findSelector(choice);
+    // Already here, because the game closes without a word when a picked card is refused
+    if (!(yield* cards.hasRoom(player, 1))) return yield* new NoRoom();
     // Read from a text inside the message. Lists that are null do not narrow the choice down
     const list = {
       grade: selector.grade,
@@ -226,7 +229,6 @@ const make = Effect.gen(function* () {
       itemCode: choice.selector,
     };
     yield* push("eventSelectCard", JSON.stringify(list));
-    return choiceView(tag, choice.selector);
   });
 
   /** Gives the card that the player picked. */

@@ -554,33 +554,27 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 
 - **The tag must contain `takeAttachment` or `duplicateItemReward`.** Everything else is dropped, and a null tag throws.
 - Afterwards the client loads the list again, so the message must be gone by then.
-- For cards, the client first checks that `quantity` more fit.
-- -7010 shows "inventory full". A pack that was not opened yet is opened by then, and stays in the message with the cards it had. Every other pass-through code does nothing visible, which suits a message that is already gone or expired. We send -6009 for that.
+- For cards, the client first checks that `quantity` more fit. If not, it shows "Your card inventory is full" and does not call the server.
+- -7010 shows the same popup. Apart from choices, it only comes when the client counts fewer cards than the server. A pack that was not opened yet is opened by then, and stays in the message with the cards it had. Every other pass-through code does nothing visible, which suits a message that is already gone or expired. We send -6009 for that.
 - `isLimited` only repeats the flag of the message. The server ignores it.
 
-`PostBox.takeAttachmentAll` `[uid, token]` returns everything taken, with the same tag and each currency merged into one entry. It takes the oldest first, and leaves behind cards that do not fit. If nothing fits, the answer is -7010. -5106 would be the same for tickets.
+`PostBox.takeAttachmentAll` `[uid, token]` returns everything taken, with the same tag and each currency merged into one entry. It takes the oldest first, and leaves behind cards that do not fit. If nothing fits, the answer is -7010. -5106 would be the same for tickets. The client makes this call without checking the inventory.
+
+**Seen live** on 2026-12-25: cards, premium, limited and prism packs, power-up cards, wallpapers and pictures, one by one and with "Receive All". Also a pack that did not fit and came later with the same cards, and a wallpaper and pictures that the player already had.
 
 ### Messages with a choice
 
 The player picks one of several cards. The game has three systems for this, `item` 16, 62 and 95, each with a push of its own. We only use the newest, **95**, because the server decides the list of cards there. `Rewards.offer` and `Rewards.pick` hold the rules.
 
 1. The message has `provideItem` 95. A [prize](cards.md#prizes) of the kind `card_choice` sends it, with the game's own name and explanation as its text.
-2. `PostBox.takeAttachment` returns the entry below, and pushes `eventSelectCard`. **The message stays.**
-3. The client shows the name of the choice, then the albums that have a card to choose, then the cards of one album.
+2. `PostBox.takeAttachment` returns no reward, and pushes `eventSelectCard`. **The message stays.** Without a free place in the inventory, it answers -7010 instead.
+3. The client shows the albums that have a card to choose, then the cards of one album.
 4. `PostBox.takeAttachmentSelectItem` `[uid, token, messageID, cardCode, isLimited]` returns the card as a reward. Now the message is gone.
 
 ```json
 {
   "code": 1000,
-  "result": [
-    {
-      "tag": "takeAttachment",
-      "item": 95,
-      "quantity": 1,
-      "context": [],
-      "providableItemCode": 30055
-    }
-  ],
+  "result": [],
   "invoke": [
     {
       "method": "eventSelectCard",
@@ -592,13 +586,16 @@ The player picks one of several cards. The game has three systems for this, `ite
 }
 ```
 
-- **The parameter of the push is a JSON string.** `itemCode` and `providableItemCode` are a row of `smesc`, which has the name, the explanation and the picture. The client throws if it is missing. `cardType` of the row filters the cards: 0 all, 1 normal, 2 prism.
+**Seen live** on 2026-12-25, with choice 30055: "Select later", picking a card, and a full inventory.
+
+- **`result` has no entry with `item` 95 here.** With one, the client first shows a popup that says to look in the message box, although the player is there already.
+- **The parameter of the push is a JSON string.** `itemCode` is a row of `smesc`, which has the name, the explanation and the picture. The client throws if it is missing. `cardType` of the row filters the cards: 0 all, 1 normal, 2 prism.
 - **`cardList`** has the codes of all cards to choose from, as text. `groupList`, `themeList` and `artist` would narrow it down further, and null means no limit. Without `groupLimited`, the client leaves out limited themes.
 - **Why the message stays:** the popup has a button "Select later", and the texts say "Make sure to use before the message expires". The client also loads the list of messages again before it opens the choice. That the original did the same is **unconfirmed**.
 - `packages/content/src/selectors.ts` lists the choices we give. All of them are between the limited themes that the player's game knows. Some texts say "except the latest" or "Event Theme not included", but ours leave nothing out.
-- A card that was not offered is refused with -1000, and a second pick with -6009. With a full inventory the answer is -7010.
+- A card that was not offered is refused with -1000, a second pick with -6009, and one without room with -7010. **The client closes the choice without a word for all of them**, so the room is checked in step 2 already.
 - `takeAttachmentAll` leaves these messages behind. The client does not count them as claimable either.
-- As a reward in any other reply, 95 only shows the name and "The items you have acquired are available in message box."
+- As a reward in any other reply, 95 only shows the picture, the name and "The items you have acquired are available in message box." `providableItemCode` is the row of `smesc` then. Four of the pictures are lost, and we use [similar ones](patches.md#data-tables).
 
 The other two are not built: 16 is a card selector (`scd`) with the push `selectCardAvailable`, and 62 belonged to [point rewards](cards.md#points-and-pity), with `limitedSelectCard`.
 
@@ -631,7 +628,7 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 `Account.changeProfileImage` `[uid, token, code]` sets `user.profileImage`.
 
 - `prd` has 753 pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`. The server sends the ones the player got, and refuses the others with -1000.
-- The locked ones were part of paid theme packages, star passes and birthday events. `eventType` is the number of the set, and players get a whole set as a [prize](cards.md#prizes).
+- The locked ones were part of paid theme packages, star passes and birthday events. `eventType` is the number of the set, and players get a whole set as a [prize](cards.md#prizes). **Seen live** on 2026-12-25: only the pictures of the received sets are unlocked, and the chosen one is still there after a restart.
 - `Account.buyProfileImage` is never sent. The client only does it for a picture with `purchase` 1 and `eventType` 0, whatever its price, and all have `purchase` 0.
 - The client also sends `changeProfileImage` by itself at login, if the player's league row shows a picture of a group that is not available. It then takes the first picture.
 - -5101 and -5102 have fitting names, but restart the game like -1000.
@@ -641,7 +638,8 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 `Account.changeLobbyBgList` `[uid, token, code, equip]` adds or removes one background from the slideshow, `user.equipedLobbyBgList`. That is a list of numbers, such as `[1001,1002]`. `user.myLobbyBg` is one number or null, and always null from us.
 
 - The server only accepts backgrounds that the player has. The same goes for the one on the profile.
-- The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. The server answers -5111 for a twelfth, which shows a message about it.
+- The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. With 11, the client turns off its button, so our answer -5111 for a twelfth is only a safeguard.
+- A wallpaper that the player got as a prize is in the shop under "Lobby Wallpaper" > "Event Wallpaper". That page also shows the ones they do not have, with a lock. **Seen live** on 2026-12-25, and it is still in the lobby after a restart.
 - The client never removes the last one. If the list is empty, it equips the first default background by itself and makes this call.
 - `Account.changeMyLobbyBg` `[uid, token, code]` is only sent by the profile step of the lobby tutorial, which our login skips (`tutorialStep` 1). It replaces the whole list with that one background.
 

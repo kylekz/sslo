@@ -295,7 +295,7 @@ The maximum of 5 materials is `gcd` 11001. The target can be equipped, locked or
 
 - Rows for C5, B5, A5 and S5 have chance -1, and anything past R50 has -2: both mean "not allowed". The R50 row has normal chances, but the client never offers it. The server goes by the level, not by the table.
 - The `upgrade` price is in the row of the target: **2,500** (C5), **5,000** (B5), **10,000** (A5) and **20,000** (S5).
-- **Power-up cards** use `cdd.intensifyPercentage` (100, 70, 50, 30 or 10) as the chance and **cost 0 RP**. The client's price for them is a constant that is never set, and the shop text promises "without any resource usage". Players get them as a [prize](#prizes).
+- **Power-up cards** use `cdd.intensifyPercentage` (100, 70, 50, 30 or 10) as the chance and **cost 0 RP**. The client's price for them is a constant that is never set, and the shop text promises "without any resource usage". Seen live on 2026-12-25 with a 100% card: the game shows a price of 0 and the chance "Very high". Players get them as a [prize](#prizes).
 - **Each material is one separate attempt**, in the order sent. The client adds the chances up on screen, but shows one result per material.
 - Every attempt of a call uses the row of the level the target had at the start. Those are the odds the player saw, and the client charges the same way.
 
@@ -576,8 +576,9 @@ We send the numbers in **bold** (`economy/rewardView.ts`).
 - **Cards** are the full object from [song-loop.md](song-loop.md), as in the pack example. An unknown `cardID` throws. An empty `context` shows nothing, even with a `quantity`.
 - **Packs and single cards have several numbers.** The sizes 1, 5, 10 and 30 each have one for premium packs (1, 29, 30, 31), LE Packs (85 to 88) and Prism LE Packs (97 to 100). They decide the name in the mailbox. The picture of the pack goes by `quantity`, and LE Packs have their own.
 - **Power-up cards** are owned cards with codes 30001 (100%), 30002 (70%), 30003 (50%), 30004 (30%) and 30005 (10%). Which grade, level and stats the originals had is unknown. Ours are C cards of level 1. The client takes the picture and the percentage of one entry from its first card, so each kind needs an entry of its own.
-- **Profile pictures** come as one entry with the whole set. The client shows them together. Their `objectID` is never read, so we send the code.
-- **Duplicates:** if the player already owns a wallpaper or a profile picture, they get diamonds for it: 400 for a wallpaper and 30 for each picture. The amounts are from the game's own texts (`lcd` 186001005 and 186001007). The entry has the tag `duplicateItemReward` and `item` 9, and the reply pushes `duplidateBg` or `duplidateProfile` with the codes as parameters. The client then lists them in a popup, and adds the diamonds when it closes.
+- **How power-up cards look** (seen live on 2026-12-25): a coloured card with the percentage and no grade or name. The inventory has them after all other cards, and they cannot be opened there. They only appear large when the player gets them, and when they are about to be used. "Sell All" and "Recommended Material" leave them out.
+- **Profile pictures** come as one entry with the whole set and **`quantity` 1**. The client looks for as many sets as `quantity` says, and hangs if there are fewer. It shows the pictures of all sets together. Their `objectID` is never read, so we send the code.
+- **Duplicates:** if the player already owns a wallpaper or a profile picture, they get diamonds for it: 400 for a wallpaper and 30 for each picture. The amounts are from the game's own texts (`lcd` 186001005 and 186001007). The entry has the tag `duplicateItemReward` and `item` 9, and the reply pushes `duplidateBg` or `duplidateProfile` with the codes as parameters. The client shows what the player got as usual, then a popup with the diamonds, and adds them when it closes. Seen live on 2026-12-25, also with several at once.
 
 ### Prizes
 

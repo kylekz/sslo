@@ -67,9 +67,15 @@ export const mailCalls = [
     "PostBox.takeAttachment",
     [Schema.Int],
     Effect.fnUntraced(function* ([id]) {
-      const { gift } = yield* (yield* Mailbox).find((yield* LockedPlayer).id, id);
-      // The message stays until the player has picked a card, because the game lets them do that later
-      if (gift.kind === "card_choice") return reply([yield* (yield* Rewards).offer(TAG, gift)]);
+      const player = yield* LockedPlayer;
+      const { gift } = yield* (yield* Mailbox).find(player.id, id);
+      // The message stays until the player has picked a card, because the game lets them do that later. Without a reward
+      // in the reply, the game opens the cards at once
+      if (gift.kind === "card_choice")
+        return yield* (yield* Rewards).offer(player, gift).pipe(
+          Effect.as(reply([])),
+          Effect.catchTag("NoRoom", () => Effect.succeed(inventoryFull)),
+        );
       const taken = yield* take(id, gift);
       return taken === undefined ? inventoryFull : reply(taken);
     }),
