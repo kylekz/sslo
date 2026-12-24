@@ -35,7 +35,7 @@ The preview needs Google Chrome and the `work` folder. Set `CHROME` if Chrome is
   | Five stars              | x 38–74, y 163–312 |
   | Gold star of grade R    | x 34–81, y 239–288 |
   | Dark band with the name | from y 255 down    |
-  | Level at grade R        | x 40–55, y 312–340 |
+  | Level at grade R        | x 44–62, y 292–320 |
   | Emblem of the album     | x 180–232, y 38–90 |
 
   The name of the theme is above the name of the artist, at the bottom right.
