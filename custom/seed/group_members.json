@@ -637,6 +637,39 @@
       "portrait": "/custom/82898d68117740bd5448531c72741ae0a49db96159ada2f1a512e87f1e8e4224.png",
       "small_placeholder": "/custom/dce7d661f8bce7e8ca36b29d89b3420b5a6e44561091a4b1e2104d0f2139935f.png",
       "large_placeholder": "/custom/ec262bbc99314717a064038b9cfe75c7244048138c4c8750526085cfe26132c9.png"
+    },
+    {
+      "//": "Fragile Eyes, HaSeul",
+      "code": 50059,
+      "group_code": 50015,
+      "artist_code": 3,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_haseul_v.png",
+      "portrait": "/custom/c4795b24cd126b2b4e286e3708ce62edb574169043e522856821d4144c77551a.png",
+      "small_placeholder": "/custom/37d7bad8bf440c0ea75a878ac9409428affce9588ba948ea6682b18ad266106f.png",
+      "large_placeholder": "/custom/7e22beb2ddb2eb5eb1585f4506968a0c834e45ad1e1ea084d91681b1d3ba756a.png"
+    },
+    {
+      "//": "Fragile Eyes, HaSeul",
+      "code": 50060,
+      "group_code": 50015,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul_d.png",
+      "portrait": "/custom/1a4bd1f7ef7e649a3f693b133bf8c86ce48eb28175e6fbe7de90bf8cf663797b.png",
+      "small_placeholder": "/custom/e72b1466851f152766ee49710eb41b3e2d0b2ad8452e210cd37ab7bcd34c41a0.png",
+      "large_placeholder": "/custom/309071e4bf3323b0b0555a503c4e77e4b866f2929a8f04571f1b3fdbc0d517c3.png"
+    },
+    {
+      "//": "Fragile Eyes, HaSeul",
+      "code": 50061,
+      "group_code": 50015,
+      "artist_code": 3,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_haseul_r.png",
+      "portrait": "/custom/ff2fe416bf122a8bda185c4505ee554b656c3b385828aa81505f05652221cbf5.png",
+      "small_placeholder": "/custom/6bce30f3b67528a449acc400d4335eef77154600acf8e5074578915f8cc90a2a.png",
+      "large_placeholder": "/custom/d983e53535356a9c0804094c7f0de454d9f2d35dd28ab45f8b41831c54eb15f9.png"
     }
   ],
   "changed": [

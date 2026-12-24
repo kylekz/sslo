@@ -107,6 +107,12 @@
       "name": "Afterglow",
       "group_code": 50014,
       "is_hidden": false
+    },
+    {
+      "code": 30019,
+      "name": "Fragile Eyes",
+      "group_code": 50015,
+      "is_hidden": false
     }
   ],
   "changed": [

@@ -139,6 +139,16 @@
       "album_picture": "/custom/8ad0e723a18cc2f62f1de4c85d5faa9b473704d0a270e97ceed43f9fa4b4ae1a.png",
       "album_colour": "#0a8857",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50015,
+      "name": "Fragile Eyes",
+      "emblem": "/custom/597a3256d35c29732d0ccf95318e7eb956855dc8e8916acd4c7ebc2ba3d1125a.png",
+      "cover": "/custom/3bc5fb6557f8414963c8cbf166f4b167cb759c3bd4bc2ee61f6a082e5e394517.png",
+      "background": "/custom/15a20c2b8c448b5dd0e3fe27d94dd68cec2897865570178bae9776ae2941886d.png",
+      "album_picture": "/custom/364173e4abd2cd67809b58a8932ce41c15dbdc0e0f2888415c7b81ba839c27d2.png",
+      "album_colour": "#0a8857",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

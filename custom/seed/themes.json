@@ -116,6 +116,15 @@
       "edges_code": 1015,
       "small_name": "/custom/9f9d98a91f95271c7153ff2f56aa51509f86d0de2fb7217dc44479c333eda647.png",
       "large_name": "/custom/67a969cf149bc6fc8b9803d63320e4a62eb9ae252281fd156b9f35028b76d349.png"
+    },
+    {
+      "code": 50014,
+      "release_id": 50014,
+      "name": "Fragile Eyes",
+      "group_code": 50015,
+      "edges_code": 1016,
+      "small_name": "/custom/71a23ed05a9109e8e5c769a70ff18d308a2ab692b45bc2739817860a97f77a98.png",
+      "large_name": "/custom/4fcb04efa36ffac83847096fe045d350f1d6a1f1c6f5efe03770467e3d14e7b5.png"
     }
   ],
   "changed": [

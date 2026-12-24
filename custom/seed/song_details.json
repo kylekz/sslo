@@ -319,6 +319,22 @@
       "easy_notes": 144,
       "normal_notes": 276,
       "hard_notes": 439
+    },
+    {
+      "//": "Fragile Eyes",
+      "song_code": 30019,
+      "track_number": 1,
+      "released_on": "2024-12-09",
+      "genre": 3,
+      "audio": "/custom/25c2ef49bbd4c34d47acd2205ac538b9b4b0b9d065ded80b6b9236b04b2af98f.ogg",
+      "preview": "/custom/156d7000d9aae5aa6f9702e171ea4558ea391867865e668d8bcc62da7dbf462c.ogg",
+      "easy": "/custom/49c175462b592c125b3748e6846fcd69e0c3d09e17debb1b22c14e907bd45f14.seq",
+      "normal": "/custom/6400f49edcd61d5af2aeb631f757443aca851a00cf08d076e450612d9640b065.seq",
+      "hard": "/custom/a6e45cacfe774cfae004ee8cd0d659759170d1b6f4a2840c84ab09c102dfc665.seq",
+      "seconds": 81.89347550675676,
+      "easy_notes": 168,
+      "normal_notes": 321,
+      "hard_notes": 515
     }
   ],
   "changed": [],

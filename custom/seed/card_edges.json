@@ -134,6 +134,15 @@
       "grade_a": "/custom/25c9ad7b7a99911fc1c71007f9cabd85055f7ab188db277775e81ec3ce70c33f.png",
       "grade_s": "/custom/693e3c2d638c7bbc3169b2c9773d782c6292d7a855d54e565ba21ac31d675b62.png",
       "grade_r": "/custom/ed9f3aba01b83780a98ceb18909c7d4a92ee984745b978f47a83737674b7a747.png"
+    },
+    {
+      "code": 1016,
+      "name": "Fragile Eyes",
+      "grade_c": "/custom/235d6e0aaec12709ac1dda3cce3dfe7349da534d36f0eabcb3a35e3ad12d747a.png",
+      "grade_b": "/custom/22f28aef48bca3bf7ac5e2c3bb9aea9bc5b7cf8b5ef6d9da623424c01ed5b962.png",
+      "grade_a": "/custom/c9b44c5b14fe5110015bb53a24598d880d12f91eb6bd11e10adb1cb940ae5a1f.png",
+      "grade_s": "/custom/9ec0fb664412472e90ddbe24b61d16ab5e64e98571f32b5d6541f1007025508f.png",
+      "grade_r": "/custom/a2a672b9ee0b3de837ab21ffdc11c31a194727d234fa458683fc538d0482d0e4.png"
     }
   ],
   "changed": [],
