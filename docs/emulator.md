@@ -53,7 +53,7 @@ Take a screenshot after each step, because loading times differ.
 | Nickname                                                    | The field (500, 211), then `type Tester`, then Next (500, 396) |
 | Are you sure?                                               | Yes (610, 396), then wait about 15 seconds for the lobby       |
 
-The boxes accept the terms of the original game. The project's owner allowed that for the emulator.
+The boxes accept our own terms and privacy policy (`apps/server/src/http/InfoPages.ts`). The project's owner allowed that for the emulator.
 
 **At later starts,** the game goes to the lobby by itself in about 25 seconds. On the way there, the first time too, it can show:
 

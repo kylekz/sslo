@@ -357,6 +357,15 @@ layer(HttpTest)("HTTP", (it) => {
         assert.include(odds.text, part);
       assert.include((yield* get("/id____/page/games?access_token=x")).text, "Delete your ID");
       assert.include((yield* get("/reset")).text, "Choose a new password");
+      // The patched game has these in place of the pages of Dalcomsoft, with padding
+      for (const [path, title] of [
+        ["/p_/en/sslo/tos", "Terms of use"],
+        ["/p_/ko/sslo/terms", "Terms and support"],
+        ["/p_/zh-TW/sslo/privacy", "Privacy policy"],
+        ["/p_/en/sslo/privacy-policy", "Privacy policy"],
+        ["/p____/en/register", "Creating an ID"],
+      ] as const)
+        assert.include((yield* get(path)).text, `<h1>${title}</h1>`);
 
       // The largest size of card edges may be missing, other pictures may not
       const name = "a".repeat(64);

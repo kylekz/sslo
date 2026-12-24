@@ -9,6 +9,7 @@ import { MemberPageRoutes } from "../identity/MemberPage.ts";
 import { ResetPasswordRoutes } from "../identity/ResetPasswordPage.ts";
 import { RankingRoute } from "../songs/RankingRoute.ts";
 import { GameRoutes } from "./GameRoutes.ts";
+import { InfoPages } from "./InfoPages.ts";
 
 /** Load balancers use this to decide whether the server can take players. */
 const HealthRoute = HttpRouter.add(
@@ -32,6 +33,7 @@ const HealthRoute = HttpRouter.add(
 const Routes = Layer.mergeAll(
   HealthRoute,
   IdentityRoutes,
+  InfoPages,
   MemberPageRoutes,
   OddsRoute,
   RankingRoute,
@@ -45,7 +47,7 @@ const Routes = Layer.mergeAll(
  */
 const removePadding = <E, R>(app: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>) =>
   Effect.updateService(app, HttpServerRequest.HttpServerRequest, (request) =>
-    request.modify({ url: request.url.replace(/^\/(version|cdn|queue|id)_+\//, "/$1/") }),
+    request.modify({ url: request.url.replace(/^\/(version|cdn|queue|id|p)_+\//, "/$1/") }),
   );
 
 export const App = Layer.unwrap(

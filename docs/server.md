@@ -106,6 +106,7 @@ docker build -f apps/server/Dockerfile -t sslo-server .
 - Mount the repository's `work` folder at `/content/work`. The image does not contain the game's files, because they are copyrighted.
 - Serve HTTPS, either with `TLS_CERT_FILE` and `TLS_KEY_FILE` or with a proxy in front. Name the proxy's network in `TRUSTED_PROXIES`, or all players share one rate limit.
 - `PUBLIC_URL` must be 27 characters or shorter, and the same one that `assets` and `patch` were run with.
+- Read the terms and the privacy policy in `http/InfoPages.ts`. They say what the server stores, so change them together with it, and name someone to contact.
 - `/health` answers 200 when the server and its database work, and 503 otherwise.
 - One network can make 600 game calls a minute. [accounts.md](accounts.md) has the limits for signing in. Rate limits and short caches live in memory, so with several servers, each one counts for itself.
 - Logs are JSON when `NODE_ENV` is `production`. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces, metrics and logs to a collector.
