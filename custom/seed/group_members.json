@@ -571,6 +571,39 @@
       "portrait": "/custom/42062cd9b3f6e544991eb551456fa0fd5d4edc65187b53102b099d9294f81a22.png",
       "small_placeholder": "/custom/804ea1afe3ce708d413cb20e349225bfa4819ba1f93b5995b43a19712155a0db.png",
       "large_placeholder": "/custom/a5a6592fcd5e2d6440a56585f2056df54a1e077e1028dea5f76bd64310329f2f.png"
+    },
+    {
+      "//": "Love Poison, HaSeul",
+      "code": 50053,
+      "group_code": 50013,
+      "artist_code": 3,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_haseul_v.png",
+      "portrait": "/custom/ee0770d8d2605bb7ed70248d744cb34d9fa5004db2ab1210044ce36cfb18267e.png",
+      "small_placeholder": "/custom/3a2f8d6f4b2bda21c5b66ba8963888ae0508009ac582c5b26611f4ceed0d8cb6.png",
+      "large_placeholder": "/custom/1a3fe31e5d5650525eff448c025d46253f6c1e9231a62aa99e0a34663cf97586.png"
+    },
+    {
+      "//": "Love Poison, HaSeul",
+      "code": 50054,
+      "group_code": 50013,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul_d.png",
+      "portrait": "/custom/b256512f6dacfcaf38f48a67f3eb6f7eaa81550e6baa163c88f912d6ec85f20d.png",
+      "small_placeholder": "/custom/1f48821dc71e54263135e82887e5a1043e6e969c340f9360502738ff6e826442.png",
+      "large_placeholder": "/custom/b98f55498173d4ef3a1940b74076dc2c0ec6b77dc1002cf033a881f632092d4e.png"
+    },
+    {
+      "//": "Love Poison, HaSeul",
+      "code": 50055,
+      "group_code": 50013,
+      "artist_code": 3,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_haseul_r.png",
+      "portrait": "/custom/3251b7da304c61b5addba7a5fc073fa36d25c02da6d066c492a10ec5c733a62f.png",
+      "small_placeholder": "/custom/9b5320ba324c163768b805a6823983f939fa2ce8918f33e817c82258d35079cb.png",
+      "large_placeholder": "/custom/a2d48f40b8e1fe175af93c4330547d13193cf23885b65c790863b16db310fce5.png"
     }
   ],
   "changed": [

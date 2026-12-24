@@ -287,6 +287,22 @@
       "easy_notes": 145,
       "normal_notes": 290,
       "hard_notes": 482
+    },
+    {
+      "//": "Love Poison",
+      "song_code": 30017,
+      "track_number": 1,
+      "released_on": "2025-09-18",
+      "genre": 3,
+      "audio": "/custom/718528726e4de01f75a7f2cf2868ff7697c69071a3fd7a692e13242edf22c2ab.ogg",
+      "preview": "/custom/5a29bc53e9fd99eb8a96f02936c0c76c01085eb3721239cf7825bdf9cf103ade.ogg",
+      "easy": "/custom/a04802497ee962031ec6d2013b36680c1506264defcedbce0eeb435d103b24fd.seq",
+      "normal": "/custom/5103c19b58b2b0dacca16963730d13b63d4de4f0f8a4bbcb28bb7a54281065b6.seq",
+      "hard": "/custom/ed3088e9a43c460793148a86f36ff8189aaf9520ec435d604ab0b85cc7aa7dc1.seq",
+      "seconds": 88.8015625,
+      "easy_notes": 182,
+      "normal_notes": 312,
+      "hard_notes": 509
     }
   ],
   "changed": [],

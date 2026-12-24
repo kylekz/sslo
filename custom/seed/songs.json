@@ -95,6 +95,12 @@
       "name": "Blue Blood (DEMO Ver.)",
       "group_code": 50012,
       "is_hidden": false
+    },
+    {
+      "code": 30017,
+      "name": "Love Poison",
+      "group_code": 50013,
+      "is_hidden": false
     }
   ],
   "changed": [

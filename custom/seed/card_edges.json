@@ -116,6 +116,15 @@
       "grade_a": "/custom/c76f992e7b3e0a97b1270422307ca8634c8622c12dd2c5f1ba450d6b856437df.png",
       "grade_s": "/custom/57c045685fcbd88431bca63f48813bd17b1956b83977fcc29800e4d68b45f933.png",
       "grade_r": "/custom/ec225ba11a3154aacf96c62a31f9687c67a5116935304e46120cb67b1565780f.png"
+    },
+    {
+      "code": 1014,
+      "name": "Love Poison",
+      "grade_c": "/custom/f12c0dc745be80ddf731fb88895448784ba6caad9586e6a388207690b47e8cc0.png",
+      "grade_b": "/custom/8901b82add9edab3fc5b1296fa7ab9d4345920f0fa83aa9fb9fce1508c95ac88.png",
+      "grade_a": "/custom/d609d34b40952d3e96a8588294e341628165c29748a06c85e60629434b4fd6ac.png",
+      "grade_s": "/custom/1a66dc8ed46342ae2c094ee10db91d61e5f027c12f5a613deaf1a94d70963949.png",
+      "grade_r": "/custom/e529c894712245454c24eedbb0a3146478cb8fbb14c94d7b3a97aebeae35cbf0.png"
     }
   ],
   "changed": [],

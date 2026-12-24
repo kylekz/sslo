@@ -98,6 +98,15 @@
       "edges_code": 1013,
       "small_name": "/custom/d6f5534a04df4299bd589418ac75fb5d10adc259cfb6c6da0a1b9a71ec59a9ef.png",
       "large_name": "/custom/3a0bcf3e001302b865f052aa7cd12bf817aad6f9f55cddede281a7183f6a3839.png"
+    },
+    {
+      "code": 50012,
+      "release_id": 50012,
+      "name": "Love Poison",
+      "group_code": 50013,
+      "edges_code": 1014,
+      "small_name": "/custom/ce34b5455de4a4df22a451e092a22a09ea99e1014b4b1284006867c10e8257e5.png",
+      "large_name": "/custom/5a7cdf8fc879655ad421086cecc16b69307342c41e4d2c457f643e5b577da299.png"
     }
   ],
   "changed": [

@@ -119,6 +119,16 @@
       "album_picture": "/custom/9f2da57c7077bcebf5fb1b1497f7c15e4d2fad4334fdf5859d9b39dba709c18d.png",
       "album_colour": "#212429",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50013,
+      "name": "Love Poison",
+      "emblem": "/custom/3b26b7e134e02e6b5864214f3137e00cfd98dc5c7873f2f3420de030d7375f56.png",
+      "cover": "/custom/e3ff4df77735624d7d1b88c8dea3698d26e86f2d2b5f8091d395770cb363b500.png",
+      "background": "/custom/6c611e62849086a305aa46eb8115a20507865cc54c32cf1b42a9b9a07e5398d8.png",
+      "album_picture": "/custom/853fc46cbdd4c7e9b4d4859c653a657114e09840e6a4e8401e926c8575d065ab.png",
+      "album_colour": "#0a8857",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [
