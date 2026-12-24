@@ -212,7 +212,7 @@ export const describeWaiting = (item: Waiting): WaitingText => {
     case "mission":
       return {
         title: item.name,
-        reason: `Something in it is not in the game yet, or a hidden song: ${item.missions.join("; ")}`,
+        reason: `Something in it is not in the game yet, or a hidden song: ${item.parts.join("; ")}`,
       };
   }
 };

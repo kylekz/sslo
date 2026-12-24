@@ -11,6 +11,7 @@ import {
 } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { IntList } from "../game/params.ts";
+import { StarPasses } from "../passes/StarPasses.ts";
 import { Players } from "../players/Players.ts";
 import { Favorites } from "../songs/Favorites.ts";
 import { CardBook } from "./CardBook.ts";
@@ -135,11 +136,17 @@ export const cardCalls = [
       return yield* showPack(yield* (yield* CardPacks).buy(yield* LockedPlayer, code));
     }),
   ),
-  /** The offers that sell limited cards. The second number is the stock the client last saw, which ours do not have. */
+  /**
+   * The offers that sell limited cards and premium passes. The second number is the stock the client last saw, which
+   * ours do not have.
+   */
   playerTransaction(
     "Store.buyRecommendItem",
     [Schema.Int, Schema.Int, Schema.optionalKey(Schema.Never)],
     Effect.fnUntraced(function* ([code]) {
+      const passes = yield* StarPasses;
+      if (yield* passes.isOffer(code))
+        return reply(yield* passes.buyPremium(yield* LockedPlayer, code));
       return yield* showPack(yield* (yield* CardPacks).buyLimited(yield* LockedPlayer, code));
     }),
   ),
@@ -147,17 +154,17 @@ export const cardCalls = [
   playerCall("Store.checkDuplicateItem", [Schema.Int, Schema.Int], () =>
     Effect.succeed(reply({ isAvailableToPurchase: true, items: [] })),
   ),
-  /** Only limited packs have a limit. */
+  /** Only limited packs and premium passes have a limit. */
   playerCall(
     "Store.getBuyCount",
     [],
     Effect.fnUntraced(function* () {
       const { content } = yield* (yield* LiveContent).current;
       const offers = packOffers(content).filter(({ perDay }) => perDay !== null);
-      const bought = yield* (yield* CardPacks).limitedBoughtToday(
-        (yield* CurrentPlayer).id,
-        offers,
-      );
+      const { id } = yield* CurrentPlayer;
+      const packs = yield* (yield* CardPacks).limitedBoughtToday(id, offers);
+      const passes = yield* (yield* StarPasses).boughtOffers(id);
+      const bought = new Map([...packs, ...passes.map((code) => [code, 1] as const)]);
       return reply(
         Array.from(bought, ([recommendStoreCode, buyCnt]) => ({
           // A missing number would count as product 0 of that shop

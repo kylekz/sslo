@@ -113,6 +113,10 @@ export const EventGoal = Schema.Union([
 ]);
 export type EventGoal = typeof EventGoal.Type;
 
+/** What to do for a mission of a star pass. */
+export const PassGoal = Schema.Union([songGoal(SongScope), ...COMMON_GOALS]);
+export type PassGoal = typeof PassGoal.Type;
+
 /** Finishing other missions of the same day or week. */
 const PeriodGoal = Schema.Struct({ kind: Schema.Literal("missions"), count: Count });
 
@@ -128,7 +132,7 @@ const WeeklyGoal = Schema.Union([
 
 export type RegularGoal = typeof DailyGoal.Type | typeof WeeklyGoal.Type;
 
-/** What counts what a player does, and not other missions. Star passes ask for the same things. */
+/** What counts what a player does, and not other missions. */
 export type DeedGoal = Exclude<EventGoal | RegularGoal, { kind: "missions" | "daily_sets" }>;
 export type SongGoal = Extract<DeedGoal, { kind: "songs" }>;
 
@@ -157,15 +161,23 @@ export const COUNT = "{count}";
 export const TODAYS_GROUP = "{group}";
 export const TODAYS_SONG = "{song}";
 
-const MISSION = {
+const ANY_MISSION = {
   /** Never used again, because the progress of players belongs to it. */
   code: Schema.Int,
   title: EventText,
   text: EventText,
-  reward: Prize,
   /** Null for missions without a button, such as those that count others. */
   link: Schema.NullOr(MissionLink),
 };
+const MISSION = { ...ANY_MISSION, reward: Prize };
+
+/** A mission of a star pass gives points for the pass. */
+export const PassMission = Schema.Struct({
+  ...ANY_MISSION,
+  goal: PassGoal,
+  points: between(1, 10_000),
+});
+export type PassMission = typeof PassMission.Type;
 
 export const EventMission = Schema.Struct({ ...MISSION, goal: EventGoal });
 export type EventMission = typeof EventMission.Type;

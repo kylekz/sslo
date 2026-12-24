@@ -1,7 +1,7 @@
 import { assert, layer } from "@effect/vitest";
 import { gameCodeOf } from "@sslo/content/events";
 import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
-import { packOffers } from "@sslo/content/offers";
+import { packOffers, passOffers } from "@sslo/content/offers";
 import type { Gift } from "@sslo/database/types";
 import { Effect, Ref, Schema } from "effect";
 import { TestClock } from "effect/testing";
@@ -17,7 +17,7 @@ import { Memberships } from "../src/identity/Memberships.ts";
 import { Mailbox } from "../src/mail/Mailbox.ts";
 import { SURE_POWER_UP } from "./CatalogTest.ts";
 import { LoadedDice } from "./LoadedDice.ts";
-import { CANDLES, ORIGINAL_CATALOG, PLAY_MISSIONS, publish } from "./originalCatalog.ts";
+import { CANDLES, ORIGINAL_CATALOG, PLAY_MISSIONS, PLAY_PASS, publish } from "./originalCatalog.ts";
 import {
   call,
   createGuest,
@@ -50,6 +50,13 @@ const CONTENT = {
 } satisfies GameContent;
 const [TEN = 0, ONE = 0] = packOffers(CONTENT).map(({ code }) => code);
 
+/** A star pass, which only the last player of the test gets to see. */
+const PASS_RUN = { ...RUN, id: 3, kind: "star_pass", event: PLAY_PASS.code } as const;
+const WITH_PASS = {
+  content: { ...CONTENT, events: [PASS_RUN], lastEventId: 3 },
+  catalog: { ...ORIGINAL_CATALOG, events: [PLAY_PASS] },
+} satisfies { content: GameContent; catalog: typeof ORIGINAL_CATALOG };
+
 /** Calls for things that have ended or cost real money. The client has to be able to live with the refusal. */
 const ALWAYS_REFUSED = [
   "Account.buyProfileImage",
@@ -57,7 +64,6 @@ const ALWAYS_REFUSED = [
   "Account.requestReward",
   "Game.provideRewardAgain",
   "Promotion.provideAdminReward",
-  "StarPass.getPassStatus",
   "Store.buyLobbyBgItem",
   "Store.buyMyStore",
   "Store.getMyStoreInfo",
@@ -117,6 +123,9 @@ layer(TestApp)("Replies", (it) => {
       // Everything the client asks for on its way to the lobby, and what it can open there
       for (const name of [
         ...ALWAYS_REFUSED,
+        // Without a star pass
+        "StarPass.getPassStatus",
+        "StarPass.getMissionList",
         "Account.checkDalcomSSOReward",
         "Account.getBuyProfileImage",
         "Account.getMyLobbyBgList",
@@ -305,6 +314,29 @@ layer(TestApp)("Replies", (it) => {
         1,
         2,
       );
+
+      yield* TestClock.adjust("1 minute");
+      yield* publish(WITH_PASS.content, WITH_PASS.catalog);
+      const fan = yield* newPlayer("Orbit");
+      yield* setPlayer(fan.id, { diamonds: 10_000 });
+      const pass = gameCodeOf(PASS_RUN);
+      const [offer] = passOffers(WITH_PASS);
+      const tell = (name: string, ...params: ReadonlyArray<unknown>) =>
+        listen(name, fan.call(name, ...params));
+      yield* tell("StarPass.getPassStatus");
+      yield* tell("Attendance.checkAttendance");
+      const [, attended] = yield* resultOf(
+        tell("StarPass.getMissionList"),
+        Schema.Array(Schema.Struct({ progressId: Schema.Int })),
+      );
+      yield* tell("StarPass.getMissionReward", attended?.progressId);
+      yield* tell("StarPass.buyTier", 2, pass);
+      yield* tell("StarPass.getTierReward", 1, false, pass);
+      yield* tell("StarPass.getTierReward", 1, false, pass);
+      yield* tell("Store.buyRecommendItem", offer?.code, 0);
+      yield* tell("Store.getBuyCount");
+      yield* tell("StarPass.getTierRewardAll", pass);
+      yield* tell("StarPass.getPassStatus");
 
       assert.deepStrictEqual(
         gameCalls.map(({ name }) => name).filter((name) => !replies.has(name)),

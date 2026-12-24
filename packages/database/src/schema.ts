@@ -5,6 +5,7 @@ import {
   type EventGoal,
   FIRST_NEW_MISSION,
   type MissionLink,
+  type PassGoal,
   type RegularGoal,
 } from "@sslo/content/missions";
 import type { BoxOption, Prize } from "@sslo/content/prizes";
@@ -27,6 +28,7 @@ import {
   snakeCase,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -262,6 +264,47 @@ export const collectingProgress = snakeCase.table(
   ],
 );
 
+/** How far a player is in a star pass. Each run on the schedule gets new rows. */
+export const passProgress = snakeCase.table(
+  "pass_progress",
+  {
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    /** The ID of the run in GameContent. */
+    runId: integer().notNull(),
+    /** The level follows from them. */
+    points: integer().notNull().default(0),
+    /** When the player bought the premium pass. */
+    premiumAt: timestamp({ withTimezone: true }),
+    createdAt,
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.runId] }),
+    check("pass_progress_points_not_negative", sql`${table.points} >= 0`),
+  ],
+);
+
+/** The rewards of levels that a player took. */
+export const passRewards = snakeCase.table(
+  "pass_rewards",
+  {
+    playerId: integer().notNull(),
+    runId: integer().notNull(),
+    /** Counted from 1, like in the game. */
+    level: smallint().notNull(),
+    isPremium: boolean().notNull(),
+    createdAt,
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.runId, table.level, table.isPremium] }),
+    foreignKey({
+      columns: [table.playerId, table.runId],
+      foreignColumns: [passProgress.playerId, passProgress.runId],
+    }).onDelete("cascade"),
+  ],
+);
+
 /** The best stars a player ever got for a song. */
 export const songStars = snakeCase.table(
   "song_stars",
@@ -396,8 +439,8 @@ export const mail = snakeCase.table(
 );
 
 /**
- * Progress in missions. Daily and weekly ones get new rows in each period, and those of an event in each run of it. The
- * game knows a row by its ID.
+ * Progress in missions. Daily and weekly ones get new rows in each period, and those of an event or a star pass in each
+ * run of it. The daily missions of a pass come back every week, so they need both. The game knows a row by its ID.
  */
 export const missionProgress = snakeCase.table(
   "mission_progress",
@@ -406,11 +449,11 @@ export const missionProgress = snakeCase.table(
     playerId: integer()
       .notNull()
       .references(() => players.id, { onDelete: "cascade" }),
-    /** Daily and weekly missions, and those of events, count their numbers for themselves. */
+    /** Daily and weekly missions, those of events and those of passes count their numbers for themselves. */
     missionCode: integer().notNull(),
     /** The Korean date the mission's day or week started on. */
     period: date(),
-    /** The ID of the event's run in GameContent. */
+    /** The ID of the run in GameContent. */
     runId: integer(),
     progress: integer().notNull().default(0),
     /** The songs or cards that were counted, for missions that count each one once. */
@@ -419,9 +462,10 @@ export const missionProgress = snakeCase.table(
     createdAt,
   },
   (table) => [
-    uniqueIndex("mission_progress_key").on(table.playerId, table.period, table.missionCode),
-    uniqueIndex("mission_progress_run_key").on(table.playerId, table.runId, table.missionCode),
-    check("mission_progress_one_owner", sql`num_nonnulls(${table.period}, ${table.runId}) = 1`),
+    unique("mission_progress_key")
+      .on(table.playerId, table.period, table.runId, table.missionCode)
+      .nullsNotDistinct(),
+    check("mission_progress_has_owner", sql`num_nonnulls(${table.period}, ${table.runId}) > 0`),
   ],
 );
 
@@ -842,6 +886,68 @@ export const eventMissions = snakeCase.table(
       foreignColumns: [missionTabs.eventCode, missionTabs.position],
     }).onDelete("cascade"),
     index().on(table.eventCode, table.tab),
+  ],
+);
+
+/** Star passes. Like events, they have no dates here, and their numbers are only ours. */
+export const starPasses = snakeCase.table("star_passes", {
+  code: integer().primaryKey(),
+  name: text().notNull(),
+  koreanName: text(),
+  help: text().notNull(),
+  koreanHelp: text(),
+  banner: text().notNull(),
+  /** Shows the best reward. */
+  preview: text().notNull(),
+  /** Next to the premium pass in the shop. The passes of the original game have none that fits. */
+  shopPicture: text(),
+  /** Both in diamonds. */
+  levelPrice: integer().notNull(),
+  premiumPrice: integer().notNull(),
+});
+
+export const passLevels = snakeCase.table(
+  "pass_levels",
+  {
+    passCode: integer()
+      .notNull()
+      .references(() => starPasses.code, { onDelete: "cascade" }),
+    /** Counted from 1. */
+    level: smallint().notNull(),
+    /** What it takes from here to the next level. */
+    points: integer().notNull(),
+    free: jsonb().$type<Prize>(),
+    premium: jsonb().$type<Prize>().notNull(),
+    /** Shows the premium reward, for the best ones. */
+    preview: text(),
+  },
+  (table) => [primaryKey({ columns: [table.passCode, table.level] })],
+);
+
+export const passMissions = snakeCase.table(
+  "pass_missions",
+  {
+    /** Never given twice, like those of events. */
+    code: integer().primaryKey().generatedByDefaultAsIdentity({ startWith: FIRST_NEW_MISSION }),
+    passCode: integer()
+      .notNull()
+      .references(() => starPasses.code, { onDelete: "cascade" }),
+    /** The day it comes back on, from 0 for Sunday, or the week of the pass that it starts in, from 1. */
+    weekday: smallint(),
+    week: smallint(),
+    /** The place among those of the same day or week. */
+    position: smallint().notNull(),
+    title: text().notNull(),
+    koreanTitle: text(),
+    text: text().notNull(),
+    koreanText: text(),
+    goal: jsonb().$type<PassGoal>().notNull(),
+    points: integer().notNull(),
+    link: jsonb().$type<MissionLink>(),
+  },
+  (table) => [
+    index().on(table.passCode),
+    check("pass_missions_one_time", sql`num_nonnulls(${table.weekday}, ${table.week}) = 1`),
   ],
 );
 

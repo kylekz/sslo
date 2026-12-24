@@ -3,18 +3,19 @@ import type {
   CardScope,
   EventMission,
   MissionLink,
+  PassMission,
   RegularMission,
   SongScope,
 } from "./missions.ts";
 import type { CardPool, Prize } from "./prizes.ts";
 
-type Goal = EventMission["goal"] | RegularMission["goal"];
+type Goal = EventMission["goal"] | PassMission["goal"] | RegularMission["goal"];
 
 /**
- * Finds out whether players could finish a mission and get its reward, because everything it names is in the game.
+ * Finds out whether players could finish a mission and get a reward, because everything they name is in the game.
  * Hidden songs are not in the list, so nobody can play them.
  */
-export const missionCheck = (catalog: Pick<GameCatalog, "groups" | "releases" | "songs">) => {
+export const availabilityIn = (catalog: Pick<GameCatalog, "groups" | "releases" | "songs">) => {
   const songs = new Set(catalog.songs.flatMap(({ code, isHidden }) => (isHidden ? [] : [code])));
   const groups = new Set(catalog.groups.map(({ code }) => code));
   const members = catalog.groups.flatMap((group) => group.members);
@@ -105,10 +106,10 @@ export const missionCheck = (catalog: Pick<GameCatalog, "groups" | "releases" | 
   const hasLink = (link: MissionLink | null): boolean =>
     link?.kind !== "songs" || hasSongs(link.songs);
 
-  return ({
-    goal,
-    reward,
-    link,
-  }: Pick<EventMission | RegularMission, "goal" | "reward" | "link">): boolean =>
-    hasGoal(goal) && hasPrize(reward) && hasLink(link);
+  return {
+    /** What to do, and where "Go" leads. */
+    isPossible: ({ goal, link }: { readonly goal: Goal; readonly link: MissionLink | null }) =>
+      hasGoal(goal) && hasLink(link),
+    hasPrize,
+  };
 };

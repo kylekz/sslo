@@ -164,9 +164,7 @@ describe("The next publication", () => {
     const impossible = event([mission(1, NEW_GOALS.songs), hidden]);
     const first = next(catalog([impossible]), catalog([]));
     assert.deepStrictEqual(first.catalog.events, []);
-    assert.deepStrictEqual(first.waiting, [
-      { kind: "event", name: "Event", missions: ["Mission 2"] },
-    ]);
+    assert.deepStrictEqual(first.waiting, [{ kind: "event", name: "Event", parts: ["Mission 2"] }]);
     // Players keep what they have
     assert.deepStrictEqual(next(catalog([impossible]), catalog([possible])).catalog.events, [
       possible,

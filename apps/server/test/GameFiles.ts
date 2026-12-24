@@ -147,7 +147,52 @@ export const TABLES = {
       eventImageTail: `${CDN}/footer_heat.png?v=1`,
       eventImageTailbg: `${CDN}/backdrop_heat.png?v=1`,
     },
+    {
+      code: 17,
+      eventType: 3,
+      eventCode: 1,
+      eventNameLocale: text("Christmas Star Pass"),
+      helpDescLocale: text(
+        "Event Period : Dec 15 (Thu) ~ Jan 5 (Thu) 2 PM KST\n\n※ Good luck.\n※ Limited Themes updated before December 2022 are obtainable.",
+      ),
+      eventImageMain: `${CDN}/header_christmas.png?v=1`,
+      eventImageTail: null,
+      eventImageTailbg: null,
+    },
   ],
+  // A star pass with two levels, a mission for Mondays and one for its first week
+  sps: [{ code: 1, passMaxTier: 2, tierPrice: 100 }],
+  fpr: [
+    { code: 60, passTier: 1, passExperience: 30, icon: 1501, quantity: 1000 },
+    { code: 61, passTier: 2, passExperience: 50, icon: null, quantity: null },
+  ].map(({ icon, quantity, ...level }) => ({
+    ...level,
+    starPassID: 1,
+    freePassItemIcon: icon,
+    freePassRewardQuantity: quantity,
+  })),
+  ppr: [
+    { code: 60, passTier: 1, premiumPassItemIcon: 1500, previewImage: null },
+    {
+      code: 61,
+      passTier: 2,
+      premiumPassItemIcon: 1688,
+      previewImage: `${CDN}/best_christmas.png?v=1`,
+    },
+  ].map((level) => ({ ...level, starPassID: 1, premiumPassQuantity: 1 })),
+  pms: [
+    { code: 63, weeklyMissionType: 0, dailyMissionType: 1, rewardQuantity: 30 },
+    { code: 98, weeklyMissionType: 1, dailyMissionType: null, rewardQuantity: 100 },
+  ].map((mission) => ({
+    ...mission,
+    starPassID: 1,
+    orderIndex: 1,
+    titleLocale: text("Song Clear"),
+    descLocale: text("Clear [+ +] song 5 times with 3 stars (any mode)"),
+    conditionCode: 200,
+    value: 5,
+    uri: "ss://selectmusic",
+  })),
   mdd: [
     { code: 200, type: 5001, conditionScript: '{"group":1001,"miss":0}' },
     {

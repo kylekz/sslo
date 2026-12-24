@@ -7,8 +7,9 @@ import {
 } from "@sslo/content/catalog";
 import type { CollectingEvent } from "@sslo/content/events";
 import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
-import type { EventMission, MissionEvent } from "@sslo/content/missions";
+import type { EventMission, MissionEvent, PassMission } from "@sslo/content/missions";
 import { NEW_GOALS } from "@sslo/content/missionTexts";
+import type { PassLevel, StarPass } from "@sslo/content/passes";
 import { ORIGINAL_MISSIONS } from "@sslo/content/regularMissions";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
@@ -291,5 +292,62 @@ export const PLAY_MISSIONS: MissionEvent = {
         ),
       ],
     },
+  ],
+};
+
+const passMission = (
+  code: number,
+  goal: PassMission["goal"],
+  points: number,
+  text = `Pass mission ${code}`,
+): PassMission => ({
+  code,
+  title: { english: "Song Clear", korean: "곡 클리어" },
+  text: { english: text, korean: null },
+  goal,
+  points,
+  link: null,
+});
+
+const passLevel = (level: Partial<PassLevel> = {}): PassLevel => ({
+  points: 100,
+  free: { kind: "currency", currency: "rhythm_point", quantity: 1_000 },
+  premium: { kind: "currency", currency: "diamond", quantity: 20 },
+  preview: null,
+  ...level,
+});
+
+/**
+ * A star pass with twelve levels of 100 points each. Every day gives 50 points for a song and 30 for the attendance
+ * reward, the first week 200 for two songs, and the second week 300 for five cards.
+ */
+export const PLAY_PASS: StarPass = {
+  kind: "star_pass",
+  code: 4,
+  name: { english: "Play Star Pass", korean: "플레이 스타 패스" },
+  help: { english: "Event Period : {period}", korean: "이벤트 기간 : {period}" },
+  banner: "/pass.png",
+  preview: "/pass_best.png",
+  shopPicture: "/pass_shop.png",
+  levelPrice: 100,
+  premiumPrice: 1_000,
+  levels: [
+    passLevel(),
+    // Not every level has something for everyone
+    passLevel({ free: null }),
+    passLevel({
+      free: { kind: "pack", pack: "normal", pool: { kind: "regular" }, size: 5 },
+      preview: "/pass_pack.png",
+    }),
+    ...Array.from({ length: 8 }, () => passLevel()),
+    passLevel({ premium: { kind: "card_choice", selector: 30_060 } }),
+  ],
+  daily: Array.from({ length: 7 }, (_, weekday) => [
+    passMission(300 + weekday, { ...NEW_GOALS.songs, count: 1 }, 50, "Clear song {count} time"),
+    passMission(310 + weekday, { ...NEW_GOALS.attendance, count: 1 }, 30),
+  ]),
+  weekly: [
+    [passMission(320, { ...NEW_GOALS.songs, count: 2 }, 200)],
+    [passMission(321, { ...NEW_GOALS.cards, count: 5 }, 300)],
   ],
 };

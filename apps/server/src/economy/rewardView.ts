@@ -131,6 +131,13 @@ export const choiceView = (tag: string, selector: number): RewardView => ({
   providableItemCode: selector,
 });
 
+/**
+ * Points for a star pass. The game asks for the state of that pass again when it gets some, and shows how many there
+ * are, unless there are none.
+ */
+export const passPointsView = (tag: string, points: number, starPassID: number): RewardView =>
+  rewardView(tag, RewardItem.PassPoints, points, [{ starPassID }]);
+
 /** Keeps replies short. The client would add up several entries of a currency by itself. */
 export const mergeRewards = (rewards: ReadonlyArray<RewardView>): ReadonlyArray<RewardView> => {
   const isMergeable = ({ context, item }: RewardView) =>

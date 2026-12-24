@@ -34,6 +34,7 @@ import {
   member,
   ORIGINAL_CATALOG,
   PLAY_MISSIONS,
+  PLAY_PASS,
   publish,
   publishOriginal,
 } from "./originalCatalog.ts";
@@ -436,6 +437,20 @@ const TABLES = {
     { code: 9, value: 5, item: 80_010, rewardQuantity: 1, itemIcon: 1655, itemName: 5 },
     { code: 10, value: 0, item: 0, rewardQuantity: 0, itemIcon: 0, itemName: 0 },
   ],
+  sps: [{ code: 4, passMaxTier: 40 }],
+  // An original pass, whose premium side was sold for real money until it ended
+  spi: [{ code: 12, starPassID: 4, passSku: "premiumpass", sellStartAt: 1, sellEndAt: 2 }],
+  fpr: [
+    { code: 1, starPassID: 4, passTier: 1, freePassItemIcon: 1501, freePassRewardQuantity: 1_000 },
+  ],
+  ppr: [
+    { code: 1, starPassID: 4, passTier: 1, premiumPassItemIcon: 1500, premiumPassQuantity: 20 },
+  ],
+  pms: [{ code: 1, starPassID: 4 }],
+  smp: [
+    { code: 101, tabName: 7 },
+    { code: 102, tabName: 8 },
+  ],
   mss: ORIGINAL_MISSIONS.map(({ code }, orderIndex) => ({ code, orderIndex, conditionCode: 1 })),
   lcd: [
     { code: 1, enUS: "[+ +]", koKR: "[+ +]" },
@@ -447,6 +462,7 @@ const TABLES = {
       koKR: "난이도에 상관없이 곡을 {0}회 클리어하세요.",
     },
     { code: 5, enUS: "'Wallpaper'", koKR: "배경" },
+    { code: 181_450_033, enUS: "The sale period has ended.", koKR: "종료되었습니다." },
   ],
 } satisfies Partial<Record<Table, ReadonlyArray<Columns>>>;
 
@@ -966,6 +982,169 @@ layer(TablesTest)("Published tables", (it) => {
         assert.strictEqual(textOf(bonus?.descLocale), "Clear all 2 missions above");
         assert.strictEqual(textOf(grand?.itemName), "R Grade Card");
       }),
+  );
+
+  it.effect("have the levels, missions and rewards of a star pass that is not over", () =>
+    Effect.gen(function* () {
+      const run = { kind: "star_pass", event: PLAY_PASS.code } as const;
+      const revision = yield* publish(
+        {
+          ...ORIGINAL_CONTENT,
+          events: [
+            { ...run, id: 5, startsAt: "1969-12-01T14:00", endsAt: "1969-12-10T14:00" },
+            { ...run, id: 6, startsAt: "2026-12-25T00:00", endsAt: "2027-01-08T14:00" },
+          ],
+          lastEventId: 6,
+        },
+        { ...ORIGINAL_CATALOG, events: [PLAY_PASS] },
+      );
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0)?.enUS;
+      const [over, listed, ...others] = yield* changedRows(revision, "emt");
+      assert.deepStrictEqual(others, []);
+      assert.strictEqual(over?.code, 10_005);
+      assert.deepInclude(listed, {
+        eventType: 3,
+        eventCode: 10_006,
+        eventImageMain: urlOf("/pass.png"),
+      });
+      assert.strictEqual(textOf(listed?.eventNameLocale), "Play Star Pass");
+
+      assert.deepStrictEqual(yield* changedRows(revision, "sps"), [
+        {
+          code: 10_006,
+          passMaxTier: 12,
+          tierPrice: 100,
+          passStartAt: Date.UTC(2026, 11, 24, 15),
+          passEndAt: Date.UTC(2027, 0, 8, 5),
+          analyticsData: "",
+        },
+      ]);
+
+      const free = yield* changedRows(revision, "fpr");
+      assert.deepStrictEqual(
+        free
+          .slice(0, 4)
+          .map((row) => [
+            row.code,
+            row.passTier,
+            row.passExperience,
+            row.passCumulativeExperience,
+            row.freePassItemIcon,
+            row.freePassRewardQuantity,
+          ]),
+        [
+          // With the picture that an original pass had for the same
+          [10_001, 1, 100, 0, 1501, 1_000],
+          [10_002, 2, 100, 100, null, null],
+          [10_003, 3, 100, 200, 209, 5],
+          [10_004, 4, 100, 300, 1501, 1_000],
+        ],
+      );
+      const premium = yield* changedRows(revision, "ppr");
+      assert.strictEqual(premium.length, 12);
+      assert.deepStrictEqual(
+        premium.flatMap((row) => (row.preview ? [[row.passTier, row.previewImage]] : [])),
+        [
+          [3, urlOf("/pass_pack.png")],
+          [12, urlOf("/pass_best.png")],
+        ],
+      );
+      assert.deepInclude(premium[0], {
+        starPassID: 10_006,
+        premiumPassItemIcon: 1500,
+        premiumPassQuantity: 20,
+      });
+
+      const missions = yield* changedRows(revision, "pms");
+      assert.deepStrictEqual(
+        missions
+          .filter((_, index) => index < 3 || index > 13)
+          .map((row) => [
+            row.code,
+            row.weeklyMissionType,
+            row.dailyMissionType,
+            row.orderIndex,
+            row.value,
+            row.rewardQuantity,
+          ]),
+        [
+          [10_001, 0, 0, 1, 1, 50],
+          [10_002, 0, 0, 2, 1, 30],
+          [10_003, 0, 1, 1, 1, 50],
+          [10_015, 1, null, 1, 2, 200],
+          [10_016, 2, null, 1, 5, 300],
+        ],
+      );
+      assert.deepInclude(missions[0], { titleLocale: 3, itemIcon: 966, starPassID: 10_006 });
+      assert.strictEqual(textOf(missions[0]?.descLocale), "Clear song 1 time");
+
+      // The premium side is an offer for diamonds, in a tab of its own
+      const [offer, ...more] = yield* changedRows(revision, "rcs");
+      assert.deepStrictEqual(more, []);
+      assert.deepInclude(offer, {
+        code: 2_006,
+        storeMenuID: 102,
+        price: 1_000,
+        paymentType: 1,
+        sellType: 0,
+        sku: null,
+        buyCount: 1,
+        onedaySell: false,
+        linkData: null,
+        descriptionType: 1,
+        sellStartAt: Date.UTC(2026, 11, 24, 15),
+        sellEndAt: Date.UTC(2027, 0, 8, 5),
+        productImage: urlOf("/pass_shop.png"),
+      });
+      assert.strictEqual(textOf(offer?.productDescription), "Premium Pass\n'Play Star Pass'");
+      assert.include(textOf(offer?.description), "Dec 25 (Fri) ~ Jan 8 (Fri) 2 PM KST");
+      assert.deepStrictEqual(yield* changedRows(revision, "smp"), [
+        { code: 102, tabName: 31_015_018 },
+      ]);
+      // What the button inside of the pass says instead
+      assert.include(textOf(181_450_033), "in the shop");
+      const all = yield* (yield* LiveTables).file(revision, "lcd.json.gz");
+      const codes = (all === undefined ? [] : yield* decode(all)).map(({ code }) => code);
+      assert.strictEqual(new Set(codes).size, codes.length);
+    }),
+  );
+
+  it.effect("never offer a star pass for real money", () =>
+    Effect.gen(function* () {
+      const run = { kind: "star_pass", startsAt: "2026-12-25T00:00" } as const;
+      const revision = yield* publish(
+        {
+          ...ORIGINAL_CONTENT,
+          events: [
+            { ...run, id: 7, event: PLAY_PASS.code, endsAt: "2027-01-08T14:00" },
+            { ...run, id: 8, event: 5, endsAt: "2090-01-08T14:00" },
+          ],
+          lastEventId: 8,
+        },
+        { ...ORIGINAL_CATALOG, events: [PLAY_PASS, { ...PLAY_PASS, code: 5 }] },
+      );
+      const rows = yield* changedRows(revision, "spi");
+      // The game stops without a row for each pass and device
+      assert.deepStrictEqual(
+        rows.map(({ starPassID, targetDevice }) => [starPassID, targetDevice]),
+        [
+          [10_007, 1],
+          [10_007, 2],
+          [10_008, 1],
+          [10_008, 2],
+        ],
+      );
+      for (const { sellStartAt, sellEndAt, passSku } of rows) {
+        assert.strictEqual(sellStartAt, Date.UTC(2100, 0, 1));
+        assert.isNull(sellEndAt);
+        assert.match(JSON.stringify(passSku), /^"not\.for\.sale\.\d+"$/);
+      }
+      // The game cannot start if two products have the same name
+      assert.strictEqual(new Set(rows.map(({ passSku }) => passSku)).size, rows.length);
+      for (const offer of yield* changedRows(revision, "rcs"))
+        assert.deepInclude(offer, { sku: null, sellType: 0, paymentType: 1 });
+    }),
   );
 
   it.effect("only have other daily missions after a change", () =>

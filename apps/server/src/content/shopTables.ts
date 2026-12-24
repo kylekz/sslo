@@ -1,7 +1,8 @@
 import type { Release } from "@sslo/content/catalog";
 import type { ProductKey } from "@sslo/content/GameContent";
-import { type PackOffer, packOffers } from "@sslo/content/offers";
+import { type PackOffer, packOffers, passOffers } from "@sslo/content/offers";
 import type { Revision } from "./LiveContent.ts";
+import { passOfferColumns } from "./passTables.ts";
 import { type AddressOf, type Edit, NEVER, type Row, type Table, textCode } from "./tables.ts";
 
 const PRODUCT_TABLES = {
@@ -28,7 +29,10 @@ export const offerTexts = ({ id, themes }: Release): ReadonlyArray<readonly [num
   ];
 };
 
-/** Changes the shop: limited packs on their days, and products with other prices or none at all. */
+/** Columns of offers that belong to things which no longer exist: a prize for points, and offers in a row. */
+const NO_EXTRAS = { pointReward: null, getPoint: null, linkData: null };
+
+/** Changes the shop: limited packs and star passes on their days, and products with other prices or none at all. */
 export const shopEdits = (
   { content, catalog, publishedAt }: Revision,
   addressOf: AddressOf,
@@ -63,10 +67,7 @@ export const shopEdits = (
       onedaySell: offer.perDay !== null,
       sellStartAt: offer.startsAt,
       sellEndAt: offer.endsAt,
-      // These counted towards a prize that no longer exists
-      pointReward: null,
-      getPoint: null,
-      linkData: null,
+      ...NO_EXTRAS,
     };
     return descriptionImage && hasPicture(descriptionImage)
       ? row
@@ -88,7 +89,13 @@ export const shopEdits = (
             ? []
             : [offerRow(offer, release, template)];
         });
-      return [...rows, ...added];
+      const example = templates.get(EXAMPLE_OFFERS.one);
+      const passes = passOffers({ content, catalog }).flatMap((offer): ReadonlyArray<Row> => {
+        if (example === undefined || offer.endsAt <= publishedAt) return [];
+        const plain = { descriptionType: PLAIN_DESCRIPTION, descriptionImage: null };
+        return [{ ...example, ...NO_EXTRAS, ...plain, ...passOfferColumns(offer, { addressOf }) }];
+      });
+      return [...rows, ...added, ...passes];
     },
   };
 

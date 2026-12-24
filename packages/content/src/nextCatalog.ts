@@ -1,4 +1,4 @@
-import { missionCheck } from "./availability.ts";
+import { availabilityIn } from "./availability.ts";
 import {
   type CardDesign,
   firstRegularCards,
@@ -7,8 +7,9 @@ import {
   SONG_CODES,
   themesIn,
 } from "./catalog.ts";
-import { type EventRun, isRunOf } from "./events.ts";
-import { missionsIn } from "./missions.ts";
+import { type EventRun, type GameEvent, isRunOf } from "./events.ts";
+import { type EventMission, missionsIn, type RegularMission } from "./missions.ts";
+import { passMissions } from "./passes.ts";
 
 /** Something in the draft that the next publication leaves out, because the game could not use it yet. */
 export type Waiting =
@@ -31,8 +32,8 @@ export type Waiting =
   | {
       readonly kind: "event" | "mission";
       readonly name: string;
-      /** The missions with something that is not in the game. */
-      readonly missions: ReadonlyArray<string>;
+      /** The missions and levels with something that is not in the game. */
+      readonly parts: ReadonlyArray<string>;
     };
 
 /** A member who joins a group that players already have decks of. */
@@ -167,24 +168,41 @@ export const nextCatalog = (
   });
 
   const usedArtists = new Set(groups.flatMap(({ members }) => members.map(({ artist }) => artist)));
-  const isPossible = missionCheck({ groups, releases, songs });
+  const { isPossible, hasPrize } = availabilityIn({ groups, releases, songs });
+  const isComplete = (mission: EventMission | RegularMission): boolean =>
+    isPossible(mission) && hasPrize(mission.reward);
+  /** What keeps an event from working. The boxes of collecting events only offer what is published. */
+  const missingIn = (event: GameEvent): ReadonlyArray<string> => {
+    switch (event.kind) {
+      case "collecting":
+        return [];
+      case "missions":
+        return missionsIn(event).flatMap(({ mission }) =>
+          isComplete(mission) ? [] : [mission.text.english],
+        );
+      case "star_pass":
+        return [
+          ...passMissions(event).flatMap(({ mission }) =>
+            isPossible(mission) ? [] : [mission.text.english],
+          ),
+          ...event.levels.flatMap(({ free, premium }, index) =>
+            (free === null || hasPrize(free)) && hasPrize(premium) ? [] : [`Level ${index + 1}`],
+          ),
+        ];
+    }
+  };
   const events = draft.events
     .filter((event) => schedule.some((run) => isRunOf(run, event)))
     .flatMap((event) => {
-      if (event.kind === "collecting") return [event];
-      const impossible = missionsIn(event).filter(({ mission }) => !isPossible(mission));
-      if (impossible.length === 0) return [event];
-      waiting.push({
-        kind: "event",
-        name: event.name.english,
-        missions: impossible.map(({ mission }) => mission.text.english),
-      });
+      const parts = missingIn(event);
+      if (parts.length === 0) return [event];
+      waiting.push({ kind: "event", name: event.name.english, parts });
       return live.events.filter(({ kind, code }) => kind === event.kind && code === event.code);
     });
   const missions = draft.missions.flatMap((mission) => {
-    if (isPossible(mission)) return [mission];
+    if (isComplete(mission)) return [mission];
     const name = mission.title.english;
-    waiting.push({ kind: "mission", name, missions: [mission.text.english] });
+    waiting.push({ kind: "mission", name, parts: [mission.text.english] });
     return live.missions.filter(({ code }) => code === mission.code);
   });
 

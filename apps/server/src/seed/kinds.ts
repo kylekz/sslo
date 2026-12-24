@@ -7,6 +7,7 @@ import { collectibles } from "./collectibles.ts";
 import { collecting } from "./collectingEvents.ts";
 import { missions } from "./missionEvents.ts";
 import { daily } from "./regularMissions.ts";
+import { passes } from "./starPasses.ts";
 
 /**
  * Content that the admin panel edits in tables of its own. A database gets each kind while its tables are empty, so one
@@ -31,6 +32,7 @@ export const CONTENT_KINDS: ReadonlyArray<ContentKind> = [
   collecting,
   missions,
   daily,
+  passes,
 ];
 
 export const CONTENT_TABLES = CONTENT_KINDS.flatMap(({ tables }) => tables);

@@ -41,7 +41,7 @@ const MissionRow = Schema.Struct({
 });
 type MissionRow = typeof MissionRow.Type;
 
-const TextRow = Schema.Struct({
+export const TextRow = Schema.Struct({
   code: Schema.Int,
   enUS: Schema.NullOr(Schema.String),
   koKR: Schema.NullOr(Schema.String),
@@ -60,7 +60,7 @@ const CardRow = Schema.Struct({ code: Schema.Int, theme: Schema.Int, artistID: S
 const ENGLISH_DAY = String.raw`[A-Z][a-z]+\.? \d+ ?\([A-Z][a-z]+\)`;
 const KOREAN_DAY = String.raw`\d+\. ?\d+\.? ?\(.\)`;
 /** Such as "Dec 15 (Thu) ~ Jan 5 (Thu) 2 PM KST", and the same in Korean. */
-const PERIODS = new RegExp(
+export const PERIODS = new RegExp(
   `${ENGLISH_DAY} ?~ ?${ENGLISH_DAY}(?: \\d+ [AP]M KST)?|${KOREAN_DAY} ?~ ?${KOREAN_DAY}(?: 오[전후] \\d+시)?(?:까지)?`,
 );
 /** Three events in a row had a week each, and the texts of each one list all three. */

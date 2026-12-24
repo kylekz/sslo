@@ -1,6 +1,7 @@
 import type { GameCatalog } from "@sslo/content/catalog";
 import type { CollectingEvent } from "@sslo/content/events";
 import { type MissionEvent, RegularMission } from "@sslo/content/missions";
+import { DAYS_IN_WEEK, type StarPass } from "@sslo/content/passes";
 import { asc, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { Database } from "./Database.ts";
@@ -14,9 +15,12 @@ import {
   groups,
   missionEvents,
   missionTabs,
+  passLevels,
+  passMissions,
   regularMissions,
   songDetails,
   songs,
+  starPasses,
   themeReleases,
   themes,
 } from "./schema.ts";
@@ -51,22 +55,13 @@ export const collectingEventOf = (
 
 type MissionRow = Pick<
   typeof eventMissions.$inferSelect,
-  "code" | "title" | "koreanTitle" | "text" | "koreanText" | "reward" | "link"
+  "code" | "title" | "koreanTitle" | "text" | "koreanText" | "link"
 >;
 
-const missionFields = ({
-  code,
-  title,
-  koreanTitle,
-  text,
-  koreanText,
-  reward,
-  link,
-}: MissionRow) => ({
+const missionFields = ({ code, title, koreanTitle, text, koreanText, link }: MissionRow) => ({
   code,
   title: { english: title, korean: koreanTitle },
   text: { english: text, korean: koreanText },
-  reward,
   link,
 });
 
@@ -101,17 +96,62 @@ export const missionEventsOf = ({
       missions: (missionsByTab.get(`${event.code}:${tab.position}`) ?? []).map((row) => ({
         ...missionFields(row),
         goal: row.goal,
+        reward: row.reward,
       })),
     })),
   }));
+};
+
+export type StarPassRows = {
+  readonly passes: ReadonlyArray<typeof starPasses.$inferSelect>;
+  readonly levels: ReadonlyArray<typeof passLevels.$inferSelect>;
+  /** In the order of their places, like the levels. */
+  readonly missions: ReadonlyArray<typeof passMissions.$inferSelect>;
+};
+
+/** Puts the rows of star passes together. */
+export const starPassesOf = ({
+  passes,
+  levels,
+  missions,
+}: StarPassRows): ReadonlyArray<StarPass> => {
+  const levelsByPass = Map.groupBy(levels, ({ passCode }) => passCode);
+  const missionsByPass = Map.groupBy(missions, ({ passCode }) => passCode);
+  return passes.map((pass) => {
+    const own = missionsByPass.get(pass.code) ?? [];
+    const missionsAt = (time: "weekday" | "week", number: number) =>
+      own
+        .filter((row) => row[time] === number)
+        .map((row) => ({ ...missionFields(row), goal: row.goal, points: row.points }));
+    const weeks = Math.max(0, ...own.map(({ week }) => week ?? 0));
+    return {
+      kind: "star_pass",
+      code: pass.code,
+      name: { english: pass.name, korean: pass.koreanName },
+      help: { english: pass.help, korean: pass.koreanHelp },
+      banner: pass.banner,
+      preview: pass.preview,
+      shopPicture: pass.shopPicture,
+      levelPrice: pass.levelPrice,
+      premiumPrice: pass.premiumPrice,
+      levels: (levelsByPass.get(pass.code) ?? []).map(({ points, free, premium, preview }) => ({
+        points,
+        free,
+        premium,
+        preview,
+      })),
+      daily: Array.from({ length: DAYS_IN_WEEK }, (_, weekday) => missionsAt("weekday", weekday)),
+      weekly: Array.from({ length: weeks }, (_, index) => missionsAt("week", index + 1)),
+    };
+  });
 };
 
 /** Which goals a mission can have depends on its period, which the table does not know. */
 export const readRegularMissions = (rows: ReadonlyArray<typeof regularMissions.$inferSelect>) =>
   Schema.decodeUnknownEffect(Schema.Array(RegularMission))(
     rows.flatMap((row) => {
-      const { period, use, goal } = row;
-      return use === "never" ? [] : [{ ...missionFields(row), period, use, goal }];
+      const { period, use, goal, reward } = row;
+      return use === "never" ? [] : [{ ...missionFields(row), period, use, goal, reward }];
     }),
   );
 
@@ -135,6 +175,9 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
     missionEvents: db.select().from(missionEvents).orderBy(asc(missionEvents.code)),
     missionTabs: db.select().from(missionTabs).orderBy(asc(missionTabs.position)),
     eventMissions: db.select().from(eventMissions).orderBy(asc(eventMissions.position)),
+    starPasses: db.select().from(starPasses).orderBy(asc(starPasses.code)),
+    passLevels: db.select().from(passLevels).orderBy(asc(passLevels.level)),
+    passMissions: db.select().from(passMissions).orderBy(asc(passMissions.position)),
     missions: db
       .select()
       .from(regularMissions)
@@ -210,6 +253,11 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
         events: rows.missionEvents,
         tabs: rows.missionTabs,
         missions: rows.eventMissions,
+      }),
+      ...starPassesOf({
+        passes: rows.starPasses,
+        levels: rows.passLevels,
+        missions: rows.passMissions,
       }),
     ],
     missions: yield* readRegularMissions(rows.missions),

@@ -1,4 +1,4 @@
-import { type EventRun, gameCodeOf, isRunning, isRunOf } from "@sslo/content/events";
+import { type EventRun, gameCodeOf, isRunOf } from "@sslo/content/events";
 import { momentOf } from "@sslo/content/koreanDays";
 import {
   countedMissions,
@@ -6,16 +6,19 @@ import {
   type MissionEvent,
   type MissionPeriod,
   missionsIn,
+  type PassMission,
   type RegularMission,
 } from "@sslo/content/missions";
+import { passMissions, weekdayOf, weekOfPass } from "@sslo/content/passes";
 import { Database } from "@sslo/database/Database";
 import { missionProgress } from "@sslo/database/schema";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { Context, DateTime, Effect, Equal, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent, type Revision } from "../content/LiveContent.ts";
-import { numberedRuns } from "../content/missionNumbers.ts";
+import { numberedPasses, numberedRuns } from "../content/missionNumbers.ts";
 import { Rewards } from "../economy/Rewards.ts";
+import { CLOCK_TOLERANCE, isStillOn } from "../events/runs.ts";
 import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 import * as KoreanTime from "../KoreanTime.ts";
@@ -46,18 +49,25 @@ type OfEvent = {
   readonly needed: number;
 };
 
-type Tracked<Mission extends OfPeriod | OfEvent = OfPeriod | OfEvent> = Mission & {
-  readonly row: Row;
+type OfPass = {
+  readonly kind: "pass";
+  readonly mission: PassMission;
+  readonly run: EventRun;
+  /** The Korean date of a daily one. It comes back a week later. Weekly ones stay until the pass ends. */
+  readonly period: string | null;
+  /** What the player's game calls it. */
+  readonly number: number;
+  readonly needed: number;
 };
 
-const CATEGORY = { daily: 0, weekly: 1, event: 2 } as const;
+type AnyMission = OfPeriod | OfEvent | OfPass;
+type Tracked<Mission extends AnyMission = AnyMission> = Mission & { readonly row: Row };
+
+const CATEGORY = { daily: 0, weekly: 1, event: 2, passDaily: 3, passWeekly: 4 } as const;
 
 const Status = { InProgress: 0, Complete: 1, Claimed: 2 } as const;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-/** The clock of the game can be ahead of ours. It opens an event by itself, and needs its missions then. */
-const TOLERANCE = 5_000;
 
 const isDone = ({ row, needed }: Tracked): boolean => row.progress >= needed;
 
@@ -142,6 +152,12 @@ const settlePeriods = (
     .map(countOthers("weekly"));
 };
 
+/** What a mission asks for and gives. */
+const termsOf = (mission: AnyMission["mission"]) => [
+  mission.goal,
+  "points" in mission ? mission.points : mission.reward,
+];
+
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
   const { cards } = yield* Catalog;
@@ -212,10 +228,8 @@ const make = Effect.gen(function* () {
 
   const missionsOfEvents = Effect.fnUntraced(function* (shown: Revision, newest: Revision) {
     const { epochMilliseconds: time } = yield* DateTime.now;
-    const isOn = (run: EventRun) => isRunning(run, time) || isRunning(run, time + TOLERANCE);
     return numberedRuns(shown).flatMap(({ run, event, first }): ReadonlyArray<OfEvent> => {
-      const isKept = newest.content.events.some((other) => other.id === run.id && isOn(other));
-      if (!isOn(run) || !isKept) return [];
+      if (!isStillOn(run, newest, time)) return [];
       const kept = new Set(
         newest.catalog.events.flatMap((other) =>
           other.kind === "missions" && isRunOf(run, other)
@@ -245,6 +259,42 @@ const make = Effect.gen(function* () {
     });
   });
 
+  /** The days and weeks of a pass begin at midnight, and not at two like those of all other missions. */
+  const missionsOfPasses = Effect.fnUntraced(function* (shown: Revision, newest: Revision) {
+    const now = yield* KoreanTime.now;
+    const soon = DateTime.add(now, { milliseconds: CLOCK_TOLERANCE });
+    // The game only shows those of its own weekday, so it can also get the next ones
+    const days = [...new Set([KoreanTime.day(now), KoreanTime.day(soon)])];
+    return numberedPasses(shown).flatMap(({ run, pass, firstMission }) => {
+      if (!isStillOn(run, newest, now.epochMilliseconds)) return [];
+      const kept = new Set(
+        newest.catalog.events.flatMap((other) =>
+          other.kind === "star_pass" && isRunOf(run, other)
+            ? passMissions(other).map(({ mission }) => mission.code)
+            : [],
+        ),
+      );
+      const week = Math.max(...days.map((day) => weekOfPass(run, day)));
+      return passMissions(pass).flatMap(({ mission, time }, index): ReadonlyArray<OfPass> => {
+        if (!kept.has(mission.code)) return [];
+        const periods =
+          time.kind === "day"
+            ? days.filter((day) => weekdayOf(day) === time.weekday)
+            : time.week <= week
+              ? [null]
+              : [];
+        return periods.map((period) => ({
+          kind: "pass",
+          mission,
+          run,
+          period,
+          number: firstMission + index,
+          needed: mission.goal.count,
+        }));
+      });
+    });
+  });
+
   /**
    * The missions that are on for the player, and how far they are. Their game only knows what was published when it
    * started, and what is gone since does not count any more.
@@ -257,7 +307,14 @@ const make = Effect.gen(function* () {
     const newest = yield* live.current;
     const periods = yield* missionsOfPeriods(shown, newest);
     const events = yield* missionsOfEvents(shown, newest);
+    const passes = yield* missionsOfPasses(shown, newest);
 
+    const datesOf = (missions: ReadonlyArray<OfPeriod | OfPass>) => [
+      ...new Set(missions.flatMap(({ period }) => period ?? [])),
+    ];
+    const runsOf = (missions: ReadonlyArray<OfEvent | OfPass>) => [
+      ...new Set(missions.map(({ run }) => run.id)),
+    ];
     const find = db
       .select()
       .from(missionProgress)
@@ -265,8 +322,12 @@ const make = Effect.gen(function* () {
         and(
           eq(missionProgress.playerId, playerId),
           or(
-            inArray(missionProgress.period, [...new Set(periods.map(({ period }) => period))]),
-            inArray(missionProgress.runId, [...new Set(events.map(({ run }) => run.id))]),
+            and(isNull(missionProgress.runId), inArray(missionProgress.period, datesOf(periods))),
+            and(
+              inArray(missionProgress.runId, runsOf([...events, ...passes])),
+              // Not the daily missions of all days before
+              or(isNull(missionProgress.period), inArray(missionProgress.period, datesOf(passes))),
+            ),
           ),
         ),
       );
@@ -282,6 +343,11 @@ const make = Effect.gen(function* () {
         period: null,
         runId: run.id,
       })),
+      ...passes.map(({ mission, period, run }) => ({
+        missionCode: mission.code,
+        period,
+        runId: run.id,
+      })),
     ].filter((key) => !found.has(keyOf(key)));
     if (missing.length > 0)
       yield* db
@@ -290,7 +356,7 @@ const make = Effect.gen(function* () {
         .onConflictDoNothing();
     const rows = missing.length > 0 ? byKey(yield* find) : found;
 
-    const track = <Mission extends OfPeriod | OfEvent>(
+    const track = <Mission extends AnyMission>(
       mission: Mission,
       period: string | null,
       runId: number | null,
@@ -301,6 +367,7 @@ const make = Effect.gen(function* () {
     return {
       periods: periods.flatMap((mission) => track(mission, mission.period, null)),
       events: events.flatMap((mission) => track(mission, null, mission.run.id)),
+      passes: passes.flatMap((mission) => track(mission, mission.period, mission.run.id)),
       newest,
     };
   }, Effect.orDie);
@@ -331,6 +398,16 @@ const make = Effect.gen(function* () {
         endedAt: momentOf(run.endsAt),
       };
     }
+    if (tracked.kind === "pass") {
+      const { run, number, period } = tracked;
+      return {
+        code: number,
+        category: period === null ? CATEGORY.passWeekly : CATEGORY.passDaily,
+        ...progress,
+        conditionScript: null,
+        starPassID: gameCodeOf(run),
+      };
+    }
     const { code, period, goal } = tracked.mission;
     const scope = goal.kind === "songs" ? goal.songs.kind : undefined;
     return {
@@ -353,18 +430,21 @@ const make = Effect.gen(function* () {
     deeds: ReadonlyArray<Deed>,
   ) {
     if (deeds.length === 0) return;
-    const { periods, events, newest } = yield* current(playerId);
+    const { periods, events, passes, newest } = yield* current(playerId);
     const members = newest.catalog.groups.flatMap((group) => group.members);
     const facts: Facts = {
       card: (code) => cards.get(code),
       artistOf: (member) => members.find(({ code }) => code === member)?.artist,
       today: yield* today,
     };
-    const before = new Map([...periods, ...events].map(({ row }) => [row.id, row]));
+    const before = new Map([...periods, ...events, ...passes].map(({ row }) => [row.id, row]));
     const byRun = Map.groupBy(events, ({ run }) => run.id);
     const changed = [
       ...settlePeriods(periods, deeds, facts),
       ...[...byRun.values()].flatMap((missions) => settleEvent(missions, deeds, facts)),
+      ...passes.map((tracked) =>
+        withTally(tracked, advance(tracked.mission.goal, tracked.row, deeds, facts)),
+      ),
     ].filter(({ row }) => {
       const old = before.get(row.id);
       return old?.progress !== row.progress || old.counted.length !== row.counted.length;
@@ -392,19 +472,29 @@ const make = Effect.gen(function* () {
     return (yield* current(playerId)).events.map((tracked) => view(tracked, picked));
   });
 
-  /** The mission as it is published now. */
-  const newestOf = ({ content: _, catalog }: Revision, tracked: Tracked) =>
+  /** The missions as they are published now, among those that a mission can be. */
+  const newestLike = (
+    { catalog }: Revision,
+    tracked: Tracked,
+  ): ReadonlyArray<Tracked["mission"]> =>
     tracked.kind === "period"
-      ? catalog.missions.find(({ code }) => code === tracked.mission.code)
+      ? catalog.missions
       : catalog.events
-          .flatMap((event) =>
-            event.kind === "missions" && isRunOf(tracked.run, event) ? missionsIn(event) : [],
-          )
-          .find(({ mission }) => mission.code === tracked.mission.code)?.mission;
+          .filter((event) => isRunOf(tracked.run, event))
+          .flatMap((event): ReadonlyArray<EventMission | PassMission> => {
+            if (event.kind === "missions") return missionsIn(event).map(({ mission }) => mission);
+            return event.kind === "star_pass"
+              ? passMissions(event).map(({ mission }) => mission)
+              : [];
+          });
 
-  const claim = Effect.fn("Missions.claim")(function* (player: Player, progressId: number) {
-    const { periods, events, newest } = yield* current(player.id);
-    const found = [...periods, ...events].find(({ row }) => row.id === progressId);
+  /** Marks a mission as claimed, which has to be finished and still ask for the same as when the player logged in. */
+  const take = Effect.fnUntraced(function* <Mission extends AnyMission>(
+    missions: ReadonlyArray<Tracked<Mission>>,
+    progressId: number,
+    newest: Revision,
+  ) {
+    const found = missions.find(({ row }) => row.id === progressId);
     const picked = yield* today;
     if (found === undefined || view(found, picked).status !== Status.Complete) {
       return yield* new GameError({
@@ -412,10 +502,9 @@ const make = Effect.gen(function* () {
         reason: `mission ${progressId} cannot be claimed`,
       });
     }
-    const { goal, reward } = found.mission;
-    const published = newestOf(newest, found);
+    const published = newestLike(newest, found).find(({ code }) => code === found.mission.code);
     // A restart brings the game what is asked and promised now
-    if (!Equal.equals([goal, reward], [published?.goal, published?.reward]))
+    if (published === undefined || !Equal.equals(termsOf(found.mission), termsOf(published)))
       return yield* refuse(`mission ${progressId} has changed`);
     const claimedAt = DateTime.toDateUtc(yield* DateTime.now);
     yield* db
@@ -427,13 +516,35 @@ const make = Effect.gen(function* () {
       "updateMissionProgress",
       view({ ...found, row: { ...found.row, claimedAt } }, picked),
     );
-    return yield* rewards.give(player, "missionReward", [reward], `mission:${progressId}`);
+    return found;
   });
 
-  return { list, listEvents, record, claim };
+  const claim = Effect.fn("Missions.claim")(function* (player: Player, progressId: number) {
+    const { periods, events, newest } = yield* current(player.id);
+    const { mission } = yield* take([...periods, ...events], progressId, newest);
+    return yield* rewards.give(player, "missionReward", [mission.reward], `mission:${progressId}`);
+  });
+
+  /** The missions of all star passes that are on. */
+  const listPasses = Effect.fn("Missions.listPasses")(function* (playerId: number) {
+    const picked = yield* today;
+    return (yield* current(playerId)).passes.map((tracked) => view(tracked, picked));
+  });
+
+  /** The same as `claim` for a mission of a star pass. Returns the points that it is worth, and for which run. */
+  const claimPoints = Effect.fn("Missions.claimPoints")(function* (
+    playerId: number,
+    progressId: number,
+  ) {
+    const { passes, newest } = yield* current(playerId);
+    const { mission, run } = yield* take(passes, progressId, newest);
+    return { points: mission.points, run };
+  });
+
+  return { list, listEvents, listPasses, record, claim, claimPoints };
 });
 
-/** Daily, weekly and event missions. What they ask for is in the publications, and the rules are in progress.ts. */
+/** The missions of days, weeks, events and star passes. What they ask for is in the publications, and the rules are in progress.ts. */
 export class Missions extends Context.Service<Missions, Effect.Success<typeof make>>()(
   "@sslo/server/missions/Missions",
 ) {

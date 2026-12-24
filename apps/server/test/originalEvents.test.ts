@@ -10,7 +10,7 @@ import { Effect, Schema } from "effect";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COLLECTING, eventEdits, eventTexts } from "../src/content/eventTables.ts";
-import { makeRewardLooks } from "../src/content/rewardLooks.ts";
+import { makePassLooks, makeRewardLooks } from "../src/content/rewardLooks.ts";
 import { makeTextBook } from "../src/content/textBook.ts";
 import { ITEMS_IN_SONG } from "../src/events/Collecting.ts";
 import { ORIGINAL_CATALOG } from "./originalCatalog.ts";
@@ -251,10 +251,11 @@ layer(RetailApp)("The retail seed", (it) => {
           addressOf: (path: string) => path,
           texts: makeTextBook([]),
           looks: makeRewardLooks([], boxNames(revision.catalog)),
+          passLooks: makePassLooks([], []),
         };
         const added = new Set(eventTexts(revision).map(({ code }) => code));
         for (const { table: name, edit } of eventEdits(revision, tools)) {
-          if (name === "emd") continue;
+          if (name !== "emt" && name !== "cet") continue;
           const originals = name === "emt" ? list : collecting;
           const [example] = originals;
           const rows = edit([]);

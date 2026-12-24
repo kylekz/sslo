@@ -29,7 +29,7 @@ export const MISSIONS = 2;
 
 /** New texts of missions start here, above all others. */
 const FIRST_TEXTS = {
-  /** By the game's number for a run, with room for a thousand each. */
+  /** By the game's number for a run of an event or a star pass, with room for a thousand each. */
   event: 450_000_000,
   regular: 490_000_000,
 };
@@ -54,10 +54,17 @@ const CONDITIONS = {
 /** The tabs of the shop. The first one only shows while a limited theme is on sale. */
 const SHOP_TABS = { limited: 101, packs: 2000 };
 
+/** For the missions of star passes, whose conditions the game does not check either. */
+export const PLAIN_CONDITION = CONDITIONS.plain;
+
 type Content = Pick<Revision, "content" | "publishedAt">;
 
+/** Gives the texts of the missions in a run their numbers. */
+export const textsOfRun = (texts: TextBook, run: EventRun) =>
+  texts.from(FIRST_TEXTS.event + gameCodeOf(run) * TEXTS_IN_EVENT);
+
 /** Whether some limited theme is on sale during these times. */
-const isThemeOn = ({ content }: Content, from: number, to: number): boolean =>
+export const isThemeOn = ({ content }: Content, from: number, to: number): boolean =>
   content.themes.some(
     ({ startsOn, endsOn }) => startOfDay(startsOn) < to && from < startOfDay(endsOn),
   );
@@ -68,7 +75,7 @@ const songsUri = (query: Readonly<Record<string, number | null>>): string => {
   return text === "" ? "ss://selectmusic" : `ss://selectmusic?${text}`;
 };
 
-const uriOf = (link: MissionLink | null, hasLimitedPacks: boolean): string | null => {
+export const uriOf = (link: MissionLink | null, hasLimitedPacks: boolean): string | null => {
   switch (link?.kind) {
     case undefined:
       return null;
@@ -101,7 +108,7 @@ export const missionEventRows = (
   { addressOf, texts, looks }: Tools,
 ) => {
   const gameCode = gameCodeOf(run);
-  const numberOf = texts.from(FIRST_TEXTS.event + gameCode * TEXTS_IN_EVENT);
+  const numberOf = textsOfRun(texts, run);
   const period = describePeriod(run);
   const [startsAt, endsAt] = [momentOf(run.startsAt), momentOf(run.endsAt)];
   const hasLimitedPacks = isThemeOn(revision, startsAt, endsAt);

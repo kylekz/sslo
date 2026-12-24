@@ -12,13 +12,12 @@ import {
 import { momentOf } from "@sslo/content/koreanDays";
 import type { PrizeNames } from "@sslo/content/prizes";
 import { Equal } from "effect";
-import type { Revision } from "./LiveContent.ts";
-import { numberedRuns } from "./missionNumbers.ts";
+import { numberedRuns, type Publication } from "./missionNumbers.ts";
 import { missionEventRows, type Tools } from "./missionTables.ts";
+import { listedPass, PASS_CORRECTIONS, passEdits, passTexts } from "./passTables.ts";
+import type { PassLooks } from "./rewardLooks.ts";
 import { type AddressOf, type Edit, type NewText, type Row, textCode } from "./tables.ts";
 import { fillPeriod } from "./textBook.ts";
-
-type Content = Pick<Revision, "content" | "catalog" | "publishedAt">;
 
 /** The game's number for collecting events in its list of all kinds. */
 export const COLLECTING = 1;
@@ -42,7 +41,7 @@ const hasOriginalPremiumText = ({ contents, hours, perDay }: PremiumBox): boolea
   Equal.equals(contents, ORIGINAL_BOXES.premium.contents);
 
 /** All runs on the schedule with their events. Ended ones stay, so that nothing has to be loaded again without them. */
-const runsIn = ({ content, catalog }: Content) =>
+const runsIn = ({ content, catalog }: Publication) =>
   content.events.flatMap((run) => {
     const event = catalog.events.find((candidate) => isRunOf(run, candidate));
     return event === undefined ? [] : [{ run, event }];
@@ -109,12 +108,26 @@ const textsOf = (
   ];
 };
 
-/** The texts of collecting events, which go into one table with everything else that players can read. */
-export const eventTexts = (revision: Content): ReadonlyArray<NewText> => {
-  const names = boxNames(revision.catalog);
-  return runsIn(revision).flatMap(({ run, event }) =>
-    event.kind === "collecting" ? textsOf(run, event, names) : [],
-  );
+/**
+ * The texts of collecting events and star passes, which go into one table with everything else that players can read.
+ * Events with missions make theirs together with their rows.
+ */
+export const eventTexts = (publication: Publication): ReadonlyArray<NewText> => {
+  const names = boxNames(publication.catalog);
+  const runs = runsIn(publication);
+  return [
+    ...runs.flatMap(({ run, event }) => {
+      switch (event.kind) {
+        case "collecting":
+          return textsOf(run, event, names);
+        case "star_pass":
+          return passTexts(run, event);
+        case "missions":
+          return [];
+      }
+    }),
+    ...(runs.some(({ event }) => event.kind === "star_pass") ? PASS_CORRECTIONS : []),
+  ];
 };
 
 const listedRow = (run: EventRun, { banner }: CollectingEvent, addressOf: AddressOf): Row => ({
@@ -160,22 +173,39 @@ const collectingRow = (
   eventBgImage: addressOf(background),
 });
 
-/** Adds a row for each run to the game's list of events, and its rows to the table for its kind. */
-export const eventEdits = (revision: Content, tools: Tools): ReadonlyArray<Edit> => {
+/** Adds a row for each run to the game's list of events, and its rows to the tables for its kind. */
+export const eventEdits = (
+  publication: Publication,
+  tools: Tools & { readonly passLooks: PassLooks },
+): ReadonlyArray<Edit> => {
   const { addressOf } = tools;
-  const numbers = new Map(numberedRuns(revision).map((numbered) => [numbered.run.id, numbered]));
-  const rows = runsIn(revision).map(({ run, event }) =>
-    event.kind === "collecting"
-      ? {
+  const numbers = new Map(numberedRuns(publication).map((numbered) => [numbered.run.id, numbered]));
+  const runs = runsIn(publication);
+  const rows = runs.map(({ run, event }) => {
+    const nothing = { collecting: [], missions: [] };
+    switch (event.kind) {
+      case "collecting":
+        return {
+          ...nothing,
           listed: listedRow(run, event, addressOf),
           collecting: [collectingRow(run, event, addressOf)],
-          missions: [],
-        }
-      : { ...missionEventRows(revision, run, event, numbers.get(run.id), tools), collecting: [] },
+        };
+      case "missions":
+        return {
+          ...nothing,
+          ...missionEventRows(publication, run, event, numbers.get(run.id), tools),
+        };
+      case "star_pass":
+        return { ...nothing, listed: listedPass(run, event, tools) };
+    }
+  });
+  const passes = runs.flatMap(({ run, event }) =>
+    event.kind === "star_pass" ? [{ run, pass: event }] : [],
   );
   return [
     { table: "emt", edit: (before) => [...before, ...rows.map(({ listed }) => listed)] },
     { table: "cet", edit: (before) => [...before, ...rows.flatMap((row) => row.collecting)] },
     { table: "emd", edit: (before) => [...before, ...rows.flatMap((row) => row.missions)] },
+    ...passEdits(publication, passes, tools),
   ];
 };

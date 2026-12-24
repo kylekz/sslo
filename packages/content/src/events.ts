@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { KoreanMinute, momentOf } from "./koreanDays.ts";
 import { MissionEvent } from "./missions.ts";
+import { StarPass } from "./passes.ts";
 import { BoxOption } from "./prizes.ts";
 import { EventText } from "./texts.ts";
 
@@ -60,11 +61,15 @@ export const CollectingEvent = Schema.Struct({
 export type CollectingEvent = typeof CollectingEvent.Type;
 
 /** Everything about an event but its dates. Each kind counts its codes for itself, as the game's tables do. */
-export const GameEvent = Schema.Union([CollectingEvent, MissionEvent]);
+export const GameEvent = Schema.Union([CollectingEvent, MissionEvent, StarPass]);
 export type GameEvent = typeof GameEvent.Type;
 export type EventKind = GameEvent["kind"];
 
-export const EVENT_KINDS = ["collecting", "missions"] as const satisfies ReadonlyArray<EventKind>;
+export const EVENT_KINDS = [
+  "collecting",
+  "missions",
+  "star_pass",
+] as const satisfies ReadonlyArray<EventKind>;
 
 /** An event on the schedule. The same one can run several times, and players start each run with nothing. */
 export const EventRun = Schema.Struct({
@@ -91,7 +96,7 @@ export const isRunning = (
 
 /**
  * Whether two runs cannot be on together, but would at some moment. The game only finds one collecting event. It shows
- * any number of events with missions, but the same one twice would only confuse.
+ * any number of events with missions and star passes, but the same one twice would only confuse.
  */
 export const isClashing = (one: EventRun, other: EventRun): boolean =>
   one.kind === other.kind &&

@@ -14,6 +14,7 @@ import { Memberships } from "./identity/Memberships.ts";
 import { League } from "./league/League.ts";
 import { Mailbox } from "./mail/Mailbox.ts";
 import { Missions } from "./missions/Missions.ts";
+import { StarPasses } from "./passes/StarPasses.ts";
 import { AccountLinks } from "./players/AccountLinks.ts";
 import { Players } from "./players/Players.ts";
 import { Sessions } from "./players/Sessions.ts";
@@ -32,13 +33,14 @@ export const GameServicesLive = Layer.mergeAll(
   Collecting.layer,
   Inventory.layer,
   League.layer,
-  Missions.layer,
+  StarPasses.layer,
   Profile.layer,
   Shop.layer,
   SignUp.layer,
   Songs.layer,
   Upgrades.layer,
 ).pipe(
+  Layer.provideMerge(Missions.layer),
   Layer.provideMerge(Rewards.layer),
   Layer.provideMerge(CardPacks.layer),
   Layer.provideMerge(Cards.layer),

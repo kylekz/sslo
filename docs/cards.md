@@ -566,7 +566,7 @@ We send the numbers in **bold** (`economy/rewardView.ts`).
 | **56**                                        | Lobby background               | `{"bgCode":1}`                                                          | at once                           |
 | 57                                            | Live theme card                | `{"code":1,"objectID":1}`                                               | at once                           |
 | 58, 59                                        | Video, sound                   | `{"code":1}`                                                            | at once                           |
-| 60                                            | Star pass points               | not traced                                                              |                                   |
+| 60                                            | Star pass points               | `[{"starPassID"}]`, see [star-passes.md](star-passes.md)                |                                   |
 | 62                                            | Choice of a limited card       | `{"grade":4,"themeList":["2007"],"isLimited":false}`                    | opens the choice                  |
 | **83**, 91                                    | Artist pack, and package       | `{"owner":1,"artistPackCode":1,"createdAt":1766534400000}`              | at once                           |
 | **95**                                        | Event card choice              | `[]`, uses `providableItemCode`                                         | says that it is in the mailbox    |

@@ -17,11 +17,14 @@ import {
   eventMissions,
   groupMembers,
   groups,
+  passLevels,
+  passMissions,
   pictures,
   regularMissions,
   songDetails,
   songFiles,
   songs,
+  starPasses,
   themeReleases,
   themes,
 } from "@sslo/database/schema";
@@ -244,6 +247,28 @@ const useThePanel = Effect.gen(function* () {
     },
     link: { kind: "shop", tab: "card_packs" },
   });
+  // A star pass that is made from the original one, whose first level gives more now
+  const [christmas] = yield* db.select().from(starPasses);
+  const [first] = yield* db
+    .update(passLevels)
+    .set({ free: { kind: "currency", currency: "diamond", quantity: 50 } })
+    .where(and(eq(passLevels.passCode, 1), eq(passLevels.level, 1)))
+    .returning();
+  const [monday] = yield* db.select().from(passMissions).where(eq(passMissions.code, 63));
+  if (christmas === undefined || first === undefined || monday === undefined)
+    return yield* Effect.die("the original game has a star pass");
+  const pass = { passCode: FIRST_NEW_EVENT };
+  yield* db.insert(starPasses).values({
+    ...christmas,
+    code: FIRST_NEW_EVENT,
+    name: "Anniversary Star Pass",
+    shopPicture: yield* upload("an offer", "png"),
+  });
+  yield* db.insert(passLevels).values([
+    { ...first, ...pass },
+    { ...first, ...pass, level: 2, free: null, preview: yield* upload("a card", "png") },
+  ]);
+  yield* db.insert(passMissions).values({ ...monday, ...pass, code: FIRST_NEW_MISSION });
   yield* db.update(regularMissions).set({ use: "pool" }).where(eq(regularMissions.code, 3));
   yield* db.update(contentDraft).set({
     content: {
@@ -264,8 +289,15 @@ const useThePanel = Effect.gen(function* () {
           startsAt: "2026-06-01T14:00",
           endsAt: "2026-06-15T14:00",
         },
+        {
+          id: 3,
+          kind: "star_pass",
+          event: FIRST_NEW_EVENT,
+          startsAt: "2026-06-01T14:00",
+          endsAt: "2026-06-15T14:00",
+        },
       ],
-      lastEventId: 2,
+      lastEventId: 3,
       songRewards: { diamonds: 5, songsPerDay: 10, threeStarBonus: 10 },
     },
   });

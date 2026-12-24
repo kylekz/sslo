@@ -225,21 +225,21 @@ Opening sends `Store.getStoreCardPackPoint` with `false`, and `Account.getMyLobb
 
 The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), which only affect banners. A tab shows if `smp.unLock` is true. Tabs of kinds 1, 3, 7 and 9 also need something on sale (`StoreMenuControl.HasChildStoreItem`).
 
-| Tab                                 | Kind | Today                                                   |
-| ----------------------------------- | ---- | ------------------------------------------------------- |
-| 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended  |
-| 101 to 103 Recommended              | 1    | 101 shows while a limited theme is on, the others never |
-| 2000 Premium packs, 2001 Card packs | 3    | See [cards.md](cards.md#3-card-packs)                   |
-| 3000 Diamonds                       | 2    | Shows, but empty: nothing is sold for real money        |
-| 3001 RP, 3002 Headphones            | 4, 5 | 6 products each                                         |
-| 4000 Special                        | 7    | The theme exchanger                                     |
-| 4001 to 4003 Special                | 7    | Locked                                                  |
-| 6000 My Store                       | 8    | Locked, and its event ended in 2021                     |
-| 7000 Free wallpaper                 | 9    | 11 free backgrounds, which everyone owns                |
-| 7001 Event wallpaper                | 9    | 65 ended backgrounds that cannot be bought              |
-| 8000 Artist pack                    | 10   | 11 packs                                                |
-| 9000 Inventory                      | 6    | See [cards.md](cards.md#7-inventory-space)              |
-| 10000 Pop-up shop                   | 11   | Locked. It showed, but tapping it did nothing           |
+| Tab                                 | Kind | Today                                                  |
+| ----------------------------------- | ---- | ------------------------------------------------------ |
+| 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended |
+| 101 to 103 Recommended              | 1    | 101 shows while a limited theme is on, 102 with a pass |
+| 2000 Premium packs, 2001 Card packs | 3    | See [cards.md](cards.md#3-card-packs)                  |
+| 3000 Diamonds                       | 2    | Shows, but empty: nothing is sold for real money       |
+| 3001 RP, 3002 Headphones            | 4, 5 | 6 products each                                        |
+| 4000 Special                        | 7    | The theme exchanger                                    |
+| 4001 to 4003 Special                | 7    | Locked                                                 |
+| 6000 My Store                       | 8    | Locked, and its event ended in 2021                    |
+| 7000 Free wallpaper                 | 9    | 11 free backgrounds, which everyone owns               |
+| 7001 Event wallpaper                | 9    | 65 ended backgrounds that cannot be bought             |
+| 8000 Artist pack                    | 10   | 11 packs                                               |
+| 9000 Inventory                      | 6    | See [cards.md](cards.md#7-inventory-space)             |
+| 10000 Pop-up shop                   | 11   | Locked. It showed, but tapping it did nothing          |
 
 ### Real money
 
@@ -257,6 +257,8 @@ The client contacts Google or Apple only if the reply succeeds **and** contains 
 
 This shows a "purchase failed" popup and goes no further. It works whatever the tables say, and needs no change to the client. A test checks each call.
 
+The premium side of a [star pass](star-passes.md#the-premium-pass) is sold for diamonds instead. Its row for real money has to be in `spi`, but its sale starts in the year 2100. A test checks that every published table is like that.
+
 ### Tables we change
 
 The tables only decide what players see. `sslo build tables` changes them, and [the admin panel](server.md#what-the-admin-panel-publishes) adds prices and limited packs.
@@ -272,7 +274,8 @@ The tables only decide what players see. `sslo build tables` changes them, and [
 | `dcs` 0         | `paymentIcon1` 608                               | Its price shows the diamond icon                      |
 | `smp` 10000     | `unLock` false                                   | Removes the dead pop-up tab. Nothing opens it by kind |
 
-- `rcs`, `sts` and `spi` stay as they are, because all of their rows have ended. Never extend a row that has a `sku`.
+- `sts` stays as it is, and so do the original rows of `rcs` and `spi`, because all of them have ended. Never extend a row that has a `sku`.
+- **Product names in `spi` have to be different and never null.** The game stops at login otherwise.
 - Never lock 3001 or 3002. They are opened by kind as well.
 - The rows of `dis` have to stay. Their product names are also sent to the billing library at login, and login waits for its answer. What it does with no products at all is **unconfirmed**.
 - If the panel takes the theme exchanger off sale, tab 4000 is empty and disappears. The "+" for coins does not hang then, because the lookup only needs `unLock`. What it opens is **unconfirmed**, and so is what the empty diamond tab looks like.
@@ -382,6 +385,7 @@ Only the theme exchanger is on sale, without a limit. The server cannot deliver 
 All rows of `rcs` have ended. The server adds two for each scheduled limited theme that is not over: ten cards, and one card with a daily limit (`content/shopTables.ts`). Buying them works in the game, **seen live**. [cards.md](cards.md#limited-packs) says what is in them.
 
 - Ours are copies of the original offers, with a code from 10,000 on, in tab 101, with new dates and prices. The code has to fit into 16 bits.
+- **Premium [star passes](star-passes.md#the-premium-pass)** are offers as well, with a code from 2,000 on, in tab 102. Each player can buy one once (`buyCount` 1 without `onedaySell`). Nobody has bought one in the game yet.
 - **`sellType` 2, or any row with a `sku`, is a real-money offer.** Ours have `sku` null and `sellType` 0.
 - `paymentType` 1 is diamonds, 3 is RP. The price is `price`, rounded.
 - `buyCount` is the limit per player, 0 for none. `onedaySell` makes it a daily limit.
@@ -405,7 +409,7 @@ A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount
 
 ### Purchase counts and resets
 
-`Store.getBuyCount` at login. We send a row for each single card of a limited theme, which are the only products with a limit:
+`Store.getBuyCount` at login. We send a row for each single card of a limited theme, and for each premium star pass that the player has. Only these have a limit:
 
 ```json
 {

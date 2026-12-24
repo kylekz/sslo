@@ -10,6 +10,7 @@ import type { GameServices } from "./GameServices.ts";
 import { leagueCalls } from "./league/LeagueCalls.ts";
 import { mailCalls } from "./mail/MailCalls.ts";
 import { missionCalls } from "./missions/MissionCalls.ts";
+import { passCalls } from "./passes/PassCalls.ts";
 import { accountCalls } from "./players/AccountCalls.ts";
 import { profileCalls } from "./profile/ProfileCalls.ts";
 import { shopCalls } from "./shop/ShopCalls.ts";
@@ -26,6 +27,7 @@ export const gameCalls: ReadonlyArray<GameCall<GameServices | LiveTables | Pushe
   ...shopCalls,
   ...mailCalls,
   ...missionCalls,
+  ...passCalls,
   ...eventCalls,
   ...attendanceCalls,
   ...leagueCalls,

@@ -55,7 +55,7 @@ Rewards are `RecentProvide` objects. The tables use a different code for the sam
 | Daily (category 0)                  | `mss`, `type` 0     | yes                                                     |
 | Weekly (category 1)                 | `mss`, `type` 1     | yes                                                     |
 | Event (2)                           | `emd` with `emt`    | while one is on, see [section 8](#missions-of-an-event) |
-| Star pass (3, 4)                    | `pms` with `sps`    | no, the last pass ended in November 2023                |
+| Star pass (3, 4)                    | `pms` with `sps`    | while one is on, see [star-passes.md](star-passes.md)   |
 | New player, returning player (5, 6) | `emt` types 4 and 5 | no rows exist                                           |
 | Song content (7)                    | `mct`, `mc`         | no, both tables are empty                               |
 
@@ -259,7 +259,7 @@ Some rows contradict their text. The text wins:
 - `emd` 1624 says "6 Cards", while its script only counts prism cards.
 - `emd` 2451 says '[&]', while its script says [#]. So two missions of that event ask for the same.
 - Some type 6001 rows use `success` instead of `upgradeout`.
-- `pms` 171, 176, 181, 186, 191, 196 and 201 say "upgrade not included", while their scripts count upgrades. Whoever builds star passes has to correct these seven.
+- `pms` 171, 176, 181, 186, 191, 196 and 201 say "upgrade not included", while their scripts count upgrades. The seed of the [star passes](star-passes.md#the-original-passes) corrects these seven.
 
 In `emd` 944 to 948, only the English text is wrong: each has the one of the mission before it. The script fits the Korean text, so they get the right English ones.
 
@@ -269,10 +269,9 @@ The fan build had other conditions for the daily missions, and the text of missi
 
 ### Closed kinds
 
-| Call                                                      | Reply                                                                   |
-| --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `Mission.getContentMissionList` `[uid, token, "[codes]"]` | `[]`. Not called while `mct` is empty                                   |
-| `StarPass.getMissionList`                                 | Not built, and not called while `StarPass.getPassStatus` returns -15001 |
+| Call                                                      | Reply                                 |
+| --------------------------------------------------------- | ------------------------------------- |
+| `Mission.getContentMissionList` `[uid, token, "[codes]"]` | `[]`. Not called while `mct` is empty |
 
 ## 2. Attendance
 
@@ -740,7 +739,7 @@ Missions, the league and records all depend on songs. [song-loop.md](song-loop.m
 | ----------- | ------------------------- | ----- | --------------------------------- | ------------- |
 | 1           | Collecting events         | `cet` | 14, and one that is only in `cet` | Yes           |
 | 2           | Missions                  | `emd` | 99                                | Yes           |
-| 3           | Star passes               | `sps` | 11                                | Not built     |
+| 3           | Star passes               | `sps` | 11                                | Yes           |
 | 4, 5        | New and returning players |       | None                              | Not built     |
 
 All of them have ended. In our dump, each one even ends a minute before it starts. An unchanged copy of the table, from another fan build, has the real dates. Collecting events ran for two or three weeks, nearly always from 14:00 to 14:00 on a Thursday. The last ones ended on 4 September 2024.
@@ -749,17 +748,17 @@ All of them have ended. In our dump, each one even ends a minute before it start
 
 **An event has no dates of its own.** It is on while a run of it is on the schedule, and the same one can run again later. Players start each run with nothing. The [admin panel](admin.md#events) changes both.
 
-| What                                                | Where                                                                                      |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| An event: texts, pictures, boxes or missions        | Tables for each kind, such as `collecting_events`. A publication keeps those that it needs |
-| A run: the kind, the event, when it starts and ends | `events` in `GameContent`, next to the schedule of themes                                  |
-| What a player has in a run                          | `collecting_progress` or `mission_progress`, by player and run                             |
+| What                                                 | Where                                                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| An event: texts, pictures, boxes, missions or levels | Tables for each kind, such as `collecting_events`. A publication keeps those that it needs |
+| A run: the kind, the event, when it starts and ends  | `events` in `GameContent`, next to the schedule of themes                                  |
+| What a player has in a run                           | `collecting_progress`, `mission_progress` or `pass_progress`, by player and run            |
 
 - **The game sees each run as an event of its own,** with the number 10,000 plus the ID of the run, both in `emt` and in the table of its kind (`content/eventTables.ts`). The original rows stay as they are. IDs are never used again. The game keeps the number in 16 bits, so there is room for 22,767 runs.
 - **The dates in the texts come from the run.** `{period}` stands for them in the texts of an event. So each run gets new texts, and publishing one makes every player load all texts again.
 - **Runs that are over stay in the tables.** Without them, the next publication would change the texts again.
 - **The server only counts a run that the player's game knows,** and that is on by the dates of both the newest publication and the one at their login.
-- **Which can be on together:** only one collecting event, and any number of events with missions, but not the same one twice.
+- **Which can be on together:** only one collecting event, and any number of events with missions and [star passes](star-passes.md), but not the same one twice.
 - **For another kind of event,** add its table and a [kind of content](server.md#a-new-kind-of-content), then the kind to `GameEvent` and `EventRun` in `packages/content/src/events.ts`, and its rows to `eventTables.ts`. Each kind needs a table of its own, because an existing database only gets the originals of a kind while its tables are empty.
 
 ### Missions of an event

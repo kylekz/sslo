@@ -31,6 +31,12 @@ export const TABLES = {
   emt: "EventManagementData",
   cet: "CollectEventData",
   emd: "EventMissionData",
+  sps: "StarPassData",
+  spi: "StarPassStoreData",
+  fpr: "FreePassRewardData",
+  ppr: "PremiumPassRewardData",
+  pms: "PassMissionData",
+  smp: "StoreMenuData",
   mss: "MissionData",
   lcd: "LocaleData",
 } as const;

@@ -7,7 +7,7 @@ import { catalogEdits } from "./catalogTables.ts";
 import { eventEdits, eventTexts } from "./eventTables.ts";
 import { LiveContent, type Revision } from "./LiveContent.ts";
 import { regularMissionEdits } from "./missionTables.ts";
-import { makeRewardLooks } from "./rewardLooks.ts";
+import { makePassLooks, makeRewardLooks } from "./rewardLooks.ts";
 import { shopEdits } from "./shopTables.ts";
 import { checksum, type Edit, Rows, type Table, TABLES } from "./tables.ts";
 import { makeTextBook } from "./textBook.ts";
@@ -62,7 +62,8 @@ const make = Effect.gen(function* () {
   const editsOf = Effect.fnUntraced(function* (revision: Revision) {
     const texts = makeTextBook(yield* read("lcd"));
     const looks = makeRewardLooks(yield* read("emd"), boxNames(revision.catalog));
-    const tools = { addressOf, texts, looks };
+    const passLooks = makePassLooks(yield* read("fpr"), yield* read("ppr"));
+    const tools = { addressOf, texts, looks, passLooks };
     // These find out which texts are new, so they come before the table with all texts
     const missions = [...eventEdits(revision, tools), ...regularMissionEdits(revision, tools)];
     return [

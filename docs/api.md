@@ -4,12 +4,12 @@ All 165 calls that the 3.12.4 client can send to the game server, under the name
 
 | Our answer     | Calls | Meaning                                                                                              |
 | -------------- | ----- | ---------------------------------------------------------------------------------------------------- |
-| Yes            | 74    | The server does what the call is for                                                                 |
+| Yes            | 80    | The server does what the call is for                                                                 |
 | Always …       | 26    | The same reply every time, for things that have ended or that the client only wants to see confirmed |
-| Refuses with … | 21    | An error code that the client can handle, mostly for real money                                      |
-| **No**         | 44    | Unknown to the server, which answers -1000. That restarts the game                                   |
+| Refuses with … | 20    | An error code that the client can handle, mostly for real money                                      |
+| **No**         | 39    | Unknown to the server, which answers -1000. That restarts the game                                   |
 
-**No player can send one of the 44 today.** The game has no way left to send 11 of them, which say "Never sent". Each of the others needs something that has ended or that we do not send, which the column "When" says after "Only if". Before you bring such a thing back, add its calls.
+**No player can send one of the 39 today.** The game has no way left to send 11 of them, which say "Never sent". Each of the others needs something that has ended or that we do not send, which the column "When" says after "Only if". Before you bring such a thing back, add its calls.
 
 - **Parameters** come after the player ID and the session token, which nearly every call starts with. "**Alone**" marks the ones without them.
 - **More** links to the document that explains the call.
@@ -243,16 +243,16 @@ Both need `sslo setup` once. A call without callers is not always dead: buttons 
 
 ## StarPass
 
-| Call                           | Parameters                                                            | When                                                                           | Our answer          | More                      |
-| ------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------- | ------------------------- |
-| `StarPass.buyPremiumPassBegin` | starPassCode (short), clientVersion (string), channel (int)           | Buying the premium star pass with real money. Only if a star pass runs (`sps`) | Refuses with -6007  | [shop](shop.md)           |
-| `StarPass.buyPremiumPassCheck` | purchaseObjectID (long), base64EncodedReceipt (string), channel (int) | Finishing a real-money star pass purchase. Only if a star pass runs (`sps`)    | Refuses with -6007  | [shop](shop.md)           |
-| `StarPass.buyTier`             | changeTierLevel (short), starpassDataCode (int)                       | Buying star pass levels with diamonds. Only if a star pass runs (`sps`)        | **No**              |                           |
-| `StarPass.getMissionList`      |                                                                       | Logging in or a new day during a star pass. Only if a star pass runs (`sps`)   | **No**              | [missions](missions.md)   |
-| `StarPass.getMissionReward`    | progressId (long)                                                     | Taking the reward of a star pass mission. Only if a star pass runs (`sps`)     | **No**              |                           |
-| `StarPass.getPassStatus`       |                                                                       | Logging in while a star pass runs. Only if a star pass runs (`sps`)            | Refuses with -15001 | [boot-flow](boot-flow.md) |
-| `StarPass.getTierReward`       | tier (int), premium (bool), starpassID (int)                          | Taking the reward of one star pass level. Only if a star pass runs (`sps`)     | **No**              |                           |
-| `StarPass.getTierRewardAll`    | starpassID (int)                                                      | Taking all star pass rewards at once. Only if a star pass runs (`sps`)         | **No**              |                           |
+| Call                           | Parameters                                                                          | When                                                                                                              | Our answer                   | More                          |
+| ------------------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------- |
+| `StarPass.buyPremiumPassBegin` | starPassCode (short), clientVersion (string), channel (int)                         | Buying the premium star pass with real money. Only if a star pass is on sale for it (`spi`), which ours never are | Refuses with -6007           | [shop](shop.md)               |
+| `StarPass.buyPremiumPassCheck` | purchaseObjectID (long), base64EncodedReceipt (string), channel (int)               | Finishing a real-money star pass purchase, as above                                                               | Refuses with -6007           | [shop](shop.md)               |
+| `StarPass.buyTier`             | changeTierLevel (short, the level to be on), starpassDataCode (int, the starPassID) | Buying star pass levels with diamonds                                                                             | Yes                          | [star-passes](star-passes.md) |
+| `StarPass.getMissionList`      |                                                                                     | Logging in, midnight in Korea, and after `getPassStatus`. Only if a star pass runs (`sps`)                        | Yes                          | [star-passes](star-passes.md) |
+| `StarPass.getMissionReward`    | progressId (long)                                                                   | Taking the points of a star pass mission                                                                          | Yes                          | [star-passes](star-passes.md) |
+| `StarPass.getPassStatus`       |                                                                                     | Logging in, and after getting points or buying the premium pass. Only if a star pass runs (`sps`)                 | Yes, and -15001 if none runs | [star-passes](star-passes.md) |
+| `StarPass.getTierReward`       | tier (int), premium (bool), starpassID (int)                                        | Taking the reward of one star pass level                                                                          | Yes                          | [star-passes](star-passes.md) |
+| `StarPass.getTierRewardAll`    | starpassID (int)                                                                    | Taking all star pass rewards at once                                                                              | Yes                          | [star-passes](star-passes.md) |
 
 ## Store
 

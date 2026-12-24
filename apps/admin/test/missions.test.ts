@@ -232,7 +232,7 @@ layer(TestPanel)("Events with missions", (it) => {
       yield* library.change(admin, FIRST_NEW_EVENT, withSong(NOT_IN_THE_GAME));
       const { waiting, changes } = yield* editor.read();
       assert.deepStrictEqual(waiting, [
-        { kind: "event", name: "Welcome Missions", missions: ["One", "Five"] },
+        { kind: "event", name: "Welcome Missions", parts: ["One", "Five"] },
       ]);
       assert.deepStrictEqual(changes, []);
       yield* library.change(admin, FIRST_NEW_EVENT, withSong(HI_HIGH));

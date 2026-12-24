@@ -1,5 +1,5 @@
 import { assert, describe, it, layer } from "@effect/vitest";
-import { missionCheck } from "@sslo/content/availability";
+import { availabilityIn } from "@sslo/content/availability";
 import { boxNames } from "@sslo/content/boxes";
 import { type GameCatalog, themesIn } from "@sslo/content/catalog";
 import { describePeriod, gameCodeOf, PERIOD } from "@sslo/content/events";
@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { eventEdits } from "../src/content/eventTables.ts";
 import { MISSIONS } from "../src/content/missionTables.ts";
-import { makeRewardLooks } from "../src/content/rewardLooks.ts";
+import { makePassLooks, makeRewardLooks } from "../src/content/rewardLooks.ts";
 import { Rows } from "../src/content/tables.ts";
 import { makeTextBook } from "../src/content/textBook.ts";
 import { prizeOfEventMission } from "../src/economy/originalPrizes.ts";
@@ -242,7 +242,7 @@ layer(RetailApp)("The retail seed", (it) => {
   it.effect.skipIf(!hasGameFiles)("knows everything that the 99 original events name", () =>
     Effect.gen(function* () {
       const { catalog, events } = yield* readEvents;
-      const isPossible = missionCheck(catalog);
+      const { isPossible, hasPrize } = availabilityIn(catalog);
       const missions = events.flatMap((event) =>
         missionsIn(event).map((found) => ({ ...found, event })),
       );
@@ -255,7 +255,7 @@ layer(RetailApp)("The retail seed", (it) => {
         const original = byCode.get(mission.code);
         const text = mission.text.english;
         const name = `${event.code}, ${mission.code}: ${text}`;
-        assert.isTrue(isPossible(mission), name);
+        assert.isTrue(isPossible(mission) && hasPrize(mission.reward), name);
         assert.deepInclude(original, { eventCode: event.code, groupCode: tab, value: count }, name);
         assert.deepInclude(readText(text), readGoal(mission.goal), name);
         const words = readText(text);
@@ -354,6 +354,7 @@ layer(RetailApp)("The retail seed", (it) => {
           addressOf: (path) => path,
           texts: book,
           looks: makeRewardLooks(emd, boxNames(catalog)),
+          passLooks: makePassLooks([], []),
         },
       );
       const rowsOf = (name: string) =>
@@ -440,10 +441,12 @@ layer(CustomApp)("The custom seed", (it) => {
   it.effect.skipIf(!hasCustomSeed)("has everything that its events name", () =>
     Effect.gen(function* () {
       const { catalog, events } = yield* readEvents;
-      const isPossible = missionCheck(catalog);
+      const { isPossible, hasPrize } = availabilityIn(catalog);
       const impossible = events.flatMap((event) =>
         missionsIn(event).flatMap(({ mission }) =>
-          isPossible(mission) ? [] : [`${event.code}, ${mission.code}: ${mission.text.english}`],
+          isPossible(mission) && hasPrize(mission.reward)
+            ? []
+            : [`${event.code}, ${mission.code}: ${mission.text.english}`],
         ),
       );
       assert.deepStrictEqual(impossible, []);

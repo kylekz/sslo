@@ -11,12 +11,15 @@ exports[`The real seeds > give the original game > retail 1`] = `
   "groups": "24 aa91c7910e8c9be7",
   "mission_events": "99 3c0c8f073b4161dc",
   "mission_tabs": "418 13824265276718a9",
+  "pass_levels": "460 55a364f35ad81e18",
+  "pass_missions": "553 894764d453744fcf",
   "regular_missions": "10 50d5ed148c573376",
   "revisions": [
     "1 67bb0f890b208e2e",
   ],
   "song_details": "0 4f53cda18c2baa0c",
   "songs": "97 6958e748c12101dd",
+  "star_passes": "11 faa9c80c9aa98412",
   "theme_releases": "93 55a44433f239930b",
   "themes": "104 d14500ecbfdc2b99",
 }
@@ -33,6 +36,8 @@ exports[`The real seeds > give the original game and everything we made > custom
   "groups": "41 c2e81bcebc69c98e",
   "mission_events": "99 3c0c8f073b4161dc",
   "mission_tabs": "418 13824265276718a9",
+  "pass_levels": "460 55a364f35ad81e18",
+  "pass_missions": "553 894764d453744fcf",
   "regular_missions": "10 50d5ed148c573376",
   "revisions": [
     "1 67bb0f890b208e2e",
@@ -40,6 +45,7 @@ exports[`The real seeds > give the original game and everything we made > custom
   ],
   "song_details": "48 aefdaec75ba5403c",
   "songs": "143 4393d34d0ff93aab",
+  "star_passes": "11 faa9c80c9aa98412",
   "theme_releases": "109 28d34a7994cabe5c",
   "themes": "120 3e622587cd692428",
 }

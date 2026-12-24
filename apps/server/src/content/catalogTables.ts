@@ -449,14 +449,21 @@ export const catalogEdits = (
           ...Array.from(texts, ([code, text]): NewText => ({ code, text })),
           ...moreTexts,
         ];
-        return [
-          ...rows,
-          ...added.map(({ code, text, korean = text }) => ({
-            ...Object.fromEntries(
-              languages.map((language) => [language, language === "koKR" ? korean : text]),
-            ),
+        const changed = new Map(
+          added.map(({ code, text, korean = text }) => [
             code,
-          })),
+            {
+              ...Object.fromEntries(
+                languages.map((language) => [language, language === "koKR" ? korean : text]),
+              ),
+              code,
+            },
+          ]),
+        );
+        const known = new Set(rows.map(({ code }) => code));
+        return [
+          ...rows.map((row) => changed.get(row.code) ?? row),
+          ...[...changed.values()].filter(({ code }) => !known.has(code)),
         ];
       },
     },

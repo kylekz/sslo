@@ -1,5 +1,8 @@
+import type { GameCatalog } from "./catalog.ts";
+import { type EventRun, isRunOf } from "./events.ts";
 import type { FeaturedPacks, GameContent, ScheduledTheme } from "./GameContent.ts";
-import { startOfDay } from "./koreanDays.ts";
+import { momentOf, startOfDay } from "./koreanDays.ts";
+import type { StarPass } from "./passes.ts";
 
 /** One of the two packs that sell a scheduled theme. */
 export type PackOffer = {
@@ -35,3 +38,41 @@ const offersOf = (theme: ScheduledTheme, packs: FeaturedPacks): ReadonlyArray<Pa
 
 export const packOffers = (content: GameContent): ReadonlyArray<PackOffer> =>
   content.themes.flatMap((theme) => offersOf(theme, content.featuredPacks));
+
+/** The premium side of a star pass, which every player can buy once while the pass is on. */
+export type PassOffer = {
+  /** The number the game buys it with. */
+  readonly code: number;
+  readonly run: EventRun;
+  readonly pass: StarPass;
+  readonly price: number;
+  readonly startsAt: number;
+  readonly endsAt: number;
+};
+
+/** Between the game's own offers, which end before 2,000, and the packs. So there is room for 7,999 runs. */
+const FIRST_PASS_CODE = 2_000;
+
+export const passOffers = ({
+  content,
+  catalog,
+}: {
+  readonly content: Pick<GameContent, "events">;
+  readonly catalog: Pick<GameCatalog, "events">;
+}): ReadonlyArray<PassOffer> =>
+  content.events.flatMap((run) =>
+    catalog.events.flatMap((pass) =>
+      pass.kind === "star_pass" && isRunOf(run, pass)
+        ? [
+            {
+              code: FIRST_PASS_CODE + run.id,
+              run,
+              pass,
+              price: pass.premiumPrice,
+              startsAt: momentOf(run.startsAt),
+              endsAt: momentOf(run.endsAt),
+            },
+          ]
+        : [],
+    ),
+  );

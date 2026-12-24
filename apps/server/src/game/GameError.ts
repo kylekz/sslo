@@ -44,7 +44,10 @@ export const GameCode = {
   AlreadyAttended: -12009,
   /** The client loads its missions again. */
   MissionUnavailable: -13002,
+  /** Also for a pass that is over. The client says so, and closes it. */
   NoStarPass: -15001,
+  /** The client only draws the pass again. */
+  PassRewardTaken: -15004,
   AdsUnavailable: -9007,
   NoDailyOffers: -6050,
   AlreadyOwned: -6056,

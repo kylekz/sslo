@@ -551,6 +551,38 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Attendance.checkAttendance 2`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "updateMissionProgress",
+      "params": [
+        {
+          "category": 3,
+          "code": 10010,
+          "conditionScript": null,
+          "createdAt": 605280000,
+          "progress": 1,
+          "progressId": 37,
+          "starPassID": 10003,
+          "status": 1,
+        },
+      ],
+    },
+  ],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 10,
+      "tag": "attendanceReward",
+    },
+  ],
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Attendance.checkEventAttendanceInfo 1`] = `
 {
   "code": 1000,
@@ -2715,11 +2747,472 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > StarPass.buyTier 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "starPassStatus": {
+      "createdAt": 605280000,
+      "experience": 130,
+      "premium": false,
+      "starPassID": 10003,
+      "tier": 2,
+      "tierRewards": [
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 1,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": false,
+          "tier": 2,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 3,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 4,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 5,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 6,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 7,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 8,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 9,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 10,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 11,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 12,
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getMissionList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getMissionList 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "category": 3,
+      "code": 10009,
+      "conditionScript": null,
+      "createdAt": 605280000,
+      "progress": 0,
+      "progressId": 36,
+      "starPassID": 10003,
+      "status": 0,
+    },
+    {
+      "category": 3,
+      "code": 10010,
+      "conditionScript": null,
+      "createdAt": 605280000,
+      "progress": 1,
+      "progressId": 37,
+      "starPassID": 10003,
+      "status": 1,
+    },
+    {
+      "category": 4,
+      "code": 10015,
+      "conditionScript": null,
+      "createdAt": 605280000,
+      "progress": 0,
+      "progressId": 38,
+      "starPassID": 10003,
+      "status": 0,
+    },
+    {
+      "category": 4,
+      "code": 10016,
+      "conditionScript": null,
+      "createdAt": 605280000,
+      "progress": 0,
+      "progressId": 39,
+      "starPassID": 10003,
+      "status": 0,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getMissionReward 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "updateMissionProgress",
+      "params": [
+        {
+          "category": 3,
+          "code": 10010,
+          "conditionScript": null,
+          "createdAt": 605280000,
+          "progress": 1,
+          "progressId": 37,
+          "starPassID": 10003,
+          "status": 2,
+        },
+      ],
+    },
+  ],
+  "result": {
+    "currentTier": 1,
+    "previousTier": 1,
+    "reward": [
+      {
+        "context": [
+          {
+            "starPassID": 10003,
+          },
+        ],
+        "item": 60,
+        "providableItemCode": 0,
+        "quantity": 30,
+        "tag": "starPass",
+      },
+    ],
+  },
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > StarPass.getPassStatus 1`] = `
 {
   "code": -15001,
   "invoke": [],
   "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getPassStatus 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "createdAt": 605280000,
+      "experience": 0,
+      "premium": false,
+      "starPassID": 10003,
+      "tier": 1,
+      "tierRewards": [
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 1,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": false,
+          "tier": 2,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 3,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 4,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 5,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 6,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 7,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 8,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 9,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 10,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 11,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 12,
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getPassStatus 3`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "createdAt": 605280000,
+      "experience": 900,
+      "premium": true,
+      "starPassID": 10003,
+      "tier": 10,
+      "tierRewards": [
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 1,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 2,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 3,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 4,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 5,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 6,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 7,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 8,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 9,
+        },
+        {
+          "freePassReward": true,
+          "premiumPassReward": true,
+          "tier": 10,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 11,
+        },
+        {
+          "freePassReward": false,
+          "premiumPassReward": false,
+          "tier": 12,
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getTierReward 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "reward": [
+      {
+        "context": [],
+        "item": 10,
+        "providableItemCode": 0,
+        "quantity": 1000,
+        "tag": "starPass",
+      },
+    ],
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getTierReward 2`] = `
+{
+  "code": -15004,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getTierRewardAll 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "updateMissionProgress",
+      "params": [
+        {
+          "category": 4,
+          "code": 10016,
+          "conditionScript": null,
+          "createdAt": 605280000,
+          "progress": 5,
+          "progressId": 39,
+          "starPassID": 10003,
+          "status": 1,
+        },
+      ],
+    },
+  ],
+  "result": {
+    "reward": [
+      {
+        "context": [],
+        "item": 9,
+        "providableItemCode": 0,
+        "quantity": 200,
+        "tag": "starPass",
+      },
+      {
+        "context": [],
+        "item": 10,
+        "providableItemCode": 0,
+        "quantity": 7000,
+        "tag": "starPass",
+      },
+      {
+        "context": [
+          {
+            "cardID": 1101,
+            "energy": 11,
+            "grade": 0,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 88,
+            "score": 11,
+          },
+          {
+            "cardID": 1101,
+            "energy": 11,
+            "grade": 0,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 89,
+            "score": 11,
+          },
+          {
+            "cardID": 1101,
+            "energy": 11,
+            "grade": 0,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 90,
+            "score": 11,
+          },
+          {
+            "cardID": 1101,
+            "energy": 11,
+            "grade": 0,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 91,
+            "score": 11,
+          },
+          {
+            "cardID": 1101,
+            "energy": 11,
+            "grade": 0,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 92,
+            "score": 11,
+          },
+        ],
+        "item": 0,
+        "providableItemCode": 0,
+        "quantity": 5,
+        "tag": "starPass",
+      },
+    ],
+  },
 }
 `;
 
@@ -3159,6 +3652,26 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItem 3`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "starPassID": 10003,
+        },
+      ],
+      "item": 60,
+      "providableItemCode": 0,
+      "quantity": 770,
+      "tag": "starPass",
+    },
+  ],
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItemBegin 1`] = `
 {
   "code": -6007,
@@ -3237,6 +3750,33 @@ exports[`Replies > have everything the client expects, for every call there is >
       "diamondStoreCode": -1,
       "hpStoreCode": -1,
       "recommendStoreCode": 10003,
+      "rpStoreCode": -1,
+      "specialStoreCode": -1,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getBuyCount 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "buyCnt": 0,
+      "cardpackStoreCode": -1,
+      "diamondStoreCode": -1,
+      "hpStoreCode": -1,
+      "recommendStoreCode": 10003,
+      "rpStoreCode": -1,
+      "specialStoreCode": -1,
+    },
+    {
+      "buyCnt": 1,
+      "cardpackStoreCode": -1,
+      "diamondStoreCode": -1,
+      "hpStoreCode": -1,
+      "recommendStoreCode": 2003,
       "rpStoreCode": -1,
       "specialStoreCode": -1,
     },

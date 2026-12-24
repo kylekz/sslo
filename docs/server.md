@@ -46,6 +46,7 @@ The original server's values are lost, so these are ours:
 | Power-up cards            | They are C cards of level 1                                                     | `cards/grades.ts`          |
 | A choice between cards    | All limited themes, also the latest                                             | `selectors.ts`, in content |
 | Diamonds for songs        | None in the original game. Ours: 5 for 10 songs a day, 10 for the first 3 stars | The admin panel            |
+| Premium star pass         | 1,000 diamonds in the shop. The original was sold for real money                | The admin panel            |
 | Mail                      | Kept for 30 days, or as long as an admin chose for a gift                       | `mail/Mailbox.ts`          |
 | Play time rewards         | Only once that much time has passed since midnight in Korea                     | `attendance/Attendance.ts` |
 
@@ -60,7 +61,7 @@ The original server's values are lost, so these are ours:
 - `content/LiveContent.ts` finds the live revision, and the one that was live when a player logged in. A price must be the same in both, because the client takes the price it shows from its own copy of the balance.
 - `content/LiveTables.ts` adds the revision to the tables that `assets` built. The version of a changed table changes too, so the game downloads it at its next start. Its address holds the number of the revision. An older one stays available for an hour after the next publication, for players who are still downloading it.
 - **What players collect** is in the tables from `artists` to `song_files` in `packages/database/src/schema.ts`, which the panel edits. A new database gets them from the [seeds](#the-seeds). The server never reads the tables that are being edited, only the copy (`packages/content/src/catalog.ts`).
-- **Events** are in tables of their own, and their dates on a schedule in the document. [missions.md](missions.md#an-event-and-its-runs) explains both, and how to add another kind. A publication only has the events that its schedule names.
+- **Events and star passes** are in tables of their own, and their dates on a schedule in the document. [missions.md](missions.md#an-event-and-its-runs) explains both, and how to add another kind. [star-passes.md](star-passes.md) has what is special about passes. A publication only has the events that its schedule names.
 - **Daily and weekly missions** are in a table as well, `regular_missions`, and how many come from the pool is in the document. Publications from before this have the original ten.
 - **Missions that name something players do not have,** such as an unreleased theme or a hidden song, wait like new groups do (`packages/content/src/availability.ts`). The rest of the publication goes on, without the event.
 - `packages/content/src/nextCatalog.ts` decides what of the draft can be published, and what has to wait.
@@ -69,16 +70,16 @@ The original server's values are lost, so these are ours:
 - **The same goes for songs.** Results, the league and the song of the day use the songs of the publication that the player logged in with, or of an earlier one.
 - **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `catalog/originalReleases.ts` lists which offer sold which theme. Pale Blue Dot and new themes never had one, so the panel draws pictures for them.
 - **Uploads** are in the tables `pictures` and `song_files`, and served below `/cdn/custom/`. None are deleted, because earlier publications still show them.
-- Offers get codes from 10,000 on. They are never used twice, because the game keeps pictures under the code.
+- Limited packs get codes from 10,000 on, and premium star passes from 2,000 on. They are never used twice, because the game keeps pictures under the code.
 
 ## The seeds
 
 A database without content is filled once, from one seed or both:
 
-| Seed     | What is in it                                                 | Where it comes from                                                                                         |
-| -------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `retail` | The original game as it was. It becomes the first publication | The game's files, which `seed/collectibles.ts`, `seed/collectingEvents.ts` and `seed/missionEvents.ts` read |
-| `custom` | Everything we changed and added. It becomes the second one    | `custom/seed`, and pictures and music in `content/seed`                                                     |
+| Seed     | What is in it                                                 | Where it comes from                                                                         |
+| -------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `retail` | The original game as it was. It becomes the first publication | The game's files, which the kinds of content in `seed` read, such as `seed/collectibles.ts` |
+| `custom` | Everything we changed and added. It becomes the second one    | `custom/seed`, and pictures and music in `content/seed`                                     |
 
 **Choose once, when the database is new.** `custom` needs the files in `content/seed`:
 
@@ -113,7 +114,7 @@ sslo sandbox <name> --seed custom
 
 ## Not included
 
-- Star passes, and calendars for attendance. All of them ended before the game closed.
+- Calendars for attendance. All of them ended before the game closed.
 - Recommended offers, except the packs with limited cards.
 - The superstar league and the arena, ads and their rewards, and gifts to friends.
 - Gifts for new and returning players. Everyone gets the first deck and balances instead.
@@ -137,7 +138,7 @@ A new SES account can only send to addresses it has verified, until Amazon lifts
 
 `packages/database/src/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `packages/database` and commit the new migration. The server applies migrations when it starts, one server at a time. `bun run db:migrate` does the same without starting it. After that, the server adds content that a new version brought, from the [seed](#the-seeds) of the database.
 
-Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and opened mail after 30 days, those of an event 30 days after its end, and guests who chose no nickname within 7 days.
+Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and opened mail after 30 days, those of an event or a week of a star pass 30 days after the end, and guests who chose no nickname within 7 days.
 
 ## Tests
 
@@ -147,7 +148,7 @@ Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and op
 - **Chance** decides as usual, unless a test loads the dice: `LoadedDice.next(0.5)` sets the next random numbers, and `LoadedDice.always(0)` all of them. The real odds still apply.
 - **`replies.test.ts`** makes every call there is and compares the whole reply with the saved one, because the client can stop at a missing field. After a change on purpose, try it in the game first, then save the new replies with `bun run test -u`. A new call has to be added there.
 - **`firstStart.test.ts`** and **`seeds.test.ts`** fill databases from made-up game files (`GameFiles.ts`), and save and restore a panel's content.
-- **`originalMissions.test.ts`** compares all original missions with their texts, and plays one event from the first mission to the last bonus, in both seeds. It needs the game's files.
+- **`originalMissions.test.ts`** compares all original missions with their texts, and plays one event from the first mission to the last bonus, in both seeds. **`originalPasses.test.ts`** does the same for star passes. Both need the game's files.
 - **`customSeed.test.ts`** checks the real custom seed: that its numbers stay, and that nothing it refers to is missing. On a computer with the game's files and `content/seed`, it also fills databases from both seeds and compares a hash of each table. After `sslo seed save`, update those with `bun run test -u`.
 
 ## Running it for real

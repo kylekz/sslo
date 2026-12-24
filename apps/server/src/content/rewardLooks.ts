@@ -3,7 +3,7 @@ import type { CardPool, PackKind, PackSize, Prize, PrizeNames } from "@sslo/cont
 import { SELECTORS } from "@sslo/content/selectors";
 import type { EventText } from "@sslo/content/texts";
 import { Schema } from "effect";
-import { prizeOfEventMission } from "../economy/originalPrizes.ts";
+import { prizeOfEventMission, prizeOfPass } from "../economy/originalPrizes.ts";
 import type { Rows } from "./tables.ts";
 
 /** A picture is a row of `erd`. */
@@ -145,27 +145,36 @@ const newLook = (prize: Prize, names: PrizeNames): NewLook => {
   }
 };
 
-type OriginalLook = { readonly count: number; readonly icon: number; readonly name: number };
+/** Counts things, and finds the one that came up most often. */
+const makeTally = <Look>(isSame: (one: Look, other: Look) => boolean) => {
+  const seen = new Map<string, ReadonlyArray<{ readonly look: Look; readonly count: number }>>();
+  return {
+    add: (key: string, look: Look) => {
+      const looks = seen.get(key) ?? [];
+      const count = (looks.find((other) => isSame(other.look, look))?.count ?? 0) + 1;
+      seen.set(key, [...looks.filter((other) => !isSame(other.look, look)), { look, count }]);
+    },
+    mostCommon: (key: string): Look | undefined =>
+      (seen.get(key) ?? []).toSorted((one, other) => other.count - one.count)[0]?.look,
+  };
+};
 
 /**
  * Finds out how a mission shows its reward. The original missions have a picture for many, such as each wallpaper and
  * the cards of each limited theme. Where they differ for the same reward, the most common one wins.
  */
 export const makeRewardLooks = (originals: Rows, names: PrizeNames) => {
-  const looks = new Map<string, ReadonlyArray<OriginalLook>>();
-  for (const mission of originals.filter(Schema.is(OriginalMission))) {
-    const key = keyOf(prizeOfEventMission(mission));
-    const { itemIcon: icon, itemName: name } = mission;
-    const seen = looks.get(key) ?? [];
-    const isSame = (look: OriginalLook) => look.icon === icon && look.name === name;
-    const count = (seen.find(isSame)?.count ?? 0) + 1;
-    looks.set(key, [...seen.filter((look) => !isSame(look)), { count, icon, name }]);
-  }
+  const looks = makeTally<{ readonly icon: number; readonly name: number }>(
+    (one, other) => one.icon === other.icon && one.name === other.name,
+  );
+  for (const mission of originals.filter(Schema.is(OriginalMission)))
+    looks.add(keyOf(prizeOfEventMission(mission)), {
+      icon: mission.itemIcon,
+      name: mission.itemName,
+    });
   /** The columns for it. `numberOf` gives a new name its number. */
   return (prize: Prize, numberOf: (text: EventText) => number) => {
-    const [known] = (looks.get(keyOf(prize)) ?? []).toSorted(
-      (one, other) => other.count - one.count,
-    );
+    const known = looks.mostCommon(keyOf(prize));
     const { icon, name } = newLook(prize, names);
     return {
       itemIcon: known?.icon ?? icon,
@@ -177,3 +186,65 @@ export const makeRewardLooks = (originals: Rows, names: PrizeNames) => {
   };
 };
 export type RewardLooks = ReturnType<typeof makeRewardLooks>;
+
+const FreeReward = Schema.Struct({
+  starPassID: Schema.Int,
+  freePassItemIcon: Schema.Int,
+  freePassRewardQuantity: Schema.Int,
+});
+const PremiumReward = Schema.Struct({
+  starPassID: Schema.Int,
+  premiumPassItemIcon: Schema.Int,
+  premiumPassQuantity: Schema.Int,
+});
+
+/** The pictures in star passes are larger than those of missions, so they are other rows of `erd`. */
+const LARGE = {
+  currencies: { diamond: 202, rhythm_point: 201, headphone: 272 },
+  cards: [203, 204, 205, 206, 207],
+  prismCards: [1514, 1513, 1512, 1511, 1510],
+  selectorCards: [1309, 1308, 1307, 1306, 1305],
+  packs: {
+    normal: { 1: 208, 5: 209, 10: 210, 30: 211 },
+    premium: { 1: 212, 5: 213, 10: 214, 30: 215 },
+    prism: { 1: 217, 5: 218, 10: 219, 30: 220 },
+  } satisfies Record<PackKind, Record<PackSize, number>>,
+  powerUps: { 10: 1315, 30: 1316, 50: 1317, 70: 1318, 100: 1319 },
+  present: 221,
+};
+
+const largeIcon = (prize: Prize): number => {
+  switch (prize.kind) {
+    case "currency":
+      return LARGE.currencies[prize.currency];
+    case "single_cards":
+      return (prize.isPrism ? LARGE.prismCards : LARGE.cards)[prize.grade] ?? LARGE.present;
+    case "pack":
+      return LARGE.packs[prize.pack][prize.size];
+    case "power_ups":
+      return LARGE.powerUps[prize.percent];
+    case "card_choice":
+      return LARGE.selectorCards[SELECTORS.get(prize.selector)?.grade ?? 0] ?? LARGE.present;
+    default:
+      return LARGE.present;
+  }
+};
+
+/**
+ * Finds out how a star pass shows a reward, which is only a picture and a number. It uses the pictures of the original
+ * passes for what they gave.
+ */
+export const makePassLooks = (free: Rows, premium: Rows) => {
+  const icons = makeTally<number>((one, other) => one === other);
+  const add = (pass: number, icon: number, quantity: number) =>
+    icons.add(keyOf(prizeOfPass(pass, icon, quantity)), icon);
+  for (const row of free.filter(Schema.is(FreeReward)))
+    add(row.starPassID, row.freePassItemIcon, row.freePassRewardQuantity);
+  for (const row of premium.filter(Schema.is(PremiumReward)))
+    add(row.starPassID, row.premiumPassItemIcon, row.premiumPassQuantity);
+  return (prize: Prize) => ({
+    icon: icons.mostCommon(keyOf(prize)) ?? largeIcon(prize),
+    quantity: quantityOf(prize),
+  });
+};
+export type PassLooks = ReturnType<typeof makePassLooks>;
