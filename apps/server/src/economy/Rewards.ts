@@ -185,12 +185,12 @@ const make = Effect.gen(function* () {
   const leave = Effect.fn("Rewards.leave")(function* (
     playerId: number,
     prizes: ReadonlyArray<Prize>,
-    words: Omit<Message, "gift">,
+    wordsFor: (prize: Prize) => Omit<Message, "gift">,
   ) {
     const messages = yield* Effect.forEach(prizes, (prize): Effect.Effect<Message> =>
       prize.kind === "card_choice"
         ? choiceMessage(prize)
-        : Effect.succeed({ gift: prize, ...words }),
+        : Effect.succeed({ gift: prize, ...wordsFor(prize) }),
     );
     yield* mailbox.add(playerId, messages);
   });

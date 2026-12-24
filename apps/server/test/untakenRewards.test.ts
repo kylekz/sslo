@@ -2,6 +2,7 @@ import { assert, layer } from "@effect/vitest";
 import type { EventRun } from "@sslo/content/events";
 import type { PassLevel, StarPass } from "@sslo/content/passes";
 import type { Prize } from "@sslo/content/prizes";
+import { DUPLICATE_DIAMONDS } from "@sslo/content/storeItems";
 import { Database } from "@sslo/database/Database";
 import { mail, passProgress, passRewards } from "@sslo/database/schema";
 import { asc, eq } from "drizzle-orm";
@@ -448,14 +449,15 @@ layer(TestApp)("Rewards that nobody took", (it) => {
         const player = yield* newPlayer("Olivia");
         yield* setPlayer(player.id, { diamonds: 1_000 });
         yield* buyPremium(player, offerOf(RUN, pass));
-        // Somebody who has the wallpaper and all pictures already
+        // Somebody who has the wallpaper and one of the two pictures already
         const { db } = yield* Database;
         const collectibles = yield* Collectibles;
         yield* collectibles.add(player.id, "background", [1012]);
+        yield* collectibles.add(player.id, "profile_picture", [1012]);
         yield* TestClock.setTime(END);
         assert.strictEqual((yield* openMailbox(player)).length, 11);
         const gifts = yield* db
-          .select({ gift: mail.gift })
+          .select({ gift: mail.gift, subject: mail.subject })
           .from(mail)
           .where(eq(mail.playerId, player.id))
           .orderBy(asc(mail.id));
@@ -477,13 +479,20 @@ layer(TestApp)("Rewards that nobody took", (it) => {
           ],
         );
 
-        const { diamonds } = yield* getPlayer(player.id);
-        const taken = yield* resultOf(player.call("PostBox.takeAttachmentAll"), RewardList);
-        assert.include(
-          taken.map(({ tag }) => tag),
-          "duplicateItemReward",
+        // The game cannot name pictures in its list, so the subject does
+        assert.deepStrictEqual(
+          gifts.flatMap(({ gift, subject }) =>
+            subject === "Play Star Pass" ? [] : [[gift.kind, subject]],
+          ),
+          [["profile_set", "Profile pictures from Play Star Pass"]],
         );
-        assert.isAbove((yield* getPlayer(player.id)).diamonds, diamonds + 11);
+
+        const { diamonds } = yield* getPlayer(player.id);
+        yield* resultOf(player.call("PostBox.takeAttachmentAll"), RewardList);
+        assert.strictEqual(
+          (yield* getPlayer(player.id)).diamonds,
+          diamonds + 11 + DUPLICATE_DIAMONDS.background + DUPLICATE_DIAMONDS.profilePicture,
+        );
         assert.deepStrictEqual(yield* mailOf(player), []);
       }),
     ),

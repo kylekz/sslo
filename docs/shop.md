@@ -611,7 +611,7 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 - `Locale@1` as the subject means cards that did not fit. The client recognises the message by it.
 - `description` can be JSON with `text`, `image` (a URL) and `href`. The link opens when the image is tapped, and can be an `ss://` link.
 - One message carries one kind of reward, and ours all have one.
-- The client has no name for profile pictures (27) and boxes (28), and shows "<Message>" for them.
+- The client has no name for profile pictures (27) and boxes (28), and shows "<Message>" for them (**seen live**). The subject has to say what is inside.
 - Every message in the list is shown, so the server leaves out taken and expired ones, and [mail with cards the player's game does not know yet](server.md#what-the-admin-panel-publishes).
 - **Mail is kept for 30 days**, the time the shop texts give for point rewards. The panel can choose another time for its gifts. Taken mail is deleted when it expires, and 30 days after it was taken at the latest (`Cleanup.ts`).
 - To mark new mail, the server pushes `{"method":"sendCardPackInPostBox","params":[]}` with the reply. It works for all rewards, not only packs.

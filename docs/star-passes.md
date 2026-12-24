@@ -84,21 +84,21 @@ The game says "Tier" for a level. The panel and these documents say level. [admi
 
 **Every reward that a player has reached but not taken goes to the mailbox** (`passes/UntakenRewards.ts`). Premium rewards only go to players who bought the premium pass. Missions that nobody claimed give no points any more.
 
-- **The mail is made when the player's game loads the mailbox:** at a login, and each time the lobby opens. So players who are away do not collect mail, and it stays for the usual 30 days from when they are back. It does not matter how long ago the pass ended, or whether the server was off then.
+- **The mail is made when the player's game loads the mailbox:** at a login, each time the lobby opens, and when the player opens the mailbox. The game does none of that when an open pass closes at its end, so the mark on the mailbox comes a little later (**seen live**). So players who are away do not collect mail, and it stays for the usual 30 days from when they are back. It does not matter how long ago the pass ended, or whether the server was off then.
 - **Nobody gets a reward twice.** A claim and the mail both hold the player's row, and both write to `pass_rewards`, whose key allows each reward once. All of it is one transaction. `pass_progress.settled_at` says that nothing is left, so the next time only costs one small query.
 - **The server refuses claims from the minute that the pass ends,** by the publication that is live. From the same minute, its rewards can be sent. The game can show the pass for a few seconds longer.
 - **The levels are those of the last publication in which the pass was on.** They are the last ones that somebody could claim, also if staff took the run off the schedule or changed the pass since. If they changed since the player logged in, the mail waits for the next login, because the game could not show new things.
-- **If staff make a pass longer after its end,** rewards that were sent count as taken, and the game ticks them. What players reach from then on is sent at the new end. A pass that staff move to a later time is not over.
-- **Equal things are put together:** each currency, theme exchangers, power-up cards of a kind, and single cards of the same kind and grade, up to 10 cards in a message. Packs, choices, wallpapers and pictures have a message each. All rewards of an original pass are 44 messages at most, instead of 109.
+- **If staff make a pass longer after its end,** rewards that were sent count as taken, and the game ticks them (**seen live**). What players reach from then on is sent at the new end. A pass that staff move to a later time is not over.
+- **Equal things are put together:** each currency, theme exchangers, power-up cards of a kind, and single cards of the same kind and grade, up to 10 cards in a message. Packs, choices, wallpapers and pictures have a message each. The game writes "<Message>" in front of a set of pictures, so the subject says what it is. All rewards of an original pass are 44 messages at most, instead of 109.
 - Cards are drawn when the player takes them, like in other mail. Limited themes stay available there after they left the schedule. Things that a player owns already turn into diamonds.
 
-This was not tried in the game yet.
+**Seen live** on December 25, 2026: a pass that ended while it was open, one that ended while the game was closed, and one that staff took off the schedule. A list of 46 messages, "Receive All" with too little room, where the rest stays, a choice between cards, and a set of pictures of which the player had some already.
 
 ## If staff end a pass early
 
 The game shows a pass for as long as its own tables say. So the server goes on sending the levels and missions of one that staff ended or took off the schedule, until the player's next login. Its missions do not count any more. An open pass stays usable at midnight too (**seen live**).
 
-Every claim gets -15001. The game says that the event has ended, and goes back to the lobby. There it loads the mailbox, with the [rewards that were left](#after-the-end). After "Purchase Tier" it says "Coming Soon" instead, and no diamonds are taken (**seen live**).
+Every claim gets -15001. The game says that the event has ended, and goes back to the lobby. The [rewards that were left](#after-the-end) are in the mailbox then. After "Purchase Tier" it says "Coming Soon" instead, and no diamonds are taken (**seen live**).
 
 ## Calls
 

@@ -155,10 +155,12 @@ const make = Effect.gen(function* () {
                   createdAt: now,
                 })),
               );
-              yield* rewards.leave(id, combine(left.map(({ prize }) => prize)), {
-                subject: last.pass.name.english,
+              const name = last.pass.name.english;
+              yield* rewards.leave(id, combine(left.map(({ prize }) => prize)), ({ kind }) => ({
+                // The game has no name for these, and only writes "<Message>" in front
+                subject: kind === "profile_set" ? `Profile pictures from ${name}` : name,
                 description: "You reached these rewards, but did not take them before the end.",
-              });
+              }));
             }
             yield* db
               .update(passProgress)
