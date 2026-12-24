@@ -137,26 +137,35 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 
 ## The songs we have
 
-| Song                             | Album              | Track | Released   | BPM | Length | Easy | Normal | Hard | Remarks                                                     |
-| -------------------------------- | ------------------ | ----- | ---------- | --- | ------ | ---- | ------ | ---- | ----------------------------------------------------------- |
-| Hitchhiker's Guide to the Galaxy | DALL               | 4     | 2024-05-31 | 150 | 1:40   | 203  | 392    | 652  |                                                             |
-| Birth                            | Birth              | 11    | 2024-05-31 | 85  | 1:31   | 131  | 257    | 409  | Without the first 8 bars, and with `--amount 1.2`           |
-| Virtual Angel                    | DALL               | 2     | 2024-05-31 | 166 | 1:42   | 202  | 403    | 703  | Replaces the fan-made charts                                |
-| Icarus                           | Club Icarus        | 2     | 2025-06-13 | 104 | 1:25   | 127  | 263    | 420  |                                                             |
-| Goddess                          | Club Icarus        | 4     | 2025-06-13 | 175 | 1:27   | 165  | 349    | 616  |                                                             |
-| BURN                             | BURN               | 2     | 2025-04-04 | 108 | 1:40   | 165  | 309    | 522  |                                                             |
-| Blue Blood                       | Hyper-Ego          | 3     | 2026-08-07 | 177 | 1:15   | 148  | 286    | 473  | Replaces the fan-made charts                                |
-| Pixel Memory                     | Hyper-Ego          | 6     | 2026-08-07 | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well |
-| Air Force One                    | Version Up         | 2     | 2023-07-12 | 138 | 1:27   | 173  | 327    | 565  |                                                             |
-| Algorithm                        | K                  | 2     | 2023-10-31 | 115 | 1:18   | 139  | 267    | 436  |                                                             |
-| sAvioR                           | sAvioR             | 1     | 2025-11-13 | 100 | 1:57   | 183  | 355    | 594  | With its whole intro, so it is longer than most             |
-| Can You Entertain?               | Can You Entertain? | 1     | 2025-10-16 | 118 | 1:16   | 132  | 249    | 399  |                                                             |
-| Ring of Chaos                    | Ring of Chaos      | 1     | 2025-10-23 | 109 | 1:39   | 173  | 321    | 518  |                                                             |
-| Pressure                         | Pressure           | 1     | 2025-10-30 | 144 | 1:44   | 215  | 422    | 689  |                                                             |
+| Song                             | Album                  | Track | Released   | BPM | Length | Easy | Normal | Hard | Remarks                                                                         |
+| -------------------------------- | ---------------------- | ----- | ---------- | --- | ------ | ---- | ------ | ---- | ------------------------------------------------------------------------------- |
+| Hitchhiker's Guide to the Galaxy | DALL                   | 4     | 2024-05-31 | 150 | 1:40   | 203  | 392    | 652  |                                                                                 |
+| Birth                            | Birth                  | 11    | 2024-05-31 | 85  | 1:31   | 131  | 257    | 409  | Without the first 8 bars, and with `--amount 1.2`                               |
+| Virtual Angel                    | DALL                   | 2     | 2024-05-31 | 166 | 1:42   | 202  | 403    | 703  | Replaces the fan-made charts                                                    |
+| Icarus                           | Club Icarus            | 2     | 2025-06-13 | 104 | 1:25   | 127  | 263    | 420  |                                                                                 |
+| Goddess                          | Club Icarus            | 4     | 2025-06-13 | 175 | 1:27   | 165  | 349    | 616  |                                                                                 |
+| BURN                             | BURN                   | 2     | 2025-04-04 | 108 | 1:40   | 165  | 309    | 522  |                                                                                 |
+| Blue Blood                       | Hyper-Ego              | 3     | 2026-08-07 | 177 | 1:15   | 148  | 286    | 473  | Replaces the fan-made charts                                                    |
+| Pixel Memory                     | Hyper-Ego              | 6     | 2026-08-07 | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well                     |
+| Air Force One                    | Version Up             | 2     | 2023-07-12 | 138 | 1:27   | 173  | 327    | 565  |                                                                                 |
+| Algorithm                        | K                      | 2     | 2023-10-31 | 115 | 1:18   | 139  | 267    | 436  |                                                                                 |
+| sAvioR                           | sAvioR                 | 1     | 2025-11-13 | 100 | 1:57   | 183  | 355    | 594  | With its whole intro, so it is longer than most                                 |
+| Can You Entertain?               | Can You Entertain?     | 1     | 2025-10-16 | 118 | 1:16   | 132  | 249    | 399  |                                                                                 |
+| Ring of Chaos                    | Ring of Chaos          | 1     | 2025-10-23 | 109 | 1:39   | 173  | 321    | 518  |                                                                                 |
+| Pressure                         | Pressure               | 1     | 2025-10-30 | 144 | 1:44   | 215  | 422    | 689  |                                                                                 |
+| Icarus (Artronic Waves Remix)    | Club Icarus Remix      | 1     | 2025-08-13 | 126 | 1:28   | 171  | 320    | 524  | Without the first 24 bars, because the first chorus only ends after two minutes |
+| Icarus (G-high Remix)            | Club Icarus Remix      | 2     | 2025-08-13 | 108 | 1:24   | 143  | 269    | 443  | Made with `--beats 2`                                                           |
+| Icarus (EL CAPITXN Remix)        | Club Icarus Remix      | 3     | 2025-08-13 | 130 | 1:47   | 175  | 327    | 561  | The chorus is an instrumental part at the end                                   |
+| Blue Blood (DEMO Ver.)           | Blue Blood (DEMO Ver.) | 1     | 2026-10-22 | 177 | 1:15   | 145  | 290    | 482  | The tempo has to be given, because half of it is found                          |
+| Love Poison                      | Love Poison            | 1     | 2025-09-18 | 150 | 1:29   | 182  | 312    | 509  | Made with `--beats 2`                                                           |
+| Afterglow                        | Afterglow              | 1     | 2026-09-08 | 130 | 1:14   | 144  | 276    | 439  |                                                                                 |
+| Fragile Eyes                     | Fragile Eyes           | 1     | 2024-12-09 | 148 | 1:22   | 168  | 321    | 515  |                                                                                 |
+| Plastic Candy                    | Plastic Candy          | 1     | 2023-10-26 | 158 | 1:27   | 171  | 367    | 606  | Without the first 10 bars, which have no steady beat. Made with `--beats 2`     |
+| Algorithm (Eng Rock Ver.)        | Algorithm (Eng Ver.)   | 2     | 2024-09-23 | 115 | 1:37   | 174  | 319    | 552  |                                                                                 |
 
-Titles, tracks and dates come from the bought files. All 14 stay on the beat from start to end but Pixel Memory. The beatmaps are as generated, and nobody has corrected them yet.
+Titles, tracks and dates come from the bought files. All of them stay on the beat from start to end but Pixel Memory. The beatmaps are as generated, and nobody has corrected them yet. Nobody has listened to the last nine yet either: their tempo, bars and choruses were only measured.
 
-**The fan-made charts are worth replacing.** In Blue Blood, 48% of the easy notes are within 30 ms of an eighth note, where chance would give 35% and an original song such as Hi High has 99%. Its files also state about twice the real length, and hard needs three fingers at one point. Virtual Angel is better in time, with 82%. In both, easy and normal show 13 lanes, and easy has no holds. The song in the game is also the demo version of Blue Blood.
+**The fan-made charts are worth replacing.** In Blue Blood, 48% of the easy notes are within 30 ms of an eighth note, where chance would give 35% and an original song such as Hi High has 99%. Its files also state about twice the real length, and hard needs three fingers at one point. Virtual Angel is better in time, with 82%. In both, easy and normal show 13 lanes, and easy has no holds. The fan build's Blue Blood is also the demo version, and ours is the one from Hyper-Ego.
 
 ## Tried in the game
 
@@ -171,7 +180,7 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 
 **The sound is late in the emulator,** by up to 200 ms on easy and less on harder levels. Original songs are late as well: on hard, Stylish by 9 ms and Satellite by 100, with Goddess in between at 35. So timing by ear has to be judged on a real phone.
 
-**All 14 songs were played in the emulator** on December 24, 2026, each on one level, with the cards, borders and backgrounds of their albums. The game and the server counted the same number of notes for each, and the server accepted every result:
+**The first 14 songs were played in the emulator** on December 24, 2026, each on one level, with the cards, borders and backgrounds of their albums. The game and the server counted the same number of notes for each, and the server accepted every result:
 
 | Song                             | Level  | Notes | Hit |
 | -------------------------------- | ------ | ----- | --- |
@@ -190,4 +199,4 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 | Ring of Chaos                    | Hard   | 518   | 518 |
 | Pressure                         | Normal | 422   | 422 |
 
-**Not tried yet:** the iPhone, and whether the beatmaps are fun.
+**Not tried yet:** the nine songs from Icarus (Artronic Waves Remix) on, the iPhone, and whether the beatmaps are fun.
