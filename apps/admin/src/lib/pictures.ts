@@ -71,17 +71,31 @@ const sharpen = (context: CanvasRenderingContext2D) => {
 };
 
 /** Card edges have round corners, which square pictures would stick out of. */
-const cardOutline = ({ canvas: { width, height } }: CanvasRenderingContext2D) => {
+const cardOutline = ({ canvas: { width, height } }: CanvasRenderingContext2D, rim = 0) => {
   const outline = new Path2D();
-  outline.roundRect(0, 0, width, height, width / 20);
+  outline.roundRect(rim, rim, width - 2 * rim, height - 2 * rim, width / 20);
   return outline;
+};
+
+/** The original small cards show a bit less of the photo than the large ones, so that faces stay easy to see. */
+const paintCloser = (
+  context: CanvasRenderingContext2D,
+  paint: (context: CanvasRenderingContext2D) => void,
+) => {
+  const { width, height } = context.canvas;
+  context.save();
+  context.translate(width / 2, height / 2);
+  context.scale(1.09, 1.09);
+  context.translate(-width / 2, -height / 2);
+  paint(context);
+  context.restore();
 };
 
 const drawCard = async (paint: (context: CanvasRenderingContext2D) => void) => {
   const [small, large] = await Promise.all([
     draw("smallCard", (context) => {
       context.clip(cardOutline(context));
-      paint(context);
+      paintCloser(context, paint);
       sharpen(context);
     }),
     draw("largeCard", (context) => {
@@ -169,86 +183,101 @@ export const namePictures = async (name: string) => {
   return { smallName, largeName };
 };
 
-/** The part of a picture that is not empty. */
+/** The part of a picture that is not empty, and how much of that part is filled. */
 const contentOf = (picture: ImageBitmap) => {
   const canvas = new OffscreenCanvas(picture.width, picture.height);
   const context = canvas.getContext("2d");
   if (context === null) throw new Error("this browser cannot draw");
   context.drawImage(picture, 0, 0);
   const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  const box = { left: canvas.width, top: canvas.height, right: 0, bottom: 0 };
+  let [left, top, right, bottom, filled] = [canvas.width, canvas.height, 0, 0, 0];
   for (let index = 0; index < canvas.width * canvas.height; index++) {
     if ((data[index * 4 + 3] ?? 0) < 64) continue;
     const [x, y] = [index % canvas.width, Math.floor(index / canvas.width)];
-    box.left = Math.min(box.left, x);
-    box.top = Math.min(box.top, y);
-    box.right = Math.max(box.right, x + 1);
-    box.bottom = Math.max(box.bottom, y + 1);
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x + 1);
+    bottom = Math.max(bottom, y + 1);
+    filled++;
   }
-  return box;
+  const [width, height] = [right - left, bottom - top];
+  return { left, top, width, height, share: filled / (width * height) };
 };
 
-/** Puts the album's sign into the top left corner, no larger than the original ones. */
-const drawSign = (context: CanvasRenderingContext2D, emblem: ImageBitmap) => {
-  const { left, top, right, bottom } = contentOf(emblem);
-  const [width, height] = [right - left, bottom - top];
-  if (width <= 0 || height <= 0) return;
-  const unit = context.canvas.width / 226;
-  const scale = Math.min((78 * unit) / width, (37 * unit) / height);
-  context.imageSmoothingQuality = "high";
-  context.drawImage(
-    emblem,
-    left,
-    top,
-    width,
-    height,
-    9 * unit,
-    9 * unit,
-    width * scale,
-    height * scale,
-  );
+/** Where the album's sign is on a grey card, and how large it can be. Signs of thin lines are taller than solid ones. */
+const SIGN_PLACES = {
+  smallCard: { left: 4, top: 4, width: 34, thin: 16, solid: 14 },
+  largeCard: { left: 9, top: 8, width: 78, thin: 38, solid: 28 },
+} as const;
+
+const drawSign = (
+  context: CanvasRenderingContext2D,
+  emblem: ImageBitmap,
+  place: (typeof SIGN_PLACES)[keyof typeof SIGN_PLACES],
+) => {
+  const { left, top, width, height, share } = contentOf(emblem);
+  if (width <= 0) return;
+  const isThin = share < 0.15;
+  const scale = Math.min(place.width / width, (isThin ? place.thin : place.solid) / height);
+  const sign = new OffscreenCanvas(Math.ceil(width * scale), Math.ceil(height * scale));
+  const signContext = sign.getContext("2d");
+  if (signContext === null) throw new Error("this browser cannot draw");
+  signContext.imageSmoothingQuality = "high";
+  signContext.drawImage(emblem, left, top, width, height, 0, 0, width * scale, height * scale);
+  if (isThin) {
+    // Lines that become thinner than a pixel would almost disappear
+    const image = signContext.getImageData(0, 0, sign.width, sign.height);
+    for (let index = 3; index < image.data.length; index += 4) {
+      image.data[index] = Math.sqrt((image.data[index] ?? 0) / 255) * 255;
+    }
+    signContext.putImageData(image, 0, 0);
+  }
+  context.drawImage(sign, place.left, place.top);
+};
+
+/** Takes most of the colour and half of the light out of a photo. */
+const drawGrey = (context: CanvasRenderingContext2D, picture: ImageBitmap) => {
+  const { width, height } = context.canvas;
+  fill(context, picture);
+  // Not every browser has filters for drawing
+  context.globalCompositeOperation = "saturation";
+  context.fillStyle = "rgb(0 0 0 / 75%)";
+  context.fillRect(0, 0, width, height);
+  context.globalCompositeOperation = "source-over";
+  context.fillStyle = "rgb(0 0 0 / 46%)";
+  context.fillRect(0, 0, width, height);
 };
 
 /**
  * The grey and dark version of a card, which stands for one the player does not have. It shows the artist's name and
- * the sign of the album, if there is one yet. The small one also has a thin white frame, like in the original game.
+ * the sign of the album, if there is one yet. The rim of the small one is empty, like in the original game.
  */
 export const placeholderPictures = async (file: File, name: string, emblem?: string) => {
   await document.fonts.load(`700 26px ${FONT}`, name);
   const sign =
     emblem === undefined ? undefined : await createImageBitmap(await (await fetch(emblem)).blob());
-  const paint = (context: CanvasRenderingContext2D, picture: ImageBitmap) => {
-    const { width, height } = context.canvas;
-    fill(context, picture);
-    // Takes most of the colour out. Not every browser has filters for drawing
-    context.globalCompositeOperation = "saturation";
-    context.fillStyle = "rgb(0 0 0 / 75%)";
-    context.fillRect(0, 0, width, height);
-    context.globalCompositeOperation = "source-over";
-    context.fillStyle = "rgb(0 0 0 / 46%)";
-    context.fillRect(0, 0, width, height);
-    if (sign !== undefined) drawSign(context, sign);
-    context.fillStyle = "white";
-  };
   return withPicture(file, async (picture) => {
     const [small, large] = await Promise.all([
       draw("smallCard", (context, width, height) => {
-        context.clip(cardOutline(context));
-        paint(context, picture);
+        context.clip(cardOutline(context, 1));
+        paintCloser(context, () => drawGrey(context, picture));
         sharpen(context);
-        fitFont(context, name, "700", 16, width * 0.86);
+        if (sign !== undefined) drawSign(context, sign, SIGN_PLACES.smallCard);
+        fitFont(context, name, "700", 15, width * 0.88);
+        context.letterSpacing = "-0.3px";
+        context.fillStyle = "white";
         context.textAlign = "center";
         context.fillText(name, width / 2, height * 0.93);
-        context.strokeStyle = "white";
-        context.lineWidth = 2;
-        context.stroke(cardOutline(context));
       }),
       draw("largeCard", (context, width, height) => {
         context.clip(cardOutline(context));
-        paint(context, picture);
-        fitFont(context, name, "700", 25, width * 0.8);
+        drawGrey(context, picture);
+        if (sign !== undefined) drawSign(context, sign, SIGN_PLACES.largeCard);
+        fitFont(context, name, "700", 24, width * 0.8);
+        context.letterSpacing = "-0.5px";
+        context.fillStyle = "white";
         context.textAlign = "right";
-        context.fillText(name, width * 0.93, height * 0.926);
+        context.fillText(name, width * 0.93, height * 0.927);
       }),
     ]);
     return { small, large };

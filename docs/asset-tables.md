@@ -84,7 +84,8 @@ The client caches these stand-ins. If a real file turns up later, its `?v=` has 
 - `grd.equipableSlot` is the number of places in a deck. `gcd` 38 has the theme bonus for up to 12.
 - A member has another number in every group. The rows of one person share their texts for the name, birthday and debut.
 - Groups with 3 `atd` rows of the same person are solo artists. `position` tells their cards apart: 0 vocal, 1 dance, 2 rhythm.
-- `atd.emptyImageLarge` and `emptyImageSmall` stand for cards the player does not have. They keep 24% of the colour and 54% of the brightness of a photo, with the sign of the album at the top left. The name is at the bottom right of the large one, and in the middle of the small one, which also has a white frame of one pixel.
+- `atd.emptyImageLarge` and `emptyImageSmall` stand for cards the player does not have. They keep 24% of the colour and 54% of the brightness of a photo, with the sign of the album at the top left. The name is at the bottom right of the large one, and in the middle of the small one. The outermost pixels of the small one are fully transparent.
+- Small cards of all kinds show the photo 9% larger than the large ones, around the same centre.
 - `msd.image` is the picture behind the notes, 1024 × 1024. It fills the width of the screen, so phones only show the middle. All songs of a group have the same one. The client gets it with the song, and asks again when its `?v=` changes.
 - Groups whose number does not end in 001 were for events. They have no cards or songs.
 - New groups, members and edges work without a change to the app. A group without songs is fine too. Tried in the game.
