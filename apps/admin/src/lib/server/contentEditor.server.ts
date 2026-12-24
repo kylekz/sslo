@@ -2,9 +2,9 @@ import type { Admin } from "@sslo/auth/AdminSessions";
 import { findCatalogChanges } from "@sslo/content/catalogChanges";
 import { findChanges } from "@sslo/content/changes";
 import {
-  FIRST_DRAFT,
   type GameContent,
   isOverlapping,
+  ORIGINAL_CONTENT,
   type ScheduledTheme,
 } from "@sslo/content/GameContent";
 import type { Newcomer, ReplacedCard } from "@sslo/content/nextCatalog";
@@ -43,7 +43,7 @@ const make = Effect.gen(function* () {
   const read = Effect.fn("ContentEditor.read")(function* () {
     const live = yield* draft.live;
     const [saved] = yield* db.select().from(contentDraft).pipe(Effect.orDie);
-    const content = saved?.content ?? FIRST_DRAFT;
+    const content = saved?.content ?? ORIGINAL_CONTENT;
     const { next } = yield* draft.catalogs;
     const changes = findChanges(live.content, content);
     return {

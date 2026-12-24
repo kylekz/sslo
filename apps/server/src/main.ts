@@ -5,7 +5,6 @@ import { Effect, Layer, Option } from "effect";
 import { RateLimiter } from "effect/persistence";
 import { AppConfig } from "./AppConfig.ts";
 import { Catalog } from "./catalog/Catalog.ts";
-import { seedCatalog } from "./catalog/seedCatalog.ts";
 import { CleanupLive } from "./Cleanup.ts";
 import { LiveContent } from "./content/LiveContent.ts";
 import { LiveTables } from "./content/LiveTables.ts";
@@ -16,6 +15,7 @@ import { App } from "./http/App.ts";
 import { Content } from "./http/Content.ts";
 import { EmailSender } from "./identity/EmailSender.ts";
 import { ObservabilityLive } from "./Observability.ts";
+import { fillDatabase } from "./seed/fillDatabase.ts";
 
 /** In bytes. The longest request the game makes is a list of all cards a player owns, at a tenth of this. */
 const LARGEST_REQUEST = 256 * 1024;
@@ -52,7 +52,13 @@ const Main = Layer.mergeAll(App, CleanupLive, LiveContent.refresh).pipe(
   Layer.provide([
     PasswordHashing,
     RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
-    Layer.effectDiscard(Effect.andThen(Database.migrate, seedCatalog)),
+    Layer.effectDiscard(
+      Effect.gen(function* () {
+        const { seed } = yield* AppConfig;
+        yield* Database.migrate;
+        yield* fillDatabase(seed);
+      }),
+    ),
   ]),
   Layer.provide([Database.layer, BunCrypto.layer, BunServices.layer, AppConfig.layer]),
   Layer.provide(ObservabilityLive),

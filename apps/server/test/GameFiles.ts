@@ -1,0 +1,186 @@
+import { Context, Effect, FileSystem, Layer } from "effect";
+import { AppConfig } from "../src/AppConfig.ts";
+import { Catalog } from "../src/catalog/Catalog.ts";
+import type { Json, JsonObject } from "../src/json.ts";
+import { CatalogTest } from "./CatalogTest.ts";
+import { ConfigTest } from "./TestApp.ts";
+
+export const CDN = "http://cdn.example.com/cdn";
+
+/** Every text has its own number, as in the game's files. */
+const texts = [""];
+const text = (value: string) => texts.push(value) - 1;
+
+type Group = { readonly code: number; readonly name: string; readonly members: Members };
+/** The name of each member with the number of their row, in the order of the group. */
+type Members = Readonly<Record<string, number>>;
+
+/** Groups with an artist in several of them, and one with two themes. */
+export const GROUPS: ReadonlyArray<Group> = [
+  ...["[+ +]", "[x x]", "[#]", "[12:00]", "[&]", "[Flip That]"].map((name, index) => ({
+    code: (index + 1) * 1000 + 1,
+    name,
+    members: { HeeJin: index * 10 + 1, Yves: index * 10 + 2, "Go Won": index * 10 + 3 },
+  })),
+  { code: 23001, name: "yyxy", members: { Yves: 23001, Chuu: 23002, "Go Won": 23003 } },
+  {
+    code: 24001,
+    name: "ARTMS",
+    members: { HeeJin: 24001, Choerry: 24002, HaSeul: 24003, "Kim Lip": 24004, JinSoul: 24005 },
+  },
+];
+/** Its event has ended, so no card belongs to it any more. */
+const EVENT_GROUP: Group = { code: 9001, name: "Event", members: { Nobody: 9001 } };
+
+export const BLUE_BLOOD = 24001;
+export const HEAT = 1002;
+
+const themeRow = (code: number, name: string, themeTypeCode = 0) => ({
+  code,
+  localeName: text(name),
+  themeTypeCode,
+  themePercentage: 20,
+  nameImageSmall: `${CDN}/name_s_${code}.png`,
+  nameImageLarge: `${CDN}/name_l_${code}.png`,
+});
+
+/** One card of a theme for each member of the group. */
+const cardRows = (theme: number, { code: groupID, members }: Group, sellStartAt = 0) =>
+  Object.values(members).map((artistID, index) => ({
+    code: theme * 100 + index,
+    theme,
+    groupID,
+    artistID,
+    type: 0,
+    percentage: 1,
+    intensifyPercentage: 0,
+    cardImageSmall: `${CDN}/card%20s_${theme}_${artistID}.png`,
+    cardImageLarge: `${CDN}/card%20l_${theme}_${artistID}.png`,
+    sellStartAt: sellStartAt === 0 ? null : sellStartAt,
+  }));
+
+const [plusPlus, , , , , , , artms] = GROUPS;
+export const RELEASED = Date.UTC(2020, 5, 1);
+
+/** What the toolkit makes of the game's files, with only as much in it as the tests need. */
+export const TABLES = {
+  grd: [...GROUPS, EVENT_GROUP].map(({ code, name }) => ({
+    code,
+    localeName: text(name),
+    emblemImage: `${CDN}/emblem_${code}.png`,
+    bestCardbookImage: `${CDN}/cover_${code}.png`,
+  })),
+  atd: [...GROUPS, EVENT_GROUP].flatMap(({ code: group, members }) =>
+    Object.entries(members).map(([name, code], orderIndex) => ({
+      code,
+      group,
+      orderIndex,
+      localeName: text(`${name} `),
+      birthday: text("2000-10-19"),
+      debut: text("2016-10-05"),
+      debutAlbum: text(name),
+      nameImage: `${CDN}/lettering_${code}.png`,
+      profileImage: `${CDN}/portrait_${code}.png`,
+      emptyImageSmall: `${CDN}/empty_s_${code}.png`,
+      emptyImageLarge: `${CDN}/empty_l_${code}.png`,
+    })),
+  ),
+  ttd: [0, 5].map((code) => ({
+    code,
+    ...Object.fromEntries(
+      ["C", "B", "A", "S", "R"].map((grade) => [`grade${grade}`, `${CDN}/${grade}_${code}.png`]),
+    ),
+  })),
+  tmd: [
+    ...GROUPS.filter((group) => group !== artms).map(({ code, name }) => themeRow(code, name)),
+    themeRow(HEAT, "HEAT", 5),
+    themeRow(BLUE_BLOOD, "Blue Blood"),
+    themeRow(24002, "Virtual Angel"),
+  ],
+  cdd: [
+    ...GROUPS.filter((group) => group !== artms).flatMap((group) => cardRows(group.code, group)),
+    ...(plusPlus ? cardRows(HEAT, plusPlus, RELEASED) : []),
+    ...(artms ? [...cardRows(BLUE_BLOOD, artms), ...cardRows(24002, artms)] : []),
+    // A power-up card, which belongs to no group
+    {
+      ...cardRows(30001, { code: 0, name: "", members: { power: 0 } })[0],
+      percentage: 0,
+      intensifyPercentage: 100,
+    },
+  ],
+  msd: GROUPS.flatMap(({ code, name }) => [
+    { code, name },
+    ...(code === 24001 ? [{ code: 24002, name: "Virtual Angel" }] : []),
+  ]).map(({ code, name }) => ({
+    code,
+    localeName: text(name),
+    groupData: code === 24002 ? 24001 : code,
+    image: `${CDN}/background_${code}.png`,
+    easyPatternCount: 100,
+    normalPatternCount: 200,
+    hardPatternCount: 300,
+    twoStarMaxMiss: 5,
+    threeStarMaxMiss: 0,
+  })),
+  // Last, because the rows above add their texts to it
+  lcd: texts.map((enUS, code) => ({ code, enUS })),
+} satisfies Record<string, ReadonlyArray<JsonObject>>;
+
+/** The names under which the toolkit saves the tables that the rules of the game use. */
+export const RULES = {
+  song_lengths: "songLengths",
+  cbd: "cardStats",
+  cds: "cardPacks",
+  csd: "sellPrices",
+  ces: "inventoryExpansions",
+  cac: "achievements",
+  cid: "upgradeOdds",
+  mss: "missions",
+  attendance: "attendance",
+  acd: "attendanceBonuses",
+  play_time: "playTime",
+  lwi: "leagueClasses",
+  lwr: "leagueRewards",
+  hps: "headphoneProducts",
+  rps: "rhythmPointProducts",
+  dcs: "specialProducts",
+  ats: "artistPacks",
+  prd: "profilePictures",
+  icd: "nicknameCharacters",
+  wfd: "blockedWords",
+} as const;
+
+/** The folder with the game's files, which every test can change for itself. */
+export class GameFiles extends Context.Service<
+  GameFiles,
+  { readonly write: (path: string, content: Json) => Effect.Effect<void> }
+>()("@sslo/server/test/GameFiles") {
+  static readonly layer = Layer.unwrap(
+    Effect.gen(function* () {
+      const files = yield* FileSystem.FileSystem;
+      const contentRoot = yield* files.makeTempDirectoryScoped();
+      yield* files.makeDirectory(`${contentRoot}/work/catalog`, { recursive: true });
+      yield* files.makeDirectory(`${contentRoot}/work/cdn`);
+      const write = (path: string, content: Json) =>
+        Effect.orDie(
+          files.writeFileString(`${contentRoot}/work/${path}.json`, JSON.stringify(content)),
+        );
+
+      for (const [name, rows] of Object.entries(TABLES)) yield* write(`catalog/${name}`, rows);
+      const rules = yield* Effect.provide(Catalog, CatalogTest);
+      for (const [name, key] of Object.entries(RULES))
+        yield* write(`catalog/${name}`, [...rules[key].values()]);
+      yield* write("cdn/context", {
+        version: 7,
+        context: { MusicData: { file: `${CDN}/tables/msd.json.gz`, version: 1 } },
+      });
+      yield* write("cdn/index", { "/a picture.png": "work/cdn/files/1" });
+
+      const config = yield* AppConfig;
+      return Layer.mergeAll(
+        Layer.succeed(GameFiles, { write }),
+        Layer.succeed(AppConfig, { ...config, contentRoot }),
+      );
+    }),
+  ).pipe(Layer.provide(ConfigTest));
+}

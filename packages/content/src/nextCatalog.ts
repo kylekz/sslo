@@ -130,7 +130,10 @@ export const nextCatalog = (
         unequipped.push(...kept);
       return [{ ...theme, cards }];
     });
-    const releasedAt = liveReleases.has(release.id) ? release.releasedAt : now;
+    // Only a release from the custom seed is new here and has a date already
+    const releasedAt = liveReleases.has(release.id)
+      ? release.releasedAt
+      : (release.releasedAt ?? now);
     return themes.length === 0 ? [] : [{ ...release, releasedAt, themes }];
   });
 

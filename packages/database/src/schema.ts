@@ -529,8 +529,9 @@ export const adminActions = snakeCase.table(
 );
 
 /**
- * The tables from here on are what players can collect, as the admin panel edits it. The server copies the original
- * game into them once. Players only see changes after the next publication, which keeps its own copy of everything.
+ * The tables from here on are what players can collect, as the admin panel edits it. A new database gets their rows from
+ * the seeds, see apps/server/src/seed. Players only see changes after the next publication, which keeps its own copy of
+ * everything.
  */
 export const artists = snakeCase.table("artists", {
   code: integer().primaryKey().generatedByDefaultAsIdentity(),

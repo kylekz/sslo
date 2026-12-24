@@ -62,19 +62,13 @@ export const GameContent = Schema.Struct({
 });
 export type GameContent = typeof GameContent.Type;
 
-/** The game as it was before anything is published: no limited themes, and songs pay no diamonds. */
+/** The game as it was, which is also the first draft: no limited themes, and songs pay no diamonds. */
 export const ORIGINAL_CONTENT: GameContent = {
   themes: [],
   lastThemeId: 0,
   featuredPacks: { priceOfTen: 150, priceOfOne: 15, singlesPerDay: 10, themePercent: 20 },
   songRewards: { diamonds: 0, songsPerDay: 0, threeStarBonus: 0 },
   products: [],
-};
-
-/** The first draft. It suggests song rewards that make limited cards something to play for. */
-export const FIRST_DRAFT: GameContent = {
-  ...ORIGINAL_CONTENT,
-  songRewards: { diamonds: 5, songsPerDay: 10, threeStarBonus: 10 },
 };
 
 const isSameProduct = (one: ProductKey, other: ProductKey) =>

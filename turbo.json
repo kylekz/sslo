@@ -11,6 +11,7 @@
     "OTEL_*",
     "PORT",
     "PUBLIC_URL",
+    "SEED",
     "SSLO_AES_KEY",
     "TLS_*",
     "TRUSTED_PROXIES"
@@ -21,7 +22,14 @@
       "persistent": true
     },
     "typecheck": {},
-    "test": {},
+    "test": {
+      // The tests also check what is in custom/
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/custom/seed/**",
+        "$TURBO_ROOT$/custom/songs/*/song.json"
+      ]
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "inputs": ["**/*.ts", "**/*.tsx", "oxlint.config.ts", "!node_modules/**"]

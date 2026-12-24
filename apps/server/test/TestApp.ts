@@ -27,6 +27,7 @@ export const ConfigTest = Layer.succeed(AppConfig, {
   port: 0,
   publicUrl: "http://game.test",
   contentRoot: "",
+  seed: "retail",
   gameKey: GAME_KEY,
   trustedProxies: [],
   tls: Option.none(),

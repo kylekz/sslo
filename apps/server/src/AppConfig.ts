@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 
 const REPOSITORY = fileURLToPath(new URL("../../..", import.meta.url));
 
+const SEEDS = ["retail", "custom"] as const;
+/** What a new database starts with: only the original game, or also everything we made, from custom/seed. */
+export type Seed = (typeof SEEDS)[number];
+
 const settings = Config.unwrap({
   /** Only this computer can connect by default. A container sets 0.0.0.0. */
   host: Config.NonEmptyString("HOST").pipe(Config.withDefault("127.0.0.1")),
@@ -12,6 +16,7 @@ const settings = Config.unwrap({
   publicUrl: Config.NonEmptyString("PUBLIC_URL").pipe(Config.withDefault("http://10.0.2.2:8080")),
   /** The folder that holds work/, which the toolkit fills with the game's tables, images and songs. */
   contentRoot: Config.NonEmptyString("CONTENT_ROOT").pipe(Config.withDefault(REPOSITORY)),
+  seed: Config.Literals(SEEDS, "SEED").pipe(Config.withDefault("retail")),
   /** The key the game encrypts its requests with. Everyone with a copy of the game has it, so it protects nothing. */
   gameKey: Config.NonEmptyString("SSLO_AES_KEY"),
   trustedProxies: TrustedProxies,

@@ -1,5 +1,5 @@
 import { GameCatalog } from "@sslo/content/catalog";
-import { FIRST_DRAFT } from "@sslo/content/GameContent";
+import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { nextCatalog } from "@sslo/content/nextCatalog";
 import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
@@ -57,7 +57,7 @@ const make = Effect.gen(function* () {
   const lock = Effect.gen(function* () {
     yield* db
       .insert(contentDraft)
-      .values({ content: FIRST_DRAFT, version: 0 })
+      .values({ content: ORIGINAL_CONTENT, version: 0 })
       .onConflictDoNothing();
     const [draft] = yield* db.select().from(contentDraft).for("update");
     return draft ?? (yield* Effect.die("the draft disappeared"));

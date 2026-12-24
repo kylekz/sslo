@@ -64,6 +64,7 @@ services:
       # Settings without a value come from .env, and are left out if they are not in it
       SSLO_AES_KEY:
       PUBLIC_URL:
+      SEED:
       DATABASE_CONNECTIONS:
       EMAIL_FROM:
       AWS_REGION:
@@ -77,6 +78,9 @@ services:
       - ${GAME_FILES:-./work}/cdn:/content/work/cdn:ro
       - ${GAME_FILES:-./work}/catalog:/content/work/catalog:ro
       - ./content/dump/files:/content/content/dump/files:ro
+      # What the server fills a new database with if SEED is custom
+      - ./custom/seed:/content/custom/seed:ro
+      - ./content/seed:/content/content/seed:ro
     depends_on:
       postgres:
         condition: service_healthy

@@ -69,9 +69,12 @@ export const runSandbox = async (name: string): Promise<void> => {
   };
 
   mkdirSync(join(FILES, "work"), { recursive: true });
-  const dump = join(FILES, "content/dump");
   mkdirSync(join(FILES, "content"), { recursive: true });
-  if (!existsSync(dump)) symlinkSync(join(REPOSITORY, "content/dump"), dump);
+  for (const folder of ["content/dump", "content/seed", "custom"]) {
+    mkdirSync(join(REPOSITORY, folder), { recursive: true });
+    if (!existsSync(join(FILES, folder)))
+      symlinkSync(join(REPOSITORY, folder), join(FILES, folder));
+  }
   const tables = Bun.spawnSync([join(REPOSITORY, "apps/cli/bin/sslo"), "build", "tables"], {
     env,
     stderr: "inherit",

@@ -19,8 +19,7 @@ layer(TestPanel)("Content editor", (it) => {
       assert.deepStrictEqual(draft.live.themes, []);
       assert.deepStrictEqual(
         draft.changes.map(({ kind }) => kind),
-        // The first draft also suggests song rewards
-        ["scheduled", "song_rewards"],
+        ["scheduled"],
       );
 
       yield* editor.publish(mina, draft.version);
@@ -29,7 +28,7 @@ layer(TestPanel)("Content editor", (it) => {
       assert.deepStrictEqual(published.changes, []);
       const [publication] = yield* editor.history();
       assert.strictEqual(publication?.publishedBy, "Mina");
-      assert.strictEqual(publication?.changes.length, 2);
+      assert.strictEqual(publication?.changes.length, 1);
     }),
   );
 
