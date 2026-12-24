@@ -37,7 +37,7 @@ An overview of how the original game works. [patches.md](patches.md) describes w
 ## Content
 
 - Data tables are downloaded as encrypted JSON, with the same key as the protocol. See [asset-tables.md](asset-tables.md).
-- `.seq` charts are fully decoded. `packages/toolkit/re/seq.py` reads and rewrites both bundled charts byte for byte.
+- `.seq` charts are fully decoded. Both bundled charts can be read and written again byte for byte.
 - Bundled in the APK: menus, menu music, sound effects, fonts, title video, the tutorial song and its chart.
 - Not bundled: every other song and chart, card art, themes, and all data tables.
 - A fan-made build of 3.12.3 (`build11`) contains the missing content: 97 songs with charts for all three difficulties, 1,509 cards, the images and the tables. 756 files are still missing, mostly expired shop banners and unused card edges.
@@ -49,7 +49,6 @@ An overview of how the original game works. [patches.md](patches.md) describes w
 
 ## Tools
 
-- `packages/toolkit/re/seq.py <file.seq>` inspects a chart.
-- `sslo code <android|iphone> 'Class::method'` prints annotated disassembly. `class:Name` prints fields, and `--sig` prints signatures only.
-  - The unpacked directory needs `base/` and `arm64/`, one for each APK inside the XAPK.
-  - It works on both versions: `<unpacked-dir>` is `work/app`, or the unpacked `SuperStarLOONA.app`.
+- `sslo song show <file.seq>` inspects a chart.
+- `sslo code <android|iphone> 'Class::method'` prints annotated disassembly. `class:Name` prints fields, `--names` prints signatures only, and `--callers` what calls a method.
+- `sslo text <android|iphone> <text>` finds a text in the code.

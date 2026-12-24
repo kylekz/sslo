@@ -221,21 +221,13 @@ A server of your own next to the one for development has its settings in `.env.p
 grep -rlaF 'sslo-login' work/app/base
 ```
 
-`global-metadata.dat` has all text of the code in one block, and a list with the length and position of each string. This prints whole strings. Save it as a file, and give it the text to look for:
+`global-metadata.dat` has all text of the code in one block, and a list with the length and position of each string. This prints whole strings, and where they are:
 
-```python
-import struct, sys
-from pathlib import Path
-
-data = Path("work/app/base/assets/bin/Data/Managed/Metadata/global-metadata.dat").read_bytes()
-entries, size, text = struct.unpack_from("<3i", data, 8)
-for length, offset in struct.iter_unpack("<Ii", data[entries : entries + size]):
-    string = data[text + offset : text + offset + length]
-    if sys.argv[1].encode() in string:
-        print(hex(text + offset), length, string.decode())
+```bash
+sslo text android oauth.dalcomsoft
 ```
 
-`sslo code android 'Class::method'` shows the code of a method with the strings it uses, and with `--callers` what calls it. For the iPhone, give them the folder of the unpacked app, `…/SuperStarLOONA.app`, instead of `work/app`. Search for exact text, because `KeyVaultData` and the metadata also contain keys, which must not be printed.
+`sslo code android 'Class::method'` shows the code of a method with the strings it uses, and with `--callers` what calls it. Both also work with `iphone`. Search for exact text, because `KeyVaultData` and the metadata also contain keys, which must not be printed.
 
 ### Change an address
 

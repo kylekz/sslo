@@ -1,10 +1,8 @@
 .DS_Store
-__pycache__/
 node_modules/
 .turbo/
 .tanstack/
 dist/
-*.pkl
 
 # The original game, its patched copies and all music belong to others and stay local
 /content/

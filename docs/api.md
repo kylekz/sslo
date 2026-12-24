@@ -50,7 +50,7 @@ sslo code android 'StarPass::buyTier$'             # its code, with the names an
 sslo code android 'StarPass::buyTier$' --callers   # what calls it
 ```
 
-Both need `sslo setup` once, and Python. A call without callers is not always dead: buttons are connected in scene files, and coroutines and delegates hide their callers. `Account.loginResult`, `Game.ResultPlayComplete` and `Game.setFavorite` look like calls, but send nothing.
+Both need `sslo setup` once. A call without callers is not always dead: buttons are connected in scene files, and coroutines and delegates hide their callers. `Account.loginResult`, `Game.ResultPlayComplete` and `Game.setFavorite` look like calls, but send nothing.
 
 ## Account
 

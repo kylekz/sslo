@@ -17,7 +17,7 @@
 | Publish      | Shows what differs from the live game, and publishes it                                |
 | Players      | Finds players, shows what they own and what changed each balance, and sends them gifts |
 | Gifts        | Sends a gift to everyone                                                               |
-| Activity     | Lists what each admin did                                                              |
+| Activity     | Lists changes by admins                                                                |
 
 Everything but gifts only changes a draft, which all admins share. Players see it after the next publication.
 

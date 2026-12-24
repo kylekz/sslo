@@ -1,4 +1,4 @@
-import { Option } from "effect";
+import { Console, Effect, Option } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 import { resolve } from "node:path";
 import { attempt } from "../shell.ts";
@@ -107,7 +107,16 @@ const check = Command.make("check", {}, () =>
   attempt(async () => (await import("@sslo/toolkit/songs/check")).checkFormat()),
 ).pipe(Command.withDescription("Prove that we write beatmaps exactly like the original studio"));
 
+const showSong = Command.make(
+  "show",
+  { file: Argument.File("beatmap.seq", { mustExist: true }) },
+  ({ file }) =>
+    attempt(async () => (await import("@sslo/toolkit/songs/show")).showBeatmap(resolve(file))).pipe(
+      Effect.flatMap(Console.log),
+    ),
+).pipe(Command.withDescription("Print what is in a beatmap file, original or ours"));
+
 export const song = Command.make("song").pipe(
   Command.withDescription("Songs and beatmaps, see docs/songs.md"),
-  Command.withSubcommands([makeSong, cutSong, learn, check]),
+  Command.withSubcommands([makeSong, cutSong, showSong, learn, check]),
 );

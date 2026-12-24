@@ -66,7 +66,7 @@ Yes: it played [all of ours](#tried-in-the-game). [charts.md](charts.md) describ
 - **262 of 291 charts are identical.** This includes the rounding of the original editor.
 - **23 differ in one number,** the count of beats, which is 0 in the original and which the game does not use.
 - **6 differ because another program wrote them,** the ones for ARTMS from the fan build.
-- A chart with one changed note reads back as intended. `seq.py`, which was written separately, also reads our new charts.
+- A chart with one changed note reads back as intended. A second reader, which was written separately, also read our new charts.
 
 ## How the original charts are made
 

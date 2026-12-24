@@ -1,6 +1,6 @@
 /**
- * Reads and writes .seq chart files. Unlike packages/toolkit/re/seq.py, which copies every field, this works out all the
- * header fields from the tempo and the events, as docs/charts.md describes them. That makes writing new charts possible.
+ * Reads and writes .seq chart files. It works out all the header fields from the tempo and the events, as docs/charts.md
+ * describes them. That makes writing new charts possible.
  */
 
 export const TICKS_PER_BEAT = 256;

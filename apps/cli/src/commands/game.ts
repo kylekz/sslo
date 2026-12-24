@@ -127,28 +127,54 @@ export const iphone = Command.make(
   ({ step }) => shell("iphone.sh", step),
 ).pipe(Command.withDescription("Put the game on the iPhone, with a cable or over Wi-Fi"));
 
+const game = Argument.Literals("game", ["android", "iphone"]);
+
+export const text = Command.make(
+  "text",
+  {
+    game,
+    part: Argument.String("text").pipe(
+      Argument.withDescription("Exact text, because some texts are keys that nobody should print"),
+    ),
+  },
+  ({ game: version, part }) =>
+    attempt(async () => (await import("@sslo/toolkit/code/lookup")).showTexts(version, part)),
+).pipe(Command.withDescription("Find a text in the original game's code"));
+
 export const code = Command.make(
   "code",
   {
-    game: Argument.Literals("game", ["android", "iphone"]),
-    methods: Argument.String("Class::method").pipe(
+    game,
+    patterns: Argument.String("pattern").pipe(
       Argument.variadic({ min: 1 }),
-      Argument.withDescription("Regular expressions"),
+      Argument.withDescription(
+        "Regular expressions for Class::method, or with class: in front, for classes whose fields to show",
+      ),
     ),
     isListingCallers: Flag.Boolean("callers").pipe(
       Flag.withDefault(false),
       Flag.withDescription("What calls the method, instead of its code"),
     ),
-  },
-  ({ game, methods, isListingCallers }) =>
-    shell(
-      isListingCallers ? "re/callers.sh" : "re/dis.sh",
-      join(REPOSITORY, game === "android" ? "work/app" : "work/iphone/Payload/SuperStarLOONA.app"),
-      ...methods,
+    isListing: Flag.Boolean("names").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Only the names of the methods, with parameters and results"),
     ),
+    isBrief: Flag.Boolean("brief").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Only the lines that load something with a name, or call a method"),
+    ),
+  },
+  ({ game: version, patterns, isListingCallers, ...options }) =>
+    attempt(async () => {
+      const { showCallers, showCode } = await import("@sslo/toolkit/code/lookup");
+      await (isListingCallers
+        ? showCallers(version, patterns)
+        : showCode(version, patterns, options));
+    }),
 ).pipe(
-  Command.withDescription("Look up the original game's code. Needs Python"),
+  Command.withDescription("Look up the original game's code"),
   Command.withExamples([
     { command: "sslo code android 'StarPass::buyTier$'", description: "The code of a method" },
+    { command: "sslo code android 'class:^StarPass$'", description: "The fields of a class" },
   ]),
 );
