@@ -472,6 +472,61 @@
       "portrait": "/custom/04cff15a779d29cf08456efc7cb523b408568e0aa8512aaa573ed1c5c4e582d7.png",
       "small_placeholder": "/custom/111befad3430f174df7aff2806cb739a3d99c3e2ba5c6b436449a7d8d7cc9320.png",
       "large_placeholder": "/custom/7d194b173fcc08356db98fbda4ccaa1aed6b9ca1e82d37384cc38bb102d1492d.png"
+    },
+    {
+      "//": "Club Icarus Remix, HeeJin",
+      "code": 50044,
+      "group_code": 50011,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/4be751f3e6559890f246052016447f6d7703de22a179b597dd2be3749314f515.png",
+      "small_placeholder": "/custom/325261783029d0184add456761431850fb6395f367f09a373e2b4d454a618433.png",
+      "large_placeholder": "/custom/1ccf0152ba35d6b099c6f863cad1683037f7c7acd0b9621f1107255452eb09c2.png"
+    },
+    {
+      "//": "Club Icarus Remix, HaSeul",
+      "code": 50045,
+      "group_code": 50011,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul.png",
+      "portrait": "/custom/b74399f89d9d51371ce1a5b57eb52491410fbb132d578f02b4267085d10eacba.png",
+      "small_placeholder": "/custom/fbca0274995843e4f3be0e37605ccfead40b49dec4208163f615cda803b59530.png",
+      "large_placeholder": "/custom/10cd861b06625ab1a321dfe41f5171cf989c6fa49d760634632f8ee4b897a831.png"
+    },
+    {
+      "//": "Club Icarus Remix, Kim Lip",
+      "code": 50046,
+      "group_code": 50011,
+      "artist_code": 6,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/eed6d04849d8e8f06a49f7fa988f1f7a6fc1f994b11408c7186f31da291dd804.png",
+      "small_placeholder": "/custom/f593a01de38b3eeca57f346ef58fccdee2954962f78b423f9214b823fa601b9f.png",
+      "large_placeholder": "/custom/0ce2874fcbd09a08704f7d10c7c03d0aa9b0f485db07b8e38f62108a9e6ac46e.png"
+    },
+    {
+      "//": "Club Icarus Remix, JinSoul",
+      "code": 50047,
+      "group_code": 50011,
+      "artist_code": 7,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/6f6e5319e60b724a666fb90536adf3d49857d01cb7b1d71178a609c0a6aa6fd7.png",
+      "small_placeholder": "/custom/225f351e90f6481a2710c52aa5c3411a59b6f28f8b312283f49517f92e7d8235.png",
+      "large_placeholder": "/custom/dae2520665c58c973332fdf1b428d394ddb2e3cbcfd14515bb50be60bda9e509.png"
+    },
+    {
+      "//": "Club Icarus Remix, Choerry",
+      "code": 50048,
+      "group_code": 50011,
+      "artist_code": 8,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/a343082f94546d44ae80dc5eedb8f3dec2375c7a072b3e0d1eebaabe164ddc4c.png",
+      "small_placeholder": "/custom/f3f7a45ad6713bb75e4ceb138cc52583c33986eba39ee014d927277f37451720.png",
+      "large_placeholder": "/custom/bc161ded631cdc88e039a7f0a00bab33725090e2cf5fc2f74b8da393ff46cac1.png"
     }
   ],
   "changed": [

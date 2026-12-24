@@ -779,6 +779,106 @@
       "is_own_picture": false,
       "small_picture": "/custom/544d1297892378ee5c9d027232897eb55f8de9a96bbf37f0994554630d9ef3a9.png",
       "large_picture": "/custom/96407132e70db261203cddafd6f23830649bc81627a1ee0a8f562f3af4fda73d.png"
+    },
+    {
+      "//": "Club Icarus Remix, HeeJin",
+      "code": 50079,
+      "theme_code": 50010,
+      "member_code": 50044,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/a63d3662fe9f4c1b8eb0e3af48fcf2c8d67b01af3e638d92e9ef908724f3b339.png",
+      "large_picture": "/custom/2a9178e447a799d3e5adc46d5994c334da0c477df338f05d96b65b16dada849e.png"
+    },
+    {
+      "//": "Club Icarus Remix, HeeJin",
+      "code": 50080,
+      "theme_code": 50010,
+      "member_code": 50044,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/4776f24ba34c6389834e83e997216c971bc96a0dd9bc7b8827c87caeb2679d05.png",
+      "large_picture": "/custom/7c4e331181322fb8de54ef7b8c17b5bf4cb34be07d90eb7a810b9998e402c5aa.png"
+    },
+    {
+      "//": "Club Icarus Remix, HaSeul",
+      "code": 50081,
+      "theme_code": 50010,
+      "member_code": 50045,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/7faec73b94195fd1861f8e36d0dbb730a5d7b81bec67188fd1d047710a07e8e8.png",
+      "large_picture": "/custom/757c33f356397ddb304f3d0f0dcb84ce79218bb495cea0079b59b6df13ea341d.png"
+    },
+    {
+      "//": "Club Icarus Remix, HaSeul",
+      "code": 50082,
+      "theme_code": 50010,
+      "member_code": 50045,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/f130fa6b59c8d6a78bd86cba60e6c14e861c6205345b1a506bebf7f2b4304e19.png",
+      "large_picture": "/custom/1c09cb25649fbaebf1bdc76dbd97524348869dcb7211c766e7165cae445f85d8.png"
+    },
+    {
+      "//": "Club Icarus Remix, Kim Lip",
+      "code": 50083,
+      "theme_code": 50010,
+      "member_code": 50046,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/ea46cc87b508dac255bf45ff4fbd8dab59f07e69740cdd60c59a15255d2f947e.png",
+      "large_picture": "/custom/d726403ec389428185a1559e3e9c21c1b92cffe5ca34d9b3c9c654f99fe93cc9.png"
+    },
+    {
+      "//": "Club Icarus Remix, Kim Lip",
+      "code": 50084,
+      "theme_code": 50010,
+      "member_code": 50046,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/dd1729417b2564509fbebe582b5878a8e707051c284b9cda9fba0d5ee5a6952f.png",
+      "large_picture": "/custom/9aec8e8bca6106ecaa1b37c327062bfc94d4d38de7622c6ff34ef183cb276313.png"
+    },
+    {
+      "//": "Club Icarus Remix, JinSoul",
+      "code": 50085,
+      "theme_code": 50010,
+      "member_code": 50047,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/60c2702c6475bee21da8701090bdd9c24e9e39968872026c591089ce3f75cf61.png",
+      "large_picture": "/custom/ae825b3579a151c83b8f74e88aad5e5d8b3a7be83f15bb8aa9aea9e3e5d5170c.png"
+    },
+    {
+      "//": "Club Icarus Remix, JinSoul",
+      "code": 50086,
+      "theme_code": 50010,
+      "member_code": 50047,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/48f24e77bafa5687ca7dbf032f9752eef488e6c0889efc2796925627e4f0ed65.png",
+      "large_picture": "/custom/c8a0c23ae51e9660824f4d202b4c755e693ac32bca81fca46f5b51b964bdedc7.png"
+    },
+    {
+      "//": "Club Icarus Remix, Choerry",
+      "code": 50087,
+      "theme_code": 50010,
+      "member_code": 50048,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/547247eb3d54f842e1aa6504244f1267df49cafa7357dd5b10f986874ef40bcb.png",
+      "large_picture": "/custom/ff5f868fde54a23736b634f237a19690aed55c146ebeef66039eeebde85ee5bc.png"
+    },
+    {
+      "//": "Club Icarus Remix, Choerry",
+      "code": 50088,
+      "theme_code": 50010,
+      "member_code": 50048,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/a04d7ee9834a2b3048e469d93ea4f42ae08ca81775bfd29218aece93fab7e2ca.png",
+      "large_picture": "/custom/f817b3cb6f2c0b34a3bc30e6f30aa99d6d8a0d979fb67c7f3a6c51b43220cd53.png"
     }
   ],
   "changed": [

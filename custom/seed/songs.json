@@ -71,6 +71,24 @@
       "name": "Pressure",
       "group_code": 50010,
       "is_hidden": false
+    },
+    {
+      "code": 30013,
+      "name": "Icarus (Artronic Waves Remix)",
+      "group_code": 50011,
+      "is_hidden": false
+    },
+    {
+      "code": 30014,
+      "name": "Icarus (G-high Remix)",
+      "group_code": 50011,
+      "is_hidden": false
+    },
+    {
+      "code": 30015,
+      "name": "Icarus (EL CAPITXN Remix)",
+      "group_code": 50011,
+      "is_hidden": false
     }
   ],
   "changed": [

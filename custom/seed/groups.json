@@ -99,6 +99,16 @@
       "album_picture": "/custom/2073ad63611a93364a8ceb777059c96ec684609592a3642a8a782a57bd064bfb.png",
       "album_colour": "#6f3f9c",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50011,
+      "name": "Club Icarus Remix",
+      "emblem": "/custom/2464f4407f664ce4cf0fe2dba2876156c94f6646f53acb70ef5e929761395934.png",
+      "cover": "/custom/3e9a07ee1c29c94c63da1b1fb03d2f4a7eba4f09c5477a662ae395db9e900824.png",
+      "background": "/custom/a065a203e649c489c51161344b20e538f6a1441b66b2c589e726198c33b1a7bb.png",
+      "album_picture": "/custom/21ff5841c865803f5b71f3145befd00ed2cd6b85481847f8b85fd8e93894fbcb.png",
+      "album_colour": "#363d44",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

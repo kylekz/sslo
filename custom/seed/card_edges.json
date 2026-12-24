@@ -98,6 +98,15 @@
       "grade_a": "/custom/80c59efb45f331d5f110b81b3a2550055a731f8e3af9e860d61ff204a61ab961.png",
       "grade_s": "/custom/0a886c8f1b5b6e57a101b55a0281f5d17344e3eec613a1471eefb51a88619966.png",
       "grade_r": "/custom/7df54dd49ed80dc32b69e0fd0cd186bdde283ba90ccc5450cc19454a43cc2212.png"
+    },
+    {
+      "code": 1012,
+      "name": "Club Icarus Remix",
+      "grade_c": "/custom/ae319b57a8cb9cea04a622098abfe429c11ac2c7227f64fcddb628d18665d213.png",
+      "grade_b": "/custom/71c55bf4eaf2fc5f2929374f1f7e4bc8440ef4bcb8569befb1f7257a29b2317f.png",
+      "grade_a": "/custom/1563272a31bc46ce294cac278169ea75a4950282879ef7631b48d01df70a1b8f.png",
+      "grade_s": "/custom/70460029fa1a38f9a0281f8bb4fd5520a2206c69a8957ed995f91022f9c32d06.png",
+      "grade_r": "/custom/a1ffe3ea60cf6729f677f45b70ffff0cf42fcc8e6f5ba90b30b795d81a6cb690.png"
     }
   ],
   "changed": [],

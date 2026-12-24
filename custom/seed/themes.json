@@ -80,6 +80,15 @@
       "edges_code": 1011,
       "small_name": "/custom/270b21d9a66ed725fa8640099844790384405f1afd8ab1ec5a88979ed6b2f6d7.png",
       "large_name": "/custom/fa19bff79744c4d9260c696e4bde93ba2bea772bb78c9cbaa5cd540719c775ed.png"
+    },
+    {
+      "code": 50010,
+      "release_id": 50010,
+      "name": "Club Icarus Remix",
+      "group_code": 50011,
+      "edges_code": 1012,
+      "small_name": "/custom/b74052436784a9a50314222176575712dff7138a6669a365340ed730b18c1997.png",
+      "large_name": "/custom/f2155e04f51375375525ce67017c8c58c1c871795cc9cae4ba7b4a813363e189.png"
     }
   ],
   "changed": [
