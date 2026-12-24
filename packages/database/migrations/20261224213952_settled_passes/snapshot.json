@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "14949ff9-dda6-411e-9b85-a1381b5a68de",
+  "prevIds": [
+    "ba61190c-4faa-4d99-af3c-db4ef109d7f1"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "pass_progress",
+        "settled_at"
+      ],
+      "writes": [
+        "s|col|public.pass_progress.settled_at",
+        "n|col|public.pass_progress.settled_at",
+        "e|col|public.pass_progress.settled_at"
+      ],
+      "reads": [
+        "n|tbl|public.pass_progress",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pass_progress",
+        "name": "settled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

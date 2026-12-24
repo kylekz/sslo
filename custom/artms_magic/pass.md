@@ -23,7 +23,7 @@ Text in the list of events:
 > ※ ARTMS turn three! Clear missions to get points. Points raise your Tier, and each Tier has rewards.
 > ※ The Premium Pass opens one more reward for each Tier.
 > ※ Reach the final Tier 50 for a Prism R Grade Card of 'Magic the ARTMS'.
-> ※ Rewards that you do not take before the event ends are lost.
+> ※ Rewards of Tiers you reached go to your inbox if you do not take them before the event ends.
 
 ## Points
 

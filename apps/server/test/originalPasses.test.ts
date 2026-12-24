@@ -16,6 +16,9 @@ import {
 } from "@sslo/content/passes";
 import { englishPath } from "@sslo/content/pictures";
 import { readCatalog } from "@sslo/database/catalog";
+import { Database } from "@sslo/database/Database";
+import { cards, passProgress } from "@sslo/database/schema";
+import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { readFileSync } from "node:fs";
@@ -27,7 +30,15 @@ import { makeTextBook } from "../src/content/textBook.ts";
 import { prizeOfPass } from "../src/economy/originalPrizes.ts";
 import { publish } from "./originalCatalog.ts";
 import { doMission } from "./playMissions.ts";
-import { hasGameFiles, newPlayer, resultOf, RetailApp, RewardList, setPlayer } from "./TestApp.ts";
+import {
+  getPlayer,
+  hasGameFiles,
+  newPlayer,
+  resultOf,
+  RetailApp,
+  RewardList,
+  setPlayer,
+} from "./TestApp.ts";
 
 const REPOSITORY = join(import.meta.dirname, "../../..");
 
@@ -367,6 +378,63 @@ layer(RetailApp)("The star passes of the retail seed", (it) => {
       assert.deepStrictEqual(
         pictures.filter((path) => files[path]?.endsWith("blank.png") !== false),
         [],
+      );
+    }),
+  );
+
+  it.effect.skipIf(!hasGameFiles)("send everything that a player did not take, once they end", () =>
+    Effect.gen(function* () {
+      const { catalog, passes } = yield* readPasses;
+      const runs = passes.map(({ code }, index): EventRun => ({
+        id: index + 1,
+        kind: "star_pass",
+        event: code,
+        startsAt: "1970-01-01T00:00",
+        endsAt: "1970-01-15T14:00",
+      }));
+      yield* publish({ ...ORIGINAL_CONTENT, events: runs }, { ...catalog, events: passes });
+      const player = yield* newPlayer("Collector");
+      yield* player.call("StarPass.getPassStatus");
+      const { db } = yield* Database;
+      yield* db.update(passProgress).set({ points: MOST_POINTS, premiumAt: new Date(0) });
+      yield* setPlayer(player.id, { cardSlotsBought: 5_000 });
+      const before = yield* getPlayer(player.id);
+      const cardsOf = db.$count(cards, eq(cards.playerId, player.id));
+      const cardsBefore = yield* cardsOf;
+
+      yield* TestClock.setTime(momentOf("1970-01-15T14:00"));
+      const Messages = Schema.Array(Schema.Struct({ subject: Schema.String }));
+      const list = resultOf(player.call("PostBox.getMessageList"), Messages);
+      const messages = yield* list;
+      for (const { name } of passes)
+        assert.isAtMost(messages.filter(({ subject }) => subject === name.english).length, 44);
+      yield* player.call("PostBox.takeAttachmentAll");
+
+      const prizes = passes.flatMap(({ levels }) =>
+        levels.flatMap(({ free, premium }) => (free === null ? [premium] : [free, premium])),
+      );
+      const total = (currency: string) =>
+        prizes.reduce(
+          (sum, prize) =>
+            prize.kind === "currency" && prize.currency === currency ? sum + prize.quantity : sum,
+          0,
+        );
+      const after = yield* getPlayer(player.id);
+      assert.strictEqual(after.diamonds - before.diamonds, total("diamond"));
+      assert.strictEqual(after.rhythmPoints - before.rhythmPoints, total("rhythm_point"));
+      assert.strictEqual(
+        (yield* cardsOf) - cardsBefore,
+        prizes.reduce((sum, prize) => {
+          if (prize.kind === "pack") return sum + prize.size;
+          return prize.kind === "single_cards" || prize.kind === "power_ups"
+            ? sum + prize.quantity
+            : sum;
+        }, 0),
+      );
+      // The player still has to pick these
+      assert.strictEqual(
+        (yield* list).length,
+        prizes.filter(({ kind }) => kind === "card_choice").length,
       );
     }),
   );

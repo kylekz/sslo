@@ -12,7 +12,7 @@ import { LiveContent } from "../content/LiveContent.ts";
 import type { CurrentPlayer } from "../game/CurrentPlayer.ts";
 import { refuse } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
-import { Mailbox } from "../mail/Mailbox.ts";
+import { Mailbox, type Message } from "../mail/Mailbox.ts";
 import { did } from "../missions/deeds.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { type Collectible, Collectibles } from "../profile/Collectibles.ts";
@@ -172,6 +172,29 @@ const make = Effect.gen(function* () {
     return SELECTORS.get(selector) ?? (yield* Effect.die(`there is no choice ${selector}`));
   });
 
+  const choiceMessage = Effect.fnUntraced(function* (choice: CardChoice) {
+    const { name, description } = yield* findSelector(choice);
+    return {
+      gift: choice,
+      subject: `Locale@${name}`,
+      description: `Locale@${description}`,
+    } satisfies Message;
+  });
+
+  /** Leaves rewards in the mailbox as they are. Their cards are drawn when the player takes them. */
+  const leave = Effect.fn("Rewards.leave")(function* (
+    playerId: number,
+    prizes: ReadonlyArray<Prize>,
+    words: Omit<Message, "gift">,
+  ) {
+    const messages = yield* Effect.forEach(prizes, (prize): Effect.Effect<Message> =>
+      prize.kind === "card_choice"
+        ? choiceMessage(prize)
+        : Effect.succeed({ gift: prize, ...words }),
+    );
+    yield* mailbox.add(playerId, messages);
+  });
+
   const cardsFor = ({ pool, isPrism }: Selector) =>
     Effect.map(live.cardsIn(pool), (all) =>
       isPrism ? all.filter(({ code }) => cards.isPrism(code)) : all,
@@ -191,12 +214,7 @@ const make = Effect.gen(function* () {
       prizes,
       Effect.fnUntraced(function* (prize) {
         if (prize.kind === "card_choice") {
-          const { name, description } = yield* findSelector(prize);
-          yield* mailbox.send(player.id, {
-            gift: prize,
-            subject: `Locale@${name}`,
-            description: `Locale@${description}`,
-          });
+          yield* mailbox.send(player.id, yield* choiceMessage(prize));
           return [choiceView(tag, prize.selector)];
         }
         const gift = yield* draw(player.id, prize, reason);
@@ -247,7 +265,7 @@ const make = Effect.gen(function* () {
     return rewardView(tag, cardsItem(selector), 1, created.map(cards.view));
   });
 
-  return { draw, deliver, give, offer, pick };
+  return { draw, deliver, give, leave, offer, pick };
 });
 
 /** Gives players what missions, attendance, gifts and other rewards promise. */

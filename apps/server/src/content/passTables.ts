@@ -59,7 +59,7 @@ const offerDetails = ({ levels }: StarPass): EventText => {
       "",
       "※ You can buy it any time during the event, and only once.",
       "※ If the premium rewards still look locked, claim a mission\nof this Star Pass, or start the game again.",
-      "※ Rewards that you do not take before the event ends are lost.",
+      "※ Rewards of Tiers you reached go to your inbox if you do not\ntake them before the event ends.",
     ].join("\n"),
     korean: [
       `이벤트 기간 : ${PERIOD}`,
@@ -71,7 +71,7 @@ const offerDetails = ({ levels }: StarPass): EventText => {
       "",
       "※ 이벤트 기간 동안 언제든 1회 구매할 수 있습니다.",
       "※ 구매 후에도 프리미엄 보상이 잠겨 있다면 스타 패스 미션 보상을\n받거나 게임을 다시 시작해 주세요.",
-      "※ 이벤트가 종료되면 받지 않은 보상은 사라집니다.",
+      "※ 달성한 Tier의 보상을 이벤트 종료 전까지 받지 않으면\n메시지함으로 지급됩니다.",
     ].join("\n"),
   };
 };

@@ -17,6 +17,7 @@ import { Mailbox } from "./mail/Mailbox.ts";
 import { Missions } from "./missions/Missions.ts";
 import { News } from "./news/News.ts";
 import { StarPasses } from "./passes/StarPasses.ts";
+import { UntakenRewards } from "./passes/UntakenRewards.ts";
 import { AccountLinks } from "./players/AccountLinks.ts";
 import { Players } from "./players/Players.ts";
 import { Sessions } from "./players/Sessions.ts";
@@ -44,6 +45,7 @@ export const GameServicesLive = Layer.mergeAll(
   Shop.layer,
   SignUp.layer,
   Songs.layer,
+  UntakenRewards.layer,
   Upgrades.layer,
 ).pipe(
   Layer.provideMerge(Missions.layer),

@@ -1,0 +1,1 @@
+ALTER TABLE "pass_progress" ADD COLUMN "settled_at" timestamp with time zone;

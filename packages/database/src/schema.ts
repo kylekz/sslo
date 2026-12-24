@@ -289,6 +289,8 @@ export const passProgress = snakeCase.table(
     points: integer().notNull().default(0),
     /** When the player bought the premium pass. */
     premiumAt: timestamp({ withTimezone: true }),
+    /** When the rewards that the player did not take went to the mailbox. Null as long as there can be some. */
+    settledAt: timestamp({ withTimezone: true }),
     createdAt,
   },
   (table) => [

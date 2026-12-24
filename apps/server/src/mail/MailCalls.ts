@@ -11,6 +11,7 @@ import {
   reply,
 } from "../game/GameCall.ts";
 import { GameCode, refuse } from "../game/GameError.ts";
+import { UntakenRewards } from "../passes/UntakenRewards.ts";
 import { Mailbox } from "./Mailbox.ts";
 
 /** The client throws away rewards from the mailbox that have any other tag. */
@@ -36,11 +37,14 @@ const take = Effect.fnUntraced(function* (id: number, gift: Exclude<Gift, CardCh
 });
 
 export const mailCalls = [
+  /** The game asks for it when a player logs in, and each time the lobby opens. */
   playerCall(
     "PostBox.getMessageList",
     [],
     Effect.fnUntraced(function* () {
-      const messages = yield* (yield* Mailbox).list((yield* CurrentPlayer).id);
+      const { id: playerId } = yield* CurrentPlayer;
+      yield* (yield* UntakenRewards).settle(playerId);
+      const messages = yield* (yield* Mailbox).list(playerId);
       return reply(
         messages.map(({ id, gift, subject, description, expiresAt }) => {
           const { item, quantity, detail } = describeGift(gift);

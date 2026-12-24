@@ -31,7 +31,7 @@ const NOTHING = rewardView(TAG, RewardItem.RhythmPoints, 0);
 
 type Progress = Pick<
   typeof passProgress.$inferSelect,
-  "runId" | "points" | "premiumAt" | "createdAt"
+  "runId" | "points" | "premiumAt" | "settledAt" | "createdAt"
 >;
 type Taken = Pick<typeof passRewards.$inferSelect, "runId" | "level" | "isPremium">;
 
@@ -43,8 +43,15 @@ type RunningPass = {
   readonly newest: StarPass | null;
 };
 
+/** What decides which rewards a player can have. */
+type Standing = {
+  readonly pass: StarPass;
+  readonly progress: Pick<Progress, "points" | "premiumAt">;
+  readonly taken: ReadonlyArray<Taken>;
+};
+
 /** What the player has in one run of a pass. */
-type State = RunningPass & { readonly progress: Progress; readonly taken: ReadonlyArray<Taken> };
+type State = RunningPass & Standing & { readonly progress: Progress };
 
 /** One of the two rewards of a level. */
 type LevelReward = {
@@ -53,18 +60,22 @@ type LevelReward = {
   readonly prize: Prize;
 };
 
-const levelOf = ({ pass, progress }: State): number => levelAt(pass.levels, progress.points);
+const levelOf = ({ pass, progress }: Pick<Standing, "pass" | "progress">): number =>
+  levelAt(pass.levels, progress.points);
 
 const rewardsOf = ({ free, premium }: PassLevel, level: number): ReadonlyArray<LevelReward> => [
   ...(free === null ? [] : [{ level, isPremium: false, prize: free }]),
   { level, isPremium: true, prize: premium },
 ];
 
-const hasTaken = ({ taken }: State, reward: Pick<LevelReward, "level" | "isPremium">): boolean =>
+const hasTaken = (
+  { taken }: Pick<Standing, "taken">,
+  reward: Pick<LevelReward, "level" | "isPremium">,
+): boolean =>
   taken.some(({ level, isPremium }) => level === reward.level && isPremium === reward.isPremium);
 
-/** The rewards that the player could take now. */
-const openRewards = (state: State): ReadonlyArray<LevelReward> =>
+/** The rewards that the player has reached, but not taken. */
+export const openRewards = (state: Standing): ReadonlyArray<LevelReward> =>
   state.pass.levels
     .slice(0, levelOf(state))
     .flatMap((level, index) => rewardsOf(level, index + 1))
@@ -128,6 +139,9 @@ const make = Effect.gen(function* () {
       [progress] = yield* find;
     }
     if (progress === undefined) return yield* Effect.die("insert returned nothing");
+    // Staff made the pass longer after it had ended, so there can be something new to send at its next end
+    if (progress.settledAt !== null && found.newest !== null)
+      yield* db.update(passProgress).set({ settledAt: null }).where(isTheirs);
     const taken = yield* db
       .select()
       .from(passRewards)

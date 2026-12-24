@@ -546,7 +546,7 @@ A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.
 
 ## 6. Mailbox
 
-`mail/Mailbox.ts` keeps the messages and `mail/MailCalls.ts` answers the calls. A message comes from a reward whose cards did not fit, a choice between cards, diamonds for songs, the gift for signing up with an ID, a new member's first card, or a gift from the admin panel.
+`mail/Mailbox.ts` keeps the messages and `mail/MailCalls.ts` answers the calls. A message comes from a reward whose cards did not fit, a [star pass that is over](star-passes.md#after-the-end), a choice between cards, diamonds for songs, the gift for signing up with an ID, a new member's first card, or a gift from the admin panel.
 
 ### Opening it
 

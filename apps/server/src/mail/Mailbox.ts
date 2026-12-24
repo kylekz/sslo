@@ -24,12 +24,20 @@ export type Message = {
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
 
-  const send = Effect.fn("Mailbox.send")(function* (playerId: number, message: Message) {
+  /** Leaves messages without telling the game, for when it is loading the mailbox anyway. */
+  const add = Effect.fn("Mailbox.add")(function* (
+    playerId: number,
+    messages: ReadonlyArray<Message>,
+  ) {
     const expiresAt = DateTime.toDateUtc(DateTime.addDuration(yield* DateTime.now, KEPT_FOR));
     yield* db
       .insert(mail)
-      .values({ playerId, ...message, expiresAt })
+      .values(messages.map((message) => ({ playerId, ...message, expiresAt })))
       .pipe(Effect.orDie);
+  });
+
+  const send = Effect.fn("Mailbox.send")(function* (playerId: number, message: Message) {
+    yield* add(playerId, [message]);
     // Named after card packs, but the client shows it for any new message
     yield* push("sendCardPackInPostBox");
   });
@@ -120,7 +128,7 @@ const make = Effect.gen(function* () {
       .where(eq(mail.id, id));
   }, Effect.orDie);
 
-  return { send, addSongReward, list, find, replaceGift, markTaken };
+  return { add, send, addSongReward, list, find, replaceGift, markTaken };
 });
 
 export class Mailbox extends Context.Service<Mailbox, Effect.Success<typeof make>>()(
