@@ -1,12 +1,13 @@
-"""usage: dis.py <redir> <so> <meta> <objdump> regex [regex...]   (matches Class::method)"""
+"""usage: dis.py <cache> <so> <meta> <objdump> regex [regex...]   (matches Class::method)"""
 import sys, struct, re, bisect, subprocess, pickle, os
-sys.path.insert(0, sys.argv[1]); from il2cpp import *
-SO, META, OD = sys.argv[2:5]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from il2cpp import *
+cache, SO, META, OD = sys.argv[1:5]
 b = Bin(SO, META); m = b.m
-MREG = 0x30c3a58; MODS = 0x33807a0
 tdo, mo, po, fo = b.sec(19)[0], b.sec(5)[0], b.sec(10)[0], b.sec(11)[0]
 TD = lambda i: struct.unpack_from('<7iI8i8H2I', m, tdo+88*i)
 NT = b.sec(19)[1]//88
+# g_MetadataRegistration has the number of types twice, 16 bytes apart, before the field offsets and the type sizes
+MREG = b.va(re.search(re.escape(struct.pack('<Q', NT))+b'.{8}'+re.escape(struct.pack('<Q', NT)), b.d, re.S).start())-10*8
 types = b.q(MREG+7*8); ntypes = b.q(MREG+6*8)
 PRIM = {1:'void',2:'bool',3:'char',4:'sbyte',5:'byte',6:'short',7:'ushort',8:'int',9:'uint',10:'long',11:'ulong',12:'float',13:'double',14:'string',0x18:'IntPtr',0x1c:'object'}
 def tptr(p, dep=0):
@@ -29,15 +30,15 @@ def cname(i):
     if t[3] != -1:
         p = b.q(types+8*t[3]); return cname(b.q(p) & 0xffffffff)+'.'+n
     return n
-cache = sys.argv[1]+'/sym.pkl'
 if os.path.exists(cache): meth, addr = pickle.load(open(cache, 'rb'))
 else:
     img = []
     io = b.sec(20)[0]
     for i in range(b.sec(20)[1]//40):
         n, _, st, c = struct.unpack_from('<iiiI', m, io+40*i); img.append((b.ms(n), st, c))
-    mods = {}; base = MODS
-    lo = base
+    # Each C# library has a record that starts with its name, and g_CodeRegistration a list of pointers to these records
+    refs = lambda va: next(r for r, a in b.rel.items() if a == va)
+    mods = {}; lo = refs(refs(b.va(b.d.index(b'\0Assembly-CSharp.dll\0')+1)))
     while b.q(lo-8) and b.cstr(b.q(b.q(lo-8)) or 0) and b.cstr(b.q(b.q(lo-8))).endswith('.dll'): lo -= 8
     while True:
         mp = b.q(lo)
@@ -94,7 +95,7 @@ def dis(a):
     for ln in t.splitlines():
         mm = re.match(r'^\s+([a-z][\w.]*)\s*(.*)$', ln)
         if not mm or 'file format' in ln: continue
-        pc += 4; op, ar = mm.groups(); note = ''; ar = ar.split('//')[0].split('<')[0].strip()
+        pc += 4; op, ar = mm.groups(); note = ''; ar = re.split('//|[;<]', ar)[0].strip()
         h = re.search(r'0x([0-9a-f]+)$', ar)
         if op == 'adrp':
             r, v = re.match(r'(\w+), (0x[0-9a-f]+)', ar).groups(); regs[r] = int(v, 16)
