@@ -4,6 +4,7 @@ import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { Effect, FileSystem, PlatformError, Schema } from "effect";
 import type { AppConfig } from "../AppConfig.ts";
+import { calendars } from "./calendars.ts";
 import { collectibles } from "./collectibles.ts";
 import { collecting } from "./collectingEvents.ts";
 import { missions } from "./missionEvents.ts";
@@ -41,6 +42,7 @@ export const CONTENT_KINDS: ReadonlyArray<ContentKind> = [
   missions,
   daily,
   passes,
+  calendars,
 ];
 
 export const CONTENT_TABLES = CONTENT_KINDS.flatMap(({ tables }) => tables);

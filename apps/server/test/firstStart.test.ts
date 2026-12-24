@@ -118,6 +118,29 @@ layer(FirstStart)("The first start", (it) => {
     }),
   );
 
+  it.effect("copies the calendars of events, without what was only true once", () =>
+    Effect.gen(function* () {
+      const { catalog } = yield* readCatalog();
+      assert.deepStrictEqual(
+        catalog.events.filter(({ kind }) => kind === "calendar"),
+        [
+          {
+            kind: "calendar",
+            code: 1,
+            name: { english: "Special Attendance Gift!", korean: null },
+            description: { english: "Attend everyday!\nEvent Period {period}", korean: null },
+            help: { english: "Special Attendance Gift!\n\n※ Good luck.", korean: null },
+            days: [
+              [{ kind: "currency", currency: "rhythm_point", quantity: 2_000 }],
+              [{ kind: "currency", currency: "diamond", quantity: 50 }],
+            ],
+          },
+        ],
+      );
+      assert.deepStrictEqual(catalog.news, []);
+    }),
+  );
+
   it.effect("gives older publications what they lack of a new kind, and nothing else", () =>
     Effect.gen(function* () {
       const { db } = yield* Database;

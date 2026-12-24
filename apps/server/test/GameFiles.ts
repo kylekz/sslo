@@ -306,6 +306,33 @@ export const TABLES = {
     productImage: `${CDN}/pack.png?v=1`,
     descriptionImage: `${CDN}/pack_details.png?v=1`,
   })),
+  // A calendar of an event with two days, the one for new players, and play time, which is no calendar
+  amt: [
+    {
+      code: 1,
+      attendanceType: 0,
+      attendanceGroup: 1,
+      attendanceTitleLocale: text("Special Attendance Gift!"),
+      attendanceDescripLocale: text(
+        "Attend everyday!\nEvent Period Oct 14 (Fri) ~ Oct 27 (Thu) KST",
+      ),
+      description: text(
+        "Special Attendance Gift!\n\n※ This event is active for 14 days from the starting day.\n※ Good luck.\n※ You should enter this attendance page to activate the available rewards.",
+      ),
+    },
+    { code: 2, attendanceType: 3, attendanceGroup: null },
+    { code: 3, attendanceType: 1, attendanceGroup: 2 },
+  ].map((row) => ({
+    attendanceTitleLocale: 0,
+    attendanceDescripLocale: 0,
+    description: 0,
+    ...row,
+  })),
+  eat: [
+    { code: 1, attendanceGroup: 1, days: 2, rewardIcon1: 1500, rewardQuantity1: 50 },
+    { code: 0, attendanceGroup: 1, days: 1, rewardIcon1: 1501, rewardQuantity1: 2000 },
+    { code: 10, attendanceGroup: 2, days: 1, rewardIcon1: 1506, rewardQuantity1: 1 },
+  ].map((day) => ({ ...day, rewardIcon2: null })),
   // Last, because the rows above add their texts to it
   lcd: texts.map((enUS, code) => ({ code, enUS, koKR: null })),
 } satisfies Record<string, ReadonlyArray<JsonObject>>;

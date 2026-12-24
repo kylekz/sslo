@@ -13,7 +13,7 @@ import {
 } from "./tables.ts";
 
 /** A tab of the shop for packages that ended long ago. It gets the game's own text for "Special offer!". */
-const TAB = 103;
+export const OFFERS_TAB = 103;
 const TAB_NAME = 64_200_082;
 
 /** Offers have other numbers for them, and an icon for each. */
@@ -88,7 +88,7 @@ export const bundleColumns = (
   addressOf: AddressOf,
 ): Columns & { readonly code: number } => ({
   code,
-  storeMenuID: TAB,
+  storeMenuID: OFFERS_TAB,
   orderIndex: code,
   price: price.amount,
   ...OFFER_CURRENCIES[price.currency],
@@ -129,7 +129,7 @@ export const bundleEdits = (_original: GameCatalog, publication: Publication): E
           {
             table: "smp",
             edit: (rows) =>
-              rows.map((row) => (row.code === TAB ? { ...row, tabName: TAB_NAME } : row)),
+              rows.map((row) => (row.code === OFFERS_TAB ? { ...row, tabName: TAB_NAME } : row)),
           },
         ],
   texts: bundleTexts(publication),

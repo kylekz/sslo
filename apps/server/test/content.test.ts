@@ -34,6 +34,7 @@ import {
   GODDESS,
   member,
   ORIGINAL_CATALOG,
+  PLAY_CALENDAR,
   PLAY_MISSIONS,
   PLAY_PASS,
   publish,
@@ -487,6 +488,26 @@ const TABLES = {
     SellEndAt: null,
     sku: null,
   })),
+  // An event that is over, and the calendar for new players, which is as well
+  amt: [
+    { code: 1, attendanceType: 0, attendanceGroup: 1, StartAt: 1, EndAt: 2 },
+    {
+      code: 3,
+      attendanceType: 1,
+      attendanceGroup: 2,
+      attendanceTitleLocale: 3,
+      attendanceDescripLocale: 5,
+      description: 5,
+      eventPeriod: 14,
+      StartAt: 1,
+      EndAt: 2,
+    },
+  ],
+  eat: [
+    { code: 0, attendanceGroup: 1, days: 1, popupStoreType: false, headerIcon: 1501 },
+    { code: 10, attendanceGroup: 2, days: 1, popupStoreType: true, headerIcon: 1506 },
+  ],
+  cad: [{ code: 0, iconType1: 2, icon1: 209, localeName1: 5, quantity1: 5, sku: null }],
   mss: ORIGINAL_MISSIONS.map(({ code }, orderIndex) => ({ code, orderIndex, conditionCode: 1 })),
   lcd: [
     { code: 1, enUS: "[+ +]", koKR: "[+ +]" },
@@ -1186,6 +1207,122 @@ layer(TablesTest)("Published tables", (it) => {
       const all = yield* (yield* LiveTables).file(revision, "lcd.json.gz");
       const codes = (all === undefined ? [] : yield* decode(all)).map(({ code }) => code);
       assert.strictEqual(new Set(codes).size, codes.length);
+    }),
+  );
+
+  it.effect("have the days of calendars that are not over, and never open a shop after them", () =>
+    Effect.gen(function* () {
+      const run = { kind: "calendar", event: PLAY_CALENDAR.code } as const;
+      const revision = yield* publish(
+        {
+          ...ORIGINAL_CONTENT,
+          events: [
+            { ...run, id: 5, startsAt: "1969-12-01T14:00", endsAt: "1969-12-10T14:00" },
+            { ...run, id: 6, startsAt: "2026-12-25T00:00", endsAt: "2027-01-08T14:00" },
+          ],
+          lastEventId: 6,
+        },
+        { ...ORIGINAL_CATALOG, events: [PLAY_CALENDAR] },
+      );
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0)?.enUS;
+      const [listed, ...others] = yield* changedRows(revision, "amt");
+      assert.deepStrictEqual(others, []);
+      assert.deepInclude(listed, {
+        code: 10_006,
+        attendanceType: 0,
+        attendanceGroup: 10_006,
+        StartAt: Date.UTC(2026, 11, 24, 15),
+        EndAt: Date.UTC(2027, 0, 8, 5),
+      });
+      assert.strictEqual(textOf(listed?.attendanceTitleLocale), "Play Attendance");
+      assert.include(textOf(listed?.attendanceDescripLocale), "Dec 25 (Fri) ~ Jan 8 (Fri)");
+      assert.include(textOf(listed?.description), "Event Period Dec 25 (Fri)");
+      // The game's list of events has no calendars
+      assert.deepStrictEqual(yield* changedRows(revision, "emt"), []);
+
+      const days = yield* changedRows(revision, "eat");
+      assert.deepStrictEqual(
+        days.map((day) => [
+          day.attendanceGroup,
+          day.days,
+          day.popupStoreType,
+          day.headerIcon,
+          day.rewardIcon1,
+          day.rewardQuantity1,
+          day.rewardQuantityShow1,
+          day.rewardIcon2,
+          day.rewardIcon3,
+        ]),
+        [
+          [10_006, 1, false, 1500, 1500, 15, true, null, null],
+          // Two things on one day are a present
+          [10_006, 2, false, 1504, 1501, 2_000, true, 209, null],
+          [10_006, 3, false, 1506, 1506, 1, true, null, null],
+          [10_006, 4, false, 1308, 1308, 1, true, null, null],
+        ],
+      );
+      assert.strictEqual(new Set(days.map(({ code }) => code)).size, days.length);
+      assert.deepStrictEqual(yield* changedRows(revision, "cad"), []);
+    }),
+  );
+
+  it.effect("only have gifts for new and returning players when those are on", () =>
+    Effect.gen(function* () {
+      const { welcome, comeback } = ORIGINAL_CONTENT;
+      const off = yield* publish({ ...ORIGINAL_CONTENT, comeback: { ...comeback, daysAway: 60 } });
+      for (const table of ["amt", "eat", "cad"] as const)
+        assert.deepStrictEqual(yield* changedRows(off, table), []);
+
+      const revision = yield* publish({
+        ...ORIGINAL_CONTENT,
+        welcome: { ...welcome, isOn: true, lasts: 10 },
+        comeback: { ...comeback, isOn: true },
+      });
+      const all = yield* (yield* LiveTables).file(revision, "lcd.json.gz");
+      const texts = new Map(
+        (all === undefined ? [] : yield* decode(all)).map((row) => [row.code, row.enUS]),
+      );
+      const [calendar] = yield* changedRows(revision, "amt");
+      assert.deepInclude(calendar, {
+        code: 3,
+        attendanceGroup: 2,
+        attendanceTitleLocale: 3,
+        StartAt: 1,
+        EndAt: 4_102_444_800_000,
+      });
+      assert.include(texts.get(calendar?.attendanceDescripLocale ?? 0), "total of 7 special gifts");
+      assert.include(texts.get(calendar?.description ?? 0), "For 10 days, you can redeem");
+
+      const days = yield* changedRows(revision, "eat");
+      assert.deepStrictEqual(
+        days.map(({ attendanceGroup, days: day, popupStoreType, headerIcon }) => [
+          attendanceGroup,
+          day,
+          popupStoreType,
+          headerIcon,
+        ]),
+        [1506, 1501, 1515, 1516, 1501, 214, 1500].map((icon, index) => [2, index + 1, false, icon]),
+      );
+      // The original days opened a shop for real money
+      const file = yield* (yield* LiveTables).file(revision, "eat.json.gz");
+      const isOpening = (file === undefined ? [] : yield* decode(file)).some(
+        ({ popupStoreType }) => popupStoreType,
+      );
+      assert.isFalse(isOpening);
+
+      const [gifts] = yield* changedRows(revision, "cad");
+      assert.deepInclude(gifts, {
+        code: 0,
+        iconType1: 2,
+        icon1: 209 + 4,
+        quantity1: 5,
+        iconType2: 0,
+        quantity2: 50,
+        quantity3: 25_000,
+        quantity7: 10,
+      });
+      assert.strictEqual(texts.get(gifts?.localeName2 ?? 0), "{0} Diamonds");
     }),
   );
 

@@ -12,6 +12,7 @@ import {
 import { momentOf } from "@sslo/content/koreanDays";
 import type { PrizeNames } from "@sslo/content/prizes";
 import { Equal } from "effect";
+import { calendarTexts } from "./calendarTables.ts";
 import { numberedRuns, type Publication } from "./missionNumbers.ts";
 import { missionEventRows, type Tools } from "./missionTables.ts";
 import { listedPass, PASS_CORRECTIONS, passEdits, passTexts } from "./passTables.ts";
@@ -126,7 +127,7 @@ const textsOf = (run: EventRun, event: CollectingEvent): ReadonlyArray<NewText> 
 };
 
 /**
- * The texts of collecting events and star passes, which go into one table with everything else that players can read.
+ * The texts of all events but those with missions, which go into one table with everything else that players can read.
  * Events with missions make theirs together with their rows.
  */
 export const eventTexts = (publication: Publication): ReadonlyArray<NewText> => {
@@ -138,6 +139,8 @@ export const eventTexts = (publication: Publication): ReadonlyArray<NewText> => 
           return textsOf(run, event);
         case "star_pass":
           return passTexts(run, event);
+        case "calendar":
+          return calendarTexts(run, event);
         case "missions":
           return [];
       }
@@ -189,7 +192,10 @@ const collectingRow = (
   eventBgImage: addressOf(background),
 });
 
-/** Adds a row for each run to the game's list of events, and its rows to the tables for its kind. */
+/**
+ * Adds a row for each run to the game's list of events, and its rows to the tables for its kind. Attendance calendars
+ * are not in that list, and have a file of their own.
+ */
 export const eventEdits = (
   publication: Publication,
   tools: Tools & { readonly passLooks: PassLooks },
@@ -197,7 +203,7 @@ export const eventEdits = (
   const { addressOf } = tools;
   const numbers = new Map(numberedRuns(publication).map((numbered) => [numbered.run.id, numbered]));
   const runs = runsIn(publication);
-  const rows = runs.map(({ run, event }) => {
+  const rows = runs.flatMap(({ run, event }) => {
     const nothing = { collecting: [], missions: [] };
     switch (event.kind) {
       case "collecting":
@@ -213,6 +219,8 @@ export const eventEdits = (
         };
       case "star_pass":
         return { ...nothing, listed: listedPass(run, event, tools) };
+      case "calendar":
+        return [];
     }
   });
   const passes = runs.flatMap(({ run, event }) =>

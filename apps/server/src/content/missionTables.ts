@@ -6,6 +6,7 @@ import {
   type MissionLink,
   missionsIn,
   type RegularMission,
+  type SongScope,
   TODAYS_GROUP,
   TODAYS_SONG,
 } from "@sslo/content/missions";
@@ -52,7 +53,7 @@ const CONDITIONS = {
 };
 
 /** The tabs of the shop. The first one only shows while a limited theme is on sale. */
-const SHOP_TABS = { limited: 101, packs: 2000 };
+export const SHOP_TABS = { limited: 101, packs: 2000 };
 
 /** For the missions of star passes, whose conditions the game does not check either. */
 export const PLAIN_CONDITION = CONDITIONS.plain;
@@ -69,10 +70,22 @@ export const isThemeOn = ({ content }: Content, from: number, to: number): boole
     ({ startsOn, endsOn }) => startOfDay(startsOn) < to && from < startOfDay(endsOn),
   );
 
-const songsUri = (query: Readonly<Record<string, number | null>>): string => {
+const songListUri = (query: Readonly<Record<string, number | null>>): string => {
   const parts = Object.entries(query).filter(([, value]) => value !== null);
   const text = parts.map(([name, value]) => `${name}=${value}`).join("&");
   return text === "" ? "ss://selectmusic" : `ss://selectmusic?${text}`;
+};
+
+/** Opens the list of songs at some of them. */
+export const songsUri = (songs: SongScope, difficult: number | null = null): string => {
+  switch (songs.kind) {
+    case "any":
+      return songListUri({ difficult });
+    case "group":
+      return songListUri({ group: songs.group, difficult });
+    case "song":
+      return songListUri({ music: songs.song, difficult });
+  }
 };
 
 export const uriOf = (link: MissionLink | null, hasLimitedPacks: boolean): string | null => {
@@ -84,18 +97,9 @@ export const uriOf = (link: MissionLink | null, hasLimitedPacks: boolean): strin
     case "shop":
       return `ss://store?menu=${link.tab === "limited_packs" && hasLimitedPacks ? SHOP_TABS.limited : SHOP_TABS.packs}`;
     case "songs_of_the_day":
-      return songsUri({});
-    case "songs": {
-      const { songs, difficulty: difficult } = link;
-      switch (songs.kind) {
-        case "any":
-          return songsUri({ difficult });
-        case "group":
-          return songsUri({ group: songs.group, difficult });
-        case "song":
-          return songsUri({ music: songs.song, difficult });
-      }
-    }
+      return songListUri({});
+    case "songs":
+      return songsUri(link.songs, link.difficulty);
   }
 };
 

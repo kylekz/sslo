@@ -14,4 +14,5 @@ export const EMPTY_CATALOG: GameCatalog = {
   profileSets: [],
   artistPacks: [],
   bundles: [],
+  news: [],
 };

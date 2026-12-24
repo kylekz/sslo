@@ -1,5 +1,12 @@
 import { GRADE_LETTERS } from "@sslo/content/grades";
-import type { CardPool, PackKind, PackSize, Prize, PrizeNames } from "@sslo/content/prizes";
+import type {
+  CalendarPrize,
+  CardPool,
+  PackKind,
+  PackSize,
+  Prize,
+  PrizeNames,
+} from "@sslo/content/prizes";
 import { SELECTORS } from "@sslo/content/selectors";
 import type { EventText } from "@sslo/content/texts";
 import { Schema } from "effect";
@@ -145,6 +152,9 @@ const newLook = (prize: Prize, names: PrizeNames): NewLook => {
   }
 };
 
+/** What the game would call a reward, without how many. */
+export const nameOfReward = (prize: Prize, names: PrizeNames): string => newLook(prize, names).name;
+
 /** Counts things, and finds the one that came up most often. */
 const makeTally = <Look>(isSame: (one: Look, other: Look) => boolean) => {
   const seen = new Map<string, ReadonlyArray<{ readonly look: Look; readonly count: number }>>();
@@ -248,3 +258,60 @@ export const makePassLooks = (free: Rows, premium: Rows) => {
   });
 };
 export type PassLooks = ReturnType<typeof makePassLooks>;
+
+/**
+ * The pictures of attendance calendars are as large, but most have room for a number below. The others are packs with
+ * the number in the picture. The original calendars had both.
+ */
+const IN_CALENDAR = {
+  currencies: { diamond: 1500, rhythm_point: 1501, headphone: 1502 },
+  /** From C to R. */
+  cards: [1509, 1508, 1507, 1506, 1505],
+  prismCards: [1514, 1513, 1512, 1511, 1510],
+  /** The game has none for C cards. */
+  limitedCards: [1509, 1522, 1322, 1324, 1505],
+  limitedPrismCards: [1514, 1321, 1323, 1724, 1688],
+  packs: {
+    normal: { 1: 208, 5: 209, 10: 1515, 30: 211 },
+    premium: { 1: 212, 5: 1516, 10: 214, 30: 1521 },
+    prism: { 1: 1517, 5: 1518, 10: 219, 30: 220 },
+  } satisfies Record<PackKind, Record<PackSize, number>>,
+  powerUps: { 10: 1315, 30: 1316, 50: 1519, 70: 1520, 100: 1319 },
+};
+const FIRST_WITH_NUMBER = 1300;
+
+/** A present, which the game never shows a number with. */
+export const PRESENT_IN_CALENDAR = 1504;
+
+const calendarIcon = (prize: CalendarPrize): number => {
+  switch (prize.kind) {
+    case "currency":
+      return IN_CALENDAR.currencies[prize.currency];
+    case "single_cards": {
+      const isLimited = prize.pool.kind === "limited";
+      const { cards, prismCards, limitedCards, limitedPrismCards } = IN_CALENDAR;
+      const pictures = prize.isPrism
+        ? isLimited
+          ? limitedPrismCards
+          : prismCards
+        : isLimited
+          ? limitedCards
+          : cards;
+      return pictures[prize.grade] ?? PRESENT_IN_CALENDAR;
+    }
+    case "pack":
+      return IN_CALENDAR.packs[prize.pack][prize.size];
+    case "power_ups":
+      return IN_CALENDAR.powerUps[prize.percent];
+    case "card_choice":
+      return LARGE.selectorCards[SELECTORS.get(prize.selector)?.grade ?? 0] ?? PRESENT_IN_CALENDAR;
+    case "theme_changer":
+      return PRESENT_IN_CALENDAR;
+  }
+};
+
+/** How a calendar shows a gift. */
+export const calendarLook = (prize: CalendarPrize) => {
+  const icon = calendarIcon(prize);
+  return { icon, quantity: quantityOf(prize), isNumberShown: icon >= FIRST_WITH_NUMBER };
+};

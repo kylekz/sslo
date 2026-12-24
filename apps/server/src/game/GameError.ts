@@ -42,6 +42,8 @@ export const GameCode = {
   /** The client goes on to the new league without showing a reward. */
   NoLeagueReward: -11002,
   AlreadyAttended: -12009,
+  /** The client says that the calendar is over and its gifts are gone, and closes the window. */
+  CalendarOver: -12010,
   /** The client loads its missions again. */
   MissionUnavailable: -13002,
   /** Also for a pass that is over. The client says so, and closes it. */

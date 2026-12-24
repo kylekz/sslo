@@ -5,6 +5,7 @@ import { AppConfig } from "../AppConfig.ts";
 import { Content } from "../http/Content.ts";
 import { artistPackEdits } from "./artistPackTables.ts";
 import { bundleEdits } from "./bundleTables.ts";
+import { calendarEdits } from "./calendarTables.ts";
 import { catalogEdits } from "./catalogTables.ts";
 import { eventEdits, eventTexts } from "./eventTables.ts";
 import { LiveContent, type Revision } from "./LiveContent.ts";
@@ -12,7 +13,7 @@ import { regularMissionEdits } from "./missionTables.ts";
 import { profileEdits } from "./profileTables.ts";
 import { makePassLooks, makeRewardLooks } from "./rewardLooks.ts";
 import { shopEdits } from "./shopTables.ts";
-import { checksum, type Edit, Rows, type Table, TABLES } from "./tables.ts";
+import { checksum, downloadAddresses, type Edit, Rows, type Table, TABLES } from "./tables.ts";
 import { makeTextBook } from "./textBook.ts";
 import { wallpaperEdits } from "./wallpaperTables.ts";
 
@@ -25,8 +26,7 @@ const make = Effect.gen(function* () {
   const { assetContext, find } = yield* Content;
   const live = yield* LiveContent;
 
-  /** The address below which the game downloads its files. */
-  const base = assetContext.context.CdnAddress?.file ?? "";
+  const { base, addressOf } = downloadAddresses(assetContext);
 
   const decrypt = (file: Uint8Array): string => {
     const cipher = createDecipheriv("aes-256-ecb", gameKey, null);
@@ -56,26 +56,23 @@ const make = Effect.gen(function* () {
     return find(decodeURI(localized))?.endsWith(BLANK_PICTURE) === false;
   };
 
-  /** The game keeps a picture under the number of its card, and only asks again when the one after ?v= changes. */
-  const addressOf = (path: string): string => {
-    const url = new URL(path.slice(1), base);
-    url.searchParams.set("v", `${checksum(path)}`);
-    return url.href;
-  };
-
   const editsOf = Effect.fnUntraced(function* (revision: Revision) {
     const texts = makeTextBook(yield* read("lcd"));
     const looks = makeRewardLooks(yield* read("emd"), catalogNames(revision.catalog));
     const passLooks = makePassLooks(yield* read("fpr"), yield* read("ppr"));
     const tools = { addressOf, texts, looks, passLooks };
     // These find out which texts are new, so they come before the table with all texts
-    const missions = [...eventEdits(revision, tools), ...regularMissionEdits(revision, tools)];
+    const events = [
+      ...eventEdits(revision, tools),
+      ...regularMissionEdits(revision, tools),
+      ...calendarEdits(revision, tools),
+    ];
     const store = [wallpaperEdits, profileEdits, artistPackEdits, bundleEdits].map((make) =>
       make(live.original.catalog, revision, addressOf),
     );
     return [
       ...shopEdits(revision, addressOf, hasPicture),
-      ...missions,
+      ...events,
       ...store.flatMap(({ edits }) => edits),
       ...catalogEdits(
         live.original.catalog,

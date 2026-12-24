@@ -45,7 +45,8 @@ export const ProfileSetPrize = Schema.Struct({
   code: Schema.Int,
 });
 
-const SIMPLE_PRIZES = [
+/** What the game can show anywhere, and what players can get as often as they like. */
+const PLAIN_PRIZES = [
   Schema.Struct({
     kind: Schema.Literal("currency"),
     currency: Schema.Literals(["diamond", "rhythm_point", "headphone"]),
@@ -72,9 +73,14 @@ const SIMPLE_PRIZES = [
     percent: Schema.Literals(POWER_UPS),
     quantity: quantity(100),
   }),
-  BackgroundPrize,
-  ProfileSetPrize,
 ] as const;
+const SIMPLE_PRIZES = [...PLAIN_PRIZES, BackgroundPrize, ProfileSetPrize] as const;
+
+/** A message from which the player picks a card. The number is a key of SELECTORS. */
+const CardChoicePrize = Schema.Struct({
+  kind: Schema.Literal("card_choice"),
+  selector: Schema.Int,
+});
 
 /** One of several things that can be in a box. Its chance is its share of all weights. */
 export const BoxOption = Schema.Struct({
@@ -86,8 +92,7 @@ export type BoxOption = typeof BoxOption.Type;
 /** Something a player can get. Cards are drawn and boxes opened when they receive it. */
 export const Prize = Schema.Union([
   ...SIMPLE_PRIZES,
-  /** A message from which the player picks a card. The number is a key of SELECTORS. */
-  Schema.Struct({ kind: Schema.Literal("card_choice"), selector: Schema.Int }),
+  CardChoicePrize,
   Schema.Struct({
     kind: Schema.Literal("box"),
     options: Schema.Array(BoxOption).check(Schema.isMinLength(1)),
@@ -95,6 +100,13 @@ export const Prize = Schema.Union([
 ]);
 export type Prize = typeof Prize.Type;
 export type SingleCards = Extract<Prize, { kind: "single_cards" }>;
+
+/**
+ * What an attendance calendar can give. The game only shows rewards with the name of the calendar there, and the diamonds
+ * for a wallpaper or a picture that a player has already come under another one.
+ */
+export const CalendarPrize = Schema.Union([...PLAIN_PRIZES, CardChoicePrize]);
+export type CalendarPrize = typeof CalendarPrize.Type;
 
 const CURRENCY_NAMES = {
   diamond: ["diamond", "diamonds"],

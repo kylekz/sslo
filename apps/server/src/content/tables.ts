@@ -1,5 +1,6 @@
 import type { EventText } from "@sslo/content/texts";
 import { Schema } from "effect";
+import type { Content } from "../http/Content.ts";
 
 /** The columns we read. All others are passed on as they are. */
 const Row = Schema.StructWithRest(
@@ -39,6 +40,9 @@ export const TABLES = {
   pms: "PassMissionData",
   smp: "StoreMenuData",
   mss: "MissionData",
+  amt: "AttendanceManagementData",
+  eat: "EventAttendanceData",
+  cad: "ComebackAttendanceData",
   lbg: "LobbyBgData",
   lbs: "LobbyBgStoreData",
   prd: "ProfileData",
@@ -80,6 +84,18 @@ export const checksum = (text: string): number => Bun.hash.crc32(text) & 0x7ffff
 
 /** Finds the address of a picture from its path. */
 export type AddressOf = (path: string) => string;
+
+/** Where the game downloads its files from. `context` lists what it knows already, with this address among it. */
+export const downloadAddresses = ({ context }: Content["Service"]["assetContext"]) => {
+  const base = context.CdnAddress?.file ?? "";
+  /** The game keeps a picture under the number of its card, and only asks again when the one after ?v= changes. */
+  const addressOf: AddressOf = (path) => {
+    const url = new URL(path.slice(1), base);
+    url.searchParams.set("v", `${checksum(path)}`);
+    return url.href;
+  };
+  return { base, addressOf };
+};
 
 /** Replaces rows by their number, and adds the ones that are new. */
 export const putRows =

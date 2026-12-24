@@ -441,6 +441,58 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Account.login 2`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "refreshAccessToken",
+      "params": [
+        "<secret>",
+      ],
+    },
+    {
+      "method": "comebackAttendanceAvailable",
+      "params": [],
+    },
+  ],
+  "result": {
+    "authObjectID": 6,
+    "createdAt": 605340000,
+    "nickname": "Vivi",
+    "playTimeStatus": 0,
+    "playTimeTakeable": 0,
+    "specialUserCode": 0,
+    "user": {
+      "artistPack": null,
+      "cardInvenExpandCount": 0,
+      "dalcomCoin": 0,
+      "device": 2,
+      "diamond": 0,
+      "equipedLobbyBgList": [],
+      "freeDalcomCoin": 0,
+      "freeDiamond": 315,
+      "freeHeadphone": 20,
+      "freeRhythmPoint": 10000,
+      "headphone": 0,
+      "language": 1,
+      "lastHeadphoneCharge": 4061340000,
+      "lastLogin": 4061340000,
+      "leaderCard": null,
+      "maxCardInvenCount": 200,
+      "myLobbyBg": null,
+      "nicknameChanger": 0,
+      "objectID": 6,
+      "profileImage": null,
+      "rhythmPoint": 0,
+      "themeChanger": 0,
+      "tutorialStep": 1,
+    },
+    "userType": 1,
+  },
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Account.loginSNS 1`] = `
 {
   "code": 1000,
@@ -591,6 +643,99 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Attendance.checkEventAttendanceInfo 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.comebackAttendanceGetAndTake 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "status": {
+      "comebackAttendanceID": 0,
+      "endAt": 5238000000,
+      "isTakeReward1": true,
+      "isTakeReward2": false,
+      "isTakeReward3": false,
+      "isTakeReward4": false,
+      "isTakeReward5": false,
+      "isTakeReward6": false,
+      "isTakeReward7": false,
+    },
+    "take": [
+      {
+        "context": [
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 105,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 106,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 107,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 108,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 22,
+            "grade": 2,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 109,
+            "score": 22,
+          },
+        ],
+        "item": 29,
+        "providableItemCode": 0,
+        "quantity": 5,
+        "tag": "comeback-1",
+      },
+    ],
+  },
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Attendance.getAttendanceInfo 1`] = `
 {
   "code": 1000,
@@ -633,11 +778,99 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Attendance.getEventAttendanceInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "attendanceToken": 0,
+    "comebackAttendanceID": 0,
+    "consecutiveCount": 1,
+    "endAt": 13014000000,
+    "isTakeReward1": false,
+    "isTakeReward10": false,
+    "isTakeReward11": false,
+    "isTakeReward12": false,
+    "isTakeReward13": false,
+    "isTakeReward14": false,
+    "isTakeReward15": false,
+    "isTakeReward16": false,
+    "isTakeReward17": false,
+    "isTakeReward18": false,
+    "isTakeReward19": false,
+    "isTakeReward2": false,
+    "isTakeReward20": false,
+    "isTakeReward21": false,
+    "isTakeReward22": false,
+    "isTakeReward23": false,
+    "isTakeReward24": false,
+    "isTakeReward25": false,
+    "isTakeReward26": false,
+    "isTakeReward27": false,
+    "isTakeReward28": false,
+    "isTakeReward29": false,
+    "isTakeReward3": false,
+    "isTakeReward30": false,
+    "isTakeReward4": false,
+    "isTakeReward5": false,
+    "isTakeReward6": false,
+    "isTakeReward7": false,
+    "isTakeReward8": false,
+    "isTakeReward9": false,
+  },
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Attendance.getNewAndComebackAttendanceInfo 1`] = `
 {
   "code": 1000,
   "invoke": [],
   "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.getNewAndComebackAttendanceInfo 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "attendanceToken": 0,
+      "comebackAttendanceID": 0,
+      "consecutiveCount": 1,
+      "endAt": 1782000000,
+      "isTakeReward1": false,
+      "isTakeReward10": false,
+      "isTakeReward11": false,
+      "isTakeReward12": false,
+      "isTakeReward13": false,
+      "isTakeReward14": false,
+      "isTakeReward15": false,
+      "isTakeReward16": false,
+      "isTakeReward17": false,
+      "isTakeReward18": false,
+      "isTakeReward19": false,
+      "isTakeReward2": false,
+      "isTakeReward20": false,
+      "isTakeReward21": false,
+      "isTakeReward22": false,
+      "isTakeReward23": false,
+      "isTakeReward24": false,
+      "isTakeReward25": false,
+      "isTakeReward26": false,
+      "isTakeReward27": false,
+      "isTakeReward28": false,
+      "isTakeReward29": false,
+      "isTakeReward3": false,
+      "isTakeReward30": false,
+      "isTakeReward4": false,
+      "isTakeReward5": false,
+      "isTakeReward6": false,
+      "isTakeReward7": false,
+      "isTakeReward8": false,
+      "isTakeReward9": false,
+    },
+  ],
 }
 `;
 
@@ -654,6 +887,66 @@ exports[`Replies > have everything the client expects, for every call there is >
     "isTakeReward5": false,
     "isTakeReward6": false,
   },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.newAndComebackAttendance 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 1101,
+          "energy": 27,
+          "grade": 3,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 104,
+          "score": 27,
+        },
+      ],
+      "item": 2,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "newAndComebackAttendance-new",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.newAndComebackAttendance 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 15,
+      "tag": "newAndComebackAttendance-event",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.newAndComebackAttendance 3`] = `
+{
+  "code": -12009,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.newAndComebackAttendance 4`] = `
+{
+  "code": -12010,
+  "invoke": [],
+  "result": null,
 }
 `;
 
@@ -1955,7 +2248,12 @@ exports[`Replies > have everything the client expects, for every call there is >
   "code": 1000,
   "invoke": [],
   "result": {
-    "context": {},
+    "context": {
+      "CdnAddress": {
+        "file": "http://game.test/cdn/",
+        "version": 1,
+      },
+    },
     "version": 1,
   },
 }
@@ -2527,6 +2825,51 @@ exports[`Replies > have everything the client expects, for every call there is >
   "code": 1000,
   "invoke": [],
   "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.getNewsData 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "bannerLocate": 1,
+      "bannerPosition": 0,
+      "deadlineIconUse": false,
+      "endAt": 13014000000,
+      "endAtuse": false,
+      "externalUrl": 0,
+      "image": "http://game.test/cdn/news.png?v=860827134",
+      "newIconUse": false,
+      "objectID": 12,
+      "orderIndex": 0,
+      "popularIconUse": false,
+      "startAt": -32400000,
+      "startAtuse": false,
+      "targetLanguage": 1,
+      "textColor": "",
+      "uri": "ss://attendance?code=10004",
+    },
+    {
+      "bannerLocate": 0,
+      "bannerPosition": 0,
+      "deadlineIconUse": false,
+      "endAt": 13014000000,
+      "endAtuse": false,
+      "externalUrl": 0,
+      "image": "http://game.test/cdn/news.png?v=860827134",
+      "newIconUse": false,
+      "objectID": 13,
+      "orderIndex": 0,
+      "popularIconUse": false,
+      "startAt": -32400000,
+      "startAtuse": false,
+      "targetLanguage": 1,
+      "textColor": "",
+      "uri": "ss://attendance?code=10004",
+    },
+  ],
 }
 `;
 

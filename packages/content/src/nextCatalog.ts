@@ -9,6 +9,7 @@ import {
 } from "./catalog.ts";
 import { type EventRun, type GameEvent, isRunOf } from "./events.ts";
 import { type EventMission, missionsIn, type RegularMission } from "./missions.ts";
+import type { NewsBanner } from "./news.ts";
 import { passMissions } from "./passes.ts";
 
 /** Something in the draft that the next publication leaves out, because the game could not use it yet. */
@@ -40,7 +41,7 @@ export type Waiting =
       /** The missions and levels with something that is not in the game. */
       readonly parts: ReadonlyArray<string>;
     }
-  | { readonly kind: "bundle"; readonly name: string };
+  | { readonly kind: "bundle" | "news"; readonly name: string };
 
 /** A member who joins a group that players already have decks of. */
 export type Newcomer = {
@@ -67,7 +68,7 @@ export type NextCatalog = {
  * What players could collect after the next publication. New themes only come when an admin has released them. A group
  * comes once each member has a card in a regular theme, and so does a new member of a group that is already there.
  * Whatever has to wait stays the way players have it. Events only come with a place on the schedule, because there are
- * many of them, and missions and offers only if everything that they name is in the game.
+ * many of them, and missions, offers and news only if everything that they name is in the game.
  */
 export const nextCatalog = (
   draft: GameCatalog,
@@ -205,7 +206,7 @@ export const nextCatalog = (
     ({ artist }) => usedArtists.has(artist),
   );
 
-  const { isPossible, hasPrize } = availabilityIn({
+  const { isPossible, hasPrize, hasSongs } = availabilityIn({
     groups,
     releases,
     songs,
@@ -232,6 +233,10 @@ export const nextCatalog = (
             (free === null || hasPrize(free)) && hasPrize(premium) ? [] : [`Level ${index + 1}`],
           ),
         ];
+      case "calendar":
+        return event.days.flatMap((prizes, index) =>
+          prizes.every(hasPrize) ? [] : [`Day ${index + 1}`],
+        );
     }
   };
   const events = draft.events
@@ -255,6 +260,24 @@ export const nextCatalog = (
     return isReady;
   });
 
+  const isReachable = ({ link }: NewsBanner): boolean => {
+    switch (link.kind) {
+      case "event":
+        return schedule.some(
+          (run) => run.id === link.run && events.some((event) => isRunOf(run, event)),
+        );
+      case "songs":
+        return hasSongs(link.songs);
+      default:
+        return true;
+    }
+  };
+  const news = draft.news.filter((banner) => {
+    const isReady = isReachable(banner);
+    if (!isReady) waiting.push({ kind: "news", name: banner.name });
+    return isReady;
+  });
+
   const catalog = {
     artists: [],
     groups,
@@ -267,6 +290,7 @@ export const nextCatalog = (
     profileSets,
     artistPacks,
     bundles,
+    news,
   };
   const usedEdges = new Set(themesIn(catalog).map(({ edges }) => edges));
   return {

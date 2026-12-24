@@ -1,4 +1,5 @@
 import { Effect, Schema } from "effect";
+import { Comeback, ORIGINAL_COMEBACK, ORIGINAL_WELCOME, WelcomeCalendar } from "./calendars.ts";
 import { EventRun } from "./events.ts";
 import { KoreanDay } from "./koreanDays.ts";
 import { MissionPool } from "./missions.ts";
@@ -66,6 +67,8 @@ export const GameContent = Schema.Struct({
   missionPool: MissionPool.pipe(Schema.withDecodingDefaultKey(Effect.succeed(NO_POOL))),
   featuredPacks: FeaturedPacks,
   songRewards: SongRewards,
+  welcome: WelcomeCalendar.pipe(Schema.withDecodingDefaultKey(Effect.succeed(ORIGINAL_WELCOME))),
+  comeback: Comeback.pipe(Schema.withDecodingDefaultKey(Effect.succeed(ORIGINAL_COMEBACK))),
   /** Only products that differ from the game's own table. */
   products: Schema.Array(Schema.Struct({ ...ProductKey.fields, ...ProductTerms.fields })),
 });
@@ -80,6 +83,8 @@ export const ORIGINAL_CONTENT: GameContent = {
   missionPool: NO_POOL,
   featuredPacks: { priceOfTen: 150, priceOfOne: 15, singlesPerDay: 10, themePercent: 20 },
   songRewards: { diamonds: 0, songsPerDay: 0, threeStarBonus: 0 },
+  welcome: ORIGINAL_WELCOME,
+  comeback: ORIGINAL_COMEBACK,
   products: [],
 };
 

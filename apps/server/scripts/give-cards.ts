@@ -13,6 +13,7 @@ import { GRADE } from "../src/cards/grades.ts";
 import { Catalog } from "../src/catalog/Catalog.ts";
 import { LiveContent } from "../src/content/LiveContent.ts";
 import { GameServicesLive } from "../src/GameServices.ts";
+import { Content } from "../src/http/Content.ts";
 import { EmailSender } from "../src/identity/EmailSender.ts";
 
 /** Normal cards get one grade each, so that the borders of all of them can be seen. */
@@ -42,7 +43,7 @@ const give = Effect.fn("giveCards")(function* (nickname: string, name: string) {
 });
 
 const Services = GameServicesLive.pipe(
-  Layer.provide([Catalog.layer, EmailSender.layer]),
+  Layer.provide([Catalog.layer, Content.layer, EmailSender.layer]),
   Layer.provide(AuthLayer),
   Layer.provide([
     PasswordHashing,

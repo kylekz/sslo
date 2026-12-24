@@ -64,7 +64,7 @@ const make = Effect.gen(function* () {
       Effect.gen(function* () {
         const [player] = yield* db
           .insert(players)
-          .values({ createdAt: now, headphoneChargedAt: now })
+          .values({ createdAt: now, headphoneChargedAt: now, lastLoginAt: now })
           .returning({ id: players.id });
         if (player === undefined) return yield* Effect.die("insert returned nothing");
         return yield* replaceGuestLogin(player.id, false);

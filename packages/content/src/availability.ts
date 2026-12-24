@@ -122,5 +122,6 @@ export const availabilityIn = (
     isPossible: ({ goal, link }: { readonly goal: Goal; readonly link: MissionLink | null }) =>
       hasGoal(goal) && hasLink(link),
     hasPrize,
+    hasSongs,
   };
 };

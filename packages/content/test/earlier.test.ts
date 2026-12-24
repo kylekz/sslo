@@ -28,9 +28,16 @@ it.effect("reads publications from before songs could be new", () =>
   }),
 );
 
-it.effect("reads publications from before there were events and missions", () =>
+it.effect("reads publications from before there were events, missions, calendars and news", () =>
   Effect.gen(function* () {
-    const { events: _, lastEventId: __, missionPool: ___, ...before } = ORIGINAL_CONTENT;
+    const {
+      events: _,
+      lastEventId: __,
+      missionPool: ___,
+      welcome: ____,
+      comeback: _____,
+      ...before
+    } = ORIGINAL_CONTENT;
     assert.deepStrictEqual(
       yield* Schema.decodeUnknownEffect(GameContent)(before),
       ORIGINAL_CONTENT,

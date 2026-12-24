@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import type { StoreItem } from "./catalogChanges.ts";
+import type { Item } from "./catalogChanges.ts";
 import type { ContentChange } from "./changes.ts";
 import { Prize } from "./prizes.ts";
 
@@ -33,7 +33,7 @@ export type AdminAction =
       readonly kind: "catalog_changed";
       readonly change: "created" | "changed" | "deleted" | "released" | "held_back";
       readonly subject:
-        "theme" | "group" | "artist" | "card_edges" | "song" | "event" | "mission" | StoreItem;
+        "theme" | "group" | "artist" | "card_edges" | "song" | "event" | "mission" | Item;
       readonly name: string;
     }
   | {

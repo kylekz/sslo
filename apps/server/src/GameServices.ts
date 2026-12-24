@@ -1,5 +1,6 @@
 import { Layer } from "effect";
 import { Attendance } from "./attendance/Attendance.ts";
+import { Calendars } from "./attendance/Calendars.ts";
 import { CardBook } from "./cards/CardBook.ts";
 import { CardPacks } from "./cards/CardPacks.ts";
 import { Cards } from "./cards/Cards.ts";
@@ -14,6 +15,7 @@ import { Memberships } from "./identity/Memberships.ts";
 import { League } from "./league/League.ts";
 import { Mailbox } from "./mail/Mailbox.ts";
 import { Missions } from "./missions/Missions.ts";
+import { News } from "./news/News.ts";
 import { StarPasses } from "./passes/StarPasses.ts";
 import { AccountLinks } from "./players/AccountLinks.ts";
 import { Players } from "./players/Players.ts";
@@ -32,9 +34,11 @@ export const GameServicesLive = Layer.mergeAll(
   AccountLinks.layer,
   Attendance.layer,
   Bundles.layer,
+  Calendars.layer,
   Collecting.layer,
   Inventory.layer,
   League.layer,
+  News.layer,
   StarPasses.layer,
   Profile.layer,
   Shop.layer,

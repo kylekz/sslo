@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { News } from "../news/News.ts";
 import { playerCall, reply } from "./GameCall.ts";
 import { GameCode, GameError } from "./GameError.ts";
 
@@ -10,13 +11,20 @@ const AD_PLACES = Array.from({ length: 9 }, (_, index) => ({
   coolTimeHour: 0,
 }));
 
-/** Parts of the lobby that have nothing to show. The client still asks for them and stops if one of them fails. */
+/** What else the lobby asks for. Most has nothing to show, but the client stops if one of the calls fails. */
 export const lobbyCalls = [
   playerCall("Promotion.getAdminInfo", [], () => Effect.succeed(reply(AD_PLACES))),
   playerCall("Promotion.provideAdminReward", [], () =>
     Effect.fail(new GameError({ code: GameCode.AdsUnavailable, reason: "ads are off" })),
   ),
-  playerCall("Promotion.getNewsData", [], () => Effect.succeed(reply([]))),
+  /** Without a banner, the lobby shows an empty white box. */
+  playerCall(
+    "Promotion.getNewsData",
+    [],
+    Effect.fnUntraced(function* () {
+      return reply(yield* (yield* News).list);
+    }),
+  ),
   playerCall("LiveThemeBook.getList", [], () =>
     Effect.succeed(
       reply({ liveThemeCards: [], liveThemeSounds: [], liveThemeGifs: [], liveThemeLeader: null }),

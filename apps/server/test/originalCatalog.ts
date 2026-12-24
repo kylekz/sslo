@@ -1,3 +1,4 @@
+import type { AttendanceCalendar } from "@sslo/content/calendars";
 import {
   type CardDesign,
   type GameCatalog,
@@ -177,6 +178,7 @@ export const ORIGINAL_CATALOG: GameCatalog = {
     },
   ],
   bundles: [],
+  news: [],
 };
 
 /** Publishes the original game, as the server does when it starts for the first time. */
@@ -385,5 +387,23 @@ export const PLAY_PASS: StarPass = {
   weekly: [
     [passMission(320, { ...NEW_GOALS.songs, count: 2 }, 200)],
     [passMission(321, { ...NEW_GOALS.cards, count: 5 }, 300)],
+  ],
+};
+
+/** A calendar with four days, one of which gives two things. */
+export const PLAY_CALENDAR: AttendanceCalendar = {
+  kind: "calendar",
+  code: 6,
+  name: { english: "Play Attendance", korean: "플레이 출석" },
+  description: { english: "Come back!\n{period}", korean: "이벤트 기간 {period}" },
+  help: { english: "Event Period {period}", korean: null },
+  days: [
+    [{ kind: "currency", currency: "diamond", quantity: 15 }],
+    [
+      { kind: "currency", currency: "rhythm_point", quantity: 2_000 },
+      { kind: "pack", pack: "normal", pool: { kind: "regular" }, size: 5 },
+    ],
+    [{ kind: "single_cards", pool: { kind: "regular" }, grade: 3, isPrism: false, quantity: 1 }],
+    [{ kind: "card_choice", selector: 30_060 }],
   ],
 };

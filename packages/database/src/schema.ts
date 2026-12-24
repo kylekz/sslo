@@ -1,4 +1,5 @@
 import type { AdminAction } from "@sslo/content/adminActions";
+import type { CalendarDay } from "@sslo/content/calendars";
 import type { GameCatalog } from "@sslo/content/catalog";
 import type { GameContent } from "@sslo/content/GameContent";
 import {
@@ -8,6 +9,7 @@ import {
   type PassGoal,
   type RegularGoal,
 } from "@sslo/content/missions";
+import type { NewsLink } from "@sslo/content/news";
 import type { BoxOption, Prize } from "@sslo/content/prizes";
 import {
   type Bundle,
@@ -81,6 +83,8 @@ export const players = snakeCase.table(
     nextThemeAchievement: integer().notNull().default(1000),
     /** Free headphones refill over time from this moment, up to a limit. */
     headphoneChargedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** Tells who returns after a long time. */
+    lastLoginAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt,
   },
   (table) => [
@@ -500,6 +504,49 @@ export const attendanceBonuses = snakeCase.table(
     streak: smallint().notNull(),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.month, table.streak] })],
+);
+
+/**
+ * The Korean dates on which a player was there for an attendance calendar. Each one opens the next gift, so there are
+ * never more than the calendar has days.
+ */
+export const calendarAttendance = snakeCase.table(
+  "calendar_attendance",
+  {
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    /** The ID of the run in GameContent, or null for the calendar that new players get. */
+    runId: integer(),
+    day: date().notNull(),
+    /** Which day of the calendar it opened, counted from 1. */
+    number: smallint().notNull(),
+    /** When the player took what this day gives. */
+    takenAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    unique("calendar_attendance_day_key")
+      .on(table.playerId, table.runId, table.day)
+      .nullsNotDistinct(),
+    unique("calendar_attendance_number_key")
+      .on(table.playerId, table.runId, table.number)
+      .nullsNotDistinct(),
+  ],
+);
+
+/** The times that a player returned after being away for long, with how many of the gifts for it they took. */
+export const comebacks = snakeCase.table(
+  "comebacks",
+  {
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    returnedAt: timestamp({ withTimezone: true }).notNull(),
+    gifts: smallint().notNull().default(0),
+    /** The Korean date of the last one, because there is one a day. */
+    lastGiftOn: date(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.returnedAt] })],
 );
 
 /** How long a player kept the game open on one Korean date. */
@@ -959,6 +1006,30 @@ export const passMissions = snakeCase.table(
   ],
 );
 
+/** Gifts for coming back every day of an event. Like the other events, they have no dates here. */
+export const attendanceCalendars = snakeCase.table("attendance_calendars", {
+  code: integer().primaryKey(),
+  name: text().notNull(),
+  koreanName: text(),
+  description: text().notNull(),
+  koreanDescription: text(),
+  help: text().notNull(),
+  koreanHelp: text(),
+});
+
+export const calendarDays = snakeCase.table(
+  "calendar_days",
+  {
+    calendarCode: integer()
+      .notNull()
+      .references(() => attendanceCalendars.code, { onDelete: "cascade" }),
+    /** Counted from 1. */
+    day: smallint().notNull(),
+    gifts: jsonb().$type<CalendarDay>().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.calendarCode, table.day] })],
+);
+
 export const missionPeriod = pgEnum("mission_period", ["daily", "weekly"]);
 export const missionUse = pgEnum("mission_use", ["always", "pool", "never"]);
 
@@ -1063,6 +1134,30 @@ export const bundles = snakeCase.table("bundles", {
   startsAt: text().notNull(),
   endsAt: text().notNull(),
 });
+
+export const newsLanguage = pgEnum("news_language", ["all", "korean", "others"]);
+
+/** Banners in the lobby. */
+export const news = snakeCase.table(
+  "news",
+  {
+    /** Never given twice, because the game keeps the pictures under it. */
+    code: integer().primaryKey().generatedByDefaultAsIdentity(),
+    /** The place in the lobby. */
+    position: integer().notNull(),
+    /** Only for the panel. */
+    name: text().notNull(),
+    picture: text().notNull(),
+    language: newsLanguage().notNull(),
+    link: jsonb().$type<NewsLink>().notNull(),
+    /** Minutes in Korean time. Both are null for a banner that is there as long as the event it leads to. */
+    startsAt: text(),
+    endsAt: text(),
+  },
+  (table) => [
+    check("news_dates_together", sql`num_nonnulls(${table.startsAt}, ${table.endsAt}) in (0, 2)`),
+  ],
+);
 
 /**
  * Pictures uploaded in the admin panel. The path /custom/<name>.png below the CDN address leads here, and every other

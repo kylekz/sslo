@@ -61,7 +61,10 @@ const REPOSITORY = join(import.meta.dirname, "../../..");
 
 /** Game files are not in the repository, so tests that need them use small stand-ins. */
 const ContentTest = Layer.succeed(Content, {
-  assetContext: { version: 1, context: {} },
+  assetContext: {
+    version: 1,
+    context: { CdnAddress: { file: "http://game.test/cdn/", version: 1 } },
+  },
   silence: join(REPOSITORY, "packages/toolkit/stand-ins/silent.ogg"),
   find: () => undefined,
 });
@@ -134,7 +137,11 @@ const Guest = Schema.Struct({
   localPassword: Schema.String,
 });
 const Login = Schema.Struct({
-  invoke: Schema.Tuple([Schema.Struct({ params: Schema.Tuple([Schema.String]) })]),
+  /** The token comes first, and maybe something about gifts after it. */
+  invoke: Schema.TupleWithRest(
+    Schema.Tuple([Schema.Struct({ params: Schema.Tuple([Schema.String]) })]),
+    [Schema.Unknown],
+  ),
 });
 
 /** A new guest that has not chosen a nickname. */

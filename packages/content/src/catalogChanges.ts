@@ -15,9 +15,12 @@ import {
 import { readableText } from "./missionTexts.ts";
 
 export type StoreItem = "wallpaper" | "profile_set" | "artist_pack" | "bundle";
+/** Things that are added, changed and removed as a whole. */
+export type Item = StoreItem | "news";
 
 /** One difference between two versions of what players can collect. It holds names, so it stays readable for good. */
 export type CatalogChange =
+  | { readonly kind: "news_order"; readonly names: ReadonlyArray<string> }
   | { readonly kind: "group_added"; readonly name: string; readonly members: number }
   | { readonly kind: "group_changed"; readonly name: string }
   | {
@@ -51,9 +54,9 @@ export type CatalogChange =
     }
   | { readonly kind: "artist_changed" | "edges_changed" | "event_changed"; readonly name: string }
   | {
-      /** Something the shop sells, or that players can get as a reward. */
+      /** Something the shop sells, or that players can get as a reward, or a banner. */
       readonly kind: "item_added" | "item_changed" | "item_removed";
-      readonly item: StoreItem;
+      readonly item: Item;
       readonly name: string;
     }
   | {
@@ -237,11 +240,11 @@ const missionChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<Catal
   ];
 };
 
-const itemChanges = <Item extends { readonly code: number }>(
-  item: StoreItem,
-  from: ReadonlyArray<Item>,
-  to: ReadonlyArray<Item>,
-  nameOf: (row: Item) => string,
+const itemChanges = <Row extends { readonly code: number }>(
+  item: Item,
+  from: ReadonlyArray<Row>,
+  to: ReadonlyArray<Row>,
+  nameOf: (row: Row) => string,
 ): ReadonlyArray<CatalogChange> => {
   const before = byCode(from);
   const after = byCode(to);
@@ -255,6 +258,16 @@ const itemChanges = <Item extends { readonly code: number }>(
       return Equal.equals(old, row) ? [] : [{ kind: "item_changed", item, name: nameOf(row) }];
     }),
   ];
+};
+
+/** Players see banners in their order. New and removed ones are changes of their own. */
+const newsOrderChange = (from: GameCatalog, to: GameCatalog): ReadonlyArray<CatalogChange> => {
+  const [before, after] = [byCode(from.news), byCode(to.news)];
+  const order = from.news.filter(({ code }) => after.has(code));
+  const next = to.news.filter(({ code }) => before.has(code));
+  return next.every(({ code }, index) => order[index]?.code === code)
+    ? []
+    : [{ kind: "news_order", names: to.news.map(({ name }) => name) }];
 };
 
 /** What players would notice. Published things stay, because players can own the cards. */
@@ -274,6 +287,8 @@ export const findCatalogChanges = (
     ...itemChanges("profile_set", from.profileSets, to.profileSets, ({ name }) => name),
     ...itemChanges("artist_pack", from.artistPacks, to.artistPacks, ({ name }) => name),
     ...itemChanges("bundle", from.bundles, to.bundles, ({ name }) => name.english),
+    ...itemChanges("news", from.news, to.news, ({ name }) => name),
+    ...newsOrderChange(from, to),
     ...to.artists
       .filter((artist) => !isSameArtist(artists.get(artist.code) ?? artist, artist))
       .map(({ name }) => ({ kind: "artist_changed", name }) as const),

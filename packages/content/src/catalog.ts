@@ -3,6 +3,7 @@ import { GameEvent } from "./events.ts";
 import { GRADE_LETTERS } from "./grades.ts";
 import { KoreanDay } from "./koreanDays.ts";
 import { RegularMission } from "./missions.ts";
+import { NewsBanner } from "./news.ts";
 import { ORIGINAL_MISSIONS } from "./regularMissions.ts";
 import { ArtistPack, Bundle, ProfileSet, Wallpaper } from "./storeItems.ts";
 
@@ -167,7 +168,7 @@ export const Song = Schema.Struct({
 export type Song = typeof Song.Type;
 
 /**
- * Everything players can collect, the songs they play it in, events, missions and what else the shop sells. Each
+ * Everything players can collect, the songs they play it in, events, missions, news and what else the shop sells. Each
  * publication keeps a copy of it.
  */
 export const GameCatalog = Schema.Struct({
@@ -187,6 +188,8 @@ export const GameCatalog = Schema.Struct({
   artistPacks: Schema.Array(ArtistPack).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
   /** Also the ones that are over, so that the game does not have to load its texts again without them. */
   bundles: Schema.Array(Bundle).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
+  /** In the order the lobby shows them. */
+  news: Schema.Array(NewsBanner).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
 });
 export type GameCatalog = typeof GameCatalog.Type;
 

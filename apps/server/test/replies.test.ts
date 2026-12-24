@@ -21,6 +21,7 @@ import { LoadedDice } from "./LoadedDice.ts";
 import {
   CANDLES,
   ORIGINAL_CATALOG,
+  PLAY_CALENDAR,
   PLAY_MISSIONS,
   PLAY_PASS,
   publish,
@@ -86,6 +87,38 @@ const WITH_PASS = {
       wallpaper(WALLPAPER, { kind: "sale", price: PRICE, startsAt: null, endsAt: null }),
     ],
     bundles: [BUNDLE],
+  },
+} satisfies { content: GameContent; catalog: typeof ORIGINAL_CATALOG };
+
+/** All calendars and a banner, for a player who comes back after a long time. */
+const CALENDAR_RUN = {
+  ...RUN,
+  id: 4,
+  kind: "calendar",
+  event: PLAY_CALENDAR.code,
+  endsAt: "1970-06-01T00:00",
+} as const;
+const WITH_CALENDARS = {
+  content: {
+    ...ORIGINAL_CONTENT,
+    events: [CALENDAR_RUN],
+    lastEventId: 4,
+    welcome: { ...ORIGINAL_CONTENT.welcome, isOn: true },
+    comeback: { ...ORIGINAL_CONTENT.comeback, isOn: true },
+  },
+  catalog: {
+    ...ORIGINAL_CATALOG,
+    events: [PLAY_CALENDAR],
+    news: [
+      {
+        code: 1,
+        name: "Play Attendance",
+        picture: "/news.png",
+        language: "others",
+        link: { kind: "event", run: CALENDAR_RUN.id },
+        times: { kind: "event" },
+      },
+    ],
   },
 } satisfies { content: GameContent; catalog: typeof ORIGINAL_CATALOG };
 
@@ -371,6 +404,33 @@ layer(TestApp)("Replies", (it) => {
       yield* tell("Store.getBuyCount");
       yield* tell("StarPass.getTierRewardAll", pass);
       yield* tell("StarPass.getPassStatus");
+
+      yield* TestClock.adjust("1 minute");
+      yield* publish(WITH_CALENDARS.content, WITH_CALENDARS.catalog);
+      const newcomer = yield* newPlayer("Vivi");
+      const write = (name: string, ...params: ReadonlyArray<unknown>) =>
+        listen(name, newcomer.call(name, ...params));
+      const calendar = gameCodeOf(CALENDAR_RUN);
+      yield* write("Promotion.getNewsData", 0);
+      yield* write("Attendance.getNewAndComebackAttendanceInfo", 1, "[2]");
+      yield* write("Attendance.newAndComebackAttendance", 1, 2, 1);
+      yield* write("Attendance.checkEventAttendanceInfo", `[${calendar}]`);
+      yield* write("Attendance.getEventAttendanceInfo", 0, calendar);
+      yield* write("Attendance.newAndComebackAttendance", 0, calendar, 1);
+      yield* write("Attendance.newAndComebackAttendance", 0, calendar, 1);
+      yield* TestClock.adjust("40 days");
+      const returning = yield* playerFrom(
+        listen("Account.login", login(newcomer.guest)),
+        newcomer.id,
+      );
+      yield* listen(
+        "Attendance.comebackAttendanceGetAndTake",
+        returning.call("Attendance.comebackAttendanceGetAndTake"),
+      );
+      yield* listen(
+        "Attendance.newAndComebackAttendance",
+        returning.call("Attendance.newAndComebackAttendance", 1, 2, 1),
+      );
 
       assert.deepStrictEqual(
         gameCalls.map(({ name }) => name).filter((name) => !replies.has(name)),

@@ -82,8 +82,8 @@ layer(TestPanel)("Events", (it) => {
       // The other event never ran, so players do not get it
       const published = (yield* draft.live).catalog.events;
       assert.deepStrictEqual(
-        published.map(({ code, banner }) => ({ code, banner })),
-        [{ code: CANDLES, banner: "/banner.png" }],
+        published.map(({ kind, code }) => ({ kind, code })),
+        [{ kind: "collecting", code: CANDLES }],
       );
     }),
   );

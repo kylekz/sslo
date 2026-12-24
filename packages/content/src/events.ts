@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { AttendanceCalendar } from "./calendars.ts";
 import { KoreanMinute, momentOf } from "./koreanDays.ts";
 import { MissionEvent } from "./missions.ts";
 import { StarPass } from "./passes.ts";
@@ -61,7 +62,12 @@ export const CollectingEvent = Schema.Struct({
 export type CollectingEvent = typeof CollectingEvent.Type;
 
 /** Everything about an event but its dates. Each kind counts its codes for itself, as the game's tables do. */
-export const GameEvent = Schema.Union([CollectingEvent, MissionEvent, StarPass]);
+export const GameEvent = Schema.Union([
+  CollectingEvent,
+  MissionEvent,
+  StarPass,
+  AttendanceCalendar,
+]);
 export type GameEvent = typeof GameEvent.Type;
 export type EventKind = GameEvent["kind"];
 
@@ -69,6 +75,7 @@ export const EVENT_KINDS = [
   "collecting",
   "missions",
   "star_pass",
+  "calendar",
 ] as const satisfies ReadonlyArray<EventKind>;
 
 /** An event on the schedule. The same one can run several times, and players start each run with nothing. */
@@ -95,12 +102,18 @@ export const isRunning = (
 ): boolean => momentOf(startsAt) <= time && time < momentOf(endsAt);
 
 /**
- * Whether two runs cannot be on together, but would at some moment. The game only finds one collecting event. It shows
- * any number of events with missions and star passes, but the same one twice would only confuse.
+ * The game only finds one collecting event. It can open several calendars, but stops at the second one if that has only
+ * one day, and at the third one if that has two (`EventAttendanceAssist.OpenEventAttendancePopup`).
+ */
+const ONE_AT_A_TIME: ReadonlySet<EventKind> = new Set(["collecting", "calendar"]);
+
+/**
+ * Whether two runs cannot be on together, but would at some moment. The game shows any number of events with missions
+ * and star passes, but the same one twice would only confuse.
  */
 export const isClashing = (one: EventRun, other: EventRun): boolean =>
   one.kind === other.kind &&
-  (one.kind === "collecting" || one.event === other.event) &&
+  (ONE_AT_A_TIME.has(one.kind) || one.event === other.event) &&
   one.startsAt < other.endsAt &&
   other.startsAt < one.endsAt;
 

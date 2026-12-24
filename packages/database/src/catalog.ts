@@ -1,6 +1,8 @@
+import type { AttendanceCalendar } from "@sslo/content/calendars";
 import type { GameCatalog } from "@sslo/content/catalog";
 import type { CollectingEvent } from "@sslo/content/events";
 import { type MissionEvent, RegularMission } from "@sslo/content/missions";
+import type { NewsBanner } from "@sslo/content/news";
 import { DAYS_IN_WEEK, type StarPass } from "@sslo/content/passes";
 import { asc, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
@@ -8,7 +10,9 @@ import { Database } from "./Database.ts";
 import {
   artistPacks,
   artists,
+  attendanceCalendars,
   bundles,
+  calendarDays,
   cardDesigns,
   cardEdges,
   collectingEvents,
@@ -17,6 +21,7 @@ import {
   groups,
   missionEvents,
   missionTabs,
+  news,
   passLevels,
   passMissions,
   profilePictures,
@@ -151,6 +156,46 @@ export const starPassesOf = ({
   });
 };
 
+export type CalendarRows = {
+  readonly calendars: ReadonlyArray<typeof attendanceCalendars.$inferSelect>;
+  /** In their order. */
+  readonly days: ReadonlyArray<typeof calendarDays.$inferSelect>;
+};
+
+/** Puts the rows of attendance calendars together. */
+export const calendarsOf = ({
+  calendars,
+  days,
+}: CalendarRows): ReadonlyArray<AttendanceCalendar> => {
+  const daysByCalendar = Map.groupBy(days, ({ calendarCode }) => calendarCode);
+  return calendars.map((calendar) => ({
+    kind: "calendar",
+    code: calendar.code,
+    name: { english: calendar.name, korean: calendar.koreanName },
+    description: { english: calendar.description, korean: calendar.koreanDescription },
+    help: { english: calendar.help, korean: calendar.koreanHelp },
+    days: (daysByCalendar.get(calendar.code) ?? []).map(({ gifts }) => gifts),
+  }));
+};
+
+export const newsBannerOf = ({
+  code,
+  name,
+  picture,
+  language,
+  link,
+  startsAt,
+  endsAt,
+}: typeof news.$inferSelect): NewsBanner => ({
+  code,
+  name,
+  picture,
+  language,
+  link,
+  times:
+    startsAt === null || endsAt === null ? { kind: "event" } : { kind: "dates", startsAt, endsAt },
+});
+
 /** Which goals a mission can have depends on its period, which the table does not know. */
 export const readRegularMissions = (rows: ReadonlyArray<typeof regularMissions.$inferSelect>) =>
   Schema.decodeUnknownEffect(Schema.Array(RegularMission))(
@@ -183,6 +228,8 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
     starPasses: db.select().from(starPasses).orderBy(asc(starPasses.code)),
     passLevels: db.select().from(passLevels).orderBy(asc(passLevels.level)),
     passMissions: db.select().from(passMissions).orderBy(asc(passMissions.position)),
+    calendars: db.select().from(attendanceCalendars).orderBy(asc(attendanceCalendars.code)),
+    calendarDays: db.select().from(calendarDays).orderBy(asc(calendarDays.day)),
     missions: db
       .select()
       .from(regularMissions)
@@ -192,6 +239,7 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
     profilePictures: db.select().from(profilePictures).orderBy(asc(profilePictures.code)),
     artistPacks: db.select().from(artistPacks).orderBy(asc(artistPacks.code)),
     bundles: db.select().from(bundles).orderBy(asc(bundles.code)),
+    news: db.select().from(news).orderBy(asc(news.position), asc(news.code)),
   });
   const membersByGroup = Map.groupBy(rows.members, ({ groupCode }) => groupCode);
   const themesByRelease = Map.groupBy(rows.themes, ({ releaseId }) => releaseId);
@@ -270,6 +318,7 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
         levels: rows.passLevels,
         missions: rows.passMissions,
       }),
+      ...calendarsOf({ calendars: rows.calendars, days: rows.calendarDays }),
     ],
     missions: yield* readRegularMissions(rows.missions),
     wallpapers: rows.wallpapers.map(({ groupCode, smallPicture, largePicture, ...wallpaper }) => ({
@@ -296,6 +345,7 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       name: { english: name, korean: koreanName },
       text: { english: text, korean: koreanText },
     })),
+    news: rows.news.map(newsBannerOf),
   };
   return {
     catalog,

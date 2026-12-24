@@ -1,5 +1,6 @@
-import { Clock, Effect, Option, Schema } from "effect";
+import { Clock, DateTime, Effect, Option, Schema } from "effect";
 import { Attendance } from "../attendance/Attendance.ts";
+import { Calendars } from "../attendance/Calendars.ts";
 import { Cards, inventoryLimit, leaderView } from "../cards/Cards.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import {
@@ -10,6 +11,7 @@ import {
   reply,
 } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
+import { push } from "../game/Pushes.ts";
 import { Memberships } from "../identity/Memberships.ts";
 import { AccountLinks } from "./AccountLinks.ts";
 import { type Player, Players } from "./Players.ts";
@@ -41,6 +43,9 @@ const logIn = Effect.fnUntraced(function* (locked: Player, device: number) {
     });
   }
   const attendance = yield* Attendance;
+  // The lobby then asks for the gift of the day by itself
+  if (yield* (yield* Calendars).comeBack(locked)) yield* push("comebackAttendanceAvailable");
+  yield* (yield* Players).update(id, { lastLoginAt: yield* DateTime.nowAsDate });
   const player = yield* (yield* Wallet).refillHeadphones(id);
   yield* attendance.startDay(id);
   const token = yield* (yield* Sessions).open(id);

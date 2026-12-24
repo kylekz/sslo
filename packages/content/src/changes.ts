@@ -1,3 +1,5 @@
+import { Equal } from "effect";
+import type { Comeback, WelcomeCalendar } from "./calendars.ts";
 import type { CatalogChange } from "./catalogChanges.ts";
 import type { EventRun } from "./events.ts";
 import type {
@@ -28,7 +30,9 @@ export type ContentChange =
     }
   | { readonly kind: "featured_packs"; readonly from: FeaturedPacks; readonly to: FeaturedPacks }
   | { readonly kind: "song_rewards"; readonly from: SongRewards; readonly to: SongRewards }
-  | { readonly kind: "mission_pool"; readonly from: MissionPool; readonly to: MissionPool };
+  | { readonly kind: "mission_pool"; readonly from: MissionPool; readonly to: MissionPool }
+  | { readonly kind: "welcome"; readonly from: WelcomeCalendar; readonly to: WelcomeCalendar }
+  | { readonly kind: "comeback"; readonly from: Comeback; readonly to: Comeback };
 
 const scheduleChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
   const before = new Map(from.themes.map((theme) => [theme.id, theme]));
@@ -103,5 +107,9 @@ export const findChanges = (from: GameContent, to: GameContent): ReadonlyArray<C
   const pools = [from.missionPool, to.missionPool] as const;
   if (pools[0].daily !== pools[1].daily || pools[0].weekly !== pools[1].weekly)
     changes.push({ kind: "mission_pool", from: pools[0], to: pools[1] });
+  if (!Equal.equals(from.welcome, to.welcome))
+    changes.push({ kind: "welcome", from: from.welcome, to: to.welcome });
+  if (!Equal.equals(from.comeback, to.comeback))
+    changes.push({ kind: "comeback", from: from.comeback, to: to.comeback });
   return changes;
 };

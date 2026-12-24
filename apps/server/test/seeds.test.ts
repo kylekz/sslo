@@ -16,6 +16,7 @@ import {
   artistPacks,
   artists,
   bundles,
+  calendarDays,
   cardDesigns,
   cardEdges,
   collectingEvents,
@@ -25,6 +26,7 @@ import {
   eventMissions,
   groupMembers,
   groups,
+  news,
   passLevels,
   passMissions,
   pictures,
@@ -325,6 +327,18 @@ const useThePanel = Effect.gen(function* () {
   ]);
   yield* db.insert(passMissions).values({ ...monday, ...pass, code: FIRST_NEW_MISSION });
   yield* db.update(regularMissions).set({ use: "pool" }).where(eq(regularMissions.code, 3));
+  // An original calendar that gives more now, and a banner for a run of it
+  yield* db
+    .update(calendarDays)
+    .set({ gifts: [{ kind: "currency", currency: "diamond", quantity: 100 }] })
+    .where(eq(calendarDays.day, 2));
+  yield* db.insert(news).values({
+    position: 0,
+    name: "Attendance",
+    picture: yield* upload("a banner in the lobby", "png"),
+    language: "all",
+    link: { kind: "event", run: 4 },
+  });
   yield* addStoreItems(album, picture);
   yield* db.update(contentDraft).set({
     content: {
@@ -352,8 +366,16 @@ const useThePanel = Effect.gen(function* () {
           startsAt: "2026-06-01T14:00",
           endsAt: "2026-06-15T14:00",
         },
+        {
+          id: 4,
+          kind: "calendar",
+          event: 1,
+          startsAt: "2026-06-01T14:00",
+          endsAt: "2026-06-15T14:00",
+        },
       ],
-      lastEventId: 3,
+      lastEventId: 4,
+      welcome: { ...ORIGINAL_CONTENT.welcome, isOn: true, lasts: 30 },
       songRewards: { diamonds: 5, songsPerDay: 10, threeStarBonus: 10 },
     },
   });
@@ -420,7 +442,15 @@ layer(Seeds)("The seeds", (it) => {
       const expected = yield* contentNow;
       const actual = yield* inNewDatabase(Effect.andThen(fillDatabase("custom"), contentNow));
       assert.deepStrictEqual(actual, expected);
-      const { wallpapers: all, bundles: offers } = actual.publications[1]?.catalog ?? {};
+      const {
+        wallpapers: all,
+        bundles: offers,
+        news: banners,
+      } = actual.publications[1]?.catalog ?? {};
+      assert.deepStrictEqual(
+        banners?.map(({ name }) => name),
+        ["Attendance"],
+      );
       assert.strictEqual(all?.at(-1)?.code, FIRST_NEW_WALLPAPER);
       assert.deepStrictEqual(
         offers?.map(({ code }) => code),

@@ -3,7 +3,7 @@ import type { ProductInfo } from "@/lib/server/gameTables.server";
 import type { LedgerCause } from "@/lib/server/playerDirectory.server";
 import { LEVELS } from "@sslo/beatmaps/chart";
 import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
-import type { StoreItem } from "@sslo/content/catalogChanges";
+import type { Item } from "@sslo/content/catalogChanges";
 import type { ContentChange } from "@sslo/content/changes";
 import { type EventRun, isRunOf } from "@sslo/content/events";
 import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/GameContent";
@@ -69,6 +69,10 @@ export type ChangeText = {
   readonly to?: string;
 };
 
+/** What a change goes from and to, or something else if that looks the same. */
+const differently = (from: string, to: string, otherwise: string): Omit<ChangeText, "title"> =>
+  from === to ? { to: otherwise } : { from, to };
+
 export const describeChange = (game: GameInfo, change: ContentChange): ChangeText => {
   switch (change.kind) {
     case "scheduled":
@@ -103,7 +107,7 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
     case "event_changed":
       return {
         title: `Event ${change.name}`,
-        to: "Other texts, pictures, boxes, missions or levels",
+        to: "Other texts, pictures, boxes, missions, levels or days",
       };
     case "mission_added":
       return { title: change.name, to: "New daily or weekly mission" };
@@ -149,6 +153,24 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
       const describe = ({ diamonds, songsPerDay, threeStarBonus }: typeof change.to) =>
         `${plural(diamonds, "diamond")} for ${plural(songsPerDay, "song")} a day, ${threeStarBonus} for three stars`;
       return { title: "Song rewards", from: describe(change.from), to: describe(change.to) };
+    }
+    case "welcome": {
+      const describe = ({ isOn, lasts, days }: typeof change.to) =>
+        isOn
+          ? `${plural(days.length, "day")} with gifts, for ${plural(lasts, "day")} after signing up`
+          : "Off";
+      return {
+        title: "Gifts for new players",
+        ...differently(describe(change.from), describe(change.to), "Other gifts"),
+      };
+    }
+    case "comeback": {
+      const describe = ({ isOn, daysAway }: typeof change.to) =>
+        isOn ? `On, after ${plural(daysAway, "day")} away` : "Off";
+      return {
+        title: "Gifts for returning players",
+        ...differently(describe(change.from), describe(change.to), "Other gifts"),
+      };
     }
     case "group_added":
       return {
@@ -197,7 +219,12 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
     case "item_changed":
       return { title: itemTitle(change.item, change.name), to: "Changed" };
     case "item_removed":
-      return { title: itemTitle(change.item, change.name), to: "No longer in the shop" };
+      return {
+        title: itemTitle(change.item, change.name),
+        to: change.item === "news" ? "No longer in the lobby" : "No longer in the shop",
+      };
+    case "news_order":
+      return { title: "Order of the news", to: change.names.join(", ") };
     case "edges_changed":
       return { title: `Card edges ${change.name}`, to: "Other pictures" };
   }
@@ -209,9 +236,10 @@ const ITEMS = {
   profile_set: "profile pictures",
   artist_pack: "artist pack",
   bundle: "offer",
-} satisfies Record<StoreItem, string>;
+  news: "news",
+} satisfies Record<Item, string>;
 
-const itemTitle = (item: StoreItem, name: string): string =>
+const itemTitle = (item: Item, name: string): string =>
   `${ITEMS[item].slice(0, 1).toUpperCase()}${ITEMS[item].slice(1)} ${name}`;
 
 type WaitingText = { readonly title: string; readonly reason: string };
@@ -260,6 +288,11 @@ export const describeWaiting = (item: Waiting): WaitingText => {
       return {
         title: itemTitle(item.kind, item.name),
         reason: "Something in it is not in the game yet, or free for everyone",
+      };
+    case "news":
+      return {
+        title: itemTitle(item.kind, item.name),
+        reason: "It leads to an event that does not run, or to songs that are not in the game",
       };
     case "event":
     case "mission":
@@ -343,11 +376,13 @@ const causes = new Map(
   Object.entries({
     achievement: "Card book achievement",
     attendance: "Attendance",
+    calendar: "Attendance calendar",
     buyArtistPack: "Bought an artist pack",
     buyHeadphone: "Bought headphones",
     buyRhythmPoint: "Bought rhythm points",
     buySpecialItem: "Bought a theme exchanger",
     bundle: "Bought an offer in the shop",
+    comeback: "Gift for a returning player",
     event: "Opened a box in an event",
     grade: "Merged two cards",
     league: "Weekly league",
@@ -366,6 +401,7 @@ const causes = new Map(
     starter: "Welcome gift",
     upgrade: "Powered up a card",
     wallpaper: "Bought a wallpaper",
+    welcome: "Gift for a new player",
   }),
 );
 
