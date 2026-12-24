@@ -251,6 +251,48 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 | Ring of Chaos                    | Hard   | 518   | 518 |
 | Pressure                         | Normal | 422   | 422 |
 
-**On December 25, `sslo emulator play` hit every note** of Icarus (Artronic Waves Remix) on easy (171) and hard (524), and of Blue Blood (DEMO Ver.) on normal (290). Each time, the server accepted the result.
+**On December 25, `sslo emulator play` played all the others,** also one level each, and Blue Blood and Pixel Memory again with their new beatmaps. It hit every note, and the server accepted every result:
 
-**Not tried yet:** the other seven songs from Icarus (G-high Remix) on, those from url on, the new beatmaps of Blue Blood and Pixel Memory, the iPhone, and whether the beatmaps are fun.
+| Song                          | Level  | Notes |
+| ----------------------------- | ------ | ----- |
+| Icarus (Artronic Waves Remix) | Easy   | 171   |
+| Icarus (Artronic Waves Remix) | Hard   | 524   |
+| Blue Blood (DEMO Ver.)        | Normal | 290   |
+| Icarus (G-high Remix)         | Normal | 269   |
+| Icarus (EL CAPITXN Remix)     | Hard   | 561   |
+| Love Poison                   | Normal | 312   |
+| Afterglow                     | Hard   | 439   |
+| Fragile Eyes                  | Easy   | 168   |
+| Plastic Candy                 | Hard   | 606   |
+| Algorithm (Eng Rock Ver.)     | Normal | 319   |
+| Blue Blood (new)              | Hard   | 465   |
+| Pixel Memory (new)            | Hard   | 390   |
+| From Wings To Soul            | Hard   | 303   |
+| Born Stunner                  | Normal | 277   |
+| Icarus Gang                   | Hard   | 557   |
+| Hyper Crush                   | Easy   | 107   |
+| url                           | Hard   | 313   |
+| Sparkle                       | Normal | 264   |
+| Flower Rhythm                 | Hard   | 489   |
+| Candy Crush                   | Normal | 286   |
+| Air                           | Hard   | 499   |
+| Unf/Air                       | Easy   | 129   |
+| Distress                      | Hard   | 524   |
+| Butterfly Effect              | Normal | 312   |
+| Club for the Broken           | Hard   | 304   |
+| Obsessed                      | Easy   | 188   |
+| Verified Beauty               | Hard   | 438   |
+| Did You Wait?                 | Normal | 238   |
+| Je Ne Sais Quoi               | Hard   | 482   |
+| Lucid                         | Normal | 339   |
+| Love Me Like                  | Hard   | 500   |
+| My Secret Playlist            | Easy   | 145   |
+| Kehwa                         | Hard   | 430   |
+| Sad Girls Club                | Normal | 268   |
+| Video Game                    | Hard   | 576   |
+| Nokia                         | Easy   | 99    |
+| Addiction                     | Hard   | 379   |
+
+In Plastic Candy it needed three attempts: twice, it missed one note after a combo of 361. The fingers have to be quick there.
+
+**Not tried yet:** the other levels of these songs, the iPhone, and whether the beatmaps are fun.
