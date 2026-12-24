@@ -23,7 +23,7 @@ Everything but gifts only changes a draft, which all admins share. Players see i
 
 ## What players collect
 
-The panel does not tell the original game from anything newer. The game server copies the original artists, groups, themes, cards, edges and songs into the database when it first starts, and from then on they can be changed like new ones. What players already have cannot be deleted, only changed. Songs can be hidden.
+The panel does not tell the original game from anything newer. A new database gets the original artists, groups, themes, cards, edges and songs from the [seeds](server.md#the-seeds), and from then on they can be changed like new ones. What players already have cannot be deleted, only changed. Songs can be hidden.
 
 - **A group is an album.** Its cards are played in its songs, and a deck has one place for each member. LOONA has a group for each album, such as [+ +], and so do its units. Members can differ: HaSeul is not in [#], and Mix & Match only has three. A solo artist is a group with three cards of the same person. Groups have 3 to 12 members, because the game has no deck bonus for others.
 - **The pictures of a group** are its emblem, the one in the card book and the background of its songs. Each member also has a round portrait, and a grey picture for cards the player does not have. The browser draws the grey one from a photo and the emblem.
@@ -43,14 +43,15 @@ The panel does not tell the original game from anything newer. The game server c
 
 Published cards stay in the game, because players can own them. There is one exception: when a theme moves to a group without some of its artists, their cards leave. Owners get another regular card of the same artist, at the same grade and level. If there is none, the theme cannot move. Themes cannot move to or from a solo artist either.
 
-## The first draft
+## What we changed about the original game
 
-It holds a few changes to the original game, which nobody sees until they are published:
+These changes are in the custom seed, together with our own albums. A database with only the retail seed does not have them:
 
-- Chuu has her place in the six albums of LOONA that the game left her out of. She waits there for her first cards.
+- Chuu has her place in the six albums of LOONA that the game left her out of, with cards of her own.
 - The group of yyxy is called beauty&thebeat, after the album.
-- ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul. Their songs also get the backgrounds the fan build has for them, instead of the small pictures from the card book.
+- ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul. Both have new cards, borders and pictures, and new recordings of their first songs.
 - Four members of ARTMS get their right names, and Chuu her own dates. The fan build had mixed them up. It also showed names in yyxy and ARTMS as on solo cards, such as "HeeJin Vocal".
+- yyxy has better copies of its photos, and Chuu's solo album another cover and complete cards.
 - 5 diamonds for each of 10 songs a day, and 10 for the first three stars on each song and difficulty.
 
 ## Gifts
@@ -84,7 +85,7 @@ sslo admin <ID> --off
 
 `sslo up` starts everything, with the panel at <http://localhost:3100>. To work on the code, `bun run dev` runs the game server and the panel from the source instead. The panel reads `.env` in the root folder, like the server. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
 
-For experiments, `sslo sandbox <name>` starts both with a database and game files of their own. `sslo album add <folder>` brings an album from `custom/` into the panel, and `sslo cards <nickname> "<theme>"` gives a player its cards.
+For experiments, `sslo sandbox <name>` starts both with a database and game files of their own. `sslo seed save` writes what you made there to git, for [every new database](server.md#the-seeds). `sslo album add <folder>` brings an album from `custom/` into the panel, and `sslo cards <nickname> "<theme>"` gives a player its cards.
 
 [deployment.md](deployment.md) runs it for real, from its own Docker image. Without Docker, use `bun run build` and `bun run start` in `apps/admin`. Set `ADMIN_URL` to the address people use. With `https://`, or without the setting, browsers only store the panel's cookie over HTTPS. An `http://` address is fine in a private network that encrypts everything itself, such as Tailscale.
 

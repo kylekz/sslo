@@ -172,11 +172,13 @@ Write `custom/<folder>/album.json`:
 - `colour`, such as `"#4d5e72"`, goes behind the songs in the list. Leave it out to get the strongest colour of the album picture. Solo albums mostly have the colour of the artist: pink `#d9478a` for HeeJin, red `#b8202f` for Kim Lip, blue `#1f4fae` for JinSoul, purple `#6f3f9c` for Choerry.
 - `files` is the folder in `custom/songs`. `genre` is one from the list `GENRES` in `packages/content/src/catalog.ts`.
 
-Then, with the `export` line of the sandbox set:
+Then stop the sandbox, because `sslo album add` starts a panel of its own, and two cannot run from the same folder. Its database stays. With its `export` line set:
 
 ```bash
 sslo album add <folder> --publish
 ```
+
+Afterwards, start the sandbox again for the next step.
 
 - It says which database it writes to, which files are missing, and what is not ready yet.
 - Run it again after every change. It updates what is there, except songs, because someone may have corrected their beatmaps in the panel. `--replace-songs` replaces those too.
@@ -203,14 +205,31 @@ sslo cards Tester "<theme>"
 
 **Done when** you have a screenshot of each. Send them to the owner.
 
-## 8. Finish
+## 8. Into the seed
+
+The [custom seed](server.md#the-seeds) is what every new database starts with. The album gets its fixed numbers there, which never change again. So only save it once the owner likes it.
+
+```bash
+sslo seed save                     # with the `export` line of the sandbox set
+git diff --stat custom/seed        # only additions, unless you changed something that was there
+cd apps/server && bun run test customSeed -u
+```
+
+- **The sandbox has to come from the seed as it is now,** with `SEED=custom` in `.env`. If somebody saved another album meanwhile, the command refuses, because both albums would have the same numbers. Then make a new sandbox, run `sslo album add <folder> --publish` in it, and save that one. It takes a minute, and the order does not matter.
+- **Only one album at a time.** Commit it before the next one is saved.
+- **Nothing unfinished:** everything in the panel of the sandbox gets saved, so delete what you only tried out, or start with a new one.
+- **`content/seed` gets the new pictures and music.** It is not in git. Other computers need a copy of it.
+- **A song that was made again** gets there the same way: `sslo album add <folder> --replace-songs --publish` in a new sandbox, then `sslo seed save`. Its number stays. Music and beatmaps change together, and the panel counts the notes and the length again.
+- **Beatmaps are saved as they are in the panel,** with all corrections, to `custom/seed/beatmaps`. Those in `custom/songs` stay as `sslo song make` wrote them.
+
+## 9. Finish
 
 1. Add a row for each set of pictures to [custom/README.md](../custom/README.md#where-the-photos-come-from): the page they come from, and what you changed.
 2. Add the songs to the table in [songs.md](songs.md#the-songs-we-have).
-3. Commit `custom/<folder>` and the documents. Files in `content` stay out of git.
+3. Commit `custom/<folder>`, `custom/seed`, `custom/songs`, the test's `customSeed.test.ts.snap` and the documents. Files in `content` stay out of git.
 4. Stop the sandbox, and delete it once nobody needs it.
 
-**Onto the server somebody plays on** only when the owner asks. Open a new terminal without the `export` line, and run `sslo --prod album add <folder> --publish`. It prints the database it writes to.
+**Onto the server somebody plays on** only when the owner asks. It has content already, so the seed does not reach it by itself. Open a new terminal without the `export` line, and run `sslo --prod album add <folder> --publish`. It prints the database it writes to. **Add albums there in the order they have in the seed,** which is that of their numbers in `custom/seed/groups.json`. Otherwise they get other numbers, and players could not move to a new database later.
 
 ## Other things you may want to add
 

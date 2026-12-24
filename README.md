@@ -17,7 +17,7 @@ It works with the Android and iPhone versions. A new player can install the patc
 | `packages/lint`, `packages/typescript` | Settings every package shares                                                                     |
 | `packages/beatmaps`                    | Reads, writes, checks and generates beatmaps                                                      |
 | `packages/toolkit`                     | The code behind most `sslo` commands: unpacks, patches and looks up the game, and makes new songs |
-| `custom`                               | Pictures and beatmaps we made for new albums                                                      |
+| `custom`                               | What we added to the game: its description, pictures and beatmaps                                 |
 | `docs`                                 | How the original game works, from reverse engineering it                                          |
 | `content`                              | The original game files. Not in git                                                               |
 | `work`                                 | Everything generated from them. Not in git                                                        |
@@ -51,6 +51,8 @@ You need Bun 1.5 or later, Docker, and for the Android game a JDK and an Android
    ```bash
    sslo up
    ```
+
+   A new database gets the original game. With `SEED=custom` in `.env`, it also gets everything we added, which needs our pictures and music in `content/seed`. They are not in git. [server.md](docs/server.md#the-seeds) explains both.
 
    The admin panel is at <http://localhost:3100>, and emails with sign-up codes arrive at <http://localhost:8035>.
 

@@ -37,7 +37,7 @@ The original server's values are lost, so these are ours:
 | Streak bonuses            | A missed day starts the streak again. Each bonus pays once a month              | `attendance/Attendance.ts` |
 | Group and song of the day | From the date, the same for everyone                                            | `missions/Missions.ts`     |
 | Limited packs             | 20% of the cards are from the theme, and at least one in a pack of 10           | The admin panel            |
-| Diamonds for songs        | None until the admin panel publishes some                                       | The admin panel            |
+| Diamonds for songs        | None in the original game. Ours: 5 for 10 songs a day, 10 for the first 3 stars | The admin panel            |
 | Mail                      | Kept for 30 days, or as long as an admin chose for a gift                       | `mail/Mailbox.ts`          |
 | Play time rewards         | Only once that much time has passed since midnight in Korea                     | `attendance/Attendance.ts` |
 
@@ -51,7 +51,7 @@ The original server's values are lost, so these are ours:
 
 - `content/LiveContent.ts` finds the live revision, and the one that was live when a player logged in. A price must be the same in both, because the client takes the price it shows from its own copy of the balance.
 - `content/LiveTables.ts` adds the revision to the tables that `assets` built. The version of a changed table changes too, so the game downloads it at its next start. Its address holds the number of the revision. An older one stays available for an hour after the next publication, for players who are still downloading it.
-- **What players collect** is in the tables from `artists` to `song_files` in `packages/database/src/schema.ts`, which the panel edits. `catalog/seedCatalog.ts` fills them from the game's files at the first start, and publishes the original game as the first revision. The server never reads the tables that are being edited, only the copy (`packages/content/src/catalog.ts`).
+- **What players collect** is in the tables from `artists` to `song_files` in `packages/database/src/schema.ts`, which the panel edits. A new database gets them from the [seeds](#the-seeds). The server never reads the tables that are being edited, only the copy (`packages/content/src/catalog.ts`).
 - `packages/content/src/nextCatalog.ts` decides what of the draft can be published, and what has to wait.
 - `content/catalogTables.ts` puts the copy into the game's tables. It compares it with the first revision, and leaves every row alone that is still the same. New things have numbers from 50,001 on. The game stores the numbers of songs and card edges in 16 bits, so those start at 30,001 and 1,001.
 - **Nobody gets a card their game does not know**, because the game stops at one. It only downloads new tables when it starts. So packs draw from the cards that were published when the player logged in, and mail with new cards (`mail.revision_id`) stays hidden until the next login.
@@ -59,6 +59,41 @@ The original server's values are lost, so these are ours:
 - **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `catalog/originalReleases.ts` lists which offer sold which theme. Pale Blue Dot and new themes never had one, so the panel draws pictures for them.
 - **Uploads** are in the tables `pictures` and `song_files`, and served below `/cdn/custom/`. None are deleted, because earlier publications still show them.
 - Offers get codes from 10,000 on. They are never used twice, because the game keeps pictures under the code.
+
+## The seeds
+
+A database without content is filled once, from one seed or both:
+
+| Seed     | What is in it                                                 | Where it comes from                                     |
+| -------- | ------------------------------------------------------------- | ------------------------------------------------------- |
+| `retail` | The original game as it was. It becomes the first publication | The game's files, which `seed/collectibles.ts` reads    |
+| `custom` | Everything we changed and added. It becomes the second one    | `custom/seed`, and pictures and music in `content/seed` |
+
+**`SEED` in `.env` decides** what the server does at its first start. `retail` is the default. `custom` adds ours on top, and needs the files in `content/seed`. Once a database has content, only the panel changes it, and `SEED` has no effect on it.
+
+```bash
+sslo seed retail    # fill a new database without starting the server
+sslo seed custom
+sslo seed save      # write what the panel has to the custom seed
+```
+
+All three say which database they use. It is the one in `.env`, unless you set the `export` line of a sandbox.
+
+- **`custom/seed` has a file for each table,** with the rows we added, the columns we changed and the rows we removed. The key `//` says in words which row it is, and is never read. `publication.json` has the schedule, the prices, the song rewards and the date it was published, and `beatmaps` the beatmaps as they are in the panel. Seeds always hold real dates.
+- **Numbers are fixed.** Players' cards and records refer to them, and the game stops at a card it does not know. So every new database has the same ones, and the panel goes on with the next.
+- **Pictures and music** are named after the hash of their content. They are not in git, because music may not be, and card edges contain parts of original pictures. If one is missing or damaged, nothing is filled and the error names it. `sslo seed save` writes them again from any database that has them.
+- **Only save what is live.** `sslo seed save` refuses if the draft has changes to publish. Things that have to wait for something, such as a theme that is not released, are saved too, and are still waiting in the new database.
+- **Only save a database that came from this seed.** Two databases give the next number to different things. So after someone else saved, `sslo seed save` refuses yours: make a new sandbox and add your changes there. This keeps the numbers that the seed already has, whatever comes in which order. Other databases, also the one for development, do not follow the seed. Only a new one gets what was saved.
+- **Not in the seeds:** players, accounts, the activity log, earlier publications, and uploads that nothing refers to any more.
+
+### A new kind of content
+
+`seed/kinds.ts` lists the kinds of content. Each one fills its own tables while all of them are empty, so an existing database gets a new kind when the updated server starts. The rows wait in the draft for the next publication, because nothing goes live by itself.
+
+1. Add the tables, with a primary key and foreign keys. Any type of column works.
+2. Write `seed/<kind>.ts` like `seed/collectibles.ts`: a name, the tables with parents first, and an effect that adds the original game's rows. Give them fixed numbers. Then add it to `CONTENT_KINDS`.
+3. If players get it through publications, add it to `readCatalog` and `nextCatalog`, which both publications of a new database are made with. Older publications lack it, so it needs a default in the schema.
+4. Make our own content in the panel of a sandbox, publish it, and run `sslo seed save`. Nothing has to be written for that. Uploads are found by their path in any column, except that several sizes under one path need a line in `seed/uploads.ts`.
 
 ## Not included
 
@@ -84,7 +119,7 @@ A new SES account can only send to addresses it has verified, until Amazon lifts
 
 ## Database
 
-`packages/database/src/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `packages/database` and commit the new migration. The server applies migrations when it starts, one server at a time. `bun run db:migrate` does the same without starting it.
+`packages/database/src/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `packages/database` and commit the new migration. The server applies migrations when it starts, one server at a time. `bun run db:migrate` does the same without starting it. After that, the server fills an empty database from the [seeds](#the-seeds).
 
 Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and opened mail after 30 days, and guests who chose no nickname within 7 days.
 
@@ -95,7 +130,8 @@ Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and op
 - **Replaced in tests:** the clock, emails (`Outbox`), password hashing, the settings and the game's files, for which `CatalogTest.ts` has a small set with round numbers.
 - **Chance** decides as usual, unless a test loads the dice: `LoadedDice.next(0.5)` sets the next random numbers, and `LoadedDice.always(0)` all of them. The real odds still apply.
 - **`replies.test.ts`** makes every call there is and compares the whole reply with the saved one, because the client can stop at a missing field. After a change on purpose, try it in the game first, then save the new replies with `bun run test -u`. A new call has to be added there.
-- **`firstStart.test.ts`** fills a database from made-up game files.
+- **`firstStart.test.ts`** and **`seeds.test.ts`** fill databases from made-up game files (`GameFiles.ts`), and save and restore a panel's content.
+- **`customSeed.test.ts`** checks the real custom seed: that its numbers stay, and that nothing it refers to is missing. On a computer with the game's files and `content/seed`, it also fills databases from both seeds and compares a hash of each table. After `sslo seed save`, update those with `bun run test -u`.
 
 ## Running it for real
 

@@ -12,11 +12,12 @@ docker compose stop caddy                 # it has the ports of the sandbox, if 
 sslo sandbox <name>
 ```
 
-It is a game server and an admin panel with a database (`sandbox_<name>`) and game files (`work/sandbox`) of their own. It prints the address of the panel, a file with a login, and one `export` line. **Run that line in every other terminal,** or commands such as `sslo album add` work on the database for development.
+It is a game server and an admin panel with a database (`sandbox_<name>`) and game files (`work/sandbox`) of their own. The database starts with what `SEED` in `.env` says: `custom` for all our albums too, or `retail` for only the original game. `SEED=retail sslo sandbox <name>` changes it for one sandbox. It prints the address of the panel, a file with a login, and one `export` line. **Run that line in every other terminal,** or commands such as `sslo cards` and `sslo seed save` work on the database for development.
 
 - Run it in the background if you are an agent, and stop it with `kill` or Ctrl+C. The same name continues where you stopped.
 - `sslo sandbox <name> --delete` removes the database. Stop the sandbox first.
 - Only one can run at a time, because the patched game always uses port 8080. If something answers there, find out whose it is before you stop it.
+- `sslo album add` starts a panel of its own, so stop the sandbox while it runs.
 - The panel reads the login file's ID and password. You rarely need them, because `sslo album add` signs in by itself.
 
 ## 2. Start the game
