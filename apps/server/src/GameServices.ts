@@ -22,6 +22,7 @@ import { SignUp } from "./players/SignUp.ts";
 import { WordFilter } from "./players/WordFilter.ts";
 import { Collectibles } from "./profile/Collectibles.ts";
 import { Profile } from "./profile/Profile.ts";
+import { Bundles } from "./shop/Bundles.ts";
 import { Shop } from "./shop/Shop.ts";
 import { Favorites } from "./songs/Favorites.ts";
 import { Songs } from "./songs/Songs.ts";
@@ -30,6 +31,7 @@ import { Songs } from "./songs/Songs.ts";
 export const GameServicesLive = Layer.mergeAll(
   AccountLinks.layer,
   Attendance.layer,
+  Bundles.layer,
   Collecting.layer,
   Inventory.layer,
   League.layer,

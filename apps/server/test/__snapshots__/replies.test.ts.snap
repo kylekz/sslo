@@ -3427,7 +3427,7 @@ exports[`Replies > have everything the client expects, for every call there is >
 
 exports[`Replies > have everything the client expects, for every call there is > Store.buyLobbyBgItem 1`] = `
 {
-  "code": -6007,
+  "code": 1000,
   "invoke": [],
   "result": null,
 }
@@ -3672,6 +3672,49 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItem 4`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "duplidateBg",
+      "params": [
+        10001,
+      ],
+    },
+  ],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 400,
+      "tag": "duplicateItemReward",
+    },
+    {
+      "context": [
+        {
+          "createdAt": "<now>",
+          "objectID": 1012,
+          "owner": 5,
+          "profileCode": 1012,
+        },
+        {
+          "createdAt": "<now>",
+          "objectID": 1013,
+          "owner": 5,
+          "profileCode": 1013,
+        },
+      ],
+      "item": 27,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "bundle",
+    },
+  ],
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItemBegin 1`] = `
 {
   "code": -6007,
@@ -3731,6 +3774,25 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Store.checkDuplicateItem 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "isAvailableToPurchase": false,
+    "items": [
+      {
+        "bgCode": 10001,
+        "createdAt": "<now>",
+        "objectID": 10001,
+        "owner": 5,
+        "profileCode": null,
+      },
+    ],
+  },
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Store.equipArtistPack 1`] = `
 {
   "code": 1000,
@@ -3777,6 +3839,15 @@ exports[`Replies > have everything the client expects, for every call there is >
       "diamondStoreCode": -1,
       "hpStoreCode": -1,
       "recommendStoreCode": 2003,
+      "rpStoreCode": -1,
+      "specialStoreCode": -1,
+    },
+    {
+      "buyCnt": 1,
+      "cardpackStoreCode": -1,
+      "diamondStoreCode": -1,
+      "hpStoreCode": -1,
+      "recommendStoreCode": 20001,
       "rpStoreCode": -1,
       "specialStoreCode": -1,
     },

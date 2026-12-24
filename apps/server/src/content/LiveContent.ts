@@ -2,10 +2,11 @@ import { GameCatalog, themesIn } from "@sslo/content/catalog";
 import { GameContent, type ProductKey, termsOf } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
 import type { CardPool } from "@sslo/content/prizes";
+import { isOnSaleAt } from "@sslo/content/storeItems";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
 import { asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
-import { Context, DateTime, Duration, Effect, Layer, Schedule, Schema } from "effect";
+import { Context, DateTime, Duration, Effect, Equal, Layer, Schedule, Schema } from "effect";
 import { poolFilter } from "../cards/pools.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { CurrentPlayer } from "../game/CurrentPlayer.ts";
@@ -26,6 +27,14 @@ const DOWNLOAD_TIME = Duration.hours(1);
 /** What the game's own tables say about regular and limited cards. */
 export const cardOdds = (isLimited: boolean) =>
   isLimited ? { percentage: 0, themePercentage: 0 } : { percentage: 1, themePercentage: 20 };
+
+/** Something in the shop for some time, or always without a date. */
+type Sale<Terms> = {
+  /** What the player agrees to, such as the price. */
+  readonly terms: Terms;
+  readonly startsAt: string | null;
+  readonly endsAt: string | null;
+};
 
 const unavailable = (reason: string) =>
   new GameError({ code: GameCode.ProductUnavailable, reason });
@@ -195,6 +204,23 @@ const make = Effect.gen(function* () {
     return yield* unavailable(`limited pack ${code} is not on sale`);
   });
 
+  /** The terms of something in the catalog, under the same conditions. */
+  const findSale = Effect.fn("LiveContent.findSale")(function* <Terms>(
+    name: string,
+    read: (catalog: GameCatalog) => Sale<Terms> | undefined,
+  ) {
+    const now = read((yield* current).catalog);
+    const shown = read((yield* atLogin).catalog);
+    const { epochMilliseconds } = yield* DateTime.now;
+    if (
+      now !== undefined &&
+      isOnSaleAt(now, epochMilliseconds) &&
+      Equal.equals(now.terms, shown?.terms)
+    )
+      return now.terms;
+    return yield* unavailable(`${name} is not on sale, or changed since the login`);
+  });
+
   return {
     current,
     atLogin,
@@ -207,6 +233,7 @@ const make = Effect.gen(function* () {
     knownAt,
     priceOf,
     findOffer,
+    findSale,
   };
 });
 

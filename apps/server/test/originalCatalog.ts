@@ -11,6 +11,7 @@ import type { EventMission, MissionEvent, PassMission } from "@sslo/content/miss
 import { NEW_GOALS } from "@sslo/content/missionTexts";
 import type { PassLevel, StarPass } from "@sslo/content/passes";
 import { ORIGINAL_MISSIONS } from "@sslo/content/regularMissions";
+import { NO_CLIPS, type Wallpaper, type WallpaperAccess } from "@sslo/content/storeItems";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
 import { DateTime, Effect } from "effect";
@@ -53,6 +54,15 @@ const theme = (code: number, name: string) => ({
   edges: 0,
   smallName: `/name_s_${code}.png`,
   largeName: `/name_l_${code}.png`,
+});
+
+export const wallpaper = (code: number, access: WallpaperAccess): Wallpaper => ({
+  code,
+  name: `Wallpaper ${code}`,
+  group: 1001,
+  small: `/bg_s_${code}.png`,
+  large: `/bg_l_${code}.png`,
+  access,
 });
 
 const NOTHING_FOR_THE_SHOP = {
@@ -141,6 +151,32 @@ export const ORIGINAL_CATALOG: GameCatalog = {
   songs: [{ code: 1, name: "Hi High", group: 1001, isHidden: false, details: null }],
   events: [],
   missions: ORIGINAL_MISSIONS,
+  wallpapers: [
+    ...Array.from({ length: 11 }, (_, index) => wallpaper(1001 + index, { kind: "free" })),
+    wallpaper(1012, { kind: "reward" }),
+  ],
+  profileSets: [
+    {
+      code: 25_005,
+      name: "HEAT",
+      group: 1001,
+      pictures: [1, 2].map((id) => ({ code: 1011 + id, member: id, picture: `/heat_${id}.png` })),
+    },
+  ],
+  artistPacks: [
+    {
+      code: 7,
+      name: "HeeJin ARTIST PACK",
+      artist: 1,
+      price: 100,
+      isOnSale: true,
+      picture: "/pack.png",
+      detailPicture: "/pack_details.png",
+      handwriting: { isUsed: true, ready: "/r.png", start: "/s.png", selectMusic: "/m.png" },
+      voice: { isUsed: true, clips: { ...NO_CLIPS, preview: "/hello.ogg", ready: "/ready.ogg" } },
+    },
+  ],
+  bundles: [],
 };
 
 /** Publishes the original game, as the server does when it starts for the first time. */
@@ -262,7 +298,7 @@ export const PLAY_MISSIONS: MissionEvent = {
           { kind: "missions", of: "tab", count: "all" },
           {
             text: { english: "Clear all {count} missions above", korean: null },
-            reward: { kind: "background", code: 1011 },
+            reward: { kind: "background", code: 1012 },
           },
         ),
       ],

@@ -8,6 +8,7 @@ import { Cipher } from "effect/crypto";
 import { Base64 } from "effect/encoding";
 import { HttpRouter, type HttpServerRequest, HttpServerResponse } from "effect/http";
 import { AppConfig } from "../AppConfig.ts";
+import { SILENCE } from "../content/artistPackTables.ts";
 import { LiveTables } from "../content/LiveTables.ts";
 import { GameRequest, GameServer } from "../game/GameServer.ts";
 import { Content } from "./Content.ts";
@@ -134,13 +135,15 @@ const findSongFile = Effect.fn("findSongFile")(function* (name: string) {
   return download(file?.content, name.endsWith(".ogg") ? "audio/ogg" : undefined);
 });
 
-/** What was uploaded in the admin panel. */
+/** What was uploaded in the admin panel, and silence for artist packs without a voice. */
 const UploadRoute = HttpRouter.add(
   "GET",
   "/cdn/custom/:file",
   Effect.gen(function* () {
     const { db } = yield* Database;
     const { file = "" } = yield* HttpRouter.params;
+    if (`/custom/${file}` === SILENCE)
+      return yield* HttpServerResponse.file((yield* Content).silence, { headers: FOREVER });
     const songFile = songFileName(`/custom/${file}`);
     if (songFile !== undefined) return yield* findSongFile(songFile);
     const name = uploadName(`/custom/${file}`);

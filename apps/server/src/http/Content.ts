@@ -29,6 +29,8 @@ const make = Effect.gen(function* () {
 
   return {
     assetContext,
+    /** What `sslo build tables` also uses for sounds that nobody has any more. */
+    silence: join(contentRoot, "work/cdn/silent.ogg"),
     /** Finds a download by its path on the original CDN. The game's own cache names hide which file is which. */
     find: (path: string) => {
       const file = index.get(path);

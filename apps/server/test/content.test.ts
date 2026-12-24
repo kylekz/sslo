@@ -11,6 +11,7 @@ import {
 import { NEW_GOALS } from "@sslo/content/missionTexts";
 import { packOffers } from "@sslo/content/offers";
 import { ORIGINAL_MISSIONS } from "@sslo/content/regularMissions";
+import { type Bundle, NO_CLIPS } from "@sslo/content/storeItems";
 import { Database } from "@sslo/database/Database";
 import { cards, mail } from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
@@ -37,6 +38,7 @@ import {
   PLAY_PASS,
   publish,
   publishOriginal,
+  wallpaper,
 } from "./originalCatalog.ts";
 import {
   codeOf,
@@ -434,7 +436,7 @@ const TABLES = {
   cet: [{ code: 2, openItemValue1: 70 }],
   emd: [
     // The original reward for the first tab, with a picture and a name of its own
-    { code: 9, value: 5, item: 80_010, rewardQuantity: 1, itemIcon: 1655, itemName: 5 },
+    { code: 9, value: 5, item: 80_011, rewardQuantity: 1, itemIcon: 1655, itemName: 5 },
     { code: 10, value: 0, item: 0, rewardQuantity: 0, itemIcon: 0, itemName: 0 },
   ],
   sps: [{ code: 4, passMaxTier: 40 }],
@@ -450,7 +452,41 @@ const TABLES = {
   smp: [
     { code: 101, tabName: 7 },
     { code: 102, tabName: 8 },
+    { code: 103, tabName: 9 },
+    { code: 7001, tabName: 10, orderIndex: 1, tabGroup: 7, storeType: 9 },
   ],
+  lbg: ORIGINAL_CATALOG.wallpapers.map(({ code }) => ({ code, groupID: 1001, bgName: 11 })),
+  lbs: ORIGINAL_CATALOG.wallpapers.map(({ code }) => ({
+    code,
+    lobbyBgID: code,
+    sellType: code === 1012 ? 2 : 3,
+    eventManagementID: code === 1012 ? 4 : null,
+    bgSku: null,
+  })),
+  prd: [1001, 1012, 1013].map((code) => ({
+    code,
+    eventType: code === 1001 ? 0 : 25_005,
+    name: null,
+  })),
+  atp: [
+    {
+      code: 7,
+      artist: 1,
+      voiceUse: true,
+      signatureUse: true,
+      voicePreview: [`${CDN}hello.ogg?v=1`],
+      voiceReady: [`${CDN}ready.ogg?v=1`],
+    },
+  ],
+  ats: [21, 22, 23].map((code) => ({
+    code,
+    artistPackID: 7,
+    productName: 12,
+    price: 100,
+    sellStartAt: null,
+    SellEndAt: null,
+    sku: null,
+  })),
   mss: ORIGINAL_MISSIONS.map(({ code }, orderIndex) => ({ code, orderIndex, conditionCode: 1 })),
   lcd: [
     { code: 1, enUS: "[+ +]", koKR: "[+ +]" },
@@ -493,6 +529,7 @@ const FilesTest = Layer.effect(
           CardData: table("cdd"),
         },
       },
+      silence: "",
       find: (path) => index.get(path),
     });
   }),
@@ -756,6 +793,7 @@ layer(TablesTest)("Published tables", (it) => {
           lastThemeId: 9,
         },
         {
+          ...ORIGINAL_CATALOG,
           artists: [
             ...ORIGINAL_CATALOG.artists,
             ...members.map(({ artist }) => ({
@@ -816,9 +854,6 @@ layer(TablesTest)("Published tables", (it) => {
               ],
             },
           ],
-          songs: ORIGINAL_CATALOG.songs,
-          events: [],
-          missions: ORIGINAL_CATALOG.missions,
         },
       );
       const [group] = yield* changedRows(revision, "grd");
@@ -1188,6 +1223,245 @@ layer(TablesTest)("Published tables", (it) => {
       assert.strictEqual(new Set(rows.map(({ passSku }) => passSku)).size, rows.length);
       for (const offer of yield* changedRows(revision, "rcs"))
         assert.deepInclude(offer, { sku: null, sellType: 0, paymentType: 1 });
+    }),
+  );
+
+  it.effect("sell new wallpapers in a tab of their own, and link rewards to their event", () =>
+    Effect.gen(function* () {
+      const price = { currency: "rhythm_point", amount: 5_000 } as const;
+      const always = { kind: "sale", price, startsAt: null, endsAt: null } as const;
+      const limited = {
+        ...always,
+        price: { ...price, currency: "diamond" },
+        startsAt: "2026-12-25T00:00",
+        endsAt: "2027-01-05T14:00",
+      } as const;
+      const run = { kind: "missions", event: PLAY_MISSIONS.code } as const;
+      const revision = yield* publish(
+        {
+          ...ORIGINAL_CONTENT,
+          events: [{ ...run, id: 9, startsAt: "2026-12-25T00:00", endsAt: "2027-01-05T14:00" }],
+          lastEventId: 9,
+        },
+        {
+          ...ORIGINAL_CATALOG,
+          events: [PLAY_MISSIONS],
+          wallpapers: [
+            ...ORIGINAL_CATALOG.wallpapers,
+            wallpaper(10_001, always),
+            wallpaper(10_002, limited),
+            wallpaper(10_003, { kind: "reward" }),
+          ],
+        },
+      );
+      const pictures = yield* changedRows(revision, "lbg");
+      assert.deepStrictEqual(
+        pictures.map(({ code }) => code),
+        [10_001, 10_002, 10_003],
+      );
+      assert.deepInclude(pictures[0], {
+        groupID: 1001,
+        bgImageSmall: urlOf("/bg_s_10001.png"),
+        bgImageLarge: urlOf("/bg_l_10001.png"),
+      });
+
+      const [ofEvent, first, second, third, ...others] = yield* changedRows(revision, "lbs");
+      assert.deepStrictEqual(others, []);
+      // An original one, whose event is on again
+      assert.deepInclude(ofEvent, {
+        code: 1012,
+        sellType: 2,
+        isLink: true,
+        eventManagementID: 10_009,
+        sellStartAt: null,
+        sellEndAt: Date.UTC(2027, 0, 5, 5),
+      });
+      const forNothing = { bgSku: null, isNonPurchasable: null };
+      assert.deepInclude(first, {
+        ...forNothing,
+        code: 10_001,
+        lobbyBgID: 10_001,
+        storeMenuID: 7002,
+        sellType: 0,
+        paymentCategory: 10,
+        bgPrice: 5_000,
+        sellStartAt: null,
+        sellEndAt: null,
+        orderIndex: -1,
+      });
+      assert.deepInclude(second, {
+        ...forNothing,
+        storeMenuID: 7002,
+        sellType: 1,
+        paymentCategory: 9,
+        sellStartAt: Date.UTC(2026, 11, 24, 15),
+        sellEndAt: Date.UTC(2027, 0, 5, 5),
+        orderIndex: -2,
+      });
+      // The game stops if the event of a reward does not exist
+      assert.deepInclude(third, {
+        ...forNothing,
+        storeMenuID: 7001,
+        sellType: 2,
+        bgPrice: 0,
+        isLink: false,
+        eventManagementID: 122,
+        sellEndAt: null,
+      });
+      assert.deepStrictEqual(yield* changedRows(revision, "smp"), [
+        { code: 7002, tabName: 64_200_017, orderIndex: 2, tabGroup: 7, storeType: 9 },
+      ]);
+
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0)?.enUS;
+      assert.strictEqual(textOf(pictures[0]?.bgName), "Wallpaper 10001");
+      assert.include(textOf(ofEvent?.description), "Reward from 'Play Missions'");
+      assert.include(textOf(ofEvent?.description), "Dec 25 (Fri) ~ Jan 5 (Tue) 2 PM KST");
+      assert.include(textOf(first?.description), "after you buy it");
+      assert.include(textOf(third?.description), "is a reward");
+    }),
+  );
+
+  it.effect("name the pictures of new sets, and of all sets in an offer", () =>
+    Effect.gen(function* () {
+      const set = {
+        code: 50_001,
+        name: "Anniversary",
+        group: 1001,
+        pictures: [{ code: 50_001, member: 3, picture: "/custom/face.png" }],
+      };
+      const bundle: Bundle = {
+        code: 20_001,
+        name: { english: "HEAT Set", korean: "HEAT 세트" },
+        text: { english: "All of HEAT!", korean: null },
+        picture: "/custom/offer.png",
+        price: { currency: "rhythm_point", amount: 5_000 },
+        contents: [
+          { kind: "profile_set", code: 25_005 },
+          { kind: "background", code: 1012 },
+        ],
+        startsAt: "2026-12-25T00:00",
+        endsAt: "2027-01-05T14:00",
+      };
+      const over = {
+        ...bundle,
+        code: 20_002,
+        startsAt: "1969-01-01T00:00",
+        endsAt: "1969-01-02T00:00",
+      };
+      const revision = yield* publish(ORIGINAL_CONTENT, {
+        ...ORIGINAL_CATALOG,
+        profileSets: [...ORIGINAL_CATALOG.profileSets, set],
+        bundles: [bundle, over],
+      });
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0)?.enUS;
+      const pictures = yield* changedRows(revision, "prd");
+      assert.deepStrictEqual(
+        pictures.map(({ code, name }) => [code, textOf(name)]),
+        [
+          [1012, "HEAT: HeeJin"],
+          [1013, "HEAT: HyunJin"],
+          [50_001, "Anniversary: HaSeul"],
+        ],
+      );
+      assert.deepInclude(pictures[2], {
+        groupID: 1001,
+        artistID: 3,
+        eventType: 50_001,
+        purchase: 0,
+        profileImage: urlOf("/custom/face.png"),
+      });
+
+      const [offer, ...others] = yield* changedRows(revision, "rcs");
+      assert.deepStrictEqual(others, []);
+      assert.deepInclude(offer, {
+        code: 20_001,
+        storeMenuID: 103,
+        sku: null,
+        sellType: 0,
+        paymentType: 3,
+        paymentIcon: 609,
+        price: 5_000,
+        buyCount: 1,
+        onedaySell: false,
+        pointReward: null,
+        descriptionType: 1,
+        descriptionImage: null,
+        sellStartAt: Date.UTC(2026, 11, 24, 15),
+        sellEndAt: Date.UTC(2027, 0, 5, 5),
+        productImage: urlOf("/custom/offer.png"),
+      });
+      assert.deepInclude(texts.get(offer?.productName ?? 0), {
+        enUS: "HEAT Set",
+        koKR: "HEAT 세트",
+      });
+      assert.strictEqual(textOf(offer?.productDescription), "All of HEAT!");
+      for (const line of ["Profile Set 'HEAT'", "Wallpaper 'Wallpaper 1012'", "Profile > [+ +]"])
+        assert.include(textOf(offer?.description), line);
+      assert.deepStrictEqual(yield* changedRows(revision, "smp"), [
+        { code: 103, tabName: 64_200_082 },
+      ]);
+    }),
+  );
+
+  it.effect("have artist packs without a voice, and take others off sale", () =>
+    Effect.gen(function* () {
+      const [original] = ORIGINAL_CATALOG.artistPacks;
+      if (original === undefined) return yield* Effect.die("there is an artist pack");
+      const revision = yield* publish(ORIGINAL_CONTENT, {
+        ...ORIGINAL_CATALOG,
+        artistPacks: [
+          { ...original, isOnSale: false },
+          {
+            ...original,
+            code: 1_001,
+            name: "HyunJin ARTIST PACK",
+            artist: 2,
+            voice: { isUsed: false, clips: NO_CLIPS },
+          },
+        ],
+      });
+      const [pack, ...others] = yield* changedRows(revision, "atp");
+      assert.deepStrictEqual(others, []);
+      assert.deepInclude(pack, {
+        code: 1_001,
+        artist: 2,
+        playType: 2,
+        signatureUse: true,
+        voiceUse: false,
+        UIReadyBT: urlOf("/r.png"),
+        // The game stops if somebody listens to a preview that is not there
+        voicePreview: [urlOf("/custom/silence.ogg")],
+        voiceReady: null,
+        voiceChallRetry: null,
+      });
+
+      const store = yield* changedRows(revision, "ats");
+      assert.deepStrictEqual(
+        store.map(({ code, artistPackID, targetDevice, sellStartAt }) => [
+          code,
+          artistPackID,
+          targetDevice,
+          sellStartAt,
+        ]),
+        [
+          [21, 7, undefined, 4_102_444_800_000],
+          [22, 7, undefined, 4_102_444_800_000],
+          [23, 7, undefined, 4_102_444_800_000],
+          [3_003, 1_001, 0, null],
+          [3_004, 1_001, 1, null],
+          [3_005, 1_001, 2, null],
+        ],
+      );
+      assert.deepInclude(store[3], { sku: null, paymentType: 1, price: 100, group: 1001 });
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0)?.enUS;
+      assert.strictEqual(textOf(store[3]?.productName), "HyunJin ARTIST PACK");
+      const description = textOf(store[3]?.description);
+      assert.include(description, "Apply artist handwritings\non various places");
+      assert.notInclude(description, "Voice");
+      assert.strictEqual(store[0]?.productName, 12);
     }),
   );
 

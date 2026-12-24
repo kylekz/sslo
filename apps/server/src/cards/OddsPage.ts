@@ -1,4 +1,4 @@
-import { boxNames, percentOf, totalWeight } from "@sslo/content/boxes";
+import { catalogNames, percentOf, totalWeight } from "@sslo/content/boxes";
 import { GRADE_LETTERS } from "@sslo/content/catalog";
 import type { CollectingEvent } from "@sslo/content/events";
 import {
@@ -64,7 +64,7 @@ ${boxSection({ title: `${name}: premium box`, options: premiumBox.contents }, na
 
 /** Opened by the "Drop Rate" button in the shop. It is built from the odds the server uses, so the two always agree. */
 const page = ({ content, catalog }: Pick<Revision, "content" | "catalog">, now: number) => {
-  const names = boxNames(catalog);
+  const names = catalogNames(catalog);
   const running = collectingAt({ content, catalog }, now);
   const { themePercent } = content.featuredPacks;
   return htmlPage(

@@ -5,9 +5,17 @@ import { FIRST_NEW_EVENT } from "@sslo/content/events";
 import { GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { FIRST_NEW_MISSION } from "@sslo/content/missions";
 import { EDGE_SIZES } from "@sslo/content/pictures";
+import {
+  FIRST_BUNDLE,
+  FIRST_NEW_ARTIST_PACK,
+  FIRST_NEW_WALLPAPER,
+  NO_CLIPS,
+} from "@sslo/content/storeItems";
 import { Database } from "@sslo/database/Database";
 import {
+  artistPacks,
   artists,
+  bundles,
   cardDesigns,
   cardEdges,
   collectingEvents,
@@ -20,6 +28,8 @@ import {
   passLevels,
   passMissions,
   pictures,
+  profilePictures,
+  profileSets,
   regularMissions,
   songDetails,
   songFiles,
@@ -27,6 +37,7 @@ import {
   starPasses,
   themeReleases,
   themes,
+  wallpapers,
 } from "@sslo/database/schema";
 import { anotherDatabase, DatabaseTest } from "@sslo/database/testing";
 import { and, desc, eq, gt, inArray, max, sql } from "drizzle-orm";
@@ -98,6 +109,50 @@ const writeFirstSeed = Effect.gen(function* () {
   yield* write("publication.json", {
     publishedAt: "2026-01-01T00:00:00.000Z",
     content: yield* Schema.encodeEffect(GameContent)(ORIGINAL_CONTENT),
+  });
+});
+
+/** A wallpaper and a set of profile pictures for an album, an offer with both, and an artist pack with one clip. */
+const addStoreItems = Effect.fnUntraced(function* (album: number, picture: string) {
+  const { db } = yield* Database;
+  const wallpaper = { kind: "background", code: FIRST_NEW_WALLPAPER } as const;
+  yield* db.insert(wallpapers).values({
+    code: wallpaper.code,
+    name: "Anniversary",
+    groupCode: album,
+    smallPicture: yield* upload("a small wallpaper", "png"),
+    largePicture: yield* upload("a large wallpaper", "png"),
+    access: { kind: "reward" },
+  });
+  const set = { kind: "profile_set", code: FIRST_NEW_CODE } as const;
+  yield* db.insert(profileSets).values({ code: set.code, name: "Anniversary", groupCode: album });
+  yield* db.insert(profilePictures).values(
+    [0, 1].map((position) => ({
+      code: FIRST_NEW_CODE + position,
+      setCode: set.code,
+      memberCode: FIRST_NEW_CODE + position,
+      picture,
+    })),
+  );
+  yield* db.insert(artistPacks).values({
+    code: FIRST_NEW_ARTIST_PACK,
+    name: "Newcomer ARTIST PACK",
+    artistCode: 1,
+    price: 500,
+    isOnSale: true,
+    picture,
+    detailPicture: picture,
+    handwriting: { isUsed: false, ready: null, start: null, selectMusic: null },
+    voice: { isUsed: true, clips: { ...NO_CLIPS, ready: yield* upload("a clip", "ogg") } },
+  });
+  yield* db.insert(bundles).values({
+    name: "Anniversary Set",
+    text: "All of it!",
+    picture: yield* upload("an offer with everything", "png"),
+    price: { currency: "diamond", amount: 500 },
+    contents: [wallpaper, set],
+    startsAt: "2026-06-01T14:00",
+    endsAt: "2026-06-15T14:00",
   });
 });
 
@@ -270,6 +325,7 @@ const useThePanel = Effect.gen(function* () {
   ]);
   yield* db.insert(passMissions).values({ ...monday, ...pass, code: FIRST_NEW_MISSION });
   yield* db.update(regularMissions).set({ use: "pool" }).where(eq(regularMissions.code, 3));
+  yield* addStoreItems(album, picture);
   yield* db.update(contentDraft).set({
     content: {
       ...ORIGINAL_CONTENT,
@@ -364,6 +420,12 @@ layer(Seeds)("The seeds", (it) => {
       const expected = yield* contentNow;
       const actual = yield* inNewDatabase(Effect.andThen(fillDatabase("custom"), contentNow));
       assert.deepStrictEqual(actual, expected);
+      const { wallpapers: all, bundles: offers } = actual.publications[1]?.catalog ?? {};
+      assert.strictEqual(all?.at(-1)?.code, FIRST_NEW_WALLPAPER);
+      assert.deepStrictEqual(
+        offers?.map(({ code }) => code),
+        [FIRST_BUNDLE],
+      );
     }),
   );
 

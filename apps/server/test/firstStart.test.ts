@@ -6,11 +6,12 @@ import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
 import { artists, contentRevisions, groups } from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { Catalog } from "../src/catalog/Catalog.ts";
 import { Content } from "../src/http/Content.ts";
 import { fillDatabase } from "../src/seed/fillDatabase.ts";
+import { storeItems } from "../src/seed/storeItems.ts";
 import { CatalogTest } from "./CatalogTest.ts";
 import { GameFiles, GROUPS, HEAT, RELEASED, RULES, TABLES } from "./GameFiles.ts";
 
@@ -86,6 +87,49 @@ layer(FirstStart)("The first start", (it) => {
       assert.strictEqual(catalog.edges.find(({ code }) => code === 5)?.name, "HEAT");
       const cards = catalog.releases.flatMap(({ themes }) => themes.flatMap((one) => one.cards));
       assert.strictEqual(cards.length, TABLES.cdd.length - 1);
+    }),
+  );
+
+  it.effect("copies wallpapers, profile pictures and artist packs", () =>
+    Effect.gen(function* () {
+      const { catalog } = yield* firstRevision;
+      assert.deepStrictEqual(
+        catalog.wallpapers.map(({ code, name, small, access }) => [code, name, small, access.kind]),
+        [
+          [1001, "HeeJin", "/bg_s_1001.png", "free"],
+          [1012, "[&] 'Be Honest'", "/bg_s_1012.png", "reward"],
+        ],
+      );
+      assert.deepStrictEqual(catalog.profileSets, [
+        {
+          code: 25_005,
+          name: "HEAT",
+          group: 1001,
+          pictures: [
+            { code: 1012, member: 1, picture: "/face_1012.png" },
+            { code: 1013, member: 2, picture: "/face_1013.png" },
+          ],
+        },
+      ]);
+      const [pack] = catalog.artistPacks;
+      const [heejin] = catalog.artists.filter(({ name }) => name === "HeeJin");
+      assert.deepInclude(pack, { code: 7, artist: heejin?.code ?? 0, price: 500, isOnSale: true });
+      assert.deepInclude(pack?.voice.clips, { preview: "/hello.ogg", ready: null });
+    }),
+  );
+
+  it.effect("gives older publications what they lack of a new kind, and nothing else", () =>
+    Effect.gen(function* () {
+      const { db } = yield* Database;
+      const before = yield* firstRevision;
+      const { wallpapers: _, profileSets: __, artistPacks: ___, ...older } = before.catalog;
+      yield* db.execute(
+        sql`update content_revisions set catalog = ${JSON.stringify(older)}::jsonb`,
+      );
+      for (const table of storeItems.tables.toReversed()) yield* db.delete(table);
+      const { added } = yield* fillDatabase();
+      assert.deepStrictEqual(added, [storeItems.name]);
+      assert.deepStrictEqual(yield* firstRevision, before);
     }),
   );
 

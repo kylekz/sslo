@@ -1,4 +1,4 @@
-import { boxNames, describeBox, ORIGINAL_BOXES } from "@sslo/content/boxes";
+import { catalogNames, describeBox, ORIGINAL_BOXES } from "@sslo/content/boxes";
 import {
   type CollectingEvent,
   describePeriod,
@@ -77,7 +77,7 @@ const premiumBoxText = ({ premiumBox }: CollectingEvent, names: PrizeNames): str
  * all events and nothing is loaded again when the next one starts, so it describes each of them if their boxes differ.
  */
 const boxTexts = (publication: Publication): ReadonlyArray<NewText> => {
-  const names = boxNames(publication.catalog);
+  const names = catalogNames(publication.catalog);
   const events = runsIn(publication).flatMap(({ run, event }) =>
     event.kind === "collecting" && momentOf(run.endsAt) > publication.publishedAt
       ? [{ run, event }]

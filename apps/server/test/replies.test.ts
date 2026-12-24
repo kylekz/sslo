@@ -2,6 +2,7 @@ import { assert, layer } from "@effect/vitest";
 import { gameCodeOf } from "@sslo/content/events";
 import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { packOffers, passOffers } from "@sslo/content/offers";
+import type { Bundle } from "@sslo/content/storeItems";
 import type { Gift } from "@sslo/database/types";
 import { Effect, Ref, Schema } from "effect";
 import { TestClock } from "effect/testing";
@@ -17,7 +18,14 @@ import { Memberships } from "../src/identity/Memberships.ts";
 import { Mailbox } from "../src/mail/Mailbox.ts";
 import { SURE_POWER_UP } from "./CatalogTest.ts";
 import { LoadedDice } from "./LoadedDice.ts";
-import { CANDLES, ORIGINAL_CATALOG, PLAY_MISSIONS, PLAY_PASS, publish } from "./originalCatalog.ts";
+import {
+  CANDLES,
+  ORIGINAL_CATALOG,
+  PLAY_MISSIONS,
+  PLAY_PASS,
+  publish,
+  wallpaper,
+} from "./originalCatalog.ts";
 import {
   call,
   createGuest,
@@ -50,11 +58,35 @@ const CONTENT = {
 } satisfies GameContent;
 const [TEN = 0, ONE = 0] = packOffers(CONTENT).map(({ code }) => code);
 
-/** A star pass, which only the last player of the test gets to see. */
+const PRICE = { currency: "diamond", amount: 100 } as const;
+const WALLPAPER = 10_001;
+const BUNDLE: Bundle = {
+  code: 20_001,
+  name: { english: "HEAT Set", korean: null },
+  text: { english: "All of it!", korean: null },
+  picture: "/offer.png",
+  price: PRICE,
+  contents: [
+    { kind: "background", code: WALLPAPER },
+    { kind: "profile_set", code: 25_005 },
+  ],
+  startsAt: RUN.startsAt,
+  endsAt: RUN.endsAt,
+};
+
+/** A star pass, a wallpaper for sale and an offer, which only the last player of the test gets to see. */
 const PASS_RUN = { ...RUN, id: 3, kind: "star_pass", event: PLAY_PASS.code } as const;
 const WITH_PASS = {
   content: { ...CONTENT, events: [PASS_RUN], lastEventId: 3 },
-  catalog: { ...ORIGINAL_CATALOG, events: [PLAY_PASS] },
+  catalog: {
+    ...ORIGINAL_CATALOG,
+    events: [PLAY_PASS],
+    wallpapers: [
+      ...ORIGINAL_CATALOG.wallpapers,
+      wallpaper(WALLPAPER, { kind: "sale", price: PRICE, startsAt: null, endsAt: null }),
+    ],
+    bundles: [BUNDLE],
+  },
 } satisfies { content: GameContent; catalog: typeof ORIGINAL_CATALOG };
 
 /** Calls for things that have ended or cost real money. The client has to be able to live with the refusal. */
@@ -64,7 +96,6 @@ const ALWAYS_REFUSED = [
   "Account.requestReward",
   "Game.provideRewardAgain",
   "Promotion.provideAdminReward",
-  "Store.buyLobbyBgItem",
   "Store.buyMyStore",
   "Store.getMyStoreInfo",
 ];
@@ -186,7 +217,7 @@ layer(TestApp)("Replies", (it) => {
       yield* say("Store.buyHeadphone", 3);
       yield* say("Store.buyRhythmPoint", 0);
       yield* say("Store.buySpecialItem", 0);
-      yield* say("Store.buyArtistPack", 0);
+      yield* say("Store.buyArtistPack", 21);
       yield* say("Store.getMyArtistPack");
       yield* say("Store.equipArtistPack", 7, true);
       yield* say("Store.buyInvenExpand");
@@ -334,6 +365,9 @@ layer(TestApp)("Replies", (it) => {
       yield* tell("StarPass.getTierReward", 1, false, pass);
       yield* tell("StarPass.getTierReward", 1, false, pass);
       yield* tell("Store.buyRecommendItem", offer?.code, 0);
+      yield* tell("Store.buyLobbyBgItem", WALLPAPER);
+      yield* tell("Store.checkDuplicateItem", 6, BUNDLE.code);
+      yield* tell("Store.buyRecommendItem", BUNDLE.code, 0);
       yield* tell("Store.getBuyCount");
       yield* tell("StarPass.getTierRewardAll", pass);
       yield* tell("StarPass.getPassStatus");

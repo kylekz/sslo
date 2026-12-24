@@ -91,8 +91,16 @@ export const shopCalls = [
     }),
   ),
 
-  /** Wallpapers and pictures that are not free are rewards. */
-  playerCall("Store.buyLobbyBgItem", [], notForSale),
+  playerTransaction(
+    "Store.buyLobbyBgItem",
+    [Schema.Int],
+    Effect.fnUntraced(function* ([code]) {
+      yield* (yield* Shop).buyWallpaper(yield* LockedPlayer, code);
+      return reply();
+    }),
+  ),
+
+  /** Profile pictures only come in sets, as a reward or in an offer. */
   playerCall("Account.buyProfileImage", [], notForSale),
   playerCall("Store.buyMyStore", [], notForSale),
 

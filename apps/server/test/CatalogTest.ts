@@ -135,10 +135,6 @@ export const CatalogTest = Layer.succeed(Catalog, {
     { code: 0, itemCategory: 14, price1: 200, quantity: 1, bonusQuantity: 0 },
     { code: 1, itemCategory: 15, price1: 10, quantity: 1, bonusQuantity: 0 },
   ]),
-  artistPacks: byCode([
-    { code: 0, artistPackID: 7, price: 100 },
-    { code: 1, artistPackID: 7, price: 100 },
-  ]),
   profilePictures: byCode([
     { code: 1001, eventType: 0 },
     { code: 1012, eventType: 25005 },

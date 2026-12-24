@@ -1,6 +1,6 @@
 import { assert, describe, it, layer } from "@effect/vitest";
 import { availabilityIn } from "@sslo/content/availability";
-import { boxNames } from "@sslo/content/boxes";
+import { catalogNames } from "@sslo/content/boxes";
 import { type EventRun, gameCodeOf, PERIOD } from "@sslo/content/events";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { dayAt, minuteAt, momentOf } from "@sslo/content/koreanDays";
@@ -257,7 +257,7 @@ layer(RetailApp)("The star passes of the retail seed", (it) => {
         {
           addressOf: (path) => path,
           texts: book,
-          looks: makeRewardLooks([], boxNames(catalog)),
+          looks: makeRewardLooks([], catalogNames(catalog)),
           passLooks: makePassLooks(catalogRows("fpr"), catalogRows("ppr")),
         },
       );

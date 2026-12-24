@@ -21,12 +21,14 @@ import { cardOdds } from "./LiveContent.ts";
 import { offerTexts } from "./shopTables.ts";
 import {
   type AddressOf,
+  byCode,
   change,
   type Columns,
   type Edit,
   NEVER,
   type NewText,
-  type Row,
+  type Put,
+  putRows,
   type Rows,
   textCode,
 } from "./tables.ts";
@@ -85,28 +87,6 @@ const DEFAULTS = {
 
 /** New groups and themes come after the original ones. The game stores the place in 16 bits. */
 const newPlace = (code: number): number => 1_000 + code - FIRST_NEW_CODE;
-
-const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) =>
-  new Map(rows.map((row) => [row.code, row]));
-
-/** Makes the new version of a row, or a whole row for something that is not in the game's files. */
-type Put = (row: Row | undefined) => Row;
-
-const putRows =
-  (
-    puts: ReadonlyArray<readonly [code: number, put: Put]>,
-    removed: ReadonlySet<number> = new Set(),
-  ) =>
-  (rows: Rows): Rows => {
-    const known = new Set(rows.map(({ code }) => code));
-    const byRow = new Map(puts);
-    return [
-      ...rows
-        .filter(({ code }) => !removed.has(code))
-        .map((row) => byRow.get(row.code)?.(row) ?? row),
-      ...puts.flatMap(([code, put]) => (known.has(code) ? [] : [put(undefined)])),
-    ];
-  };
 
 const isSameArtist = (one: Artist, other: Artist | undefined): boolean =>
   one.name === other?.name &&

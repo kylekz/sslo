@@ -130,9 +130,9 @@ const newLook = (prize: Prize, names: PrizeNames): NewLook => {
     case "power_ups":
       return { icon: POWER_UPS[prize.percent], name: `${prize.percent}% Power Up Card` };
     case "background":
-      return { icon: PRESENT, name: "Wallpaper" };
+      return { icon: PRESENT, name: `'${names.background(prize.code)}' Wallpaper` };
     case "profile_set":
-      return { icon: PROFILE, name: "Profile Pictures" };
+      return { icon: PROFILE, name: `'${names.profileSet(prize.code)}' Profile Pictures` };
     case "card_choice": {
       const grade = SELECTORS.get(prize.selector)?.grade ?? 0;
       return {

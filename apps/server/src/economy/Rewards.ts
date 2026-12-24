@@ -1,5 +1,6 @@
 import type { Prize } from "@sslo/content/prizes";
 import { type Selector, SELECTORS } from "@sslo/content/selectors";
+import { DUPLICATE_DIAMONDS } from "@sslo/content/storeItems";
 import { players } from "@sslo/database/schema";
 import type { Gift, NewCard } from "@sslo/database/types";
 import { sql } from "drizzle-orm";
@@ -7,7 +8,6 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { CardPacks } from "../cards/CardPacks.ts";
 import { Cards } from "../cards/Cards.ts";
 import { POWER_UP_CARDS } from "../cards/grades.ts";
-import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import type { CurrentPlayer } from "../game/CurrentPlayer.ts";
 import { refuse } from "../game/GameError.ts";
@@ -40,14 +40,14 @@ type Drawn = Exclude<Gift, CardChoice | { kind: "single_cards" | "pack" | "power
 
 /**
  * How the game hears about things that it can own once: the number of the reward, and the message that names the ones
- * the player already had. The game's own texts promise this many diamonds for each of those. The spelling is its own.
+ * the player already had. The spelling is its own.
  */
 const COLLECTIBLES = {
   background: {
     item: RewardItem.Background,
     view: ({ code }: Collectible) => ({ bgCode: code }),
     duplicatePush: "duplidateBg",
-    duplicateDiamonds: 400,
+    duplicateDiamonds: DUPLICATE_DIAMONDS.background,
   },
   profile_picture: {
     item: RewardItem.ProfilePictures,
@@ -58,7 +58,7 @@ const COLLECTIBLES = {
       createdAt: createdAt.getTime(),
     }),
     duplicatePush: "duplidateProfile",
-    duplicateDiamonds: 30,
+    duplicateDiamonds: DUPLICATE_DIAMONDS.profilePicture,
   },
 } as const;
 
@@ -66,7 +66,6 @@ const COLLECTIBLES = {
 const DUPLICATE_TAG = "duplicateItemReward";
 
 const make = Effect.gen(function* () {
-  const { profilePictures } = yield* Catalog;
   const accounts = yield* Players;
   const cards = yield* Cards;
   const packs = yield* CardPacks;
@@ -154,11 +153,10 @@ const make = Effect.gen(function* () {
       case "background":
         return yield* collect(player.id, tag, "background", [gift.code], reason);
       case "profile_set": {
-        const pictures = [...profilePictures.values()].filter(
-          ({ eventType }) => eventType === gift.code,
-        );
-        if (pictures.length === 0) return yield* Effect.die(`no pictures in set ${gift.code}`);
-        const codes = pictures.map(({ code }) => code);
+        const { profileSets } = (yield* live.atLogin).catalog;
+        const set = profileSets.find(({ code }) => code === gift.code);
+        if (set === undefined) return yield* Effect.die(`there is no set ${gift.code}`);
+        const codes = set.pictures.map(({ code }) => code);
         return yield* collect(player.id, tag, "profile_picture", codes, reason);
       }
       case "cards": {

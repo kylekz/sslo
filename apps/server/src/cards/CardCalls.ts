@@ -13,6 +13,7 @@ import { GameCode, GameError } from "../game/GameError.ts";
 import { IntList } from "../game/params.ts";
 import { StarPasses } from "../passes/StarPasses.ts";
 import { Players } from "../players/Players.ts";
+import { Bundles } from "../shop/Bundles.ts";
 import { Favorites } from "../songs/Favorites.ts";
 import { CardBook } from "./CardBook.ts";
 import { CardPacks } from "./CardPacks.ts";
@@ -137,8 +138,8 @@ export const cardCalls = [
     }),
   ),
   /**
-   * The offers that sell limited cards and premium passes. The second number is the stock the client last saw, which
-   * ours do not have.
+   * The offers that sell limited cards, premium passes, wallpapers and profile pictures. The second number is the stock
+   * the client last saw, which ours do not have.
    */
   playerTransaction(
     "Store.buyRecommendItem",
@@ -147,14 +148,35 @@ export const cardCalls = [
       const passes = yield* StarPasses;
       if (yield* passes.isOffer(code))
         return reply(yield* passes.buyPremium(yield* LockedPlayer, code));
+      const bundles = yield* Bundles;
+      if ((yield* bundles.find(code)) !== undefined)
+        return reply(yield* bundles.buy(yield* LockedPlayer, code));
       return yield* showPack(yield* (yield* CardPacks).buyLimited(yield* LockedPlayer, code));
     }),
   ),
-  /** Asked before buying an offer, in case it holds something a player can only own once. Cards are never that. */
-  playerCall("Store.checkDuplicateItem", [Schema.Int, Schema.Int], () =>
-    Effect.succeed(reply({ isAvailableToPurchase: true, items: [] })),
+  /**
+   * Asked before buying an offer, in case it holds something a player can only own once. The first number is the kind of
+   * shop, which is always the one with offers. The game shows the items and asks again, or just goes on.
+   */
+  playerCall(
+    "Store.checkDuplicateItem",
+    [Schema.Int, Schema.Int],
+    Effect.fnUntraced(function* ([, code]) {
+      const player = yield* (yield* Players).find((yield* CurrentPlayer).id);
+      const items = yield* (yield* Bundles).duplicates(player, code);
+      return reply({
+        isAvailableToPurchase: items.length === 0,
+        items: items.map((item) => ({
+          objectID: item.code,
+          owner: player.id,
+          profileCode: item.kind === "profile_picture" ? item.code : null,
+          bgCode: item.kind === "background" ? item.code : null,
+          createdAt: item.createdAt.getTime(),
+        })),
+      });
+    }),
   ),
-  /** Only limited packs and premium passes have a limit. */
+  /** Card packs from the shop have no limit. */
   playerCall(
     "Store.getBuyCount",
     [],
@@ -164,7 +186,9 @@ export const cardCalls = [
       const { id } = yield* CurrentPlayer;
       const packs = yield* (yield* CardPacks).limitedBoughtToday(id, offers);
       const passes = yield* (yield* StarPasses).boughtOffers(id);
-      const bought = new Map([...packs, ...passes.map((code) => [code, 1] as const)]);
+      const bundles = yield* (yield* Bundles).bought(id);
+      const once = [...passes, ...bundles].map((code) => [code, 1] as const);
+      const bought = new Map([...packs, ...once]);
       return reply(
         Array.from(bought, ([recommendStoreCode, buyCnt]) => ({
           // A missing number would count as product 0 of that shop

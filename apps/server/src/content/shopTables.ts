@@ -1,6 +1,7 @@
 import type { Release } from "@sslo/content/catalog";
 import type { ProductKey } from "@sslo/content/GameContent";
 import { type PackOffer, packOffers, passOffers } from "@sslo/content/offers";
+import { bundleColumns, openBundles } from "./bundleTables.ts";
 import type { Revision } from "./LiveContent.ts";
 import { passOfferColumns } from "./passTables.ts";
 import { type AddressOf, type Edit, NEVER, type Row, type Table, textCode } from "./tables.ts";
@@ -32,12 +33,13 @@ export const offerTexts = ({ id, themes }: Release): ReadonlyArray<readonly [num
 /** Columns of offers that belong to things which no longer exist: a prize for points, and offers in a row. */
 const NO_EXTRAS = { pointReward: null, getPoint: null, linkData: null };
 
-/** Changes the shop: limited packs and star passes on their days, and products with other prices or none at all. */
+/** Changes the shop: limited packs, star passes and bundles on their days, and products with other prices or none. */
 export const shopEdits = (
-  { content, catalog, publishedAt }: Revision,
+  revision: Revision,
   addressOf: AddressOf,
   hasPicture: (url: string) => boolean,
 ): ReadonlyArray<Edit> => {
+  const { content, catalog, publishedAt } = revision;
   /** What a release without an old offer shows: pictures from the panel, and a text with its name. */
   const newLook = (size: PackOffer["size"], release: Release) => {
     const isTen = size === 10;
@@ -90,12 +92,21 @@ export const shopEdits = (
             : [offerRow(offer, release, template)];
         });
       const example = templates.get(EXAMPLE_OFFERS.one);
-      const passes = passOffers({ content, catalog }).flatMap((offer): ReadonlyArray<Row> => {
-        if (example === undefined || offer.endsAt <= publishedAt) return [];
-        const plain = { descriptionType: PLAIN_DESCRIPTION, descriptionImage: null };
-        return [{ ...example, ...NO_EXTRAS, ...plain, ...passOfferColumns(offer, { addressOf }) }];
-      });
-      return [...rows, ...added, ...passes];
+      /** Offers for something else than cards look like one for a single card. */
+      const plainOffers = [
+        ...passOffers({ content, catalog })
+          .filter(({ endsAt }) => endsAt > publishedAt)
+          .map((offer) => passOfferColumns(offer, { addressOf })),
+        ...openBundles(revision).map((bundle) => bundleColumns(bundle, addressOf)),
+      ];
+      const plain = { descriptionType: PLAIN_DESCRIPTION, descriptionImage: null };
+      return [
+        ...rows,
+        ...added,
+        ...plainOffers.flatMap((columns) =>
+          example === undefined ? [] : [{ ...example, ...NO_EXTRAS, ...plain, ...columns }],
+        ),
+      ];
     },
   };
 

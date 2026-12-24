@@ -267,6 +267,45 @@ export const TABLES = {
     openItemCooltime2: 8,
     openItemMaxcount: 5,
   })),
+  // A wallpaper for everyone and one of an event, in the list of pictures and in the one of the shop
+  lbg: [1001, 1012].map((code) => ({
+    code,
+    groupID: 1001,
+    bgImageSmall: `${CDN}/bg_s_${code}.png?v=1`,
+    bgImageLarge: `${CDN}/bg_l_${code}.png?v=1`,
+  })),
+  lbs: [
+    { code: 1001, sellType: 3, analyticsData: "[Free] HeeJin Wallpaper" },
+    { code: 1012, sellType: 2, analyticsData: "[Event] &] 'Be Honest' Wallpapaer" },
+  ].map((row) => ({ ...row, lobbyBgID: row.code })),
+  // A picture for everyone, and a set of two
+  prd: [
+    { code: 1001, eventType: 0, artistID: 1 },
+    { code: 1012, eventType: 25_005, artistID: 1 },
+    { code: 1013, eventType: 25_005, artistID: 2 },
+  ].map((row) => ({ ...row, groupID: 1001, profileImage: `${CDN}/face_${row.code}.png?v=1` })),
+  cpy: [{ code: 25_005, name: `${text("HEAT Profile Package Offer")}` }],
+  atp: [
+    {
+      code: 7,
+      artist: 1,
+      voiceUse: true,
+      signatureUse: true,
+      UIReadyBT: `${CDN}/ready.png?v=1`,
+      UIStartBT: `${CDN}/start.png?v=1`,
+      UIMusicSeletBT: `${CDN}/select.png?v=1`,
+      voicePreview: [`${CDN}/hello.ogg?v=1`],
+      voiceTierUp: null,
+    },
+  ],
+  ats: [21, 22, 23].map((code) => ({
+    code,
+    artistPackID: 7,
+    price: 500,
+    productName: 1,
+    productImage: `${CDN}/pack.png?v=1`,
+    descriptionImage: `${CDN}/pack_details.png?v=1`,
+  })),
   // Last, because the rows above add their texts to it
   lcd: texts.map((enUS, code) => ({ code, enUS, koKR: null })),
 } satisfies Record<string, ReadonlyArray<JsonObject>>;
@@ -288,8 +327,6 @@ export const RULES = {
   hps: "headphoneProducts",
   rps: "rhythmPointProducts",
   dcs: "specialProducts",
-  ats: "artistPacks",
-  prd: "profilePictures",
   icd: "nicknameCharacters",
   wfd: "blockedWords",
 } as const;

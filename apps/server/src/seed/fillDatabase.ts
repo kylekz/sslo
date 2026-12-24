@@ -70,12 +70,26 @@ Without the sslo command, run this once before the first start, with "custom" or
   docker compose run --rm --build server bun scripts/seed.ts custom
 `;
 
+/** Adds what the original game had of these kinds to publications that were made before the kinds existed. */
+const addToPublications = Effect.fnUntraced(function* (kinds: ReadonlyArray<ContentKind>) {
+  const { db } = yield* Database;
+  const { catalog } = yield* readCatalog();
+  const originals = Object.fromEntries(
+    kinds.flatMap(({ inCatalog = [] }) => inCatalog.map((key) => [key, catalog[key]])),
+  );
+  // What is there already wins
+  yield* db.update(contentRevisions).set({
+    catalog: sql`${JSON.stringify(originals)}::jsonb || ${contentRevisions.catalog}`,
+  });
+});
+
 /**
  * Gives a new database its content, which needs a choice of seed. From then on, the database remembers it. A kind of
  * content that a later version adds comes from the same seed, without choosing again.
  *
  * Each kind is only added while its tables are empty, so nothing that is there ever changes. Where something is
- * published already, a new kind waits in the draft for the next publication. Returns the seed and what was added.
+ * published already, what we made of a new kind waits in the draft for the next publication. Returns the seed and what
+ * was added.
  */
 export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) {
   const { db, transaction } = yield* Database;
@@ -106,7 +120,7 @@ export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) 
           catalog: { ...catalog, events: [] },
           publishedAt: new Date(0),
         });
-      }
+      } else yield* addToPublications(kinds);
 
       if (seed === "custom") {
         const { changes, publication } = yield* readCustomSeed;

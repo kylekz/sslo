@@ -1,5 +1,5 @@
 import { assert, describe, it, layer } from "@effect/vitest";
-import { boxNames, describeBox, ORIGINAL_BOXES } from "@sslo/content/boxes";
+import { catalogNames, describeBox, ORIGINAL_BOXES } from "@sslo/content/boxes";
 import { describePeriod, gameCodeOf, PERIOD } from "@sslo/content/events";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { englishPath } from "@sslo/content/pictures";
@@ -63,7 +63,7 @@ const texts = new Map(
 const textOf = (code: number | undefined, language: "enUS" | "koKR"): string =>
   (texts.get(code ?? 0)?.[language] ?? "").replaceAll(/<\/?color[^>]*>/g, "").trim();
 
-const NAMES = boxNames(ORIGINAL_CATALOG);
+const NAMES = catalogNames(ORIGINAL_CATALOG);
 
 const KINDS: ReadonlyArray<readonly [RegExp, (amount: string, grade: string) => string]> = [
   [/^(.+) Diamonds$/, (amount) => `${amount} diamonds`],
@@ -250,7 +250,7 @@ layer(RetailApp)("The retail seed", (it) => {
         const tools = {
           addressOf: (path: string) => path,
           texts: makeTextBook([]),
-          looks: makeRewardLooks([], boxNames(revision.catalog)),
+          looks: makeRewardLooks([], catalogNames(revision.catalog)),
           passLooks: makePassLooks([], []),
         };
         const added = new Set(eventTexts(revision).map(({ code }) => code));

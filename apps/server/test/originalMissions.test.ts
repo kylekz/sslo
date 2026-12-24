@@ -1,6 +1,6 @@
 import { assert, describe, it, layer } from "@effect/vitest";
 import { availabilityIn } from "@sslo/content/availability";
-import { boxNames } from "@sslo/content/boxes";
+import { catalogNames } from "@sslo/content/boxes";
 import { type GameCatalog, themesIn } from "@sslo/content/catalog";
 import { describePeriod, gameCodeOf, PERIOD } from "@sslo/content/events";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
@@ -268,7 +268,7 @@ layer(RetailApp)("The retail seed", (it) => {
   it.effect.skipIf(!hasGameFiles)("names the members, themes, albums and songs of the texts", () =>
     Effect.gen(function* () {
       const { catalog, events } = yield* readEvents;
-      const names = boxNames(catalog);
+      const names = catalogNames(catalog);
       const members = new Map(
         catalog.groups.flatMap((group) =>
           group.members.map(({ code, artist }) => [code, names.artist(artist)]),
@@ -353,7 +353,7 @@ layer(RetailApp)("The retail seed", (it) => {
         {
           addressOf: (path) => path,
           texts: book,
-          looks: makeRewardLooks(emd, boxNames(catalog)),
+          looks: makeRewardLooks(emd, catalogNames(catalog)),
           passLooks: makePassLooks([], []),
         },
       );

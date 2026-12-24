@@ -1,5 +1,6 @@
 import type { ProductKey } from "@sslo/content/GameContent";
 import type { Prize } from "@sslo/content/prizes";
+import { storeCodesOf } from "@sslo/content/storeItems";
 import type { Currency } from "@sslo/database/types";
 import { Context, Effect, Layer } from "effect";
 import { Catalog, type CurrencyProduct } from "../catalog/Catalog.ts";
@@ -91,22 +92,39 @@ const make = Effect.gen(function* () {
   const artistPacks = (playerId: number) => collectibles.list(playerId, "artist_pack");
 
   const buyArtistPack = Effect.fn("Shop.buyArtistPack")(function* (player: Player, code: number) {
-    const pack = catalog.artistPacks.get(code);
-    if (pack === undefined) {
-      return yield* new GameError({
-        code: GameCode.ProductUnavailable,
-        reason: `artist pack ${code} does not exist`,
-      });
-    }
-    const [owned] = yield* collectibles.add(player.id, "artist_pack", [pack.artistPackID]);
+    const { pack, price } = yield* live.findSale(`artist pack ${code}`, ({ artistPacks }) => {
+      const found = artistPacks.find((candidate) =>
+        storeCodesOf(candidate).some((store) => store.code === code),
+      );
+      return found?.isOnSale
+        ? { terms: { pack: found.code, price: found.price }, startsAt: null, endsAt: null }
+        : undefined;
+    });
+    const [owned] = yield* collectibles.add(player.id, "artist_pack", [pack]);
     if (owned === undefined) {
       return yield* new GameError({
         code: GameCode.AlreadyOwned,
         reason: `artist pack ${code} is already owned`,
       });
     }
-    yield* wallet.charge(player, "diamond", pack.price, `buyArtistPack:${code}`);
+    yield* wallet.charge(player, "diamond", price, `buyArtistPack:${code}`);
     return owned;
+  });
+
+  /**
+   * Sells a wallpaper. The game repeats the call if the first reply got lost, and takes the price from its own balance
+   * once a reply arrives. So the second one also has to succeed, without another charge.
+   */
+  const buyWallpaper = Effect.fn("Shop.buyWallpaper")(function* (player: Player, code: number) {
+    if (yield* collectibles.owns(player.id, "background", code)) return;
+    const { price } = yield* live.findSale(`wallpaper ${code}`, ({ wallpapers }) => {
+      const access = wallpapers.find((wallpaper) => wallpaper.code === code)?.access;
+      return access?.kind === "sale"
+        ? { terms: { price: access.price }, startsAt: access.startsAt, endsAt: access.endsAt }
+        : undefined;
+    });
+    yield* wallet.charge(player, price.currency, price.amount, `wallpaper:${code}`);
+    yield* collectibles.add(player.id, "background", [code]);
   });
 
   const equipArtistPack = Effect.fn("Shop.equipArtistPack")(function* (
@@ -130,6 +148,7 @@ const make = Effect.gen(function* () {
     artistPacks,
     buyArtistPack,
     equipArtistPack,
+    buyWallpaper,
   };
 });
 

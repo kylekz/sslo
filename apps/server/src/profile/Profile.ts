@@ -1,17 +1,12 @@
 import { Context, Effect, Layer } from "effect";
 import { type Card, Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
+import { LiveContent } from "../content/LiveContent.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { WordFilter } from "../players/WordFilter.ts";
 import { Collectibles } from "./Collectibles.ts";
-
-/** The wallpapers everyone owns, one of each member. All others are rewards. */
-const FREE_BACKGROUNDS: ReadonlyArray<number> = Array.from(
-  { length: 11 },
-  (_, index) => 1001 + index,
-);
 
 /** The game's own limit for the slideshow in the lobby. */
 const MAX_EQUIPPED_BACKGROUNDS = 11;
@@ -40,14 +35,19 @@ const make = Effect.gen(function* () {
   const words = yield* WordFilter;
   const wallet = yield* Wallet;
   const collectibles = yield* Collectibles;
+  const live = yield* LiveContent;
 
-  /** Every wallpaper the player can use. */
+  /** Every wallpaper the player can use: the ones that are free, and their own. */
   const backgrounds = Effect.fn("Profile.backgrounds")(function* (playerId: number) {
+    const { wallpapers } = (yield* live.atLogin).catalog;
     const owned = yield* collectibles.list(playerId, "background");
-    return new Set([...FREE_BACKGROUNDS, ...owned.map(({ code }) => code)]);
+    return new Set([
+      ...wallpapers.flatMap(({ code, access }) => (access.kind === "free" ? [code] : [])),
+      ...owned.map(({ code }) => code),
+    ]);
   });
 
-  /** The pictures the player got as a reward. The game knows by itself which ones are free. */
+  /** The pictures the player got with a set. The game knows by itself which ones are free. */
   const pictures = Effect.fn("Profile.pictures")((playerId: number) =>
     Effect.map(collectibles.list(playerId, "profile_picture"), (owned) =>
       owned.map(({ code }) => code),

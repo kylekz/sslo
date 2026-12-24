@@ -91,7 +91,7 @@ layer(TestApp)("Shop", (it) => {
         GameCode.NotOwned,
       );
       const codes = yield* Effect.all(
-        [0, 1, 0].map((code) => codeOf(player.call("Store.buyArtistPack", code))),
+        [21, 22, 21].map((code) => codeOf(player.call("Store.buyArtistPack", code))),
         {
           concurrency: "unbounded",
         },
@@ -105,7 +105,7 @@ layer(TestApp)("Shop", (it) => {
       const poor = yield* newPlayer("Poor");
       yield* setPlayer(poor.id, { diamonds: 99 });
       assert.strictEqual(
-        yield* codeOf(poor.call("Store.buyArtistPack", 0)),
+        yield* codeOf(poor.call("Store.buyArtistPack", 21)),
         GameCode.NotEnoughDiamonds,
       );
       assert.deepStrictEqual(

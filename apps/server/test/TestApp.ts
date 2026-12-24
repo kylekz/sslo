@@ -57,9 +57,12 @@ const EmailTest = Layer.effect(
   ),
 ).pipe(Layer.provideMerge(Outbox.layer));
 
+const REPOSITORY = join(import.meta.dirname, "../../..");
+
 /** Game files are not in the repository, so tests that need them use small stand-ins. */
 const ContentTest = Layer.succeed(Content, {
   assetContext: { version: 1, context: {} },
+  silence: join(REPOSITORY, "packages/toolkit/stand-ins/silent.ogg"),
   find: () => undefined,
 });
 
@@ -103,8 +106,6 @@ const appWith = <E, F>(
   );
 
 export const TestApp = appWith(CatalogTest, publishOriginal);
-
-const REPOSITORY = join(import.meta.dirname, "../../..");
 
 /** The original game instead of stand-ins. Its files are not in git, so only some computers can run this. */
 export const RetailApp = appWith(Catalog.layer, fillDatabase("retail"), REPOSITORY);

@@ -1,16 +1,20 @@
-import { boxNames } from "@sslo/content/boxes";
+import { catalogNames } from "@sslo/content/boxes";
 import { Cache, Context, Duration, Effect, Exit, FileSystem, Layer, Schema } from "effect";
 import { createCipheriv, createDecipheriv } from "node:crypto";
 import { AppConfig } from "../AppConfig.ts";
 import { Content } from "../http/Content.ts";
+import { artistPackEdits } from "./artistPackTables.ts";
+import { bundleEdits } from "./bundleTables.ts";
 import { catalogEdits } from "./catalogTables.ts";
 import { eventEdits, eventTexts } from "./eventTables.ts";
 import { LiveContent, type Revision } from "./LiveContent.ts";
 import { regularMissionEdits } from "./missionTables.ts";
+import { profileEdits } from "./profileTables.ts";
 import { makePassLooks, makeRewardLooks } from "./rewardLooks.ts";
 import { shopEdits } from "./shopTables.ts";
 import { checksum, type Edit, Rows, type Table, TABLES } from "./tables.ts";
 import { makeTextBook } from "./textBook.ts";
+import { wallpaperEdits } from "./wallpaperTables.ts";
 
 /** Stands in for pictures that nobody has any more. */
 const BLANK_PICTURE = "blank.png";
@@ -61,19 +65,23 @@ const make = Effect.gen(function* () {
 
   const editsOf = Effect.fnUntraced(function* (revision: Revision) {
     const texts = makeTextBook(yield* read("lcd"));
-    const looks = makeRewardLooks(yield* read("emd"), boxNames(revision.catalog));
+    const looks = makeRewardLooks(yield* read("emd"), catalogNames(revision.catalog));
     const passLooks = makePassLooks(yield* read("fpr"), yield* read("ppr"));
     const tools = { addressOf, texts, looks, passLooks };
     // These find out which texts are new, so they come before the table with all texts
     const missions = [...eventEdits(revision, tools), ...regularMissionEdits(revision, tools)];
+    const store = [wallpaperEdits, profileEdits, artistPackEdits, bundleEdits].map((make) =>
+      make(live.original.catalog, revision, addressOf),
+    );
     return [
       ...shopEdits(revision, addressOf, hasPicture),
       ...missions,
+      ...store.flatMap(({ edits }) => edits),
       ...catalogEdits(
         live.original.catalog,
         revision.catalog,
         { people: yield* read("atd"), groupRows: yield* read("grd") },
-        [...eventTexts(revision), ...texts.added],
+        [...eventTexts(revision), ...store.flatMap((made) => made.texts), ...texts.added],
         addressOf,
       ),
     ];
@@ -83,10 +91,10 @@ const make = Effect.gen(function* () {
     const edits: ReadonlyArray<Edit> =
       revision.id === live.original.id ? [] : yield* editsOf(revision);
     const tables = (yield* Effect.forEach(
-      edits,
-      Effect.fnUntraced(function* ({ table, edit }) {
+      Map.groupBy(edits, ({ table }) => table),
+      Effect.fnUntraced(function* ([table, all]) {
         const before = yield* read(table);
-        const rows = edit(before);
+        const rows = all.reduce((changed, { edit }) => edit(changed), before);
         const isSame =
           rows.length === before.length && rows.every((row, index) => row === before[index]);
         if (isSame) return undefined;

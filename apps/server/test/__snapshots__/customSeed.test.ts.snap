@@ -2,7 +2,9 @@
 
 exports[`The real seeds > give the original game > retail 1`] = `
 {
+  "artist_packs": "11 d5cc8d97fa180fe1",
   "artists": "12 9c351c02e67747b6",
+  "bundles": "0 4f53cda18c2baa0c",
   "card_designs": "1504 d49dfbe0e960648a",
   "card_edges": "69 f5a6158e9bd9a28a",
   "collecting_events": "15 d176a6c0e287e7ba",
@@ -13,21 +15,26 @@ exports[`The real seeds > give the original game > retail 1`] = `
   "mission_tabs": "418 13824265276718a9",
   "pass_levels": "460 55a364f35ad81e18",
   "pass_missions": "553 894764d453744fcf",
+  "profile_pictures": "642 c3ec8b0d91f8336b",
+  "profile_sets": "90 4f4731fd0472a2d2",
   "regular_missions": "10 50d5ed148c573376",
   "revisions": [
-    "1 67bb0f890b208e2e",
+    "1 442d7df078e23cb4",
   ],
   "song_details": "0 4f53cda18c2baa0c",
   "songs": "97 6958e748c12101dd",
   "star_passes": "11 faa9c80c9aa98412",
   "theme_releases": "93 55a44433f239930b",
   "themes": "104 d14500ecbfdc2b99",
+  "wallpapers": "76 ef3919c0c195d080",
 }
 `;
 
 exports[`The real seeds > give the original game and everything we made > custom 1`] = `
 {
+  "artist_packs": "11 d5cc8d97fa180fe1",
   "artists": "12 1e4070f4a570107d",
+  "bundles": "0 4f53cda18c2baa0c",
   "card_designs": "1628 990d8aeed3a65e2e",
   "card_edges": "87 e56f2855994c474a",
   "collecting_events": "15 d176a6c0e287e7ba",
@@ -38,15 +45,18 @@ exports[`The real seeds > give the original game and everything we made > custom
   "mission_tabs": "418 13824265276718a9",
   "pass_levels": "460 55a364f35ad81e18",
   "pass_missions": "553 894764d453744fcf",
+  "profile_pictures": "642 c3ec8b0d91f8336b",
+  "profile_sets": "90 4f4731fd0472a2d2",
   "regular_missions": "10 50d5ed148c573376",
   "revisions": [
-    "1 67bb0f890b208e2e",
-    "2 93afed40003a3bea",
+    "1 442d7df078e23cb4",
+    "2 00c49746edfde011",
   ],
   "song_details": "48 aefdaec75ba5403c",
   "songs": "143 4393d34d0ff93aab",
   "star_passes": "11 faa9c80c9aa98412",
   "theme_releases": "109 28d34a7994cabe5c",
   "themes": "120 3e622587cd692428",
+  "wallpapers": "76 ef3919c0c195d080",
 }
 `;

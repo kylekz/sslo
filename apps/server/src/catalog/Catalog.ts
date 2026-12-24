@@ -134,10 +134,7 @@ const SpecialProduct = Schema.Struct({
   bonusQuantity: Schema.Int,
 });
 
-/** Voices and buttons of one member. A pack has a row for each kind of phone, all at the same price. */
-const ArtistPack = Schema.Struct({ code: Schema.Int, artistPackID: Schema.Int, price: Schema.Int });
-
-/** Pictures with an event type came with offers that have ended. */
+/** Pictures with an event type belong to a set, which players have to get first. */
 const ProfilePicture = Schema.Struct({ code: Schema.Int, eventType: Schema.Int });
 
 /** A range of characters that nicknames may use, as hexadecimal numbers. */
@@ -195,7 +192,6 @@ const make = Effect.all(
     headphoneProducts: table("hps", CurrencyProduct),
     rhythmPointProducts: table("rps", CurrencyProduct),
     specialProducts: table("dcs", SpecialProduct),
-    artistPacks: table("ats", ArtistPack),
     profilePictures: table("prd", ProfilePicture),
     nicknameCharacters: table("icd", NicknameCharacters),
     blockedWords: table("wfd", BlockedWord),

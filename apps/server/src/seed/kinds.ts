@@ -1,3 +1,4 @@
+import type { GameCatalog } from "@sslo/content/catalog";
 import type { Database } from "@sslo/database/Database";
 import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import type { PgTable } from "drizzle-orm/pg-core";
@@ -8,6 +9,7 @@ import { collecting } from "./collectingEvents.ts";
 import { missions } from "./missionEvents.ts";
 import { daily } from "./regularMissions.ts";
 import { passes } from "./starPasses.ts";
+import { storeItems } from "./storeItems.ts";
 
 /**
  * Content that the admin panel edits in tables of its own. A database gets each kind while its tables are empty, so one
@@ -24,11 +26,17 @@ export type ContentKind = {
     EffectDrizzleQueryError | PlatformError.PlatformError | Schema.SchemaError,
     AppConfig | Database | FileSystem.FileSystem
   >;
+  /**
+   * Where publications have it. The ones from before this kind was added get what the original game had, because
+   * players could use that all the time, and would lose it until the next publication.
+   */
+  readonly inCatalog?: ReadonlyArray<keyof GameCatalog>;
 };
 
 /** A kind comes after the ones it refers to. */
 export const CONTENT_KINDS: ReadonlyArray<ContentKind> = [
   collectibles,
+  storeItems,
   collecting,
   missions,
   daily,

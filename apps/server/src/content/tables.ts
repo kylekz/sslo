@@ -1,3 +1,4 @@
+import type { EventText } from "@sslo/content/texts";
 import { Schema } from "effect";
 
 /** The columns we read. All others are passed on as they are. */
@@ -38,6 +39,11 @@ export const TABLES = {
   pms: "PassMissionData",
   smp: "StoreMenuData",
   mss: "MissionData",
+  lbg: "LobbyBgData",
+  lbs: "LobbyBgStoreData",
+  prd: "ProfileData",
+  atp: "ArtistPackData",
+  ats: "ArtistStoreData",
   lcd: "LocaleData",
 } as const;
 export type Table = keyof typeof TABLES;
@@ -51,6 +57,22 @@ export type NewText = {
   readonly korean?: string;
 };
 
+/** What a kind of content changes: rows, and the texts they refer to, which are all in one table. */
+export type EditsAndTexts = {
+  readonly edits: ReadonlyArray<Edit>;
+  readonly texts: ReadonlyArray<NewText>;
+};
+
+/** Players in Korean see the English text where nobody has translated it. */
+export const newText = (code: number, { english, korean }: EventText): NewText => ({
+  code,
+  text: english,
+  korean: korean ?? english,
+});
+
+export const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) =>
+  new Map(rows.map((row) => [row.code, row]));
+
 /** The client needs every row at login, so a product is hidden by starting its sale in 2100. */
 export const NEVER = 4_102_444_800_000;
 
@@ -59,11 +81,31 @@ export const checksum = (text: string): number => Bun.hash.crc32(text) & 0x7ffff
 /** Finds the address of a picture from its path. */
 export type AddressOf = (path: string) => string;
 
+/** Replaces rows by their number, and adds the ones that are new. */
+export const putRows =
+  (
+    puts: ReadonlyArray<readonly [code: number, put: Put]>,
+    removed: ReadonlySet<number> = new Set(),
+  ) =>
+  (rows: Rows): Rows => {
+    const known = new Set(rows.map(({ code }) => code));
+    const byRow = new Map(puts);
+    return [
+      ...rows
+        .filter(({ code }) => !removed.has(code))
+        .map((row) => byRow.get(row.code)?.(row) ?? row),
+      ...puts.flatMap(([code, put]) => (known.has(code) ? [] : [put(undefined)])),
+    ];
+  };
+
 /** Changes some columns, or returns the same row if they already have these values. */
 export const change = (row: Row, columns: Columns): Row =>
   Object.entries(columns).some(([column, value]) => row[column] !== value)
     ? { ...row, ...columns }
     : row;
+
+/** Makes the new version of a row, or a whole row for something that is not in the game's files. */
+export type Put = (row: Row | undefined) => Row;
 
 /** Texts from the admin panel start here, far above the game's own. */
 const FIRST_TEXTS = {
@@ -73,10 +115,14 @@ const FIRST_TEXTS = {
   song: 430_000_000,
   /** By the game's number for a run of an event, because the texts name its dates. */
   event: 440_000_000,
+  wallpaper: 460_000_000,
+  profilePicture: 461_000_000,
+  bundle: 462_000_000,
+  artistPack: 463_000_000,
 };
 
 const TEXTS_EACH = 10;
 
-/** The number of a text. Each theme, group, artist, song and run of an event has room for ten. */
+/** The number of a text. Each thing has room for ten. */
 export const textCode = (kind: keyof typeof FIRST_TEXTS, code: number, index = 0): number =>
   FIRST_TEXTS[kind] + code * TEXTS_EACH + index;

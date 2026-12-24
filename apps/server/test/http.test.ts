@@ -377,6 +377,7 @@ layer(HttpTest)("HTTP", (it) => {
       // The largest size of card edges may be missing, other pictures may not
       const name = "a".repeat(64);
       assert.strictEqual((yield* get(`/cdn/custom/${name}_Zoom.png`)).status, 200);
+      assert.match((yield* get("/cdn/custom/silence.ogg")).text, /^OggS/);
       for (const path of [
         `/cdn/custom/${name}.png`,
         "/cdn/nothing.png",
