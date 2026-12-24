@@ -4,7 +4,7 @@ import { Cards } from "../cards/Cards.ts";
 import { GRADE } from "../cards/grades.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
+import { refuse } from "../game/GameError.ts";
 import { type Player, Players } from "./Players.ts";
 import { WordFilter } from "./WordFilter.ts";
 
@@ -33,15 +33,10 @@ const make = Effect.gen(function* () {
   ) {
     // The client repeats the request if the first reply got lost
     if (player.nickname === nickname) return;
-    if (player.nickname !== null) {
-      return yield* new GameError({
-        code: GameCode.Generic,
-        reason: "the account already has a nickname",
-      });
-    }
+    if (player.nickname !== null) return yield* refuse("the account already has a nickname");
     yield* words.checkNickname(nickname);
     yield* accounts.setNickname(player.id, nickname);
-    yield* accounts.setLanguage(player.id, language);
+    yield* accounts.update(player.id, { language });
     const { catalog } = yield* live.current;
     const members = catalog.groups.find(({ code }) => code === STARTER_GROUP)?.members ?? [];
     const cardCodes = firstRegularCards(catalog.releases);

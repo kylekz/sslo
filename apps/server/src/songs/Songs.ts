@@ -7,17 +7,17 @@ import {
   songStars,
 } from "@sslo/database/schema";
 import type { Difficulty } from "@sslo/database/types";
-import { and, asc, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, max, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import { SONG_COST } from "../economy/headphones.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
+import { refuse } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import { Mailbox } from "../mail/Mailbox.ts";
-import type { Player } from "../players/Players.ts";
+import { type Player, Players } from "../players/Players.ts";
 import type { LiveSong } from "./liveSongs.ts";
 import {
   countNotes,
@@ -45,8 +45,7 @@ const make = Effect.gen(function* () {
   const wallet = yield* Wallet;
   const live = yield* LiveContent;
   const mailbox = yield* Mailbox;
-
-  const refuse = (reason: string) => new GameError({ code: GameCode.Generic, reason });
+  const accounts = yield* Players;
 
   const start = Effect.fn("Songs.start")(function* (
     player: Player,
@@ -58,8 +57,8 @@ const make = Effect.gen(function* () {
     if (song === undefined) return yield* refuse(`song ${songCode} does not exist`);
     const refilled = yield* wallet.refillHeadphones(player.id);
     const now = DateTime.toDateUtc(yield* DateTime.now);
-    const equipped = (yield* cards.list(player.id)).filter(
-      (card) => card.isEquipped && catalog.cards.get(card.cardCode)?.groupID === song.groupData,
+    const equipped = (yield* cards.equipped(player.id)).filter(
+      (card) => catalog.cards.get(card.cardCode)?.groupID === song.groupData,
     );
     const deck = equipped.map(({ id, cardCode, grade, level, score }) => ({
       cardId: id,
@@ -82,9 +81,7 @@ const make = Effect.gen(function* () {
       .returning({ id: plays.id })
       .pipe(Effect.orDie);
     if (play === undefined) return yield* Effect.die("insert returned nothing");
-    yield* wallet
-      .spend(refilled, "headphone", SONG_COST, `song:${play.id}`)
-      .pipe(Effect.catchTag("InsufficientFunds", () => refuse("no headphones left")));
+    yield* wallet.spend(refilled, "headphone", SONG_COST, `song:${play.id}`);
     return { id: play.id, startedAt: now };
   });
 
@@ -208,14 +205,8 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orDie);
 
     // Selling the card during the song leaves the player without a leader
-    const leader = (yield* cards.list(player.id)).find(
-      (card) => card.id === leaderId && card.isEquipped,
-    );
-    yield* db
-      .update(players)
-      .set({ leaderCardId: leader?.id ?? null })
-      .where(eq(players.id, player.id))
-      .pipe(Effect.orDie);
+    const leader = (yield* cards.equipped(player.id)).find((card) => card.id === leaderId);
+    yield* accounts.update(player.id, { leaderCardId: leader?.id ?? null });
 
     const rhythmPoints = rhythmPointsFor(difficulty, result);
     const rate = catalog.leagueClasses.get(player.leagueClass)?.rate ?? 1;
@@ -226,6 +217,36 @@ const make = Effect.gen(function* () {
     if (diamonds > 0) yield* mailbox.addSongReward(player.id, diamonds);
     return yield* finish({ rhythmPoints, leagueBonus, diamonds, rejection: null });
   });
+
+  /** The best stars for each song and difficulty the player has finished. */
+  const stars = Effect.fn("Songs.stars")((playerId: number) =>
+    db.select().from(songStars).where(eq(songStars.playerId, playerId)).pipe(Effect.orDie),
+  );
+
+  /** The player's best score for each song, ever and in one month. */
+  const bestScores = Effect.fn("Songs.bestScores")((playerId: number, month: number) =>
+    db
+      .select({
+        songCode: monthlyScores.songCode,
+        ever: max(monthlyScores.score),
+        inMonth: sql<
+          number | null
+        >`max(${monthlyScores.score}) filter (where ${eq(monthlyScores.month, month)})`,
+      })
+      .from(monthlyScores)
+      .where(eq(monthlyScores.playerId, playerId))
+      .groupBy(monthlyScores.songCode)
+      .pipe(Effect.orDie),
+  );
+
+  /** The player's best score for one song in each month. */
+  const records = Effect.fn("Songs.records")((playerId: number, songCode: number) =>
+    db
+      .select()
+      .from(monthlyScores)
+      .where(and(eq(monthlyScores.playerId, playerId), eq(monthlyScores.songCode, songCode)))
+      .pipe(Effect.orDie),
+  );
 
   /** The hundred best players of a song, by their best score ever. */
   const ranking = Effect.fn("Songs.ranking")(function* (songCode: number) {
@@ -250,7 +271,7 @@ const make = Effect.gen(function* () {
       .limit(RANKING_SIZE);
   }, Effect.orDie);
 
-  return { start, complete, ranking };
+  return { start, complete, stars, bestScores, records, ranking };
 });
 
 export class Songs extends Context.Service<Songs, Effect.Success<typeof make>>()(

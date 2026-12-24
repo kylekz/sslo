@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Dice } from "../Dice.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
+import { refuse } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
 import { CardBook } from "./CardBook.ts";
 import { statsCode } from "./grades.ts";
@@ -18,6 +18,10 @@ const BASE_SLOTS = 200;
 
 /** How many cards a player can own, including the ones in decks. */
 export const inventoryLimit = (player: Player): number => BASE_SLOTS + player.cardSlotsBought;
+
+/** The short form of a leader card, next to a player's name. */
+export const leaderView = (card: Card | null) =>
+  card && { c: card.cardCode, g: card.grade, l: card.level };
 
 /** Prism cards are 10% stronger. Whole numbers keep the rounding exact. */
 const withPrismBonus = (stat: number): number => Math.floor((stat * 11) / 10);
@@ -72,19 +76,25 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orDie),
   );
 
-  /** Fails unless the player owns every one of the cards. */
+  /** The cards in all of the player's decks. */
+  const equipped = Effect.fn("Cards.equipped")((playerId: number) =>
+    db
+      .select()
+      .from(cards)
+      .where(and(eq(cards.playerId, playerId), eq(cards.isEquipped, true)))
+      .orderBy(cards.id)
+      .pipe(Effect.orDie),
+  );
+
+  /** Fails unless these are different cards that the player owns. */
   const find = Effect.fn("Cards.find")(function* (playerId: number, ids: ReadonlyArray<number>) {
-    const wanted = [...new Set(ids)];
     const found = yield* db
       .select()
       .from(cards)
-      .where(and(eq(cards.playerId, playerId), inArray(cards.id, wanted)))
+      .where(and(eq(cards.playerId, playerId), inArray(cards.id, ids)))
       .pipe(Effect.orDie);
-    if (found.length === wanted.length) return found;
-    return yield* new GameError({
-      code: GameCode.Generic,
-      reason: "a card does not belong to the player",
-    });
+    if (found.length === ids.length) return found;
+    return yield* refuse("a card does not belong to the player");
   });
 
   const update = (
@@ -96,21 +106,15 @@ const make = Effect.gen(function* () {
       : db
           .update(cards)
           .set(values)
-          .where(inArray(cards.id, [...ids]))
+          .where(inArray(cards.id, ids))
           .pipe(Effect.asVoid, Effect.orDie);
 
   /** The client only names the new cards, so the ones they replace have to be taken off here. */
   const equip = Effect.fn("Cards.equip")(function* (playerId: number, ids: ReadonlyArray<number>) {
     const added = yield* find(playerId, ids);
     const slots = new Set(added.map((card) => slotOf(card.cardCode)));
-    if (slots.size !== added.length) {
-      return yield* new GameError({
-        code: GameCode.Generic,
-        reason: "two cards for the same member",
-      });
-    }
-    const owned = yield* list(playerId);
-    const replaced = owned.filter((card) => card.isEquipped && slots.has(slotOf(card.cardCode)));
+    if (slots.size !== added.length) return yield* refuse("two cards for the same member");
+    const replaced = (yield* equipped(playerId)).filter((card) => slots.has(slotOf(card.cardCode)));
     yield* update(
       replaced.map((card) => card.id),
       { isEquipped: false },
@@ -159,34 +163,25 @@ const make = Effect.gen(function* () {
     ids: ReadonlyArray<number>,
   ) {
     const found = yield* find(player.id, ids);
-    if (found.length !== ids.length) {
-      return yield* new GameError({
-        code: GameCode.Generic,
-        reason: "the same card was sent twice",
-      });
-    }
-    if (
-      found.some((card) => card.isEquipped || card.isLocked || card.id === player.favoriteCardId)
-    ) {
-      return yield* new GameError({ code: GameCode.Generic, reason: "a card is in use" });
-    }
-    return found;
+    return found.some(
+      (card) => card.isEquipped || card.isLocked || card.id === player.favoriteCardId,
+    )
+      ? yield* refuse("a card is in use")
+      : found;
   });
 
   const remove = Effect.fn("Cards.remove")((ids: ReadonlyArray<number>) =>
-    db
-      .delete(cards)
-      .where(inArray(cards.id, [...ids]))
-      .pipe(Effect.asVoid, Effect.orDie),
+    db.delete(cards).where(inArray(cards.id, ids)).pipe(Effect.asVoid, Effect.orDie),
   );
 
   /** Turns a card into another version of itself, with new stats if its strength changed. */
-  const transform = Effect.fn("Cards.transform")(function* (card: Card, to: NewCard) {
+  const transform = Effect.fn("Cards.transform")(function* (card: Card, changes: Partial<NewCard>) {
+    const to = { ...card, ...changes };
     const isStronger = to.grade !== card.grade || to.level !== card.level;
-    const stats = isStronger ? yield* rollStats(to) : { energy: card.energy, score: card.score };
+    const stats = isStronger ? yield* rollStats(to) : {};
     const [changed] = yield* db
       .update(cards)
-      .set({ ...to, ...stats })
+      .set({ ...changes, ...stats })
       .where(eq(cards.id, card.id))
       .returning()
       .pipe(Effect.orDie);
@@ -195,13 +190,10 @@ const make = Effect.gen(function* () {
     return changed;
   });
 
-  /** The short form next to a player's name. */
-  const leaderView = (card: Card | null) =>
-    card === null ? null : { c: card.cardCode, g: card.grade, l: card.level };
-
   return {
     create,
     list,
+    equipped,
     hasRoom,
     find,
     findSpendable,
@@ -214,7 +206,6 @@ const make = Effect.gen(function* () {
     isPowerUp,
     slotOf,
     view,
-    leaderView,
   };
 });
 

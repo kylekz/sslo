@@ -1,13 +1,13 @@
 import { Database } from "@sslo/database/Database";
 import { players, rolls } from "@sslo/database/schema";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
-import type { Player } from "../players/Players.ts";
+import { GameCode, GameError, refuse } from "../game/GameError.ts";
+import { type Player, Players } from "../players/Players.ts";
 import { type Card, Cards } from "./Cards.ts";
 import { GRADE, maxLevel, nextGrade, statsCode, upgradeColumn } from "./grades.ts";
 
@@ -18,8 +18,7 @@ const make = Effect.gen(function* () {
   const wallet = yield* Wallet;
   const cards = yield* Cards;
   const dice = yield* Dice;
-
-  const refuse = (reason: string) => new GameError({ code: GameCode.Generic, reason });
+  const accounts = yield* Players;
 
   const findTarget = Effect.fnUntraced(function* (player: Player, id: number) {
     const [target] = yield* cards.find(player.id, [id]);
@@ -40,11 +39,6 @@ const make = Effect.gen(function* () {
       return yield* Effect.die(`no odds for ${column}`);
     return { chance, price };
   });
-
-  const pay = (player: Player, amount: number, reason: string) =>
-    Effect.catchTag(wallet.spend(player, "rhythm_point", amount, reason), "InsufficientFunds", () =>
-      Effect.fail(refuse("not enough rhythm points")),
-    );
 
   /**
    * Uses up cards one after another, each with its own chance of raising the target by a level. Every attempt keeps the
@@ -80,8 +74,9 @@ const make = Effect.gen(function* () {
     }
 
     const subject = `upgrade:${target.id}`;
-    yield* pay(
+    yield* wallet.spend(
       player,
+      "rhythm_point",
       attempts.reduce((sum, { price }) => sum + price, 0),
       subject,
     );
@@ -90,12 +85,7 @@ const make = Effect.gen(function* () {
       .insert(rolls)
       .values({ playerId: player.id, subject, detail: { from: target, attempts } })
       .pipe(Effect.orDie);
-    const card = yield* cards.transform(target, {
-      cardCode: target.cardCode,
-      grade: target.grade,
-      level,
-    });
-    return { card, attempts };
+    return { card: yield* cards.transform(target, { level }), attempts };
   });
 
   /** Merges two cards of the same member, grade and top level into the next grade. This always works. */
@@ -116,13 +106,10 @@ const make = Effect.gen(function* () {
       cards.slotOf(material.cardCode) === cards.slotOf(target.cardCode);
     if (!isMatch) return yield* refuse("the two cards do not match");
 
-    yield* pay(player, (yield* oddsOf(target, material)).price, `grade:${target.id}`);
+    const { price } = yield* oddsOf(target, material);
+    yield* wallet.spend(player, "rhythm_point", price, `grade:${target.id}`);
     yield* cards.remove([material.id]);
-    return yield* cards.transform(target, {
-      cardCode: target.cardCode,
-      grade: nextGrade(target.grade),
-      level: 1,
-    });
+    return yield* cards.transform(target, { grade: nextGrade(target.grade), level: 1 });
   });
 
   /** Swaps the picture for a random other theme of the same member. The card keeps its strength. */
@@ -137,10 +124,8 @@ const make = Effect.gen(function* () {
 
     const weightOf = (theme: number) => catalog.themes.get(theme)?.themePercentage ?? 0;
     const current = catalog.cards.get(target.cardCode);
-    const known = yield* live.knownCards;
-    const candidates = [...catalog.cards.values()].filter(
+    const candidates = (yield* live.knownCards).filter(
       (card) =>
-        known.has(card.code) &&
         card.artistID === current?.artistID &&
         card.type === current.type &&
         card.theme !== current.theme &&
@@ -150,16 +135,8 @@ const make = Effect.gen(function* () {
       return yield* new GameError({ code: GameCode.NoOtherTheme, reason: "only one theme" });
 
     const chosen = yield* dice.pick(candidates, (card) => weightOf(card.theme));
-    yield* db
-      .update(players)
-      .set({ themeChangers: sql`${players.themeChangers} - 1` })
-      .where(eq(players.id, player.id))
-      .pipe(Effect.orDie);
-    return yield* cards.transform(target, {
-      cardCode: chosen.code,
-      grade: target.grade,
-      level: target.level,
-    });
+    yield* accounts.update(player.id, { themeChangers: sql`${players.themeChangers} - 1` });
+    return yield* cards.transform(target, { cardCode: chosen.code });
   });
 
   return { levelUp, gradeUp, changeTheme };

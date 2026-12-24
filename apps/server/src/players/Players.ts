@@ -2,9 +2,10 @@ import { Tokens } from "@sslo/auth/Tokens";
 import { Database, isUniqueViolation } from "@sslo/database/Database";
 import { guestLogins, players } from "@sslo/database/schema";
 import { and, eq, like, ne, sql } from "drizzle-orm";
+import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { Array, Context, DateTime, Effect, Layer, Schema, Semaphore } from "effect";
 import { SecureRandom } from "effect/crypto";
-import { GameCode, GameError } from "../game/GameError.ts";
+import { GameCode, GameError, refuse } from "../game/GameError.ts";
 
 const SEARCH_RESULTS = 20;
 
@@ -22,12 +23,7 @@ const makeQueues = () => {
       Effect.suspend(() => {
         const queue = queues.get(id) ?? { turn: Semaphore.makeUnsafe(1), length: 0 };
         if (queue.length >= LONGEST_QUEUE) {
-          return Effect.fail(
-            new GameError({
-              code: GameCode.Generic,
-              reason: `too many calls at once from player ${id}`,
-            }),
-          );
+          return Effect.fail(refuse(`too many calls at once from player ${id}`));
         }
         queue.length += 1;
         queues.set(id, queue);
@@ -96,11 +92,6 @@ const make = Effect.gen(function* () {
     );
   });
 
-  const get = Effect.fn("Players.get")(function* (id: number) {
-    const [player] = yield* db.select().from(players).where(eq(players.id, id));
-    return player ?? (yield* Effect.die(`player ${id} does not exist`));
-  }, Effect.orDie);
-
   /**
    * Runs a transaction that no other change to the same player can overlap. The row lock also holds between several
    * servers. The queue in front of it makes sure that one player only ever occupies one database connection.
@@ -141,10 +132,7 @@ const make = Effect.gen(function* () {
   /** For IDs that come from the client, such as another player's. */
   const find = Effect.fn("Players.find")(function* (id: number) {
     const [player] = yield* db.select().from(players).where(eq(players.id, id)).pipe(Effect.orDie);
-    return (
-      player ??
-      (yield* new GameError({ code: GameCode.Generic, reason: `player ${id} does not exist` }))
-    );
+    return player ?? (yield* refuse(`player ${id} does not exist`));
   });
 
   const setNickname = Effect.fn("Players.setNickname")((id: number, nickname: string) =>
@@ -161,13 +149,14 @@ const make = Effect.gen(function* () {
       ),
   );
 
-  const setLanguage = Effect.fn("Players.setLanguage")((id: number, language: number) =>
-    db
-      .update(players)
-      .set({ language })
-      .where(eq(players.id, id))
-      .pipe(Effect.asVoid, Effect.orDie),
-  );
+  /** Changes anything but the balances, which only Wallet does, and the nickname, which can be taken. */
+  const update = (
+    id: number,
+    values: Omit<
+      PgUpdateSetSource<typeof players>,
+      "diamonds" | "rhythmPoints" | "headphones" | "nickname"
+    >,
+  ) => db.update(players).set(values).where(eq(players.id, id)).pipe(Effect.asVoid, Effect.orDie);
 
   /** Finds players by the start of their nickname. */
   const search = Effect.fn("Players.search")((start: string) =>
@@ -187,12 +176,11 @@ const make = Effect.gen(function* () {
     replaceGuestLogin,
     search,
     findGuest,
-    get,
     exclusively,
     find,
     isNicknameTaken,
     setNickname,
-    setLanguage,
+    update,
   };
 });
 

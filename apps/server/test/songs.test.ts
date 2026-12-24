@@ -9,6 +9,7 @@ import {
   codeOf,
   getPlayer,
   newPlayer,
+  playSong,
   resultOf,
   RewardList,
   setPlayer,
@@ -178,6 +179,23 @@ layer(TestApp)("Songs", (it) => {
         .filter((entry) => entry.currency === "rhythm_point")
         .reduce((sum, entry) => sum + entry.change, 0);
       assert.strictEqual(earned, (yield* getPlayer(player.id)).rhythmPoints);
+    }),
+  );
+
+  it.effect("shows the best score of this month next to the best one ever", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("KimLip");
+      yield* playSong(player, 900);
+      yield* TestClock.adjust("31 days");
+      const later = yield* player.relogin;
+      yield* playSong(later, 500);
+      const Scores = Schema.Struct({
+        musicList: Schema.Array(
+          Schema.Struct({ highscore: Schema.Int, worldRecordHighscore: Schema.Int }),
+        ),
+      });
+      const { musicList } = yield* resultOf(later.call("Game.getStageStatus"), Scores);
+      assert.deepStrictEqual(musicList, [{ highscore: 500, worldRecordHighscore: 900 }]);
     }),
   );
 });

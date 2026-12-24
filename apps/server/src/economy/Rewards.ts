@@ -1,13 +1,12 @@
-import { Database } from "@sslo/database/Database";
 import { players } from "@sslo/database/schema";
 import type { Gift } from "@sslo/database/types";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { Context, Effect, Layer, Schema } from "effect";
 import { CardPacks } from "../cards/CardPacks.ts";
 import { Cards } from "../cards/Cards.ts";
 import { push } from "../game/Pushes.ts";
 import { Mailbox } from "../mail/Mailbox.ts";
-import type { Player } from "../players/Players.ts";
+import { type Player, Players } from "../players/Players.ts";
 import type { Prize } from "./gifts.ts";
 import { describeGift, mergeRewards, RewardItem, rewardView } from "./rewardView.ts";
 import { Wallet } from "./Wallet.ts";
@@ -24,7 +23,7 @@ const packItem = ({ pack, quantity }: Extract<Prize, { kind: "pack" }>): number 
 };
 
 const make = Effect.gen(function* () {
-  const { db } = yield* Database;
+  const accounts = yield* Players;
   const cards = yield* Cards;
   const packs = yield* CardPacks;
   const wallet = yield* Wallet;
@@ -59,11 +58,9 @@ const make = Effect.gen(function* () {
         yield* wallet.grant(player.id, gift.currency, gift.quantity, reason);
         return rewardView(tag, item, quantity);
       case "theme_changer":
-        yield* db
-          .update(players)
-          .set({ themeChangers: sql`${players.themeChangers} + ${gift.quantity}` })
-          .where(eq(players.id, player.id))
-          .pipe(Effect.orDie);
+        yield* accounts.update(player.id, {
+          themeChangers: sql`${players.themeChangers} + ${gift.quantity}`,
+        });
         return rewardView(tag, item, quantity);
       case "cards": {
         if (!(yield* cards.hasRoom(player, quantity))) return yield* new NoRoom();

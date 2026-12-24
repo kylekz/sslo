@@ -1,6 +1,5 @@
 import { Cause, Context, Effect, Layer, Metric, Ref, Schema } from "effect";
-import type { Json } from "../json.ts";
-import type { GameCall, Invoke } from "./GameCall.ts";
+import type { GameCall, Invoke, Reply } from "./GameCall.ts";
 import { GameCode } from "./GameError.ts";
 import { Pushes } from "./Pushes.ts";
 
@@ -10,14 +9,7 @@ export const GameRequest = Schema.Struct({
   params: Schema.Array(Schema.Unknown),
 });
 
-export type GameResponse = {
-  readonly code: number;
-  readonly result: Json;
-  readonly invoke: ReadonlyArray<{
-    readonly method: string;
-    readonly params: ReadonlyArray<Json>;
-  }>;
-};
+export type GameResponse = Required<Reply>;
 
 const failed = (code: number): GameResponse => ({ code, result: null, invoke: [] });
 

@@ -55,7 +55,7 @@ const make = Effect.gen(function* () {
   };
 
   const build = Effect.fn("LiveTables.build")(function* (revision: Revision) {
-    const original = yield* live.original;
+    const { original } = live;
     const edits =
       revision.id === original.id
         ? []

@@ -78,6 +78,20 @@ const post = <A, R>(
     guard(Effect.flatMap(HttpServerRequest.schemaBodyJson(body), handle)),
   );
 
+/** The parameters named in `secrets` stay out of the logs. */
+const get = <A, I extends Readonly<Record<string, string>>, R>(
+  path: `/${string}`,
+  query: Schema.ConstraintCodec<A, I>,
+  secrets: ReadonlyArray<keyof I & string>,
+  handle: (query: A) => Effect.Effect<HttpServerResponse.HttpServerResponse, IdentityError, R>,
+) =>
+  HttpRouter.route(
+    "GET",
+    path,
+    guard(Effect.flatMap(HttpServerRequest.schemaSearchParams(query), handle)),
+    { redactedParams: secrets },
+  );
+
 const guard = <E, R>(handler: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>) =>
   handler.pipe(
     Effect.catchIf(
@@ -150,46 +164,23 @@ export const IdentityRoutes = HttpRouter.addAll(
           return bearer(yield* members.issueTokens(member.id));
         }),
       ),
-      HttpRouter.route(
-        "GET",
+      get(
         "/user",
-        guard(
-          Effect.gen(function* () {
-            const { access_token } = yield* HttpServerRequest.schemaSearchParams(
-              Schema.Struct({ access_token: Schema.String }),
-            );
-            const member = yield* Effect.flatMap(
-              members.findByAccessToken(access_token),
-              Effect.fromOption,
-            ).pipe(Effect.mapError(() => IdentityError.of("AccessTokenExpired")));
-            return respond(IdentityCode.Ok, profile(member));
-          }),
-        ),
-        { redactedParams: ["access_token"] },
+        Schema.Struct({ access_token: Schema.String }),
+        ["access_token"],
+        Effect.fnUntraced(function* ({ access_token }) {
+          const member = yield* Effect.flatMap(
+            members.findByAccessToken(access_token),
+            Effect.fromOption,
+          ).pipe(Effect.mapError(() => IdentityError.of("AccessTokenExpired")));
+          return respond(IdentityCode.Ok, profile(member));
+        }),
       ),
-      HttpRouter.route(
-        "GET",
-        "/find/id",
-        guard(
-          Effect.gen(function* () {
-            const { email } = yield* HttpServerRequest.schemaSearchParams(EmailQuery);
-            yield* members.sendUsername(email);
-            return respond(IdentityCode.Ok);
-          }),
-        ),
-        { redactedParams: ["email"] },
+      get("/find/id", EmailQuery, ["email"], ({ email }) =>
+        Effect.as(members.sendUsername(email), respond(IdentityCode.Ok)),
       ),
-      HttpRouter.route(
-        "GET",
-        "/find/pwd",
-        guard(
-          Effect.gen(function* () {
-            const { email } = yield* HttpServerRequest.schemaSearchParams(EmailQuery);
-            yield* members.sendPasswordReset(email);
-            return respond(IdentityCode.Ok);
-          }),
-        ),
-        { redactedParams: ["email"] },
+      get("/find/pwd", EmailQuery, ["email"], ({ email }) =>
+        Effect.as(members.sendPasswordReset(email), respond(IdentityCode.Ok)),
       ),
     ];
   }),

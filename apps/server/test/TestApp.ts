@@ -54,7 +54,6 @@ const EmailTest = Layer.effect(
 /** Game files are not in the repository, so tests that need them use small stand-ins. */
 const ContentTest = Layer.succeed(Content, {
   assetContext: { version: 1, context: {} },
-  readJson: () => Effect.die("not available in tests"),
   find: () => undefined,
 });
 

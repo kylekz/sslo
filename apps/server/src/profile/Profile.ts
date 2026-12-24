@@ -1,11 +1,8 @@
-import { Database } from "@sslo/database/Database";
-import { players } from "@sslo/database/schema";
-import { eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { type Card, Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
+import { refuse } from "../game/GameError.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { WordFilter } from "../players/WordFilter.ts";
 
@@ -18,7 +15,7 @@ export const BACKGROUNDS: ReadonlyArray<number> = Array.from(
 const NICKNAME_PRICE = 50;
 
 /** The client's numbers for the parts of a profile. */
-export const ProfilePart = {
+const ProfilePart = {
   TopColor: 0,
   BottomColor: 1,
   Card: 2,
@@ -33,21 +30,11 @@ const NOTHING = -1;
 const COLOR = /^([0-9a-f]{6})?$/;
 
 const make = Effect.gen(function* () {
-  const { db } = yield* Database;
   const catalog = yield* Catalog;
   const cards = yield* Cards;
   const accounts = yield* Players;
   const words = yield* WordFilter;
   const wallet = yield* Wallet;
-
-  const save = (player: Player, values: Partial<typeof players.$inferInsert>) =>
-    db
-      .update(players)
-      .set(values)
-      .where(eq(players.id, player.id))
-      .pipe(Effect.asVoid, Effect.orDie);
-
-  const refuse = (reason: string) => new GameError({ code: GameCode.Generic, reason });
 
   /** The spelling of the first key is the client's own. */
   const cardView = (card: Card) => ({
@@ -93,8 +80,8 @@ const make = Effect.gen(function* () {
       case ProfilePart.BottomColor: {
         if (text === null || !COLOR.test(text)) return yield* refuse("not a colour");
         const color = text === "" ? null : text;
-        return yield* save(
-          player,
+        return yield* accounts.update(
+          player.id,
           part === ProfilePart.TopColor
             ? { profileColorTop: color }
             : { profileColorBottom: color },
@@ -106,18 +93,18 @@ const make = Effect.gen(function* () {
           if (card === undefined || cards.isPowerUp(card.cardCode))
             return yield* refuse("this card cannot be shown");
         }
-        return yield* save(player, { favoriteCardId: chosen });
+        return yield* accounts.update(player.id, { favoriteCardId: chosen });
       }
       case ProfilePart.Theme:
         if (chosen !== null && !catalog.themes.has(chosen)) return yield* refuse("unknown theme");
-        return yield* save(player, { favoriteTheme: chosen });
+        return yield* accounts.update(player.id, { favoriteTheme: chosen });
       case ProfilePart.Background:
         if (chosen !== null && !BACKGROUNDS.includes(chosen))
           return yield* refuse("unknown background");
-        return yield* save(player, { favoriteBackground: chosen });
+        return yield* accounts.update(player.id, { favoriteBackground: chosen });
       case ProfilePart.Status:
         yield* words.checkStatus(text ?? "");
-        return yield* save(player, { statusMessage: text });
+        return yield* accounts.update(player.id, { statusMessage: text });
       default:
         return yield* refuse(`unknown profile part ${part}`);
     }
@@ -134,7 +121,7 @@ const make = Effect.gen(function* () {
   const setPicture = Effect.fn("Profile.setPicture")(function* (player: Player, code: number) {
     if (catalog.profilePictures.get(code)?.eventType !== 0)
       return yield* refuse("the player does not own this picture");
-    yield* save(player, { profilePicture: code });
+    yield* accounts.update(player.id, { profilePicture: code });
   });
 
   const setBackgrounds = Effect.fn("Profile.setBackgrounds")(function* (
@@ -143,7 +130,7 @@ const make = Effect.gen(function* () {
   ) {
     if (!codes.every((code) => BACKGROUNDS.includes(code)))
       return yield* refuse("the player does not own this background");
-    yield* save(player, { equippedBackgrounds: [...new Set(codes)] });
+    yield* accounts.update(player.id, { equippedBackgrounds: [...new Set(codes)] });
   });
 
   return { view, change, rename, setPicture, setBackgrounds };

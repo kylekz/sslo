@@ -1,6 +1,6 @@
 import { Clock, Effect, Option, Schema } from "effect";
 import { Attendance } from "../attendance/Attendance.ts";
-import { Cards, inventoryLimit } from "../cards/Cards.ts";
+import { Cards, inventoryLimit, leaderView } from "../cards/Cards.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import {
   LockedPlayer,
@@ -40,12 +40,11 @@ const logIn = Effect.fnUntraced(function* (locked: Player, device: number) {
       reason: "sign-up is not finished",
     });
   }
-  const cards = yield* Cards;
   const attendance = yield* Attendance;
   const player = yield* (yield* Wallet).refillHeadphones(id);
   yield* attendance.startDay(id);
   const token = yield* (yield* Sessions).open(id);
-  const leader = (yield* cards.list(id)).find((card) => card.id === player.leaderCardId);
+  const leader = (yield* (yield* Cards).list(id)).find((card) => card.id === player.leaderCardId);
   const playTime = yield* attendance.reachedPlayTime(id);
   const result = {
     specialUserCode: 0,
@@ -57,7 +56,7 @@ const logIn = Effect.fnUntraced(function* (locked: Player, device: number) {
     playTimeStatus: playTime > 0 ? PLAY_TIME_REACHED : 0,
     user: playerView(player, {
       device,
-      leaderCard: cards.leaderView(leader ?? null),
+      leaderCard: leaderView(leader ?? null),
       cardLimit: inventoryLimit(player),
       now: yield* Clock.currentTimeMillis,
     }),

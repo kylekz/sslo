@@ -426,7 +426,6 @@ const FilesTest = Layer.effect(
           CardData: table("cdd"),
         },
       },
-      readJson: () => Effect.die("not needed"),
       find: (path) => index.get(path),
     });
   }),

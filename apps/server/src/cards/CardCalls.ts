@@ -1,6 +1,5 @@
 import { packOffers } from "@sslo/content/offers";
 import { Effect, Schema } from "effect";
-import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import { rewardView } from "../economy/rewardView.ts";
 import {
@@ -237,13 +236,7 @@ export const cardCalls = [
       ),
     ],
     Effect.fnUntraced(function* ([codes]) {
-      const { cards } = yield* Catalog;
-      const groups = new Set(Array.from(cards.values(), (card) => card.groupID));
-      yield* (yield* Favorites).replace(
-        (yield* LockedPlayer).id,
-        "book_group",
-        codes.filter((code) => groups.has(code)),
-      );
+      yield* (yield* Favorites).replace((yield* LockedPlayer).id, "book_group", codes);
       return reply();
     }),
   ),
@@ -251,8 +244,7 @@ export const cardCalls = [
     "CardBook.getFavoriteGroup",
     [],
     Effect.fnUntraced(function* () {
-      const saved = yield* (yield* Favorites).list((yield* CurrentPlayer).id);
-      return reply(saved.filter(({ kind }) => kind === "book_group").map(({ code }) => code));
+      return reply((yield* (yield* Favorites).list((yield* CurrentPlayer).id)).bookGroups);
     }),
   ),
 ];

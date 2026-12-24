@@ -2,7 +2,7 @@ import { Database } from "@sslo/database/Database";
 import { ledger, players } from "@sslo/database/schema";
 import type { Currency } from "@sslo/database/types";
 import { eq, sql } from "drizzle-orm";
-import { Context, DateTime, Effect, Layer, Schema } from "effect";
+import { Context, DateTime, Effect, Layer } from "effect";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Player } from "../players/Players.ts";
 import { refill } from "./headphones.ts";
@@ -12,13 +12,6 @@ const COLUMNS = {
   rhythm_point: "rhythmPoints",
   headphone: "headphones",
 } as const;
-
-export class InsufficientFunds extends Schema.TaggedError<InsufficientFunds>()(
-  "InsufficientFunds",
-  {
-    currency: Schema.Literals(["diamond", "rhythm_point", "headphone"]),
-  },
-) {}
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
@@ -44,18 +37,22 @@ const make = Effect.gen(function* () {
     currency: Currency,
     amount: number,
     reason: string,
+    code: GameCode = GameCode.Generic,
   ) {
-    if (player[COLUMNS[currency]] < amount) return yield* new InsufficientFunds({ currency });
+    if (player[COLUMNS[currency]] < amount)
+      return yield* new GameError({ code, reason: `not enough for ${reason}` });
     yield* change(player.id, currency, -amount, reason);
   });
 
   /** Spends in the shop, which tells the player what they are short of. Other screens cannot handle these codes. */
   const charge = (player: Player, currency: Currency, amount: number, reason: string) =>
-    Effect.mapError(spend(player, currency, amount, reason), () => {
-      const code =
-        currency === "diamond" ? GameCode.NotEnoughDiamonds : GameCode.NotEnoughRhythmPoints;
-      return new GameError({ code, reason: `not enough for ${reason}` });
-    });
+    spend(
+      player,
+      currency,
+      amount,
+      reason,
+      currency === "diamond" ? GameCode.NotEnoughDiamonds : GameCode.NotEnoughRhythmPoints,
+    );
 
   /**
    * Adds the headphones that refilled since the last time, and returns the player as they are now. It reads the player

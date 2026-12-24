@@ -2,14 +2,14 @@ import { Database } from "@sslo/database/Database";
 import { cards, leagueGroups, leagueMembers, players, plays } from "@sslo/database/schema";
 import { and, asc, count, desc, eq, gte, inArray, isNull, lt, max, sql } from "drizzle-orm";
 import { Cache, Context, DateTime, Effect, Exit, Layer } from "effect";
-import { Cards } from "../cards/Cards.ts";
+import { leaderView } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import { prizeByItem } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
-import type { Player } from "../players/Players.ts";
+import { type Player, Players } from "../players/Players.ts";
 
 /** The client draws exactly this many places and fills the empty ones with its own made-up players. */
 const GROUP_SIZE = 20;
@@ -28,8 +28,8 @@ type Membership = { readonly week: string; readonly groupId: number; readonly le
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
   const { leagueClasses, leagueRewards } = yield* Catalog;
-  const { leaderView } = yield* Cards;
   const live = yield* LiveContent;
+  const accounts = yield* Players;
   const rewards = yield* Rewards;
 
   /** The client shows the first row for a class and place, whatever its dates say. */
@@ -83,14 +83,25 @@ const make = Effect.gen(function* () {
     return membership;
   }, Effect.orDie);
 
-  /** Scores come from the stored songs every time, so nothing can go out of step with them. */
-  const standings = Effect.fn("League.standings")(function* ({ groupId, week }: Membership) {
+  /**
+   * A whole group, or only one of its players. Scores come from the stored songs every time, so nothing can go out of
+   * step with them.
+   */
+  const standings = Effect.fn("League.standings")(function* (
+    { groupId, week }: Membership,
+    onlyPlayer?: number,
+  ) {
     const members = yield* db
       .select({ player: players, leader: cards })
       .from(leagueMembers)
       .innerJoin(players, eq(players.id, leagueMembers.playerId))
       .leftJoin(cards, eq(cards.id, players.leaderCardId))
-      .where(eq(leagueMembers.groupId, groupId));
+      .where(
+        and(
+          eq(leagueMembers.groupId, groupId),
+          onlyPlayer === undefined ? undefined : eq(leagueMembers.playerId, onlyPlayer),
+        ),
+      );
     const best = yield* db
       .selectDistinctOn([plays.playerId, plays.groupCode], {
         playerId: plays.playerId,
@@ -110,6 +121,7 @@ const make = Effect.gen(function* () {
       )
       .orderBy(plays.playerId, plays.groupCode, desc(plays.score), asc(plays.completedAt));
     const byPlayer = Map.groupBy(best, (row) => row.playerId);
+    const startedAt = KoreanTime.weekBounds(week).start.getTime();
 
     return (
       members
@@ -123,10 +135,7 @@ const make = Effect.gen(function* () {
             .sort((a, b) => b.score - a.score)
             .slice(0, COUNTED_SONGS);
           const total = songs.reduce((sum, { score }) => sum + score, 0);
-          const updatedAt = Math.max(
-            KoreanTime.weekBounds(week).start.getTime(),
-            ...songs.map(({ at }) => at),
-          );
+          const updatedAt = Math.max(startedAt, ...songs.map(({ at }) => at));
           return { player, leaderCard: leaderView(leader), songs, total, updatedAt };
         })
         // The client sorts again by the same rules
@@ -248,11 +257,7 @@ const make = Effect.gen(function* () {
     // The last places are counted from a full group, as on the client, and everyone without a score moves down
     const isDown = rules.degrade > 0 && (own.total === 0 || place >= GROUP_SIZE - rules.degrade);
     const updateClass = leagueClass + (isUp ? 1 : isDown ? -1 : 0);
-    yield* db
-      .update(players)
-      .set({ leagueClass: updateClass })
-      .where(eq(players.id, player.id))
-      .pipe(Effect.orDie);
+    yield* accounts.update(player.id, { leagueClass: updateClass });
     yield* db
       .update(leagueMembers)
       .set({ rewardedAt: DateTime.toDateUtc(now) })
@@ -286,7 +291,7 @@ const make = Effect.gen(function* () {
   const find = Effect.fn("League.find")(function* (player: Player) {
     const membership = yield* findOpen(player.id);
     if (membership === undefined) return null;
-    const own = (yield* standings(membership)).find((row) => row.player.id === player.id);
+    const [own] = yield* standings(membership, player.id);
     return own
       ? { leagueClass: membership.leagueClass, ...rowView(own, yield* live.knownSongs) }
       : null;

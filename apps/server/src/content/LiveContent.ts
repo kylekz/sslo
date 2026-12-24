@@ -1,10 +1,5 @@
 import { GameCatalog, themesIn } from "@sslo/content/catalog";
-import {
-  GameContent,
-  type ProductKey,
-  type ProductTerms,
-  termsOf,
-} from "@sslo/content/GameContent";
+import { GameContent, type ProductKey, termsOf } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
@@ -27,10 +22,8 @@ export type Revision = {
 const DOWNLOAD_TIME = Duration.hours(1);
 
 /** What the game's own tables say about regular and limited cards. */
-export const CARD_KINDS = {
-  regular: { percentage: 1, themePercentage: 20 },
-  limited: { percentage: 0, themePercentage: 0 },
-};
+export const cardOdds = (isLimited: boolean) =>
+  isLimited ? { percentage: 0, themePercentage: 0 } : { percentage: 1, themePercentage: 20 };
 
 const unavailable = (reason: string) =>
   new GameError({ code: GameCode.ProductUnavailable, reason });
@@ -54,7 +47,7 @@ const make = Effect.gen(function* () {
     for (const { code, intensifyPercentage } of cards.values())
       if (intensifyPercentage === 0) cards.delete(code);
     for (const { isLimited, themes: released } of catalog.releases) {
-      const { percentage, themePercentage } = CARD_KINDS[isLimited ? "limited" : "regular"];
+      const { percentage, themePercentage } = cardOdds(isLimited);
       for (const theme of released) {
         themes.set(theme.code, { code: theme.code, themePercentage });
         for (const { code, member, isPrism } of theme.cards) {
@@ -122,53 +115,57 @@ const make = Effect.gen(function* () {
     first(desc(contentRevisions.id), lte(contentRevisions.publishedAt, time)),
   );
 
-  /** The game as it was before the first change. */
-  const original = first(asc(contentRevisions.id));
+  const current = Effect.flatMap(DateTime.nowAsDate, at);
 
-  const current = Effect.flatMap(DateTime.now, (now) => at(DateTime.toDateUtc(now)));
+  // Players can own cards of every publication, so the server has to know them before it takes calls
+  yield* current;
+
+  /** The game as it was before the first change. */
+  const original = yield* first(asc(contentRevisions.id));
+
+  /** What was live when the player logged in, which is what their game knows until the next login. */
+  const atLogin = Effect.flatMap(CurrentPlayer, ({ loggedInAt }) => at(loggedInAt));
 
   /**
    * Reads something from what is live now and from what was live when the player logged in. The client keeps showing
    * the prices it downloaded then, and takes them from its own copy of the balance.
    */
   const nowAndAtLogin = Effect.fnUntraced(function* <A>(read: (content: GameContent) => A) {
-    const { loggedInAt } = yield* CurrentPlayer;
-    return [read((yield* current).content), read((yield* at(loggedInAt)).content)] as const;
+    return [read((yield* current).content), read((yield* atLogin).content)] as const;
   });
 
   /**
    * The cards that the player's game knows. It only downloads new ones when it starts, so nobody may get one that came
    * out after they logged in.
    */
-  const knownCards = Effect.gen(function* () {
-    const { loggedInAt } = yield* CurrentPlayer;
-    const { catalog } = yield* at(loggedInAt);
-    return new Set(themesIn(catalog).flatMap((theme) => theme.cards.map(({ code }) => code)));
+  const knownCards = Effect.map(atLogin, ({ catalog }) => {
+    const codes = new Set(
+      themesIn(catalog).flatMap((theme) => theme.cards.map(({ code }) => code)),
+    );
+    return [...cards.values()].filter(({ code }) => codes.has(code));
   });
 
   /**
    * The songs that the player's game knows, with the notes it counts. A chart that was corrected since has other
    * numbers, and the league screen never opens if it gets a song that is not there.
    */
-  const knownSongs = Effect.gen(function* () {
-    const { loggedInAt } = yield* CurrentPlayer;
-    return (yield* at(loggedInAt)).songs;
-  });
+  const knownSongs = Effect.map(atLogin, (revision) => revision.songs);
 
   /** The songs there were at some moment, but never one that the player's game does not know. */
   const songsAt = Effect.fn("LiveContent.songsAt")(function* (moment: Date) {
     const { loggedInAt } = yield* CurrentPlayer;
-    const { publishedAt } = yield* original;
     const time = Math.min(loggedInAt.getTime(), moment.getTime());
-    return (yield* at(new Date(Math.max(publishedAt, time)))).songs;
+    return (yield* at(new Date(Math.max(original.publishedAt, time)))).songs;
   });
 
-  /** The price of a product. Fails if it is not on sale, or if the player still sees another price. */
-  const priceOf = Effect.fn("LiveContent.priceOf")(function* (
-    key: ProductKey,
-    original: ProductTerms,
-  ) {
-    const [now, shown] = yield* nowAndAtLogin((content) => termsOf(content, key, original));
+  /**
+   * What a product costs, given its price in the game's own table. Fails if it is not on sale, or if the player still
+   * sees another price.
+   */
+  const priceOf = Effect.fn("LiveContent.priceOf")(function* (key: ProductKey, price: number) {
+    const [now, shown] = yield* nowAndAtLogin((content) =>
+      termsOf(content, key, { price, isOnSale: true }),
+    );
     if (now.isOnSale && now.price === shown.price) return now.price;
     return yield* unavailable(`${key.kind} ${key.code} is not on sale at ${shown.price}`);
   });
@@ -187,8 +184,6 @@ const make = Effect.gen(function* () {
     return yield* unavailable(`limited pack ${code} is not on sale`);
   });
 
-  // Players can own cards of every publication, so the server has to know them before it takes calls
-  yield* current;
   return { current, original, find, isRecent, knownCards, knownSongs, songsAt, priceOf, findOffer };
 });
 

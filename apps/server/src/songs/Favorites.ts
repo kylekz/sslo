@@ -2,20 +2,34 @@ import { Database } from "@sslo/database/Database";
 import { favorites, plays } from "@sslo/database/schema";
 import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
+import { Catalog } from "../catalog/Catalog.ts";
 
 type Kind = (typeof favorites.$inferSelect)["kind"];
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
+  const { cards, songs } = yield* Catalog;
 
-  const add = (playerId: number, kind: Kind, codes: ReadonlyArray<number>) =>
-    codes.length === 0
+  /** Everything a player can choose. Publications add more while the server runs. */
+  const choices = (kind: Kind): Iterable<number> => {
+    switch (kind) {
+      case "song":
+        return songs.keys();
+      case "group":
+        return songs.values().map((song) => song.groupData);
+      case "book_group":
+        return cards.values().map((card) => card.groupID);
+    }
+  };
+
+  /** Ignores codes that do not exist. */
+  const add = (playerId: number, kind: Kind, codes: ReadonlyArray<number>) => {
+    const known = new Set(choices(kind));
+    const added = codes.filter((code) => known.has(code)).map((code) => ({ playerId, kind, code }));
+    return added.length === 0
       ? Effect.void
-      : db
-          .insert(favorites)
-          .values(codes.map((code) => ({ playerId, kind, code })))
-          .onConflictDoNothing()
-          .pipe(Effect.asVoid, Effect.orDie);
+      : db.insert(favorites).values(added).onConflictDoNothing().pipe(Effect.asVoid, Effect.orDie);
+  };
 
   const remove = (playerId: number, kind: Kind, codes: ReadonlyArray<number>) =>
     db
@@ -24,7 +38,7 @@ const make = Effect.gen(function* () {
         and(
           eq(favorites.playerId, playerId),
           eq(favorites.kind, kind),
-          inArray(favorites.code, [...codes]),
+          inArray(favorites.code, codes),
         ),
       )
       .pipe(Effect.asVoid, Effect.orDie);
@@ -41,9 +55,15 @@ const make = Effect.gen(function* () {
     yield* add(playerId, kind, codes);
   });
 
-  const list = Effect.fn("Favorites.list")((playerId: number) =>
-    db.select().from(favorites).where(eq(favorites.playerId, playerId)).pipe(Effect.orDie),
-  );
+  const list = Effect.fn("Favorites.list")(function* (playerId: number) {
+    const rows = yield* db.select().from(favorites).where(eq(favorites.playerId, playerId));
+    const codesOf = (kind: Kind) => rows.filter((row) => row.kind === kind).map(({ code }) => code);
+    return {
+      songs: codesOf("song"),
+      groups: codesOf("group"),
+      bookGroups: codesOf("book_group"),
+    };
+  }, Effect.orDie);
 
   /** How often the player has finished each song. */
   const playCounts = Effect.fn("Favorites.playCounts")((playerId: number) =>

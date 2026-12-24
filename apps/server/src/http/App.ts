@@ -29,7 +29,7 @@ const HealthRoute = HttpRouter.add(
   ),
 ).pipe(Layer.provide(HttpRouter.disableLogger));
 
-export const Routes = Layer.mergeAll(
+const Routes = Layer.mergeAll(
   HealthRoute,
   IdentityRoutes,
   MemberPageRoutes,

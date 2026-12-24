@@ -23,21 +23,16 @@ const make = Effect.gen(function* () {
   const accounts = yield* Players;
   const mailbox = yield* Mailbox;
 
-  const unlink = (playerId: number) =>
-    db
-      .update(memberships)
-      .set({ playerId: null })
-      .where(eq(memberships.playerId, playerId))
-      .pipe(Effect.orDie);
-
-  const endsMembership = Effect.fnUntraced(function* (playerId: number) {
-    const [guest] = yield* db
-      .select()
-      .from(guestLogins)
-      .where(eq(guestLogins.playerId, playerId))
-      .pipe(Effect.orDie);
-    return guest?.endsMembership === true;
-  });
+  /** If the player was disconnecting an ID, its link ends now. */
+  const finishDisconnecting = Effect.fnUntraced(function* (playerId: number) {
+    const [guest] = yield* db.select().from(guestLogins).where(eq(guestLogins.playerId, playerId));
+    if (guest?.endsMembership !== true) return;
+    yield* db.update(memberships).set({ playerId: null }).where(eq(memberships.playerId, playerId));
+    yield* db
+      .update(guestLogins)
+      .set({ endsMembership: false })
+      .where(eq(guestLogins.playerId, playerId));
+  }, Effect.orDie);
 
   const link = Effect.fn("AccountLinks.link")(function* (player: Player, member: Membership) {
     if (member.playerId === player.id) return;
@@ -46,15 +41,8 @@ const make = Effect.gen(function* () {
       reason: "the player or the member is already linked",
     });
     if (member.playerId !== null || member.emailVerifiedAt === null) return yield* refused;
-    // The player disconnected another ID a moment ago
-    if (yield* endsMembership(player.id)) {
-      yield* unlink(player.id);
-      yield* db
-        .update(guestLogins)
-        .set({ endsMembership: false })
-        .where(eq(guestLogins.playerId, player.id))
-        .pipe(Effect.orDie);
-    }
+    // The player may have disconnected another ID a moment ago
+    yield* finishDisconnecting(player.id);
     // Two requests at once must not both succeed, so this only takes a member that is still free
     const linked = yield* db
       .update(memberships)
@@ -67,11 +55,7 @@ const make = Effect.gen(function* () {
       );
     if (linked.length === 0) return yield* refused;
     if (player.hasMemberGift) return;
-    yield* db
-      .update(players)
-      .set({ hasMemberGift: true })
-      .where(eq(players.id, player.id))
-      .pipe(Effect.orDie);
+    yield* accounts.update(player.id, { hasMemberGift: true });
     yield* mailbox.send(player.id, MEMBER_GIFT);
   });
 
@@ -114,20 +98,13 @@ const make = Effect.gen(function* () {
     yield* db.delete(guestLogins).where(eq(guestLogins.playerId, player.id)).pipe(Effect.orDie);
   });
 
-  /** A guest logs in. If they were disconnecting an ID, its link ends now. */
   const guestLoggedIn = Effect.fn("AccountLinks.guestLoggedIn")(function* (
     player: Player,
     guestId: string,
     secret: string,
   ) {
     yield* accounts.findGuest(guestId, secret);
-    if (!(yield* endsMembership(player.id))) return;
-    yield* unlink(player.id);
-    yield* db
-      .update(guestLogins)
-      .set({ endsMembership: false })
-      .where(eq(guestLogins.playerId, player.id))
-      .pipe(Effect.orDie);
+    yield* finishDisconnecting(player.id);
   });
 
   /** Deletes everything the player owns. The client asks for the nickname first, and shows this code if it is wrong. */

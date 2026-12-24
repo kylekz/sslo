@@ -1,13 +1,13 @@
 import { Database } from "@sslo/database/Database";
-import { cardBook, players } from "@sslo/database/schema";
+import { cardBook } from "@sslo/database/schema";
 import type { Grade } from "@sslo/database/types";
 import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { RewardItem } from "../economy/rewardView.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
-import type { Player } from "../players/Players.ts";
+import { GameCode, GameError, refuse } from "../game/GameError.ts";
+import { type Player, Players } from "../players/Players.ts";
 
 type AchievementType = 0 | 1;
 const FOR_THEMES: AchievementType = 1;
@@ -27,18 +27,10 @@ const make = Effect.gen(function* () {
   const { db } = yield* Database;
   const catalog = yield* Catalog;
   const wallet = yield* Wallet;
+  const accounts = yield* Players;
 
   const isCollectable = (cardCode: number) =>
     catalog.cards.get(cardCode)?.intensifyPercentage === 0;
-
-  /** The group of a theme, and which of its members have a card in it. New themes can appear at any time. */
-  const findTheme = (themeID: number) => {
-    const cards = [...catalog.cards.values()].filter((card) => card.theme === themeID);
-    return {
-      groupID: cards[0]?.groupID,
-      members: new Set(cards.map((card) => card.artistID)).size,
-    };
-  };
 
   /** Remembers the best grade of each card. The client reports new cards too, but the server already knows them. */
   const record = Effect.fn("CardBook.record")(function* (
@@ -74,15 +66,17 @@ const make = Effect.gen(function* () {
       if (grade >= (best.get(card.artistID) ?? 0)) best.set(card.artistID, grade);
       bestByTheme.set(card.theme, best);
     }
+    // Grouped every time, because new themes can appear while the server runs
+    const cardsByTheme = Map.groupBy(catalog.cards.values(), (card) => card.theme);
     return Array.from(bestByTheme, ([themeID, best]) => {
-      const { groupID, members } = findTheme(themeID);
-      const isComplete = best.size === members;
+      const cards = cardsByTheme.get(themeID) ?? [];
+      const isComplete = best.size === new Set(cards.map((card) => card.artistID)).size;
       const lowest = isComplete ? Math.min(...best.values()) : -1;
       const themePoint = THEME_POINTS.filter(({ grade }) => grade <= lowest).reduce(
         (sum, { points }) => sum + points,
         0,
       );
-      return { groupID, themeID, themePoint };
+      return { groupID: cards[0]?.groupID, themeID, themePoint };
     });
   };
 
@@ -95,12 +89,8 @@ const make = Effect.gen(function* () {
     const isForThemes = type === FOR_THEMES;
     const next = isForThemes ? player.nextThemeAchievement : player.nextCardAchievement;
     const achievement = catalog.achievements.get(code);
-    if (code !== next || achievement?.collectionPointType !== type) {
-      return yield* new GameError({
-        code: GameCode.Generic,
-        reason: `achievement ${code} is not the next one`,
-      });
-    }
+    if (code !== next || achievement?.collectionPointType !== type)
+      return yield* refuse(`achievement ${code} is not the next one`);
     const owned = yield* entries(player.id);
     const points = isForThemes
       ? themePoints(owned).reduce((sum, { themePoint }) => sum + themePoint, 0)
@@ -111,11 +101,10 @@ const make = Effect.gen(function* () {
         reason: `${points} points are not enough`,
       });
     }
-    yield* db
-      .update(players)
-      .set(isForThemes ? { nextThemeAchievement: code + 1 } : { nextCardAchievement: code + 1 })
-      .where(eq(players.id, player.id))
-      .pipe(Effect.orDie);
+    yield* accounts.update(
+      player.id,
+      isForThemes ? { nextThemeAchievement: code + 1 } : { nextCardAchievement: code + 1 },
+    );
     const quantity = achievement.rewardQuantity;
     yield* wallet.grant(
       player.id,

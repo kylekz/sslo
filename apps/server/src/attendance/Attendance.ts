@@ -11,7 +11,7 @@ import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { prizeByIcon } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
+import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import type { Player } from "../players/Players.ts";
 
@@ -65,7 +65,7 @@ const make = Effect.gen(function* () {
       streak += 1;
       last -= 1;
     }
-    return { days, streak, today };
+    return { days, streak };
   });
 
   const attend = Effect.fn("Attendance.attend")(function* (player: Player) {
@@ -187,12 +187,7 @@ const make = Effect.gen(function* () {
     number: number,
   ) {
     const step = yield* findDueStep(player.id, number);
-    if (step === undefined) {
-      return yield* new GameError({
-        code: GameCode.Generic,
-        reason: `play time reward ${number} is not due`,
-      });
-    }
+    if (step === undefined) return yield* refuse(`play time reward ${number} is not due`);
     const day = KoreanTime.day(yield* KoreanTime.now);
     const claimed = yield* db
       .insert(playTimeRewards)

@@ -14,9 +14,8 @@ import {
   themes,
 } from "@sslo/database/schema";
 import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
-import { Effect, FileSystem, Schema } from "effect";
-import { join } from "node:path";
-import { AppConfig } from "../AppConfig.ts";
+import { Effect, Schema } from "effect";
+import { readTable } from "./Catalog.ts";
 import { ORIGINAL_RELEASES } from "./originalReleases.ts";
 
 const TextRow = Schema.Struct({ code: Schema.Int, enUS: Schema.NullOr(Schema.String) });
@@ -209,21 +208,14 @@ const prepareDraft = Effect.gen(function* () {
 });
 
 const readOriginals = Effect.gen(function* () {
-  const files = yield* FileSystem.FileSystem;
-  const { contentRoot } = yield* AppConfig;
-  const read = <A, I>(name: string, row: Schema.Codec<A, I>) =>
-    Effect.flatMap(
-      files.readFileString(join(contentRoot, "work/catalog", `${name}.json`)),
-      Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(row))),
-    );
   const tables = yield* Effect.all({
-    texts: read("lcd", TextRow),
-    members: read("atd", ArtistRow),
-    groups: read("grd", GroupRow),
-    edges: read("ttd", EdgesRow),
-    themes: read("tmd", ThemeRow),
-    cards: read("cdd", CardRow),
-    songs: read("msd", SongRow),
+    texts: readTable("lcd", TextRow),
+    members: readTable("atd", ArtistRow),
+    groups: readTable("grd", GroupRow),
+    edges: readTable("ttd", EdgesRow),
+    themes: readTable("tmd", ThemeRow),
+    cards: readTable("cdd", CardRow),
+    songs: readTable("msd", SongRow),
   });
 
   const texts = new Map(tables.texts.map(({ code, enUS }) => [code, enUS?.trim()]));

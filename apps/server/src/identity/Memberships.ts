@@ -15,7 +15,7 @@ import { and, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 import { Array, Context, DateTime, type Duration, Effect, Layer, Option } from "effect";
 import { Password, SecureRandom } from "effect/crypto";
 import { AppConfig } from "../AppConfig.ts";
-import { EmailSender } from "./EmailSender.ts";
+import { type Email, EmailSender } from "./EmailSender.ts";
 import { IdentityError } from "./IdentityError.ts";
 
 export type Membership = typeof memberships.$inferSelect;
@@ -56,8 +56,21 @@ const make = Effect.gen(function* () {
   /** A code only fits the address it was sent to, so it cannot confirm one that the member switches to later. */
   const hashCode = (email: string, code: string) => tokens.hash(`${email} ${code}`);
 
-  const findOne = (condition: ReturnType<typeof eq>) =>
-    db.select().from(memberships).where(condition).pipe(Effect.orDie, Effect.map(Array.head));
+  const send = (email: Email) =>
+    Effect.mapError(emails.send(email), () => IdentityError.of("EmailNotSent"));
+
+  const findByVerifiedEmail = Effect.fnUntraced(function* (email: string) {
+    const [member] = yield* db
+      .select()
+      .from(memberships)
+      .where(
+        and(
+          eq(sql`lower(${memberships.email})`, email.toLowerCase()),
+          isNotNull(memberships.emailVerifiedAt),
+        ),
+      );
+    return member;
+  }, Effect.orDie);
 
   const expiry = (lifetime: Duration.Input) =>
     Effect.map(DateTime.now, (now) => DateTime.toDateUtc(DateTime.addDuration(now, lifetime)));
@@ -114,24 +127,16 @@ const make = Effect.gen(function* () {
       .values({ membershipId: member.id, ...values })
       .onConflictDoUpdate({ target: emailCodes.membershipId, set: values })
       .pipe(Effect.orDie);
-    yield* emails
-      .send({
-        to: member.email,
-        subject: `${code} is your SuperStar LOONA code`,
-        text: `Enter ${code} in the game to confirm your email address. It works for 15 minutes.\n\nIf you did not sign up, you can ignore this email.`,
-      })
-      .pipe(Effect.mapError(() => IdentityError.of("EmailNotSent")));
+    yield* send({
+      to: member.email,
+      subject: `${code} is your SuperStar LOONA code`,
+      text: `Enter ${code} in the game to confirm your email address. It works for 15 minutes.\n\nIf you did not sign up, you can ignore this email.`,
+    });
   });
 
   const setEmail = Effect.fn("Memberships.setEmail")(function* (member: Membership, email: string) {
-    const owner = yield* findOne(
-      and(
-        eq(sql`lower(${memberships.email})`, email.toLowerCase()),
-        isNotNull(memberships.emailVerifiedAt),
-      ) ?? sql`false`,
-    );
-    if (Option.exists(owner, ({ id }) => id !== member.id))
-      return yield* IdentityError.of("EmailTaken");
+    const owner = yield* findByVerifiedEmail(email);
+    if (owner !== undefined && owner.id !== member.id) return yield* IdentityError.of("EmailTaken");
     yield* db
       .update(memberships)
       .set({ email, emailVerifiedAt: null })
@@ -236,44 +241,32 @@ const make = Effect.gen(function* () {
     return Option.map(Array.head(rows), ({ member }) => member);
   });
 
-  const findByVerifiedEmail = (email: string) =>
-    findOne(
-      and(
-        eq(sql`lower(${memberships.email})`, email.toLowerCase()),
-        isNotNull(memberships.emailVerifiedAt),
-      ) ?? sql`false`,
-    );
-
   /**
    * Succeeds for unknown addresses too. The email goes to the stored
    * address, because one that only looks the same to the database could belong to someone else.
    */
   const sendUsername = Effect.fn("Memberships.sendUsername")(function* (email: string) {
-    const member = Option.getOrUndefined(yield* findByVerifiedEmail(email));
+    const member = yield* findByVerifiedEmail(email);
     yield* limitEmail(email, member?.username);
     if (member?.email == null) return;
-    yield* emails
-      .send({
-        to: member.email,
-        subject: "Your SuperStar LOONA ID",
-        text: `Your ID is ${member.username}.`,
-      })
-      .pipe(Effect.mapError(() => IdentityError.of("EmailNotSent")));
+    yield* send({
+      to: member.email,
+      subject: "Your SuperStar LOONA ID",
+      text: `Your ID is ${member.username}.`,
+    });
   });
 
   /** Succeeds for unknown addresses too, for the same reason. */
   const sendPasswordReset = Effect.fn("Memberships.sendPasswordReset")(function* (email: string) {
-    const member = Option.getOrUndefined(yield* findByVerifiedEmail(email));
+    const member = yield* findByVerifiedEmail(email);
     yield* limitEmail(email, member?.username);
     if (member?.email == null) return;
     const token = yield* issue(member.id, "password_reset");
-    yield* emails
-      .send({
-        to: member.email,
-        subject: "Reset your SuperStar LOONA password",
-        text: `Choose a new password here within the next hour:\n${publicUrl}/reset#${token}\n\nIf you did not ask for this, you can ignore this email.`,
-      })
-      .pipe(Effect.mapError(() => IdentityError.of("EmailNotSent")));
+    yield* send({
+      to: member.email,
+      subject: "Reset your SuperStar LOONA password",
+      text: `Choose a new password here within the next hour:\n${publicUrl}/reset#${token}\n\nIf you did not ask for this, you can ignore this email.`,
+    });
   });
 
   /**

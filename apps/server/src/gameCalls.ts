@@ -1,7 +1,5 @@
-import type { Database } from "@sslo/database/Database";
 import { attendanceCalls } from "./attendance/AttendanceCalls.ts";
 import { cardCalls } from "./cards/CardCalls.ts";
-import type { Catalog } from "./catalog/Catalog.ts";
 import type { LiveTables } from "./content/LiveTables.ts";
 import type { GameCall } from "./game/GameCall.ts";
 import { lobbyCalls } from "./game/LobbyCalls.ts";
@@ -16,10 +14,8 @@ import { profileCalls } from "./profile/ProfileCalls.ts";
 import { shopCalls } from "./shop/ShopCalls.ts";
 import { songCalls } from "./songs/SongCalls.ts";
 
-type Services = Catalog | Database | GameServices | LiveTables;
-
 /** Everything the game can ask for. */
-export const gameCalls: ReadonlyArray<GameCall<Services | Pushes>> = [
+export const gameCalls: ReadonlyArray<GameCall<GameServices | LiveTables | Pushes>> = [
   ...platformCalls,
   ...accountCalls,
   ...lobbyCalls,

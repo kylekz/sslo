@@ -16,7 +16,8 @@ import {
   themesIn,
 } from "@sslo/content/catalog";
 import { startOfDay } from "@sslo/content/koreanDays";
-import { CARD_KINDS } from "./LiveContent.ts";
+import { STAR_LIMITS } from "../songs/liveSongs.ts";
+import { cardOdds } from "./LiveContent.ts";
 import { offerTexts } from "./shopTables.ts";
 import {
   type AddressOf,
@@ -73,8 +74,7 @@ const DEFAULTS = {
     challengable: true,
     myrecordQualifyingScore: 3_000_000,
     worldrecordQualifyingScore: 3_500_000,
-    threeStarMaxMiss: 0,
-    twoStarMaxMiss: 5,
+    ...STAR_LIMITS,
     oneStarMaxMiss: 100,
     isMusicBattle: false,
     musicBattlePatternCount: 0,
@@ -285,7 +285,7 @@ export const catalogEdits = (
             ...columns,
             code: theme.code,
             limitedType: isLimited ? 1 : 0,
-            themePercentage: CARD_KINDS[isLimited ? "limited" : "regular"].themePercentage,
+            themePercentage: cardOdds(isLimited).themePercentage,
             selectRate: isLimited ? 0 : 1,
             cardbookMarkCode: isLimited ? "[901]" : "[904]",
             orderIndex: newPlace(theme.code),
@@ -312,7 +312,7 @@ export const catalogEdits = (
             code: card.code,
             theme: theme.code,
             type: card.isPrism ? 1 : 0,
-            percentage: CARD_KINDS[isLimited ? "limited" : "regular"].percentage,
+            percentage: cardOdds(isLimited).percentage,
             isSelect: !isLimited,
             myStoreAppear: !isLimited,
             sellStartAt: isLimited ? releasedAt : null,

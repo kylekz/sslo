@@ -14,6 +14,7 @@ import { Content } from "./Content.ts";
 import { limitPerMinute } from "./RateLimit.ts";
 
 const badRequest = HttpServerResponse.empty({ status: 400 });
+const notFound = HttpServerResponse.empty({ status: 404 });
 
 /** The first file the game fetches. It decides which server the rest of the session talks to. */
 const manifest = (publicUrl: string, version: string) => ({
@@ -85,7 +86,12 @@ const ApiRoute = HttpRouter.use(
 ).pipe(Layer.provide([HttpRouter.disableLogger, limitPerMinute("api", 600)]));
 
 /** Files never change under the same address, because the game asks for a new version number when they do. */
-const FOREVER = "public, max-age=31536000, immutable";
+const FOREVER = { "cache-control": "public, max-age=31536000, immutable" };
+
+const download = (content: Uint8Array | undefined, contentType = "application/octet-stream") =>
+  content === undefined
+    ? notFound
+    : HttpServerResponse.uint8Array(content, { contentType, headers: FOREVER });
 
 const ContentRoute = HttpRouter.add(
   "GET",
@@ -96,8 +102,8 @@ const ContentRoute = HttpRouter.add(
       request.url.replace(/^\/cdn/, "").replace(/\?.*$/, ""),
     );
     const file = Option.flatMapNullishOr(path, content.find);
-    if (Option.isNone(file)) return HttpServerResponse.empty({ status: 404 });
-    return yield* HttpServerResponse.file(file.value, { headers: { "cache-control": FOREVER } });
+    if (Option.isNone(file)) return notFound;
+    return yield* HttpServerResponse.file(file.value, { headers: FOREVER });
   }),
 );
 
@@ -107,10 +113,7 @@ const LiveTableRoute = HttpRouter.add(
   "/cdn/tables/r:revision/:name",
   Effect.gen(function* () {
     const { revision = "", name = "" } = yield* HttpRouter.params;
-    const file = yield* (yield* LiveTables).file(Number.parseInt(revision, 10), name);
-    return file === undefined
-      ? HttpServerResponse.empty({ status: 404 })
-      : HttpServerResponse.uint8Array(file, { headers: { "cache-control": FOREVER } });
+    return download(yield* (yield* LiveTables).file(Number.parseInt(revision, 10), name));
   }),
 );
 
@@ -128,12 +131,7 @@ const findSongFile = Effect.fn("findSongFile")(function* (name: string) {
     .from(songFiles)
     .where(eq(songFiles.name, name))
     .pipe(Effect.orDie);
-  return file === undefined
-    ? HttpServerResponse.empty({ status: 404 })
-    : HttpServerResponse.uint8Array(file.content, {
-        contentType: name.endsWith(".ogg") ? "audio/ogg" : "application/octet-stream",
-        headers: { "cache-control": FOREVER },
-      });
+  return download(file?.content, name.endsWith(".ogg") ? "audio/ogg" : undefined);
 });
 
 /** What was uploaded in the admin panel. */
@@ -150,13 +148,10 @@ const UploadRoute = HttpRouter.add(
       name === undefined
         ? []
         : yield* db.select().from(pictures).where(eq(pictures.name, name)).pipe(Effect.orDie);
-    const png = picture?.png ?? (file.endsWith("_Zoom.png") ? EMPTY_PICTURE : undefined);
-    return png === undefined
-      ? HttpServerResponse.empty({ status: 404 })
-      : HttpServerResponse.uint8Array(png, {
-          contentType: "image/png",
-          headers: { "cache-control": FOREVER },
-        });
+    return download(
+      picture?.png ?? (file.endsWith("_Zoom.png") ? EMPTY_PICTURE : undefined),
+      "image/png",
+    );
   }),
 );
 

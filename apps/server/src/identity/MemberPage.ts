@@ -1,19 +1,14 @@
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
-import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
+import { htmlPage, PAGE_HEADERS } from "../http/page.ts";
 import { limitPerMinute } from "../http/RateLimit.ts";
 import { Credentials } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
 
 /** Opened inside the game by the "My game" button. It is the only place where a member can delete their ID. */
-const page = `<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your ID</title>
-${PAGE_STYLE}
-<h1>Your ID</h1>
-<p>The gift for signing up is in the game: open Message at the top of the lobby.</p>
+const page = htmlPage(
+  "Your ID",
+  `<p>The gift for signing up is in the game: open Message at the top of the lobby.</p>
 <h2>Delete your ID</h2>
 <p>This deletes your ID, your email address and everything in your game: cards, scores and currency. Nobody can bring it back.</p>
 <form>
@@ -43,8 +38,8 @@ ${PAGE_STYLE}
         ? "Too many attempts. Please try again later."
         : "The ID or the password is wrong.";
   });
-</script>
-</html>`;
+</script>`,
+);
 
 export const MemberPageRoutes = Layer.mergeAll(
   HttpRouter.add(

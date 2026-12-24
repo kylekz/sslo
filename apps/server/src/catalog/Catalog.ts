@@ -39,7 +39,6 @@ const CardStats = Schema.Struct({
   minScore: Schema.Int,
   maxScore: Schema.Int,
 });
-export type CardStats = typeof CardStats.Type;
 
 /** Card packs, bought with rhythm points or diamonds. */
 const CardPack = Schema.Struct({
@@ -50,7 +49,6 @@ const CardPack = Schema.Struct({
   /** What the client calls the pack in a reward. 0 is a normal pack and 1 a premium one. */
   paymentCategory: Schema.Int,
 });
-export type CardPack = typeof CardPack.Type;
 
 /** What a card sells for. The code is the grade. */
 const SellPrice = Schema.Struct({ code: Schema.Int, price: Schema.Int });
@@ -137,6 +135,7 @@ const CurrencyProduct = Schema.Struct({
   quantity: Schema.Int,
   bonusQuantity: Schema.Int,
 });
+export type CurrencyProduct = typeof CurrencyProduct.Type;
 
 const SpecialProduct = Schema.Struct({
   code: Schema.Int,
@@ -172,49 +171,49 @@ const UpgradeOdds = Schema.StructWithRest(Schema.Struct({ code: Schema.Int }), [
 const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>): Map<number, A> =>
   new Map(rows.map((row) => [row.code, row]));
 
-const make = Effect.gen(function* () {
+/** Reads one of the game's tables, as the toolkit's assets command writes them. */
+export const readTable = Effect.fnUntraced(function* <A, I>(name: string, row: Schema.Codec<A, I>) {
   const files = yield* FileSystem.FileSystem;
   const { contentRoot } = yield* AppConfig;
-
-  /** Tables are checked while starting, so a broken one stops the server instead of a player's game. */
-  const table = <A extends { readonly code: number }, I>(name: string, row: Schema.Codec<A, I>) =>
-    files
-      .readFileString(join(contentRoot, "work/catalog", `${name}.json`))
-      .pipe(
-        Effect.flatMap(Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(row)))),
-        Effect.map(byCode),
-        Effect.withSpan("Catalog.load", { attributes: { table: name } }),
-      );
-
-  return yield* Effect.all(
-    {
-      songs: table("msd", Song),
-      songLengths: table("song_lengths", SongLength),
-      cards: table("cdd", Card),
-      cardStats: table("cbd", CardStats),
-      cardPacks: table("cds", CardPack),
-      sellPrices: table("csd", SellPrice),
-      inventoryExpansions: table("ces", InventoryExpansion),
-      themes: table("tmd", Theme),
-      achievements: table("cac", Achievement),
-      upgradeOdds: table("cid", UpgradeOdds),
-      missions: table("mss", Mission),
-      attendance: table("attendance", AttendanceDay),
-      attendanceBonuses: table("acd", AttendanceBonus),
-      playTime: table("play_time", PlayTimeReward),
-      leagueClasses: table("lwi", LeagueClass),
-      leagueRewards: table("lwr", LeagueReward),
-      headphoneProducts: table("hps", CurrencyProduct),
-      rhythmPointProducts: table("rps", CurrencyProduct),
-      specialProducts: table("dcs", SpecialProduct),
-      artistPacks: table("ats", ArtistPack),
-      profilePictures: table("prd", ProfilePicture),
-      nicknameCharacters: table("icd", NicknameCharacters),
-      blockedWords: table("wfd", BlockedWord),
-    },
-    { concurrency: "unbounded" },
-  );
+  const text = yield* files.readFileString(join(contentRoot, "work/catalog", `${name}.json`));
+  return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(row)))(text);
 });
+
+/** Tables are checked while starting, so a broken one stops the server instead of a player's game. */
+const table = <A extends { readonly code: number }, I>(name: string, row: Schema.Codec<A, I>) =>
+  readTable(name, row).pipe(
+    Effect.map(byCode),
+    Effect.withSpan("Catalog.load", { attributes: { table: name } }),
+  );
+
+const make = Effect.all(
+  {
+    songs: table("msd", Song),
+    songLengths: table("song_lengths", SongLength),
+    cards: table("cdd", Card),
+    cardStats: table("cbd", CardStats),
+    cardPacks: table("cds", CardPack),
+    sellPrices: table("csd", SellPrice),
+    inventoryExpansions: table("ces", InventoryExpansion),
+    themes: table("tmd", Theme),
+    achievements: table("cac", Achievement),
+    upgradeOdds: table("cid", UpgradeOdds),
+    missions: table("mss", Mission),
+    attendance: table("attendance", AttendanceDay),
+    attendanceBonuses: table("acd", AttendanceBonus),
+    playTime: table("play_time", PlayTimeReward),
+    leagueClasses: table("lwi", LeagueClass),
+    leagueRewards: table("lwr", LeagueReward),
+    headphoneProducts: table("hps", CurrencyProduct),
+    rhythmPointProducts: table("rps", CurrencyProduct),
+    specialProducts: table("dcs", SpecialProduct),
+    artistPacks: table("ats", ArtistPack),
+    profilePictures: table("prd", ProfilePicture),
+    nicknameCharacters: table("icd", NicknameCharacters),
+    blockedWords: table("wfd", BlockedWord),
+  },
+  { concurrency: "unbounded" },
+);
 
 /**
  * The game's own rules and prices, from the same tables the client downloads. Nothing in here changes while the server

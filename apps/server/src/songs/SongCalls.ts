@@ -1,9 +1,5 @@
-import { Database } from "@sslo/database/Database";
-import { monthlyScores, songStars } from "@sslo/database/schema";
 import type { Difficulty } from "@sslo/database/types";
-import { and, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
-import { Catalog } from "../catalog/Catalog.ts";
 import { RewardItem, rewardView } from "../economy/rewardView.ts";
 import {
   CurrentPlayer,
@@ -88,24 +84,13 @@ export const songCalls = [
     "Game.getStageStatus",
     [],
     Effect.fnUntraced(function* () {
-      const { db } = yield* Database;
+      const songs = yield* Songs;
       const { id } = yield* CurrentPlayer;
       const month = KoreanTime.month(yield* KoreanTime.now);
-      const stars = yield* db
-        .select()
-        .from(songStars)
-        .where(eq(songStars.playerId, id))
-        .pipe(Effect.orDie);
-      const scores = yield* db
-        .select()
-        .from(monthlyScores)
-        .where(eq(monthlyScores.playerId, id))
-        .pipe(Effect.orDie);
-      const thisMonth = new Map(
-        scores.filter((row) => row.month === month).map((row) => [row.songCode, row.score]),
+      const bySong = Map.groupBy(yield* songs.stars(id), (row) => row.songCode);
+      const scores = new Map(
+        (yield* songs.bestScores(id, month)).map((row) => [row.songCode, row]),
       );
-      const everBySong = Map.groupBy(scores, (row) => row.songCode);
-      const bySong = Map.groupBy(stars, (row) => row.songCode);
       const musicList = Array.from(bySong, ([songCode, rows]) => {
         const at = (difficulty: Difficulty) => rows.find((row) => row.difficulty === difficulty);
         const grade = (difficulty: Difficulty) => {
@@ -115,11 +100,8 @@ export const songCalls = [
         const updatedAt = Math.max(...rows.map((row) => row.updatedAt.getTime()));
         return {
           musicID: songCode,
-          highscore: thisMonth.get(songCode) ?? 0,
-          worldRecordHighscore: Math.max(
-            0,
-            ...(everBySong.get(songCode) ?? []).map((row) => row.score),
-          ),
+          highscore: scores.get(songCode)?.inMonth ?? 0,
+          worldRecordHighscore: scores.get(songCode)?.ever ?? 0,
           worldrecordUpdatedAt: updatedAt,
           easyScoreGrade: grade(0),
           normalScoreGrade: grade(1),
@@ -141,14 +123,8 @@ export const songCalls = [
     "Game.getMyRecords",
     [Schema.Int, Schema.FiniteFromString],
     Effect.fnUntraced(function* ([songCode, year]) {
-      const { db } = yield* Database;
-      const { id } = yield* CurrentPlayer;
-      const rows = yield* db
-        .select()
-        .from(monthlyScores)
-        .where(and(eq(monthlyScores.playerId, id), eq(monthlyScores.songCode, songCode)))
-        .pipe(Effect.orDie);
-      const myRecordList = rows
+      const records = yield* (yield* Songs).records((yield* CurrentPlayer).id, songCode);
+      const myRecordList = records
         .filter((row) => Math.floor(row.month / 100) === year)
         .map((row) => ({
           musicID: row.songCode,
@@ -170,17 +146,15 @@ export const songCalls = [
     Effect.fnUntraced(function* () {
       const favorites = yield* Favorites;
       const { id } = yield* CurrentPlayer;
-      const saved = yield* favorites.list(id);
-      const codes = (kind: string) =>
-        saved.filter((row) => row.kind === kind).map((row) => row.code);
+      const { songs, groups } = yield* favorites.list(id);
       const counts = (yield* favorites.playCounts(id)).map(({ songCode, count }) => ({
         musicID: songCode,
         count,
       }));
       return reply({
         code: 0,
-        linkeds: codes("song"),
-        groups: codes("group"),
+        linkeds: songs,
+        groups,
         plays: counts,
         prevPlayGroups: [],
         prevPlays: counts,
@@ -194,19 +168,9 @@ export const songCalls = [
     [FavoriteCodes, FavoriteCodes, FavoriteCodes, FavoriteCodes],
     Effect.fnUntraced(function* ([addedSongs, addedGroups, removedSongs, removedGroups]) {
       const favorites = yield* Favorites;
-      const { songs } = yield* Catalog;
       const { id } = yield* LockedPlayer;
-      const groups = new Set(Array.from(songs.values(), (song) => song.groupData));
-      yield* favorites.add(
-        id,
-        "song",
-        addedSongs.filter((code) => songs.has(code)),
-      );
-      yield* favorites.add(
-        id,
-        "group",
-        addedGroups.filter((code) => groups.has(code)),
-      );
+      yield* favorites.add(id, "song", addedSongs);
+      yield* favorites.add(id, "group", addedGroups);
       yield* favorites.remove(id, "song", removedSongs);
       yield* favorites.remove(id, "group", removedGroups);
       return reply();

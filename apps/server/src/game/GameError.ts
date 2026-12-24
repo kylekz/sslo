@@ -61,3 +61,6 @@ export class GameError extends Schema.TaggedError<GameError>()("GameError", {
   code: Schema.Int,
   reason: Schema.String,
 }) {}
+
+/** For everything no screen has its own message for. */
+export const refuse = (reason: string) => new GameError({ code: GameCode.Generic, reason });

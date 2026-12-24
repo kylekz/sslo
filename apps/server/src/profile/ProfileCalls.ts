@@ -102,7 +102,7 @@ export const profileCalls = [
     "Account.changeLanguage",
     [Schema.Int],
     Effect.fnUntraced(function* ([language]) {
-      yield* (yield* Players).setLanguage((yield* CurrentPlayer).id, language);
+      yield* (yield* Players).update((yield* CurrentPlayer).id, { language });
       return reply();
     }),
   ),

@@ -1,16 +1,17 @@
 import type { ProductKey } from "@sslo/content/GameContent";
 import { Database } from "@sslo/database/Database";
-import { collectibles, players } from "@sslo/database/schema";
+import { collectibles } from "@sslo/database/schema";
+import type { Currency } from "@sslo/database/types";
 import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { Catalog } from "../catalog/Catalog.ts";
+import { Catalog, type CurrencyProduct } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import type { Prize } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { RewardItem } from "../economy/rewardView.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
-import type { Player } from "../players/Players.ts";
+import { type Player, Players } from "../players/Players.ts";
 
 type Product = {
   readonly kind: Exclude<ProductKey["kind"], "card_pack">;
@@ -18,12 +19,24 @@ type Product = {
   readonly prize: Prize;
 };
 
+const currencyProduct = (
+  kind: Product["kind"],
+  currency: Currency,
+  row: CurrencyProduct | undefined,
+): Product | undefined =>
+  row && {
+    kind,
+    price: row.price,
+    prize: { kind: "currency", currency, quantity: row.quantity + row.bonusQuantity },
+  };
+
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
   const catalog = yield* Catalog;
   const wallet = yield* Wallet;
   const rewards = yield* Rewards;
   const live = yield* LiveContent;
+  const accounts = yield* Players;
 
   /** The client takes the table price from its own copy of the balance, so we have to charge exactly that. */
   const buy = Effect.fnUntraced(function* (
@@ -39,7 +52,7 @@ const make = Effect.gen(function* () {
       });
     }
     const { kind, prize } = product;
-    const price = yield* live.priceOf({ kind, code }, { price: product.price, isOnSale: true });
+    const price = yield* live.priceOf({ kind, code }, product.price);
     const reason = `${tag}:${code}`;
     yield* wallet.charge(player, "diamond", price, reason);
     return yield* rewards.give(player, tag, [prize], reason);
@@ -47,20 +60,7 @@ const make = Effect.gen(function* () {
 
   const buyHeadphones = Effect.fn("Shop.buyHeadphones")((player: Player, code: number) => {
     const row = catalog.headphoneProducts.get(code);
-    return buy(
-      player,
-      "buyHeadphone",
-      code,
-      row && {
-        kind: "headphones",
-        price: row.price,
-        prize: {
-          kind: "currency",
-          currency: "headphone",
-          quantity: row.quantity + row.bonusQuantity,
-        },
-      },
-    );
+    return buy(player, "buyHeadphone", code, currencyProduct("headphones", "headphone", row));
   });
 
   const buyRhythmPoints = Effect.fn("Shop.buyRhythmPoints")((player: Player, code: number) => {
@@ -69,15 +69,7 @@ const make = Effect.gen(function* () {
       player,
       "buyRhythmPoint",
       code,
-      row && {
-        kind: "rhythm_points",
-        price: row.price,
-        prize: {
-          kind: "currency",
-          currency: "rhythm_point",
-          quantity: row.quantity + row.bonusQuantity,
-        },
-      },
+      currencyProduct("rhythm_points", "rhythm_point", row),
     );
   });
 
@@ -141,11 +133,7 @@ const make = Effect.gen(function* () {
         reason: `artist pack ${id} is not owned`,
       });
     }
-    yield* db
-      .update(players)
-      .set({ equippedArtistPack: isEquipped ? id : null })
-      .where(eq(players.id, player.id))
-      .pipe(Effect.orDie);
+    yield* accounts.update(player.id, { equippedArtistPack: isEquipped ? id : null });
   });
 
   return {

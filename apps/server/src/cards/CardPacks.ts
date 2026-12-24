@@ -1,7 +1,7 @@
 import type { PackOffer } from "@sslo/content/offers";
 import { Database } from "@sslo/database/Database";
 import { ledger, rolls } from "@sslo/database/schema";
-import type { Grade, NewCard, RollDetail } from "@sslo/database/types";
+import type { Grade, NewCard, PackOdds, RollDetail } from "@sslo/database/types";
 import { and, count, eq, gte, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { type Card, Catalog } from "../catalog/Catalog.ts";
@@ -33,11 +33,6 @@ const make = Effect.gen(function* () {
   const dice = yield* Dice;
   const live = yield* LiveContent;
 
-  /** The cards a player can draw, which are the ones their game knows. */
-  const drawable = Effect.map(live.knownCards, (known) =>
-    [...catalog.cards.values()].filter(({ code }) => known.has(code)),
-  );
-
   /** Draws from the cards every pack can have, or from the ones of some limited themes. */
   const drawCard = Effect.fnUntraced(function* (
     all: ReadonlyArray<Card>,
@@ -57,6 +52,17 @@ const make = Effect.gen(function* () {
     return { cardCode: code, grade, level: 1 } satisfies NewCard;
   });
 
+  /** The same, with a random grade. */
+  const drawAtOdds = (
+    all: ReadonlyArray<Card>,
+    { grades, prismPercent }: PackOdds,
+    themes?: ReadonlyArray<number>,
+  ) =>
+    Effect.flatMap(
+      dice.pick(grades, ({ weight }) => weight),
+      ({ grade }) => drawCard(all, grade, prismPercent, themes),
+    );
+
   const remember = (playerId: number, subject: string, detail: RollDetail) =>
     db.insert(rolls).values({ playerId, subject, detail }).pipe(Effect.orDie);
 
@@ -75,14 +81,7 @@ const make = Effect.gen(function* () {
     subject: string,
   ) {
     const odds = PACK_ODDS[kind];
-    const all = yield* drawable;
-    const drawn = yield* Effect.replicateEffect(
-      Effect.flatMap(
-        dice.pick(odds.grades, ({ weight }) => weight),
-        ({ grade }) => drawCard(all, grade, odds.prismPercent),
-      ),
-      size,
-    );
+    const drawn = yield* Effect.replicateEffect(drawAtOdds(yield* live.knownCards, odds), size);
     const promised = guaranteedGrade(kind, size);
     const contents = keepPromise(drawn, promised);
     yield* remember(playerId, subject, { odds, promised, contents });
@@ -98,20 +97,11 @@ const make = Effect.gen(function* () {
     subject: string,
   ) {
     const odds = { ...PACK_ODDS.premium, prismPercent: limitedPrismPercent(size) };
-    const all = yield* drawable;
+    const all = yield* live.knownCards;
     const isLimited = yield* Effect.replicateEffect(dice.succeeds(percent), size);
     const isShort = size >= 10 && !isLimited.includes(true);
     const drawn = yield* Effect.forEach(isLimited, (isLucky, index) =>
-      Effect.flatMap(
-        dice.pick(odds.grades, ({ weight }) => weight),
-        ({ grade }) =>
-          drawCard(
-            all,
-            grade,
-            odds.prismPercent,
-            isLucky || (isShort && index === 0) ? themes : [],
-          ),
-      ),
+      drawAtOdds(all, odds, isLucky || (isShort && index === 0) ? themes : []),
     );
     const promised = guaranteedGrade("premium", size);
     const contents = keepPromise(drawn, promised);
@@ -126,7 +116,7 @@ const make = Effect.gen(function* () {
     size: number,
     subject: string,
   ) {
-    const all = yield* drawable;
+    const all = yield* live.knownCards;
     const contents = yield* Effect.replicateEffect(drawCard(all, grade, PRISM_PERCENT), size);
     yield* remember(playerId, subject, { prismPercent: PRISM_PERCENT, contents });
     return contents;
@@ -147,10 +137,7 @@ const make = Effect.gen(function* () {
         reason: `pack ${code} is not on sale`,
       });
     }
-    const price = yield* live.priceOf(
-      { kind: "card_pack", code },
-      { price: pack.price, isOnSale: true },
-    );
+    const price = yield* live.priceOf({ kind: "card_pack", code }, pack.price);
     const size = pack.quantity + pack.bonusQuantity;
     yield* requireRoom(player, size);
     const isPremium = pack.paymentCategory === PREMIUM;

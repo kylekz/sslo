@@ -28,7 +28,6 @@ const make = Effect.gen(function* () {
   );
 
   return {
-    readJson,
     assetContext,
     /** Finds a download by its path on the original CDN. The game's own cache names hide which file is which. */
     find: (path: string) => {

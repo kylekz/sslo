@@ -1,19 +1,14 @@
 import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
-import { PAGE_HEADERS, PAGE_STYLE } from "../http/page.ts";
+import { htmlPage, PAGE_HEADERS } from "../http/page.ts";
 import { limitPerMinute } from "../http/RateLimit.ts";
 import { NewPassword } from "./IdentityRoutes.ts";
 import { Memberships } from "./Memberships.ts";
 
 /** The reset token is in the part of the address after #, which browsers never send, so it stays out of all logs. */
-const page = `<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Choose a new password</title>
-${PAGE_STYLE}
-<h1>Choose a new password</h1>
-<form>
+const page = htmlPage(
+  "Choose a new password",
+  `<form>
   <label for="password">New password</label>
   <input id="password" type="password" minlength="8" maxlength="20" autocomplete="new-password" required>
   <button>Save password</button>
@@ -36,8 +31,8 @@ ${PAGE_STYLE}
         ? "Use 8 to 20 letters, numbers and symbols, without spaces."
         : "This link has expired or was already used. Ask for a new one in the game.";
   });
-</script>
-</html>`;
+</script>`,
+);
 
 const Body = Schema.Struct({
   token: Schema.String.check(Schema.isMaxLength(128)),

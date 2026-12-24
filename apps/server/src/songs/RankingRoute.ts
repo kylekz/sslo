@@ -1,6 +1,6 @@
 import { Cache, Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
-import { Cards } from "../cards/Cards.ts";
+import { leaderView } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { deckView } from "./scoring.ts";
 import { Songs } from "./Songs.ts";
@@ -15,7 +15,6 @@ const Path = Schema.Struct({
 export const RankingRoute = HttpRouter.use(
   Effect.fnUntraced(function* (router) {
     const songs = yield* Songs;
-    const { leaderView } = yield* Cards;
     const { songs: known } = yield* Catalog;
     const rankings = yield* Cache.make({
       capacity: known.size,
