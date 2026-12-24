@@ -1,4 +1,4 @@
-import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { nextCatalog } from "@sslo/content/nextCatalog";
 import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
@@ -26,11 +26,14 @@ const isEmpty = Effect.fnUntraced(function* ({ tables }: ContentKind) {
  * What players can collect once everything we made is published on top of the original game. Whatever is not finished in
  * the panel has to wait, as with any publication.
  */
-export const customCatalog = Effect.fnUntraced(function* (publishedAt: Date) {
+export const customCatalog = Effect.fnUntraced(function* (
+  { events }: Pick<GameContent, "events">,
+  publishedAt: Date,
+) {
   const original = yield* readOriginalCatalog;
   if (original === undefined) return yield* Effect.die("the original game is not published");
   const { catalog, released } = yield* readCatalog();
-  return nextCatalog(catalog, original, released, publishedAt.getTime()).catalog;
+  return nextCatalog(catalog, original, released, events, publishedAt.getTime()).catalog;
 });
 
 /** Changes the original rows of these kinds into ours. */
@@ -97,9 +100,12 @@ export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) 
       if (isNew) {
         yield* continueNumbers(contentRevisions);
         const { catalog } = yield* readCatalog();
-        yield* db
-          .insert(contentRevisions)
-          .values({ content: ORIGINAL_CONTENT, catalog, publishedAt: new Date(0) });
+        yield* db.insert(contentRevisions).values({
+          content: ORIGINAL_CONTENT,
+          // Like in any publication, events come with their place on the schedule, which is empty
+          catalog: { ...catalog, events: [] },
+          publishedAt: new Date(0),
+        });
       }
 
       if (seed === "custom") {
@@ -107,7 +113,7 @@ export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) 
         yield* addCustomRows(kinds, changes);
         if (isNew) {
           const { content, publishedAt } = publication;
-          const catalog = yield* customCatalog(publishedAt);
+          const catalog = yield* customCatalog(content, publishedAt);
           yield* db.insert(contentDraft).values({ content });
           yield* db.insert(contentRevisions).values({ content, catalog, publishedAt });
         }

@@ -86,8 +86,8 @@ layer(HttpTest)("HTTP", (it) => {
 
   it.effect("ranks the players of a song", () =>
     Effect.gen(function* () {
-      yield* playSong(yield* newPlayer("HeeJin"), 500_000);
-      yield* playSong(yield* newPlayer("HyunJin"), 900_000);
+      yield* playSong(yield* newPlayer("HeeJin"), { score: 500_000 });
+      yield* playSong(yield* newPlayer("HyunJin"), { score: 900_000 });
       const Ranking = Schema.Array(
         Schema.Struct({
           nickname: Schema.String,

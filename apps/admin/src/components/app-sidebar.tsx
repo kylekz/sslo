@@ -25,6 +25,7 @@ import {
   MicIcon,
   MusicNote01Icon,
   MusicNote02Icon,
+  PartyIcon,
   ShoppingBag01Icon,
   UserGroupIcon,
   UserMultipleIcon,
@@ -48,6 +49,7 @@ const SECTIONS = [
     title: "Game",
     pages: [
       { to: "/", title: "Schedule", icon: Calendar03Icon },
+      { to: "/events", title: "Events", icon: PartyIcon },
       { to: "/shop", title: "Shop", icon: ShoppingBag01Icon },
       { to: "/rewards", title: "Song rewards", icon: MusicNote01Icon },
       { to: "/publish", title: "Publish", icon: CloudUploadIcon },

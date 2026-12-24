@@ -480,6 +480,37 @@ export const backgroundPicture = (file: File) =>
     }),
   );
 
+/** The items of the original game are this large, in the middle of a much larger empty picture. */
+const ITEM_SIZE = 32;
+
+/** What players collect in an event, the picture behind its boxes, and the one in the list of events. */
+export const eventPictures = {
+  itemPicture: (file: File) =>
+    withPicture(file, (picture) =>
+      draw("eventItem", (context, width, height) => {
+        const content = contentOf(picture);
+        const scale = ITEM_SIZE / Math.max(content.width, content.height);
+        const [drawnWidth, drawnHeight] = [content.width * scale, content.height * scale];
+        context.imageSmoothingQuality = "high";
+        context.drawImage(
+          picture,
+          content.left,
+          content.top,
+          content.width,
+          content.height,
+          (width - drawnWidth) / 2,
+          (height - drawnHeight) / 2,
+          drawnWidth,
+          drawnHeight,
+        );
+      }),
+    ),
+  background: (file: File) =>
+    withPicture(file, (picture) => draw("eventBackground", (context) => fill(context, picture))),
+  banner: (file: File) =>
+    withPicture(file, (picture) => draw("eventBanner", (context) => fill(context, picture))),
+};
+
 /** Draws cards like a hand of cards, with how many the pack has. */
 const drawPack = (cards: ReadonlyArray<ImageBitmap>, label: string) =>
   draw("shopPack", (context, width, height) => {

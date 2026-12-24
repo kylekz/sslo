@@ -1,5 +1,5 @@
 import { GameCatalog } from "@sslo/content/catalog";
-import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import { GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { nextCatalog } from "@sslo/content/nextCatalog";
 import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
@@ -9,6 +9,9 @@ import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
 
 type Publication = typeof contentRevisions.$inferSelect;
+
+/** What was saved before there was more to decide lacks it. */
+const readContent = Schema.decodeUnknownEffect(GameContent);
 
 const make = Effect.gen(function* () {
   const database = yield* Database;
@@ -34,8 +37,16 @@ const make = Effect.gen(function* () {
     if (found === undefined) return yield* Effect.die("the publication disappeared");
     // Older publications lack what was added to the catalog since
     const catalog = yield* Schema.decodeUnknownEffect(GameCatalog)(found.catalog);
-    last = { ...found, catalog };
+    last = { ...found, catalog, content: yield* readContent(found.content) };
     return last;
+  }).pipe(Effect.orDie);
+
+  /** The schedule, the shop and song rewards as they are in the draft. */
+  const current = Effect.gen(function* () {
+    const [saved] = yield* db.select().from(contentDraft);
+    return saved === undefined
+      ? { content: ORIGINAL_CONTENT, version: 0 }
+      : { content: yield* readContent(saved.content), version: saved.version };
   }).pipe(Effect.orDie);
 
   /** What players can collect: now, in the draft, and after publishing it. */
@@ -44,12 +55,13 @@ const make = Effect.gen(function* () {
     const { catalog: draft, released } = yield* readCatalog().pipe(
       Effect.provideService(Database, database),
     );
+    const { events } = (yield* current).content;
     const { epochMilliseconds } = yield* DateTime.now;
     return {
       live: published,
       draft,
       released,
-      next: nextCatalog(draft, published, released, epochMilliseconds),
+      next: nextCatalog(draft, published, released, events, epochMilliseconds),
     };
   });
 
@@ -59,8 +71,8 @@ const make = Effect.gen(function* () {
       .insert(contentDraft)
       .values({ content: ORIGINAL_CONTENT, version: 0 })
       .onConflictDoNothing();
-    const [draft] = yield* db.select().from(contentDraft).for("update");
-    return draft ?? (yield* Effect.die("the draft disappeared"));
+    yield* db.select({ id: contentDraft.id }).from(contentDraft).for("update");
+    return yield* current;
   }).pipe(Effect.orDie);
 
   /**
@@ -86,7 +98,7 @@ const make = Effect.gen(function* () {
     return Math.max(Number(last?.code ?? 0) + 1, first);
   }, Effect.orDie);
 
-  return { live, catalogs, lock, change, nextCode };
+  return { live, current, catalogs, lock, change, nextCode };
 });
 
 /** What the next publication would contain. All admins work on the same draft. */

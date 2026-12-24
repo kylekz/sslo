@@ -65,7 +65,7 @@ function Publish() {
   });
   const discard = useChange({
     change: () => $discardDraft({ data: { version } }),
-    onSuccess: announce("The schedule, the shop and song rewards are as in the live game again."),
+    onSuccess: announce("The schedules, the shop and song rewards are as in the live game again."),
   });
   const isPending = publish.isPending || discard.isPending;
 
@@ -113,14 +113,15 @@ function Publish() {
             {canDiscard && (
               <AlertDialog>
                 <AlertDialogTrigger render={<Button variant="outline" disabled={isPending} />}>
-                  Discard schedule, shop and rewards
+                  Discard schedules, shop and rewards
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>Discard these changes?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      The schedule, the shop and song rewards go back to what is live, also for the
-                      other admins. Themes, groups, artists and card edges stay as they are.
+                      The schedules of themes and events, the shop and song rewards go back to what
+                      is live, also for the other admins. Themes, groups, artists, card edges and
+                      the events themselves stay as they are.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

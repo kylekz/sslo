@@ -6,6 +6,7 @@ import {
   SONG_CODES,
   themesIn,
 } from "./catalog.ts";
+import { type EventRun, isRunOf } from "./events.ts";
 
 /** Something in the draft that the next publication leaves out, because the game could not use it yet. */
 export type Waiting =
@@ -50,12 +51,14 @@ export type NextCatalog = {
 /**
  * What players could collect after the next publication. New themes only come when an admin has released them. A group
  * comes once each member has a card in a regular theme, and so does a new member of a group that is already there.
- * Whatever has to wait stays the way players have it.
+ * Whatever has to wait stays the way players have it. Events only come with a place on the schedule, because there are
+ * many of them.
  */
 export const nextCatalog = (
   draft: GameCatalog,
   live: GameCatalog,
   released: ReadonlySet<number>,
+  schedule: ReadonlyArray<EventRun>,
   now: number,
 ): NextCatalog => {
   const artists = new Map(draft.artists.map((artist) => [artist.code, artist]));
@@ -156,7 +159,8 @@ export const nextCatalog = (
   });
 
   const usedArtists = new Set(groups.flatMap(({ members }) => members.map(({ artist }) => artist)));
-  const catalog = { artists: [], groups, edges: [], releases, songs };
+  const events = draft.events.filter((event) => schedule.some((run) => isRunOf(run, event)));
+  const catalog = { artists: [], groups, edges: [], releases, songs, events };
   const usedEdges = new Set(themesIn(catalog).map(({ edges }) => edges));
   return {
     catalog: {

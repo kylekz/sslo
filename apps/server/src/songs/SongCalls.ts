@@ -1,6 +1,7 @@
 import type { Difficulty } from "@sslo/database/types";
 import { Effect, Schema } from "effect";
 import { RewardItem, rewardView } from "../economy/rewardView.ts";
+import { Collecting } from "../events/Collecting.ts";
 import {
   CurrentPlayer,
   LockedPlayer,
@@ -41,8 +42,19 @@ const start = (isRehearsal: boolean) =>
     });
   });
 
-/** Play ID, score, miss, good, perfect, super perfect, longest combo, leader card. */
-const result = [Schema.Int, Score, Count, Count, Count, Count, Count, Schema.Int] as const;
+/** Play ID, score, miss, good, perfect, super perfect, longest combo, leader card, challenge, event items. */
+const result = [
+  Schema.Int,
+  Score,
+  Count,
+  Count,
+  Count,
+  Count,
+  Count,
+  Schema.Int,
+  Schema.Boolean,
+  Count,
+] as const;
 
 const complete = Effect.fnUntraced(function* ([
   playId,
@@ -53,7 +65,9 @@ const complete = Effect.fnUntraced(function* ([
   superPerfect,
   maxCombo,
   leaderId,
-]: readonly [number, number, number, number, number, number, number, number]) {
+  _isChallenge,
+  eventItems,
+]: Schema.Tuple<typeof result>["Type"]) {
   const player = yield* LockedPlayer;
   const outcome = { score, miss, good, perfect, superPerfect, maxCombo };
   const { play, isNew } = yield* (yield* Songs).complete(player, playId, outcome, leaderId);
@@ -63,6 +77,8 @@ const complete = Effect.fnUntraced(function* ([
       songCode: play.songCode,
       groupCode: play.groupCode,
     });
+  // The client takes this as the new number of items it has, unless it is 0
+  const ticketCount = yield* (yield* Collecting).collect(player.id, play, isNew ? eventItems : 0);
   const rewards = [
     rewardView("clearReward", RewardItem.RhythmPoints, play.rhythmPoints),
     rewardView("leagueBonus", RewardItem.RhythmPoints, play.leagueBonus),
@@ -72,7 +88,7 @@ const complete = Effect.fnUntraced(function* ([
     gotchaCardObjectID: 0,
     challenge: null,
     transactionID: playId,
-    ticketCount: 0,
+    ticketCount,
     reward: rewards.filter(({ quantity }) => quantity > 0),
   });
 });

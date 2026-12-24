@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { prizeNames, type PrizeOptions } from "@/lib/describe";
+import { newPrizes } from "@/lib/new-prizes";
 import { prizeOptionsQuery } from "@/lib/queries/content";
 import { MOST_PRIZES } from "@sslo/content/adminActions";
 import { GRADE_LETTERS } from "@sslo/content/catalog";
@@ -41,25 +42,11 @@ const describeSelector = (code: number): string => {
     : describePrize({ kind: "single_cards", quantity: 1, ...selector }, prizeNames(NO_NAMES));
 };
 
-/** What each kind starts with. Boxes are missing, because only events say what is in them. */
-const newPrizes = ({ backgrounds, profileSets }: PrizeOptions) =>
-  [
-    { label: "Card pack", prize: { kind: "pack", pack: "premium", pool: REGULAR, size: 10 } },
-    {
-      label: "Cards",
-      prize: { kind: "single_cards", pool: REGULAR, grade: 4, isPrism: false, quantity: 1 },
-    },
-    { label: "Card to choose", prize: { kind: "card_choice", selector: GIFT_SELECTORS[0] } },
-    { label: "Power-up cards", prize: { kind: "power_ups", percent: 100, quantity: 1 } },
-    ...backgrounds.slice(0, 1).map(({ code }) => ({
-      label: "Wallpaper",
-      prize: { kind: "background", code } as const,
-    })),
-    ...profileSets.slice(0, 1).map(({ code }) => ({
-      label: "Profile pictures",
-      prize: { kind: "profile_set", code } as const,
-    })),
-  ] satisfies ReadonlyArray<{ label: string; prize: Prize }>;
+const CURRENCIES = [
+  { currency: "diamond", name: "diamonds" },
+  { currency: "rhythm_point", name: "rhythm points" },
+  { currency: "headphone", name: "headphones" },
+] as const;
 
 /** A list of cards, wallpapers and other things, each with its own fields. */
 export function PrizePicker({
@@ -115,7 +102,7 @@ export function PrizePicker({
   );
 }
 
-function PrizeFields({
+export function PrizeFields({
   prize,
   options,
   onChange,
@@ -237,7 +224,38 @@ function PrizeFields({
         </Choice>
       );
     case "currency":
+      return (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Choice
+            label="Currency"
+            value={prize.currency}
+            choices={CURRENCIES.map(({ currency, name }) => ({
+              value: currency,
+              label: `${name.slice(0, 1).toUpperCase()}${name.slice(1)}`,
+            }))}
+            onChange={(currency) => onChange({ ...prize, currency })}
+          />
+          <NumberField
+            label="Amount"
+            unit={CURRENCIES.find(({ currency }) => currency === prize.currency)?.name ?? ""}
+            min={1}
+            max={10_000_000}
+            value={prize.quantity}
+            onChange={(quantity) => onChange({ ...prize, quantity })}
+          />
+        </div>
+      );
     case "theme_changer":
+      return (
+        <NumberField
+          label="Number"
+          unit="exchangers"
+          min={1}
+          max={100}
+          value={prize.quantity}
+          onChange={(quantity) => onChange({ ...prize, quantity })}
+        />
+      );
     case "box":
       return null;
   }

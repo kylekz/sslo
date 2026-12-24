@@ -122,8 +122,32 @@ export const TABLES = {
     twoStarMaxMiss: 5,
     threeStarMaxMiss: 0,
   })),
+  // An event, and the first one, which is not in the list of events
+  emt: [
+    {
+      code: 16,
+      eventType: 1,
+      eventCode: 2,
+      eventNameLocale: text("Candle Collecting"),
+      helpDescLocale: text("Event Period : Dec 15 (Thu) ~ Jan 5 (Thu) 2 PM KST"),
+      eventImageMain: `${CDN}/header_candle.png?v=1`,
+    },
+  ],
+  cet: [0, 2].map((code) => ({
+    code,
+    TitleLocale: text("<color=#FFFFFFFF>\nCandle Collecting</color>"),
+    itemLocale: text("Candle"),
+    eventDescLocale: text("Collect candles"),
+    eventItemImage: `${CDN}/candle.png?v=1`,
+    eventBgImage: `${CDN}/bg_candle.png?v=1`,
+    openItemValue1: 70,
+    openItemValue2: 300,
+    openItemValue3: 50,
+    openItemCooltime2: 8,
+    openItemMaxcount: 5,
+  })),
   // Last, because the rows above add their texts to it
-  lcd: texts.map((enUS, code) => ({ code, enUS })),
+  lcd: texts.map((enUS, code) => ({ code, enUS, koKR: null })),
 } satisfies Record<string, ReadonlyArray<JsonObject>>;
 
 /** The names under which the toolkit saves the tables that the rules of the game use. */

@@ -28,11 +28,20 @@ export const TABLES = {
   tmd: "ThemeData",
   cdd: "CardData",
   msd: "MusicData",
+  emt: "EventManagementData",
+  cet: "CollectEventData",
   lcd: "LocaleData",
 } as const;
 export type Table = keyof typeof TABLES;
 
 export type Edit = { readonly table: Table; readonly edit: (rows: Rows) => Rows };
+
+/** A text for the game. Most are the same in all languages, because the panel only asks for one. */
+export type NewText = {
+  readonly code: number;
+  readonly text: string;
+  readonly korean?: string;
+};
 
 /** The client needs every row at login, so a product is hidden by starting its sale in 2100. */
 export const NEVER = 4_102_444_800_000;
@@ -54,10 +63,12 @@ const FIRST_TEXTS = {
   group: 410_000_000,
   artist: 420_000_000,
   song: 430_000_000,
+  /** By the game's number for a run of an event, because the texts name its dates. */
+  event: 440_000_000,
 };
 
 const TEXTS_EACH = 10;
 
-/** The number of a text. Each theme, group, artist and song has room for ten. */
+/** The number of a text. Each theme, group, artist, song and run of an event has room for ten. */
 export const textCode = (kind: keyof typeof FIRST_TEXTS, code: number, index = 0): number =>
   FIRST_TEXTS[kind] + code * TEXTS_EACH + index;

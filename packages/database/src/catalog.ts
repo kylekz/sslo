@@ -1,4 +1,5 @@
 import type { GameCatalog } from "@sslo/content/catalog";
+import type { CollectingEvent } from "@sslo/content/events";
 import { asc, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { Database } from "./Database.ts";
@@ -6,6 +7,7 @@ import {
   artists,
   cardDesigns,
   cardEdges,
+  collectingEvents,
   groupMembers,
   groups,
   songDetails,
@@ -15,6 +17,32 @@ import {
 } from "./schema.ts";
 
 const withoutCode = ({ songCode: _, ...details }: typeof songDetails.$inferSelect) => details;
+
+/** Undefined if something is missing that the game cannot show the event without. */
+export const collectingEventOf = (
+  row: typeof collectingEvents.$inferSelect,
+): CollectingEvent | undefined =>
+  row.banner === null
+    ? undefined
+    : {
+        kind: "collecting",
+        code: row.code,
+        name: { english: row.name, korean: row.koreanName },
+        item: { english: row.item, korean: row.koreanItem },
+        description: { english: row.description, korean: row.koreanDescription },
+        help: { english: row.help, korean: row.koreanHelp },
+        itemPicture: row.itemPicture,
+        background: row.background,
+        banner: row.banner,
+        normalBox: { price: row.normalPrice, contents: row.normalContents },
+        premiumBox: {
+          price: row.premiumPrice,
+          diamonds: row.premiumDiamonds,
+          hours: row.premiumHours,
+          perDay: row.premiumPerDay,
+          contents: row.premiumContents,
+        },
+      };
 
 /** Reads what players can collect as the admin panel has it now, published or not. */
 export const readCatalog = Effect.fn("readCatalog")(function* () {
@@ -32,6 +60,7 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       .from(songs)
       .leftJoin(songDetails, eq(songDetails.songCode, songs.code))
       .orderBy(asc(songs.code)),
+    events: db.select().from(collectingEvents).orderBy(asc(collectingEvents.code)),
   });
   const membersByGroup = Map.groupBy(rows.members, ({ groupCode }) => groupCode);
   const themesByRelease = Map.groupBy(rows.themes, ({ releaseId }) => releaseId);
@@ -97,6 +126,7 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       group: groupCode,
       details: details && withoutCode(details),
     })),
+    events: rows.events.flatMap((row) => collectingEventOf(row) ?? []),
   };
   return {
     catalog,

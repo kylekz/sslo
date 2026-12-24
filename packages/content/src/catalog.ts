@@ -1,5 +1,9 @@
 import { Effect, Schema } from "effect";
+import { GameEvent } from "./events.ts";
+import { GRADE_LETTERS } from "./grades.ts";
 import { KoreanDay } from "./koreanDays.ts";
+
+export { GRADE_LETTERS, type GradeLetter } from "./grades.ts";
 
 /** Where a picture is, below the address the game downloads its files from. */
 const PicturePath = Schema.String;
@@ -55,9 +59,6 @@ export const Group = Schema.Struct({
   members: Schema.Array(Member),
 });
 export type Group = typeof Group.Type;
-
-export const GRADE_LETTERS = ["C", "B", "A", "S", "R"] as const;
-export type GradeLetter = (typeof GRADE_LETTERS)[number];
 
 /** The borders around the cards of a theme. They also show the grade. */
 export const CardEdges = Schema.Struct({
@@ -162,13 +163,15 @@ export const Song = Schema.Struct({
 });
 export type Song = typeof Song.Type;
 
-/** Everything players can collect, and the songs they play it in. Each publication keeps a copy of it. */
+/** Everything players can collect, the songs they play it in, and events. Each publication keeps a copy of it. */
 export const GameCatalog = Schema.Struct({
   artists: Schema.Array(Artist),
   groups: Schema.Array(Group),
   edges: Schema.Array(CardEdges),
   releases: Schema.Array(Release),
   songs: Schema.Array(Song),
+  /** In a publication only the ones that its schedule names. */
+  events: Schema.Array(GameEvent).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
 });
 export type GameCatalog = typeof GameCatalog.Type;
 

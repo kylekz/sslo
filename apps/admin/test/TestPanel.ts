@@ -2,6 +2,7 @@ import { ActivityLog } from "@/lib/server/activityLog.server";
 import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { Draft } from "@/lib/server/draft.server";
 import { EdgeLibrary } from "@/lib/server/edgeLibrary.server";
+import { EventLibrary } from "@/lib/server/eventLibrary.server";
 import { GameTables } from "@/lib/server/gameTables.server";
 import { Gifts } from "@/lib/server/gifts.server";
 import { GroupLibrary } from "@/lib/server/groupLibrary.server";
@@ -162,6 +163,7 @@ const addOriginalGame = Effect.gen(function* () {
 export const TestPanel = Layer.mergeAll(
   ContentEditor.layer,
   EdgeLibrary.layer,
+  EventLibrary.layer,
   Gifts.layer,
   GroupLibrary.layer,
   PlayerDirectory.layer,

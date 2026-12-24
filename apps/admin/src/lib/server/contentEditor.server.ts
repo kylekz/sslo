@@ -1,12 +1,8 @@
 import type { Admin } from "@sslo/auth/AdminSessions";
 import { findCatalogChanges } from "@sslo/content/catalogChanges";
 import { findChanges } from "@sslo/content/changes";
-import {
-  type GameContent,
-  isOverlapping,
-  ORIGINAL_CONTENT,
-  type ScheduledTheme,
-} from "@sslo/content/GameContent";
+import { type EventRun, isClashing, isRunOf } from "@sslo/content/events";
+import { type GameContent, isOverlapping, type ScheduledTheme } from "@sslo/content/GameContent";
 import type { Newcomer, ReplacedCard } from "@sslo/content/nextCatalog";
 import { Database } from "@sslo/database/Database";
 import {
@@ -42,14 +38,13 @@ const make = Effect.gen(function* () {
 
   const read = Effect.fn("ContentEditor.read")(function* () {
     const live = yield* draft.live;
-    const [saved] = yield* db.select().from(contentDraft).pipe(Effect.orDie);
-    const content = saved?.content ?? ORIGINAL_CONTENT;
+    const { content, version } = yield* draft.current;
     const { next } = yield* draft.catalogs;
     const changes = findChanges(live.content, content);
     return {
       live: live.content,
       draft: content,
-      version: saved?.version ?? 0,
+      version,
       changes: [...changes, ...findCatalogChanges(live.catalog, next.catalog)],
       /** Whether there is something to discard. Themes and groups are changed back one by one. */
       canDiscard: changes.length > 0,
@@ -145,6 +140,44 @@ const make = Effect.gen(function* () {
   const removeTheme = (admin: Admin, id: number) =>
     edit(admin, (content) =>
       Effect.succeed({ ...content, themes: content.themes.filter((theme) => theme.id !== id) }),
+    );
+
+  const scheduleEvent = Effect.fnUntraced(function* (content: GameContent, run: EventRun) {
+    const others = content.events.filter(({ id }) => id !== run.id);
+    if (others.some((other) => isClashing(other, run)))
+      return yield* new Refused({ reason: "event_clashes" });
+    return {
+      ...content,
+      events: [...others, run].toSorted((one, other) => one.startsAt.localeCompare(other.startsAt)),
+      lastEventId: Math.max(content.lastEventId, run.id),
+    };
+  });
+
+  const addEvent = (admin: Admin, run: Omit<EventRun, "id">) =>
+    edit(
+      admin,
+      Effect.fnUntraced(function* (content) {
+        const { events } = (yield* draft.catalogs).draft;
+        // Events without a banner are not in the catalog
+        if (!events.some((event) => isRunOf(run, event)))
+          return yield* new Refused({ reason: "no_banner" });
+        return yield* scheduleEvent(content, { ...run, id: content.lastEventId + 1 });
+      }),
+    );
+
+  const moveEvent = (admin: Admin, id: number, dates: Pick<EventRun, "startsAt" | "endsAt">) =>
+    edit(
+      admin,
+      Effect.fnUntraced(function* (content) {
+        const run = content.events.find((scheduled) => scheduled.id === id);
+        if (run === undefined) return yield* new Refused({ reason: "not_on_schedule" });
+        return yield* scheduleEvent(content, { ...run, ...dates });
+      }),
+    );
+
+  const removeEvent = (admin: Admin, id: number) =>
+    edit(admin, (content) =>
+      Effect.succeed({ ...content, events: content.events.filter((run) => run.id !== id) }),
     );
 
   /** Finishes the draft that was on the screen, unless it has changed since. */
@@ -249,20 +282,33 @@ const make = Effect.gen(function* () {
     ),
   );
 
-  /** Makes the schedule, the shop and song rewards the same as what is live. IDs that were given out stay used. */
+  /** Makes the schedules, the shop and song rewards the same as what is live. IDs that were given out stay used. */
   const discard = Effect.fn("ContentEditor.discard")((admin: Admin, version: number) =>
     finish(
       version,
       Effect.fnUntraced(function* (content) {
         const { content: live } = yield* draft.live;
-        yield* save({ ...live, lastThemeId: content.lastThemeId }, version + 1);
+        const { lastThemeId, lastEventId } = content;
+        yield* save({ ...live, lastThemeId, lastEventId }, version + 1);
         const changes = findChanges(live, content);
         yield* log.record(admin, { kind: "draft_discarded", changes });
       }),
     ),
   );
 
-  return { read, history, edit, addTheme, moveTheme, removeTheme, publish, discard };
+  return {
+    read,
+    history,
+    edit,
+    addTheme,
+    moveTheme,
+    removeTheme,
+    addEvent,
+    moveEvent,
+    removeEvent,
+    publish,
+    discard,
+  };
 });
 
 /** The draft that all admins work on, and its publication. */

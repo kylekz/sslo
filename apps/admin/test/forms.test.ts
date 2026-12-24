@@ -22,7 +22,17 @@ describe("The balance history", () => {
     // Each reason that the server writes, see the calls of Wallet
     const reasons = [
       ["achievement", "attendance", "buyArtistPack", "buyHeadphone", "buyRhythmPoint"],
-      ["buySpecialItem", "grade", "league", "limited", "mail", "mission", "nickname", "pack"],
+      [
+        "buySpecialItem",
+        "event",
+        "grade",
+        "league",
+        "limited",
+        "mail",
+        "mission",
+        "nickname",
+        "pack",
+      ],
       ["playtime", "refill", "sell", "slots", "starter", "upgrade"],
     ].flat();
     for (const name of reasons)

@@ -17,16 +17,6 @@ export const lobbyCalls = [
     Effect.fail(new GameError({ code: GameCode.AdsUnavailable, reason: "ads are off" })),
   ),
   playerCall("Promotion.getNewsData", [], () => Effect.succeed(reply([]))),
-  playerCall("Promotion.getCollectEventInfo", [], () =>
-    Effect.succeed(
-      reply({
-        ticketCount: 0,
-        normalCreatedAt: null,
-        premiumCreatedAt: null,
-        premiumTodayCount: 0,
-      }),
-    ),
-  ),
   playerCall("LiveThemeBook.getList", [], () =>
     Effect.succeed(
       reply({ liveThemeCards: [], liveThemeSounds: [], liveThemeGifs: [], liveThemeLeader: null }),

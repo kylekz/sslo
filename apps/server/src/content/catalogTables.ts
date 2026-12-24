@@ -25,6 +25,7 @@ import {
   type Columns,
   type Edit,
   NEVER,
+  type NewText,
   type Row,
   type Rows,
   textCode,
@@ -134,12 +135,14 @@ const UNKNOWN = "-";
 
 /**
  * Puts what players can collect into the game's tables. Everything that is still as in the original game keeps its row,
- * so nobody has to download it again. `people` and `groupRows` are the original tables of members and groups.
+ * so nobody has to download it again. `people` and `groupRows` are the original tables of members and groups, and
+ * `moreTexts` are for other tables, because all texts are in one.
  */
 export const catalogEdits = (
   original: GameCatalog,
   now: GameCatalog,
   { people, groupRows }: { readonly people: Rows; readonly groupRows: Rows },
+  moreTexts: ReadonlyArray<NewText>,
   addressOf: AddressOf,
 ): ReadonlyArray<Edit> => {
   const originalArtists = byCode(original.artists);
@@ -441,13 +444,20 @@ export const catalogEdits = (
     {
       table: "lcd",
       edit: (rows) => {
-        // The same text in every language, because the panel only asks for one
         const languages = Object.keys(rows[0] ?? {}).filter((column) => column !== "code");
-        const added = Array.from(texts, ([code, text]) => ({
-          ...Object.fromEntries(languages.map((language) => [language, text])),
-          code,
-        }));
-        return [...rows, ...added];
+        const added = [
+          ...Array.from(texts, ([code, text]): NewText => ({ code, text })),
+          ...moreTexts,
+        ];
+        return [
+          ...rows,
+          ...added.map(({ code, text, korean = text }) => ({
+            ...Object.fromEntries(
+              languages.map((language) => [language, language === "koKR" ? korean : text]),
+            ),
+            code,
+          })),
+        ];
       },
     },
   ];

@@ -46,8 +46,8 @@ layer(TestApp)("Weekly league", (it) => {
       ];
       const players = [first, second, idle];
       yield* Effect.forEach(players, rankOf);
-      yield* playSong(second, 500_000);
-      yield* playSong(first, 900_000);
+      yield* playSong(second, { score: 500_000 });
+      yield* playSong(first, { score: 900_000 });
       const rank = yield* rankOf(idle);
       assert.deepStrictEqual(
         rank.ranking.map(({ nickname, score1 }) => [nickname, score1]),
@@ -66,7 +66,7 @@ layer(TestApp)("Weekly league", (it) => {
 
       // Monday, the 5th of January 1970, a little after two in the morning in Korea
       yield* TestClock.setTime(Date.parse("1970-01-04T17:05:00Z"));
-      yield* playSong(second, 990_000);
+      yield* playSong(second, { score: 990_000 });
       const frozen = yield* rankOf(second);
       assert.strictEqual(frozen.endAt, Date.parse("1970-01-04T17:00:00Z"));
       assert.strictEqual(frozen.ranking[0]?.nickname, "Yves");

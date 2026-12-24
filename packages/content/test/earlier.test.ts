@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 import { GameCatalog } from "../src/catalog.ts";
+import { GameContent, ORIGINAL_CONTENT } from "../src/GameContent.ts";
 
 it.effect("reads publications from before songs could be new", () =>
   Effect.gen(function* () {
@@ -23,5 +24,18 @@ it.effect("reads publications from before songs could be new", () =>
     assert.deepStrictEqual(catalog.songs, [
       { code: 1, name: "Hi High", group: 1, isHidden: false, details: null },
     ]);
+  }),
+);
+
+it.effect("reads publications from before there were events", () =>
+  Effect.gen(function* () {
+    const { events: _, lastEventId: __, ...before } = ORIGINAL_CONTENT;
+    assert.deepStrictEqual(
+      yield* Schema.decodeUnknownEffect(GameContent)(before),
+      ORIGINAL_CONTENT,
+    );
+    const empty = { artists: [], groups: [], edges: [], releases: [], songs: [] };
+    const catalog = yield* Schema.decodeUnknownEffect(GameCatalog)(empty);
+    assert.deepStrictEqual(catalog.events, []);
   }),
 );

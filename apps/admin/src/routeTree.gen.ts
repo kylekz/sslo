@@ -21,6 +21,7 @@ import { Route as AdminRewardsRouteImport } from './routes/_admin/rewards'
 import { Route as AdminShopRouteImport } from './routes/_admin/shop'
 import { Route as PicturesSplatRouteImport } from './routes/pictures/$'
 import { Route as RecordingsSplatRouteImport } from './routes/recordings/$'
+import { Route as AdminEventsIndexRouteImport } from './routes/_admin/events/index'
 import { Route as AdminGroupsIndexRouteImport } from './routes/_admin/groups/index'
 import { Route as AdminGroupsCodeRouteImport } from './routes/_admin/groups/$code'
 import { Route as AdminPlayersIndexRouteImport } from './routes/_admin/players/index'
@@ -29,6 +30,8 @@ import { Route as AdminSongsIndexRouteImport } from './routes/_admin/songs/index
 import { Route as AdminSongsCodeRouteImport } from './routes/_admin/songs/$code'
 import { Route as AdminThemesIndexRouteImport } from './routes/_admin/themes/index'
 import { Route as AdminThemesCodeRouteImport } from './routes/_admin/themes/$code'
+import { Route as AdminEventsCollectingCodeRouteImport } from './routes/_admin/events/collecting/$code'
+import { Route as AdminEventsCollectingNewRouteImport } from './routes/_admin/events/collecting/new'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
@@ -89,6 +92,11 @@ const RecordingsSplatRoute = RecordingsSplatRouteImport.update({
   path: '/recordings/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminEventsIndexRoute = AdminEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminGroupsIndexRoute = AdminGroupsIndexRouteImport.update({
   id: '/groups/',
   path: '/groups/',
@@ -129,6 +137,18 @@ const AdminThemesCodeRoute = AdminThemesCodeRouteImport.update({
   path: '/themes/$code',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEventsCollectingCodeRoute =
+  AdminEventsCollectingCodeRouteImport.update({
+    id: '/events/collecting/$code',
+    path: '/events/collecting/$code',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminEventsCollectingNewRoute =
+  AdminEventsCollectingNewRouteImport.update({
+    id: '/events/collecting/new',
+    path: '/events/collecting/new',
+    getParentRoute: () => AdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
@@ -146,10 +166,13 @@ export interface FileRoutesByFullPath {
   '/players/$playerId': typeof AdminPlayersPlayerIdRoute
   '/songs/$code': typeof AdminSongsCodeRoute
   '/themes/$code': typeof AdminThemesCodeRoute
+  '/events/': typeof AdminEventsIndexRoute
   '/groups/': typeof AdminGroupsIndexRoute
   '/players/': typeof AdminPlayersIndexRoute
   '/songs/': typeof AdminSongsIndexRoute
   '/themes/': typeof AdminThemesIndexRoute
+  '/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
+  '/events/collecting/new': typeof AdminEventsCollectingNewRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
@@ -167,10 +190,13 @@ export interface FileRoutesByTo {
   '/players/$playerId': typeof AdminPlayersPlayerIdRoute
   '/songs/$code': typeof AdminSongsCodeRoute
   '/themes/$code': typeof AdminThemesCodeRoute
+  '/events': typeof AdminEventsIndexRoute
   '/groups': typeof AdminGroupsIndexRoute
   '/players': typeof AdminPlayersIndexRoute
   '/songs': typeof AdminSongsIndexRoute
   '/themes': typeof AdminThemesIndexRoute
+  '/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
+  '/events/collecting/new': typeof AdminEventsCollectingNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,10 +216,13 @@ export interface FileRoutesById {
   '/_admin/players/$playerId': typeof AdminPlayersPlayerIdRoute
   '/_admin/songs/$code': typeof AdminSongsCodeRoute
   '/_admin/themes/$code': typeof AdminThemesCodeRoute
+  '/_admin/events/': typeof AdminEventsIndexRoute
   '/_admin/groups/': typeof AdminGroupsIndexRoute
   '/_admin/players/': typeof AdminPlayersIndexRoute
   '/_admin/songs/': typeof AdminSongsIndexRoute
   '/_admin/themes/': typeof AdminThemesIndexRoute
+  '/_admin/events/collecting/$code': typeof AdminEventsCollectingCodeRoute
+  '/_admin/events/collecting/new': typeof AdminEventsCollectingNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -213,10 +242,13 @@ export interface FileRouteTypes {
     | '/players/$playerId'
     | '/songs/$code'
     | '/themes/$code'
+    | '/events/'
     | '/groups/'
     | '/players/'
     | '/songs/'
     | '/themes/'
+    | '/events/collecting/$code'
+    | '/events/collecting/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
@@ -234,10 +266,13 @@ export interface FileRouteTypes {
     | '/players/$playerId'
     | '/songs/$code'
     | '/themes/$code'
+    | '/events'
     | '/groups'
     | '/players'
     | '/songs'
     | '/themes'
+    | '/events/collecting/$code'
+    | '/events/collecting/new'
   id:
     | '__root__'
     | '/_admin'
@@ -256,10 +291,13 @@ export interface FileRouteTypes {
     | '/_admin/players/$playerId'
     | '/_admin/songs/$code'
     | '/_admin/themes/$code'
+    | '/_admin/events/'
     | '/_admin/groups/'
     | '/_admin/players/'
     | '/_admin/songs/'
     | '/_admin/themes/'
+    | '/_admin/events/collecting/$code'
+    | '/_admin/events/collecting/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -355,6 +393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecordingsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_admin/events/': {
+      id: '/_admin/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof AdminEventsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/groups/': {
       id: '/_admin/groups/'
       path: '/groups'
@@ -411,6 +456,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminThemesCodeRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/events/collecting/$code': {
+      id: '/_admin/events/collecting/$code'
+      path: '/events/collecting/$code'
+      fullPath: '/events/collecting/$code'
+      preLoaderRoute: typeof AdminEventsCollectingCodeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/events/collecting/new': {
+      id: '/_admin/events/collecting/new'
+      path: '/events/collecting/new'
+      fullPath: '/events/collecting/new'
+      preLoaderRoute: typeof AdminEventsCollectingNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -427,10 +486,13 @@ interface AdminRouteChildren {
   AdminPlayersPlayerIdRoute: typeof AdminPlayersPlayerIdRoute
   AdminSongsCodeRoute: typeof AdminSongsCodeRoute
   AdminThemesCodeRoute: typeof AdminThemesCodeRoute
+  AdminEventsIndexRoute: typeof AdminEventsIndexRoute
   AdminGroupsIndexRoute: typeof AdminGroupsIndexRoute
   AdminPlayersIndexRoute: typeof AdminPlayersIndexRoute
   AdminSongsIndexRoute: typeof AdminSongsIndexRoute
   AdminThemesIndexRoute: typeof AdminThemesIndexRoute
+  AdminEventsCollectingCodeRoute: typeof AdminEventsCollectingCodeRoute
+  AdminEventsCollectingNewRoute: typeof AdminEventsCollectingNewRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -446,10 +508,13 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPlayersPlayerIdRoute: AdminPlayersPlayerIdRoute,
   AdminSongsCodeRoute: AdminSongsCodeRoute,
   AdminThemesCodeRoute: AdminThemesCodeRoute,
+  AdminEventsIndexRoute: AdminEventsIndexRoute,
   AdminGroupsIndexRoute: AdminGroupsIndexRoute,
   AdminPlayersIndexRoute: AdminPlayersIndexRoute,
   AdminSongsIndexRoute: AdminSongsIndexRoute,
   AdminThemesIndexRoute: AdminThemesIndexRoute,
+  AdminEventsCollectingCodeRoute: AdminEventsCollectingCodeRoute,
+  AdminEventsCollectingNewRoute: AdminEventsCollectingNewRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

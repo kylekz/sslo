@@ -1,3 +1,4 @@
+import { Equal } from "effect";
 import {
   type Artist,
   type CardDesign,
@@ -45,7 +46,7 @@ export type CatalogChange =
       readonly kind: "song_changed" | "song_recorded" | "song_hidden" | "song_shown";
       readonly name: string;
     }
-  | { readonly kind: "artist_changed" | "edges_changed"; readonly name: string };
+  | { readonly kind: "artist_changed" | "edges_changed" | "event_changed"; readonly name: string };
 
 const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) =>
   new Map(rows.map((row) => [row.code, row]));
@@ -195,6 +196,16 @@ const songChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<CatalogC
   });
 };
 
+/** Only what was published before. A new event is on the schedule, which counts it already. */
+const changedEvents = (from: GameCatalog, to: GameCatalog): ReadonlyArray<CatalogChange> =>
+  to.events
+    .filter((event) =>
+      from.events.some(
+        (old) => old.kind === event.kind && old.code === event.code && !Equal.equals(old, event),
+      ),
+    )
+    .map(({ name }) => ({ kind: "event_changed", name: name.english }));
+
 /** What players would notice. Published things stay, because players can own the cards. */
 export const findCatalogChanges = (
   from: GameCatalog,
@@ -206,6 +217,7 @@ export const findCatalogChanges = (
     ...groupChanges(from, to),
     ...themeChanges(from, to),
     ...songChanges(from, to),
+    ...changedEvents(from, to),
     ...to.artists
       .filter((artist) => !isSameArtist(artists.get(artist.code) ?? artist, artist))
       .map(({ name }) => ({ kind: "artist_changed", name }) as const),

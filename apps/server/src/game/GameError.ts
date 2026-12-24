@@ -34,6 +34,8 @@ export const GameCode = {
   InventoryFull: -7010,
   NoOtherTheme: -7013,
   AchievementLocked: -7019,
+  /** The client says that the event is over, and closes the window with its boxes. */
+  EventOver: -9008,
   /** The client believes in an event that is not running. It logs in again to find out. */
   EventMismatch: -9014,
   LeagueNotOver: -11001,

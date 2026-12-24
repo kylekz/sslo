@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
+import { EventRun } from "./events.ts";
 import { KoreanDay } from "./koreanDays.ts";
 
 const between = (minimum: number, maximum: number) =>
@@ -55,6 +56,9 @@ export type ProductTerms = typeof ProductTerms.Type;
 export const GameContent = Schema.Struct({
   themes: Schema.Array(ScheduledTheme),
   lastThemeId: Schema.Int,
+  /** Also the ones that have ended, so that the game does not have to load its texts again without them. */
+  events: Schema.Array(EventRun).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
+  lastEventId: Schema.Int.pipe(Schema.withDecodingDefaultKey(Effect.succeed(0))),
   featuredPacks: FeaturedPacks,
   songRewards: SongRewards,
   /** Only products that differ from the game's own table. */
@@ -62,10 +66,12 @@ export const GameContent = Schema.Struct({
 });
 export type GameContent = typeof GameContent.Type;
 
-/** The game as it was, which is also the first draft: no limited themes, and songs pay no diamonds. */
+/** The game as it was, which is also the first draft: no limited themes or events, and songs pay no diamonds. */
 export const ORIGINAL_CONTENT: GameContent = {
   themes: [],
   lastThemeId: 0,
+  events: [],
+  lastEventId: 0,
   featuredPacks: { priceOfTen: 150, priceOfOne: 15, singlesPerDay: 10, themePercent: 20 },
   songRewards: { diamonds: 0, songsPerDay: 0, threeStarBonus: 0 },
   products: [],

@@ -1,5 +1,5 @@
 import { describeChange } from "@/lib/describe";
-import { gameQuery, themesQuery } from "@/lib/queries/content";
+import { eventsQuery, gameQuery, themesQuery } from "@/lib/queries/content";
 import type { ContentChange } from "@sslo/content/changes";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
@@ -7,7 +7,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 export function ChangeList({ changes }: { changes: ReadonlyArray<ContentChange> }) {
   const { products } = useSuspenseQuery(gameQuery).data;
   const releases = useSuspenseQuery(themesQuery).data;
-  const game = { products, releases };
+  const events = useSuspenseQuery(eventsQuery).data;
+  const game = { products, releases, events };
   return (
     <ul className="flex flex-col gap-2">
       {changes.map((change) => {

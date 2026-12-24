@@ -12,6 +12,7 @@
 | Songs        | Adds songs, changes their facts, beatmaps and look in the list, and hides them         |
 | Card edges   | Borders of cards, made from two colours or a picture                                   |
 | Schedule     | Puts limited themes on sale for some days                                              |
+| Events       | Runs the original events again, and makes new ones, with their boxes and odds          |
 | Shop         | Prices, what is on sale, and the terms of limited packs                                |
 | Song rewards | Diamonds for cleared songs and for the first three stars                               |
 | Publish      | Shows what differs from the live game, and publishes it                                |
@@ -63,12 +64,28 @@ A gift can hold diamonds, rhythm points, headphones and theme exchangers. "Add s
 - **Only what is published can be chosen.** A player who has not logged in since the last publication sees such a message after their next login.
 - **Players who already have a wallpaper or a picture** get 400 or 30 diamonds for it, as the original game promised.
 
+## Events
+
+While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. [missions.md](missions.md#collecting-events) has the rules of the game.
+
+- **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 are there. They have no dates of their own, and the game's texts show the ones you pick.
+- **Only one can be on at a time,** because the game only finds one. The next one can start the minute the last one ends.
+- **Players start each run with nothing.** What they did not spend is lost when it ends.
+- **A new event** needs a name, what players collect, three pictures and the contents of both boxes. It starts with the prices and boxes that all original events had. The browser crops the pictures. It makes the item as small as the original ones, in the middle of an empty picture.
+- **Weights** say how likely each thing in a box is. They do not have to add up to 100, and the panel shows the percentages. The game shows them to players too, and so does `/odds`.
+- **Boxes only offer what is published,** as gifts do. They cannot hold wallpapers, profile pictures or a choice between cards.
+- **Texts** can have a Korean version. `{period}` stands for the dates.
+- **To end an event early,** change its end, or remove it from the schedule. Either way, its boxes close for everyone with the publication.
+- **Changing prices or boxes while it is on** restarts the game of players who then open a box, so that they see the new ones.
+- **An event can be deleted** if it is new and not on the schedule.
+
 ## What happens after publishing
 
 - **Song rewards** count from the next song. The diamonds wait in the mailbox, added up in one message, because the result screen can only hand out rhythm points.
 - **Prices and limited packs** reach a player the next time they open the game, because the game loads its tables then. Someone who is still playing cannot buy a product whose price changed. The shop tells them that it has new offers.
-- **New texts** make every player download all of the game's texts again, about 9 MB. That happens with new names of themes, groups, artists and songs.
-- **All dates are Korean.** A theme starts at midnight in Korea, and is gone at midnight after its last day.
+- **New texts** make every player download all of the game's texts again, about 9 MB. That happens with new names of themes, groups, artists and songs, and with every new run of an event or other dates for one.
+- **An event** starts by itself on its date, for everyone who has opened the game since it was published.
+- **All dates are Korean.** A theme starts at midnight in Korea, and is gone at midnight after its last day. Events start and end at the minute you pick.
 
 [server.md](server.md#what-the-admin-panel-publishes) explains how it works.
 
@@ -101,7 +118,7 @@ Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` fo
 - `lib/functions` holds the server functions, which the browser calls like normal ones. Each one uses `adminMiddleware`, except those in `session.ts`, which are about signing in. Hiding a page is not enough, because anyone can call the function behind it. The routes `pictures` and `recordings` check the admin themselves.
 - `lib/server` never reaches the browser. `run` in `runtime.server.ts` runs an Effect with the shared services.
 - `lib/queries` holds what the pages read, through TanStack Query.
-- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedule, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect.
+- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedules, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect, and `EventLibrary` the events.
 - `ActivityLog` writes down each change in the same transaction. New pictures of single cards show up in the list of what a publication changed.
 - `components/ui` comes from shadcn. Add more with `bunx --bun shadcn add <name>` in `apps/admin`.
 - `main.ts` is the production server. It adds the security headers, so a file from another website has to be allowed there.

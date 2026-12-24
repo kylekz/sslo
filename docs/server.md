@@ -40,6 +40,7 @@ The original server's values are lost, so these are ours:
 | Limited packs             | 20% of the cards are from the theme, and at least one in a pack of 10           | The admin panel            |
 | LE Packs, from events     | All cards are from limited themes, with the odds of a premium or prism pack     | `cards/odds.ts`            |
 | Concert boxes             | [Listed in cards.md](cards.md#prizes)                                           | `cards/odds.ts`            |
+| Boxes of events           | The amounts within [the ranges of the original](missions.md#collecting-events)  | `boxes.ts`, in content     |
 | Power-up cards            | They are C cards of level 1                                                     | `cards/grades.ts`          |
 | A choice between cards    | All limited themes, also the latest                                             | `selectors.ts`, in content |
 | Diamonds for songs        | None in the original game. Ours: 5 for 10 songs a day, 10 for the first 3 stars | The admin panel            |
@@ -48,7 +49,7 @@ The original server's values are lost, so these are ours:
 
 **Play time is counted by the clock.** The server only knows when players log in, not how long they play. For new players, and for anyone who has not logged in for 30 days, the time counts from the first login of the day. Everyone else still has a session and could have been playing since midnight, so it counts from there.
 
-`/odds` shows the pack odds. The "Drop Rate" button in the shop opens it.
+`/odds` shows the odds of packs, and of the boxes of an event while it is on. The "Drop Rate" button in the shop opens it.
 
 ## What the admin panel publishes
 
@@ -57,8 +58,9 @@ The original server's values are lost, so these are ours:
 - `content/LiveContent.ts` finds the live revision, and the one that was live when a player logged in. A price must be the same in both, because the client takes the price it shows from its own copy of the balance.
 - `content/LiveTables.ts` adds the revision to the tables that `assets` built. The version of a changed table changes too, so the game downloads it at its next start. Its address holds the number of the revision. An older one stays available for an hour after the next publication, for players who are still downloading it.
 - **What players collect** is in the tables from `artists` to `song_files` in `packages/database/src/schema.ts`, which the panel edits. A new database gets them from the [seeds](#the-seeds). The server never reads the tables that are being edited, only the copy (`packages/content/src/catalog.ts`).
+- **Events** are in tables of their own, and their dates on a schedule in the document. [missions.md](missions.md#an-event-and-its-runs) explains both, and how to add another kind. A publication only has the events that its schedule names.
 - `packages/content/src/nextCatalog.ts` decides what of the draft can be published, and what has to wait.
-- `content/catalogTables.ts` puts the copy into the game's tables. It compares it with the first revision, and leaves every row alone that is still the same. New things have numbers from 50,001 on. The game stores the numbers of songs and card edges in 16 bits, so those start at 30,001 and 1,001.
+- `content/catalogTables.ts` puts the copy into the game's tables. It compares it with the first revision, and leaves every row alone that is still the same. New things have numbers from 50,001 on. The game stores the numbers of songs, card edges and events in 16 bits, so those start at 30,001, 1,001 and 10,001.
 - **Nobody gets a card their game does not know**, because the game stops at one. It only downloads new tables when it starts. So packs draw from the cards that were published when the player logged in, and mail with new cards (`mail.revision_id`) stays hidden until the next login.
 - **The same goes for songs.** Results, the league and the song of the day use the songs of the publication that the player logged in with, or of an earlier one.
 - **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `catalog/originalReleases.ts` lists which offer sold which theme. Pale Blue Dot and new themes never had one, so the panel draws pictures for them.
@@ -69,10 +71,10 @@ The original server's values are lost, so these are ours:
 
 A database without content is filled once, from one seed or both:
 
-| Seed     | What is in it                                                 | Where it comes from                                     |
-| -------- | ------------------------------------------------------------- | ------------------------------------------------------- |
-| `retail` | The original game as it was. It becomes the first publication | The game's files, which `seed/collectibles.ts` reads    |
-| `custom` | Everything we changed and added. It becomes the second one    | `custom/seed`, and pictures and music in `content/seed` |
+| Seed     | What is in it                                                 | Where it comes from                                                                |
+| -------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `retail` | The original game as it was. It becomes the first publication | The game's files, which `seed/collectibles.ts` and `seed/collectingEvents.ts` read |
+| `custom` | Everything we changed and added. It becomes the second one    | `custom/seed`, and pictures and music in `content/seed`                            |
 
 **Choose once, when the database is new.** `custom` needs the files in `content/seed`:
 
@@ -89,7 +91,7 @@ sslo sandbox <name> --seed custom
 
 `sslo seed save` writes what the panel has to the custom seed. It says which database it reads. That is the one in `.env`, unless you set the `export` line of a sandbox.
 
-- **`custom/seed` has a file for each table,** with the rows we added, the columns we changed and the rows we removed. The key `//` says in words which row it is, and is never read. `publication.json` has the schedule, the prices, the song rewards and the date it was published, and `beatmaps` the beatmaps as they are in the panel. Seeds always hold real dates.
+- **`custom/seed` has a file for each table,** with the rows we added, the columns we changed and the rows we removed. The key `//` says in words which row it is, and is never read. `publication.json` has the schedules, the prices, the song rewards and the date it was published, and `beatmaps` the beatmaps as they are in the panel. Seeds always hold real dates.
 - **Numbers are fixed.** Players' cards and records refer to them, and the game stops at a card it does not know. So every new database has the same ones, and the panel goes on with the next.
 - **Pictures and music** are named after the hash of their content. They are not in git, because music may not be, and card edges contain parts of original pictures. If one is missing or damaged, nothing is filled and the error names it. `sslo seed save` writes them again from any database that has them.
 - **Only save what is live.** `sslo seed save` refuses if the draft has changes to publish. Things that have to wait for something, such as a theme that is not released, are saved too, and are still waiting in the new database.
@@ -107,7 +109,7 @@ sslo sandbox <name> --seed custom
 
 ## Not included
 
-- Events and passes. All of them ended before the game closed.
+- Events with missions, star passes, and calendars for attendance. All of them ended before the game closed.
 - Recommended offers, except the packs with limited cards.
 - The superstar league and the arena, ads and their rewards, and gifts to friends.
 - Gifts for new and returning players. Everyone gets the first deck and balances instead.

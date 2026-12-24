@@ -5,6 +5,7 @@ import {
   type Song,
   SONG_CODES,
 } from "@sslo/content/catalog";
+import type { CollectingEvent } from "@sslo/content/events";
 import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
@@ -134,6 +135,7 @@ export const ORIGINAL_CATALOG: GameCatalog = {
     },
   ],
   songs: [{ code: 1, name: "Hi High", group: 1001, isHidden: false, details: null }],
+  events: [],
 };
 
 /** Publishes the original game, as the server does when it starts for the first time. */
@@ -179,3 +181,34 @@ export const GODDESS = {
     hardNotes: 616,
   },
 } satisfies Song;
+
+/** An event with cheap boxes that always hold the same. */
+export const CANDLES: CollectingEvent = {
+  kind: "collecting",
+  code: 2,
+  name: { english: "Candle Collecting", korean: "캔들 모으기" },
+  item: { english: "Candle", korean: null },
+  description: { english: "Event Period : {period}", korean: "이벤트 기간 : {period}" },
+  help: { english: "Collect candles!\n{period}", korean: null },
+  itemPicture: "/candle.png",
+  background: "/candles.png",
+  banner: "/banner.png",
+  normalBox: {
+    price: 7,
+    contents: [
+      { weight: 1, prize: { kind: "currency", currency: "rhythm_point", quantity: 1_000 } },
+    ],
+  },
+  premiumBox: {
+    price: 30,
+    diamonds: 50,
+    hours: 8,
+    perDay: 5,
+    contents: [
+      {
+        weight: 1,
+        prize: { kind: "pack", pack: "premium", pool: { kind: "regular" }, size: 5 },
+      },
+    ],
+  },
+};

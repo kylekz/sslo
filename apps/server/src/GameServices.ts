@@ -9,6 +9,7 @@ import { LiveContent } from "./content/LiveContent.ts";
 import { Dice } from "./Dice.ts";
 import { Rewards } from "./economy/Rewards.ts";
 import { Wallet } from "./economy/Wallet.ts";
+import { Collecting } from "./events/Collecting.ts";
 import { Memberships } from "./identity/Memberships.ts";
 import { League } from "./league/League.ts";
 import { Mailbox } from "./mail/Mailbox.ts";
@@ -28,6 +29,7 @@ import { Songs } from "./songs/Songs.ts";
 export const GameServicesLive = Layer.mergeAll(
   AccountLinks.layer,
   Attendance.layer,
+  Collecting.layer,
   Inventory.layer,
   League.layer,
   Missions.layer,

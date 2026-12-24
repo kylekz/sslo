@@ -129,14 +129,14 @@ How the original game works:
 - [song-loop.md](docs/song-loop.md): song select, cards, playing and results
 - [cards.md](docs/cards.md): packs, upgrades, selling and the card book
 - [shop.md](docs/shop.md): currencies, the shop, the mailbox and the profile
-- [missions.md](docs/missions.md): missions, attendance, the weekly league and records
+- [missions.md](docs/missions.md): missions, attendance, the weekly league, records and events
 - [asset-tables.md](docs/asset-tables.md): the data tables and the CDN
 - [charts.md](docs/charts.md): the `.seq` chart format
 
 ## What is missing
 
 - Anything that cost real money. The server refuses to start such a purchase.
-- Events, passes, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
+- Events with missions, star passes, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
 
 The patched game has no ads or trackers any more, and talks to nothing but our server and the store's billing service. [patches.md](docs/patches.md#ads-and-trackers) has the details. On Android, its network traffic was watched to be sure. On the iPhone, only the question about tracking was seen to be gone.
 

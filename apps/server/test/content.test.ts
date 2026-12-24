@@ -1,5 +1,6 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
+import { ORIGINAL_BOXES } from "@sslo/content/boxes";
 import { type GameCatalog, themesIn } from "@sslo/content/catalog";
 import {
   type GameContent,
@@ -25,7 +26,14 @@ import { GameCode } from "../src/game/GameError.ts";
 import { Content } from "../src/http/Content.ts";
 import { CatalogTest } from "./CatalogTest.ts";
 import { LoadedDice } from "./LoadedDice.ts";
-import { GODDESS, member, ORIGINAL_CATALOG, publish, publishOriginal } from "./originalCatalog.ts";
+import {
+  CANDLES,
+  GODDESS,
+  member,
+  ORIGINAL_CATALOG,
+  publish,
+  publishOriginal,
+} from "./originalCatalog.ts";
 import {
   codeOf,
   ConfigTest,
@@ -418,6 +426,8 @@ const TABLES = {
       secondOrderIndex: 40,
     },
   ],
+  emt: [{ code: 16, eventType: 1, eventCode: 2 }],
+  cet: [{ code: 2, openItemValue1: 70 }],
   lcd: [{ code: 1, enUS: "[+ +]", koKR: "[+ +]" }],
 } satisfies Partial<Record<Table, ReadonlyArray<Columns>>>;
 
@@ -772,6 +782,7 @@ layer(TablesTest)("Published tables", (it) => {
             },
           ],
           songs: ORIGINAL_CATALOG.songs,
+          events: [],
         },
       );
       const [group] = yield* changedRows(revision, "grd");
@@ -808,6 +819,68 @@ layer(TablesTest)("Published tables", (it) => {
         descriptionImage: null,
       });
       assert.deepInclude(one, { productImage: urlOf("/custom/one.png") });
+    }),
+  );
+
+  it.effect("list each run of an event with its dates, and keep the ones that are over", () =>
+    Effect.gen(function* () {
+      const boxes = {
+        normalBox: ORIGINAL_BOXES.normal,
+        premiumBox: { ...ORIGINAL_BOXES.premium, hours: 1 },
+      };
+      const run = { kind: "collecting", event: CANDLES.code } as const;
+      const revision = yield* publish(
+        {
+          ...ORIGINAL_CONTENT,
+          events: [
+            { ...run, id: 1, startsAt: "1969-12-15T14:00", endsAt: "1969-12-31T09:30" },
+            { ...run, id: 2, startsAt: "2026-12-25T00:00", endsAt: "2027-01-05T14:00" },
+          ],
+          lastEventId: 2,
+        },
+        { ...ORIGINAL_CATALOG, events: [{ ...CANDLES, ...boxes }] },
+      );
+      const [over, listed, ...others] = yield* changedRows(revision, "emt");
+      assert.deepStrictEqual(others, []);
+      assert.strictEqual(over?.code, 10_001);
+      assert.deepInclude(listed, {
+        code: 10_002,
+        eventType: 1,
+        eventCode: 10_002,
+        eventStartAt: Date.UTC(2026, 11, 24, 15),
+        eventEndAt: Date.UTC(2027, 0, 5, 5),
+        eventImageMain: urlOf("/banner.png"),
+      });
+      const [, event] = yield* changedRows(revision, "cet");
+      assert.deepInclude(event, {
+        code: 10_002,
+        openItemValue1: 70,
+        openItemValue2: 300,
+        openItemValue3: 50,
+        openItemCooltime2: 1,
+        openItemMaxcount: 5,
+        // The game's own text fits only the normal box
+        DescLocale1: 21_700_304,
+        eventItemImage: urlOf("/candle.png"),
+      });
+
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0);
+      assert.deepInclude(textOf(listed?.eventNameLocale), {
+        enUS: "Candle Collecting",
+        koKR: "캔들 모으기",
+      });
+      assert.deepInclude(textOf(event?.eventDescLocale), {
+        enUS: "Event Period : Dec 25 (Fri) ~ Jan 5 (Tue) 2 PM KST",
+        koKR: "이벤트 기간 : 12. 25. (금) ~ 1. 5. (화) 오후 2시까지",
+      });
+      assert.deepInclude(textOf(over?.helpDescLocale), {
+        enUS: "Collect candles!\nDec 15 (Mon) ~ Dec 31 (Wed) 9:30 AM KST",
+        koKR: "Collect candles!\nDec 15 (Mon) ~ Dec 31 (Wed) 9:30 AM KST",
+      });
+      const odds = JSON.stringify(textOf(event?.DescLocale2));
+      for (const line of ["100 to 300 diamonds (2%)", "One is free every hour.", "up to 5 a day"])
+        assert.include(odds, line);
     }),
   );
 

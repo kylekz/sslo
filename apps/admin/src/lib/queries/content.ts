@@ -6,6 +6,7 @@ import {
   $fetchPublications,
 } from "@/lib/functions/content";
 import { $fetchEdges } from "@/lib/functions/edges";
+import { $fetchEvent, $fetchEvents } from "@/lib/functions/events";
 import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups";
 import { $fetchSong, $fetchSongs } from "@/lib/functions/songs";
 import { $fetchTheme, $fetchThemes } from "@/lib/functions/themes";
@@ -71,6 +72,18 @@ export const edgesQuery = queryOptions({
   queryKey: ["catalog", "edges"],
   queryFn: ({ signal }) => $fetchEdges({ signal }),
 });
+
+export const eventsQuery = queryOptions({
+  queryKey: ["catalog", "events"],
+  queryFn: ({ signal }) => $fetchEvents({ signal }),
+});
+
+export const eventQuery = (code: number) =>
+  queryOptions({
+    queryKey: ["catalog", "events", code],
+    queryFn: ({ signal }) => $fetchEvent({ data: { code }, signal }),
+    retry: false,
+  });
 
 /** Reading the letters out of the samples takes a while, and only has to happen again for other samples. */
 export const lettersQuery = (edges: ReadonlyArray<EdgeSource>) => {

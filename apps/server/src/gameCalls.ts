@@ -1,6 +1,7 @@
 import { attendanceCalls } from "./attendance/AttendanceCalls.ts";
 import { cardCalls } from "./cards/CardCalls.ts";
 import type { LiveTables } from "./content/LiveTables.ts";
+import { eventCalls } from "./events/EventCalls.ts";
 import type { GameCall } from "./game/GameCall.ts";
 import { lobbyCalls } from "./game/LobbyCalls.ts";
 import { platformCalls } from "./game/PlatformCalls.ts";
@@ -25,6 +26,7 @@ export const gameCalls: ReadonlyArray<GameCall<GameServices | LiveTables | Pushe
   ...shopCalls,
   ...mailCalls,
   ...missionCalls,
+  ...eventCalls,
   ...attendanceCalls,
   ...leagueCalls,
 ];

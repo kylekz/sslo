@@ -197,6 +197,7 @@ const make = Effect.gen(function* () {
 
   return {
     current,
+    atLogin,
     original,
     find,
     isRecent,

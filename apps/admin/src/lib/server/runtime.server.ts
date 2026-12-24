@@ -10,6 +10,7 @@ import { ActivityLog } from "./activityLog.server";
 import { ContentEditor } from "./contentEditor.server";
 import { Draft } from "./draft.server";
 import { EdgeLibrary } from "./edgeLibrary.server";
+import { EventLibrary } from "./eventLibrary.server";
 import { GameTables } from "./gameTables.server";
 import { Gifts } from "./gifts.server";
 import { GroupLibrary } from "./groupLibrary.server";
@@ -22,6 +23,7 @@ const AppLayer = Layer.mergeAll(
   AdminSessions.layer,
   ContentEditor.layer,
   EdgeLibrary.layer,
+  EventLibrary.layer,
   Gifts.layer,
   GroupLibrary.layer,
   PlayerDirectory.layer,

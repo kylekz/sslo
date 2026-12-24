@@ -1,6 +1,7 @@
 import { GameCatalog } from "@sslo/content/catalog";
 import { findCatalogChanges } from "@sslo/content/catalogChanges";
 import { findChanges } from "@sslo/content/changes";
+import { GameContent } from "@sslo/content/GameContent";
 import { Database } from "@sslo/database/Database";
 import { contentDraft, contentRevisions } from "@sslo/database/schema";
 import { desc, eq, getTableName, sql } from "drizzle-orm";
@@ -48,11 +49,12 @@ const readPublication = Effect.gen(function* () {
   if (live === undefined) return yield* Effect.die("nothing is published");
   const { publishedAt } = live;
   const catalog = yield* Schema.decodeUnknownEffect(GameCatalog)(live.catalog);
-  const next = yield* customCatalog(publishedAt);
+  const published = yield* Schema.decodeUnknownEffect(GameContent)(live.content);
   const [draft] = yield* db.select().from(contentDraft);
-  const content = draft?.content ?? live.content;
+  const content = yield* Schema.decodeUnknownEffect(GameContent)(draft?.content ?? live.content);
+  const next = yield* customCatalog(content, publishedAt);
   const differences = [
-    ...findChanges(live.content, content),
+    ...findChanges(published, content),
     ...findCatalogChanges(catalog, next),
     ...findCatalogChanges(next, catalog),
   ].map(({ kind, ...what }) => `${kind} ${JSON.stringify(what)}`);

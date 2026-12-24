@@ -469,9 +469,9 @@ exports[`Replies > have everything the client expects, for every call there is >
         1003,
       ],
       "freeDalcomCoin": 0,
-      "freeDiamond": 9930,
+      "freeDiamond": 9880,
       "freeHeadphone": 91,
-      "freeRhythmPoint": 100761,
+      "freeRhythmPoint": 101761,
       "headphone": 0,
       "language": 1,
       "lastHeadphoneCharge": 605220000,
@@ -1317,7 +1317,7 @@ exports[`Replies > have everything the client expects, for every call there is >
     "firstClearReward": null,
     "gotchaCardObjectID": 0,
     "reward": [],
-    "ticketCount": 0,
+    "ticketCount": 10,
     "transactionID": 2,
   },
 }
@@ -1409,7 +1409,7 @@ exports[`Replies > have everything the client expects, for every call there is >
         "tag": "clearReward",
       },
     ],
-    "ticketCount": 0,
+    "ticketCount": 10,
     "transactionID": 1,
   },
 }
@@ -2210,7 +2210,20 @@ exports[`Replies > have everything the client expects, for every call there is >
     "normalCreatedAt": null,
     "premiumCreatedAt": null,
     "premiumTodayCount": 0,
-    "ticketCount": 0,
+    "ticketCount": 10,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.getCollectEventInfo 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "normalCreatedAt": 605220000,
+    "premiumCreatedAt": 605220000,
+    "premiumTodayCount": 2,
+    "ticketCount": 3,
   },
 }
 `;
@@ -2239,6 +2252,175 @@ exports[`Replies > have everything the client expects, for every call there is >
   "code": 1000,
   "invoke": [],
   "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.playGotcha 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "receiveItem": [
+      {
+        "context": [],
+        "item": 10,
+        "providableItemCode": 0,
+        "quantity": 1000,
+        "tag": "collectEvent",
+      },
+    ],
+    "ticketCount": 3,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.playGotcha 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "receiveItem": [
+      {
+        "context": [
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 56,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 57,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 58,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 59,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 22,
+            "grade": 2,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 60,
+            "score": 22,
+          },
+        ],
+        "item": 29,
+        "providableItemCode": 0,
+        "quantity": 5,
+        "tag": "collectEvent",
+      },
+    ],
+    "ticketCount": 3,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.playGotcha 3`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "receiveItem": [
+      {
+        "context": [
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 61,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 62,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 63,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 16,
+            "grade": 1,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 64,
+            "score": 16,
+          },
+          {
+            "cardID": 1101,
+            "energy": 22,
+            "grade": 2,
+            "isEquip": false,
+            "isLock": false,
+            "isPrism": true,
+            "level": 1,
+            "objectID": 65,
+            "score": 22,
+          },
+        ],
+        "item": 29,
+        "providableItemCode": 0,
+        "quantity": 5,
+        "tag": "collectEvent",
+      },
+    ],
+    "ticketCount": 3,
+  },
 }
 `;
 

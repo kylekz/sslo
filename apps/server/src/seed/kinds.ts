@@ -4,6 +4,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import type { Effect, FileSystem, PlatformError, Schema } from "effect";
 import type { AppConfig } from "../AppConfig.ts";
 import { collectibles } from "./collectibles.ts";
+import { collecting } from "./collectingEvents.ts";
 
 /**
  * Content that the admin panel edits in tables of its own. A database gets each kind while its tables are empty, so one
@@ -23,6 +24,6 @@ export type ContentKind = {
 };
 
 /** A kind comes after the ones it refers to. */
-export const CONTENT_KINDS: ReadonlyArray<ContentKind> = [collectibles];
+export const CONTENT_KINDS: ReadonlyArray<ContentKind> = [collectibles, collecting];
 
 export const CONTENT_TABLES = CONTENT_KINDS.flatMap(({ tables }) => tables);

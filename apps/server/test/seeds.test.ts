@@ -1,6 +1,7 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
 import { FIRST_NEW_CODE, FIRST_NEW_EDGES, SONG_CODES } from "@sslo/content/catalog";
+import { FIRST_NEW_EVENT } from "@sslo/content/events";
 import { GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { EDGE_SIZES } from "@sslo/content/pictures";
 import { Database } from "@sslo/database/Database";
@@ -8,6 +9,7 @@ import {
   artists,
   cardDesigns,
   cardEdges,
+  collectingEvents,
   contentDraft,
   contentRevisions,
   databaseSeed,
@@ -63,7 +65,7 @@ const publish = Effect.fnUntraced(function* (publishedAt: Date) {
   const { db } = yield* Database;
   const [draft] = yield* db.select().from(contentDraft);
   const content = draft?.content ?? ORIGINAL_CONTENT;
-  const catalog = yield* customCatalog(publishedAt);
+  const catalog = yield* customCatalog(content, publishedAt);
   yield* db.insert(contentRevisions).values({ content, catalog, publishedAt });
 });
 
@@ -205,9 +207,31 @@ const useThePanel = Effect.gen(function* () {
     normalNotes: 2,
     hardNotes: 3,
   });
+  const [candles] = yield* db
+    .update(collectingEvents)
+    .set({ normalPrice: 60 })
+    .where(eq(collectingEvents.code, 2))
+    .returning();
+  if (candles === undefined) return yield* Effect.die("the original game has candles");
+  yield* db.insert(collectingEvents).values({
+    ...candles,
+    code: FIRST_NEW_EVENT,
+    name: "Moon Collecting",
+    itemPicture: yield* upload("a moon", "png"),
+  });
   yield* db.update(contentDraft).set({
     content: {
       ...ORIGINAL_CONTENT,
+      events: [
+        {
+          id: 1,
+          kind: "collecting",
+          event: FIRST_NEW_EVENT,
+          startsAt: "2026-06-01T14:00",
+          endsAt: "2026-06-15T14:00",
+        },
+      ],
+      lastEventId: 1,
       songRewards: { diamonds: 5, songsPerDay: 10, threeStarBonus: 10 },
     },
   });
@@ -396,7 +420,10 @@ layer(Seeds)("The seeds", (it) => {
           yield* fillDatabase(seed);
           const before = yield* contentNow;
           yield* Effect.forEach(CONTENT_TABLES.toReversed(), (table) => db.delete(table));
-          assert.deepStrictEqual(yield* fillDatabase(), { seed, added: ["collectibles"] });
+          assert.deepStrictEqual(yield* fillDatabase(), {
+            seed,
+            added: ["collectibles", "collecting events"],
+          });
           // It was not published by that either
           assert.deepStrictEqual(yield* contentNow, before);
         }),

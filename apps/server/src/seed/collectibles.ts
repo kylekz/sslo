@@ -77,7 +77,8 @@ const CardRow = Schema.Struct({
 });
 
 /** Tables name files by their address on one of the original CDNs. */
-const pathOf = (url: string): string => decodeURI(new URL(url).pathname).replace(/^\/cdn/, "");
+export const pathOf = (url: string): string =>
+  decodeURI(new URL(url).pathname).replace(/^\/cdn/, "");
 
 const readOriginals = Effect.gen(function* () {
   const tables = yield* Effect.all({

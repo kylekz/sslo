@@ -1,6 +1,7 @@
 import type { AdminAction } from "@sslo/content/adminActions";
 import type { GameCatalog } from "@sslo/content/catalog";
 import type { GameContent } from "@sslo/content/GameContent";
+import type { BoxOption } from "@sslo/content/prizes";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -224,10 +225,34 @@ export const plays = snakeCase.table(
     rhythmPoints: integer().notNull().default(0),
     leagueBonus: integer().notNull().default(0),
     diamonds: integer().notNull().default(0),
+    /** How many items of a collecting event it brought. */
+    eventItems: smallint().notNull().default(0),
     /** Why a result was not believed. Such plays earn nothing and never count. */
     rejection: text(),
   },
   (table) => [index().on(table.playerId, table.completedAt)],
+);
+
+/** What a player has of a collecting event. Each run on the schedule gets new rows. */
+export const collectingProgress = snakeCase.table(
+  "collecting_progress",
+  {
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    /** The ID of the run in GameContent. */
+    runId: integer().notNull(),
+    /** The collected items that are left. */
+    items: integer().notNull().default(0),
+    normalOpenedAt: timestamp({ withTimezone: true }),
+    premiumOpenedAt: timestamp({ withTimezone: true }),
+    /** How many premium boxes were opened on the Korean day of the last one. */
+    premiumOpened: smallint().notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.runId] }),
+    check("collecting_progress_items_not_negative", sql`${table.items} >= 0`),
+  ],
 );
 
 /** The best stars a player ever got for a song. */
@@ -545,9 +570,9 @@ export const databaseSeed = snakeCase.table(
 );
 
 /**
- * The tables from here on are what players can collect, as the admin panel edits it. A new database gets their rows from
- * the seeds, see apps/server/src/seed. Players only see changes after the next publication, which keeps its own copy of
- * everything.
+ * The tables from here on are what players can collect, and events, as the admin panel edits them. A new database gets
+ * their rows from the seeds, see apps/server/src/seed. Players only see changes after the next publication, which keeps
+ * its own copy of everything.
  */
 export const artists = snakeCase.table("artists", {
   code: integer().primaryKey().generatedByDefaultAsIdentity(),
@@ -712,6 +737,36 @@ export const cardDesigns = snakeCase.table(
     index().on(table.memberCode),
   ],
 );
+
+/**
+ * Events in which players collect an item in songs and open boxes with it. When they run is on the schedule, which is
+ * part of GameContent. Other kinds of events get tables of their own.
+ */
+export const collectingEvents = snakeCase.table("collecting_events", {
+  code: integer().primaryKey(),
+  /** Texts are in English, and in Korean if somebody translated them. */
+  name: text().notNull(),
+  koreanName: text(),
+  item: text().notNull(),
+  koreanItem: text(),
+  description: text().notNull(),
+  koreanDescription: text(),
+  help: text().notNull(),
+  koreanHelp: text(),
+  itemPicture: text().notNull(),
+  background: text().notNull(),
+  /** The first event of the original game has none, because there was no list of events yet. */
+  banner: text(),
+  /** In collected items. */
+  normalPrice: integer().notNull(),
+  normalContents: jsonb().$type<ReadonlyArray<BoxOption>>().notNull(),
+  premiumPrice: integer().notNull(),
+  premiumDiamonds: integer().notNull(),
+  /** The wait for a free one. */
+  premiumHours: smallint().notNull(),
+  premiumPerDay: smallint().notNull(),
+  premiumContents: jsonb().$type<ReadonlyArray<BoxOption>>().notNull(),
+});
 
 /**
  * Pictures uploaded in the admin panel. The path /custom/<name>.png below the CDN address leads here, and every other

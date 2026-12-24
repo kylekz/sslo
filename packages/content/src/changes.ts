@@ -1,4 +1,5 @@
 import type { CatalogChange } from "./catalogChanges.ts";
+import type { EventRun } from "./events.ts";
 import type {
   FeaturedPacks,
   GameContent,
@@ -14,6 +15,9 @@ export type ContentChange =
   | { readonly kind: "scheduled"; readonly theme: ScheduledTheme }
   | { readonly kind: "unscheduled"; readonly theme: ScheduledTheme }
   | { readonly kind: "rescheduled"; readonly from: ScheduledTheme; readonly to: ScheduledTheme }
+  | { readonly kind: "event_scheduled"; readonly run: EventRun }
+  | { readonly kind: "event_unscheduled"; readonly run: EventRun }
+  | { readonly kind: "event_rescheduled"; readonly from: EventRun; readonly to: EventRun }
   | {
       readonly kind: "product";
       readonly product: ProductKey;
@@ -40,6 +44,22 @@ const scheduleChanges = (from: GameContent, to: GameContent): ReadonlyArray<Cont
   ];
 };
 
+const eventChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
+  const before = new Map(from.events.map((run) => [run.id, run]));
+  const after = new Set(to.events.map(({ id }) => id));
+  return [
+    ...from.events
+      .filter(({ id }) => !after.has(id))
+      .map((run) => ({ kind: "event_unscheduled", run }) as const),
+    ...to.events.flatMap((run): ReadonlyArray<ContentChange> => {
+      const old = before.get(run.id);
+      if (old === undefined) return [{ kind: "event_scheduled", run }];
+      const isSame = old.startsAt === run.startsAt && old.endsAt === run.endsAt;
+      return isSame ? [] : [{ kind: "event_rescheduled", from: old, to: run }];
+    }),
+  ];
+};
+
 const productChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
   const byKey = (content: GameContent) =>
     new Map(content.products.map((product) => [`${product.kind}:${product.code}`, product]));
@@ -58,7 +78,11 @@ const productChanges = (from: GameContent, to: GameContent): ReadonlyArray<Conte
 export const findChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
   const packs = [from.featuredPacks, to.featuredPacks] as const;
   const rewards = [from.songRewards, to.songRewards] as const;
-  const changes: Array<ContentChange> = [...scheduleChanges(from, to), ...productChanges(from, to)];
+  const changes: Array<ContentChange> = [
+    ...scheduleChanges(from, to),
+    ...eventChanges(from, to),
+    ...productChanges(from, to),
+  ];
   if (
     packs[0].priceOfTen !== packs[1].priceOfTen ||
     packs[0].priceOfOne !== packs[1].priceOfOne ||

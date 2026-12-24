@@ -1,6 +1,6 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { contentQuery, gameQuery, themesQuery } from "@/lib/queries/content";
+import { contentQuery, eventsQuery, gameQuery, themesQuery } from "@/lib/queries/content";
 import { adminQuery } from "@/lib/queries/session";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/_admin")({
     Promise.all([
       queryClient.query(gameQuery),
       queryClient.query(themesQuery),
+      queryClient.query(eventsQuery),
       queryClient.query(contentQuery),
     ]),
   component: Layout,

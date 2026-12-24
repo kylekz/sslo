@@ -623,4 +623,4 @@ The original tables contradict themselves in some places:
 | Concert Gift        | Card Pack 5 (70%), Card Pack 10 (30%)                                                                                   |
 | Concert CD          | Premium Pack 5 (70%), Premium Pack 10 (30%)                                                                             |
 
-The boxes of the collecting events are another matter: the game's texts do have their odds (`lcd` 21700304 and 21700305).
+The boxes of the collecting events are another matter: the game's texts do have their [odds](missions.md#collecting-events).

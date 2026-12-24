@@ -3,6 +3,7 @@ import { createCipheriv, createDecipheriv } from "node:crypto";
 import { AppConfig } from "../AppConfig.ts";
 import { Content } from "../http/Content.ts";
 import { catalogEdits } from "./catalogTables.ts";
+import { eventEdits, eventTexts } from "./eventTables.ts";
 import { LiveContent, type Revision } from "./LiveContent.ts";
 import { shopEdits } from "./shopTables.ts";
 import { checksum, Rows, type Table, TABLES } from "./tables.ts";
@@ -61,10 +62,12 @@ const make = Effect.gen(function* () {
         ? []
         : [
             ...shopEdits(revision, addressOf, hasPicture),
+            ...eventEdits(revision, addressOf),
             ...catalogEdits(
               original.catalog,
               revision.catalog,
               { people: yield* read("atd"), groupRows: yield* read("grd") },
+              eventTexts(revision),
               addressOf,
             ),
           ];

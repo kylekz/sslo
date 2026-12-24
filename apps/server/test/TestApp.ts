@@ -3,6 +3,7 @@ import { AuthLayer } from "@sslo/auth/layer";
 import { Database } from "@sslo/database/Database";
 import { players } from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
+import type { Difficulty } from "@sslo/database/types";
 import { eq } from "drizzle-orm";
 import { Context, Effect, type FileSystem, Layer, Option, Ref, Schema } from "effect";
 import { Kdf, Password } from "effect/crypto";
@@ -202,12 +203,20 @@ export const RewardList = Schema.Array(
 );
 
 /** Plays the test song from start to finish. The clock moves on by its length. */
-export const playSong = Effect.fnUntraced(function* (player: TestPlayer, score = 900_000) {
+export const playSong = Effect.fnUntraced(function* (
+  player: TestPlayer,
+  {
+    score = 900_000,
+    difficulty = 0,
+    eventItems = 0,
+    seconds = 60,
+  }: { score?: number; difficulty?: Difficulty; eventItems?: number; seconds?: number } = {},
+) {
   const { musicID } = yield* resultOf(
-    player.call("Game.stageStart", 1, 0, 0, false),
+    player.call("Game.stageStart", 1, difficulty, 0, false),
     Schema.Struct({ musicID: Schema.Int }),
   );
-  yield* TestClock.adjust("60 seconds");
+  yield* TestClock.adjust(`${seconds} seconds`);
   return yield* player.call(
     "Game.stageComplete",
     musicID,
@@ -219,7 +228,7 @@ export const playSong = Effect.fnUntraced(function* (player: TestPlayer, score =
     100,
     0,
     false,
-    0,
+    eventItems,
     0,
     0,
     0,

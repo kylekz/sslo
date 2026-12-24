@@ -1,6 +1,6 @@
-# Missions, attendance, league, records
+# Missions, attendance, league, records, events
 
-How missions, attendance, the weekly league, records and profile statistics work in 3.12.4, and what our server does with them.
+How missions, attendance, the weekly league, records, profile statistics and events work in 3.12.4, and what our server does with them.
 Facts about the game were read from `libil2cpp.so`, the tables and the in-game texts, unless marked:
 
 - **Seen live**: the running game confirmed it.
@@ -25,7 +25,7 @@ From 00:00 to 01:59 KST a player is in a new attendance day, but still in the ol
 
 ### Error codes
 
-Some codes are passed to the call itself, with no popup. **If the call ignores failures, the screen hangs.** [cards.md](cards.md) has the complete list, called "listed codes" below. Of those, this document uses -11001 to -11003 (league), -12008 to -12010 (attendance), -13000 to -13003 (missions) and -15001 (star pass).
+Some codes are passed to the call itself, with no popup. **If the call ignores failures, the screen hangs.** [cards.md](cards.md) has the complete list, called "listed codes" below. Of those, this document uses -9008 (events), -11001 to -11003 (league), -12008 to -12010 (attendance), -13000 to -13003 (missions) and -15001 (star pass).
 
 Every other negative code, such as -1000, shows a popup and restarts the game. The server refuses with -1000 what only a modified client would send.
 
@@ -42,7 +42,7 @@ Rewards are `RecentProvide` objects. The tables use a different code for the sam
 | 11, 12, 13                      | One B, A or S grade card   | 2, with the card in `context` (**unconfirmed**) |
 
 - Daily and weekly missions and the league only use codes 2, 4, 6 and 11 to 13, so currency rewards are always the free kind. The server does not start if one of them has a code that it does not know.
-- Event missions have about 320 more codes, such as one for a B card of each limited theme. [cards.md](cards.md#prizes) explains how the server gives them. No event is running yet.
+- Event missions have about 320 more codes, such as one for a B card of each limited theme. [cards.md](cards.md#prizes) explains how the server gives them. These events are not built yet.
 - The client adds currency to its own balance when the reward popup closes, and cards at once.
 - Cards that do not fit go to the mailbox (`economy/Rewards.ts`), and the reply pushes `exceedMaxCardInventory`.
 
@@ -50,14 +50,14 @@ Rewards are `RecentProvide` objects. The tables use a different code for the sam
 
 ### What is active today
 
-| Kind                                | Table               | Active                                   |
-| ----------------------------------- | ------------------- | ---------------------------------------- |
-| Daily (category 0)                  | `mss`, `type` 0     | yes                                      |
-| Weekly (category 1)                 | `mss`, `type` 1     | yes                                      |
-| Event (2)                           | `emd` with `emt`    | no, the last one ended in August 2024    |
-| Star pass (3, 4)                    | `pms` with `sps`    | no, the last pass ended in November 2023 |
-| New player, returning player (5, 6) | `emt` types 4 and 5 | no rows exist                            |
-| Song content (7)                    | `mct`, `mc`         | no, both tables are empty                |
+| Kind                                | Table               | Active                                     |
+| ----------------------------------- | ------------------- | ------------------------------------------ |
+| Daily (category 0)                  | `mss`, `type` 0     | yes                                        |
+| Weekly (category 1)                 | `mss`, `type` 1     | yes                                        |
+| Event (2)                           | `emd` with `emt`    | no, the last one ended on 4 September 2024 |
+| Star pass (3, 4)                    | `pms` with `sps`    | no, the last pass ended in November 2023   |
+| New player, returning player (5, 6) | `emt` types 4 and 5 | no rows exist                              |
+| Song content (7)                    | `mct`, `mc`         | no, both tables are empty                  |
 
 There are no one-off missions.
 
@@ -244,7 +244,7 @@ The fan build had other conditions for the daily missions, and the text of missi
 | `Mission.getContentMissionList` `[uid, token, "[codes]"]` | `[]`. Not called while `mct` is empty                                   |
 | `StarPass.getMissionList`                                 | Not built, and not called while `StarPass.getPassStatus` returns -15001 |
 
-To reopen an event, its `emt` dates must be moved, and the list must contain its missions as category 2 with `eventCode` and `groupCode`. The event code of every row must exist in `emt`.
+To bring an event with missions back, it needs a row in `emt`, as [collecting events](#8-events) have, and the list must contain its missions as category 2 with `eventCode` and `groupCode`. The event code of every row must exist in `emt`.
 
 ## 2. Attendance
 
@@ -703,3 +703,118 @@ The client sends plain numbers with no signature. Rewards, dates and periods com
 | League       | player and week            |
 
 Missions, the league and records all depend on songs. [song-loop.md](song-loop.md#what-the-server-checks) says which results are believed.
+
+## 8. Events
+
+`emt` lists the events of all kinds. A row has the name, the help text, the pictures and the dates, and `eventCode` leads to the row in the table for its kind:
+
+| `eventType` | Kind                      | Table | Original ones                     | On our server |
+| ----------- | ------------------------- | ----- | --------------------------------- | ------------- |
+| 1           | Collecting events         | `cet` | 14, and one that is only in `cet` | Yes           |
+| 2           | Missions                  | `emd` | 99                                | Not built     |
+| 3           | Star passes               | `sps` | 11                                | Not built     |
+| 4, 5        | New and returning players |       | None                              | Not built     |
+
+All of them have ended. In our dump, each one even ends a minute before it starts. An unchanged copy of the table, from another fan build, has the real dates. Collecting events ran for two or three weeks, nearly always from 14:00 to 14:00 on a Thursday. The last ones ended on 4 September 2024.
+
+### An event and its runs
+
+**An event has no dates of its own.** It is on while a run of it is on the schedule, and the same one can run again later. Players start each run with nothing. The [admin panel](admin.md#events) changes both.
+
+| What                                                | Where                                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| An event: texts, pictures, prices and boxes         | A table for each kind, such as `collecting_events`. A publication keeps those that it needs |
+| A run: the kind, the event, when it starts and ends | `events` in `GameContent`, next to the schedule of themes                                   |
+| What a player has in a run                          | `collecting_progress`, by player and run                                                    |
+
+- **The game sees each run as an event of its own,** with the number 10,000 plus the ID of the run, both in `emt` and in `cet` (`content/eventTables.ts`). The original rows stay as they are. IDs are never used again.
+- **The dates in the texts come from the run.** `{period}` stands for them in the texts of an event. So each run gets new texts, and publishing one makes every player load all texts again.
+- **Runs that are over stay in the tables.** Without them, the next publication would change the texts again.
+- **The server only counts a run that the player's game knows,** and that is on by the dates of both the newest publication and the one at their login.
+- **For another kind of event,** add its table and a [kind of content](server.md#a-new-kind-of-content), then the kind to `GameEvent` and `EventRun` in `packages/content/src/events.ts`, and its rows to `eventTables.ts`. Each kind needs a table of its own, because an existing database only gets the originals of a kind while its tables are empty.
+
+### Collecting events
+
+Some notes of every song carry an item, such as a candle. Hitting them collects it, and players open boxes with what they have.
+
+- **Items in a song:** the game puts them on random notes while the song loads, on 10 for easy, 20 for normal and 30 for hard (`gcd` 3001 to 3003). A note gives its item unless it is missed. Rehearsals have none.
+- **What the server counts:** never more than these numbers, and nothing from results it [does not believe](song-loop.md#what-the-server-checks). The song has to begin and end during the event. `plays.event_items` keeps how many each song brought.
+- **Only one can be on.** The game takes the first one it finds (`EventManagementControl.GetOpenCollect`), so the panel refuses two at the same time.
+- **`eventItemEndAt`** in `emt` looks like an earlier end for collecting, but the game goes on with everything until the later of the two dates. We always send the same one.
+
+**The boxes.** The numbers are those of all original events, and the panel can change them for each event:
+
+| Box                  | Type on the wire | Price       | When the game offers it                             |
+| -------------------- | ---------------- | ----------- | --------------------------------------------------- |
+| Normal               | 5                | 70 items    | Always                                              |
+| Premium, free        | 6                | Nothing     | If none was opened today, or 8 hours after the last |
+| Premium for items    | 7                | 300 items   | During the wait                                     |
+| Premium for diamonds | 8                | 50 diamonds | During the wait                                     |
+
+- **Every premium box counts,** also the free one: 5 a day, and each one starts the wait again. At midnight in Korea, both the count and the wait begin anew (`CollectEventControl.GetPremiumBoxOpenAvailable`, and the text `lcd` 21700305).
+- **The columns of `cet`:** `openItemValue1` to `3` are the three prices, `openItemCooltime2` the wait in hours, and `openItemMaxcount` the number a day. `openItemCooltime1` is a wait for normal boxes that the game never reads.
+- **One original event waits only 6 hours,** Birthday Card Collecting, although its text says 8. Ours says 6 in both places.
+- **The server follows the same rule** (`events/Collecting.ts`), and allows five seconds for a clock that is ahead. It also accepts a paid box while a free one is ready.
+- **If the inventory is full,** the game says so before it asks, and the server refuses as well. Cards that do not all fit go to the [mailbox](cards.md#when-it-is-full).
+
+**The odds** are in the game's own texts, `lcd` 21700304 and 21700305, which all events share. `packages/content/src/boxes.ts` has them, and `originalEvents.test.ts` compares the two. `/odds` shows them while an event is on. Where the text names a range, we chose the amounts, which are all as likely:
+
+| Text                    | Amounts                                     |
+| ----------------------- | ------------------------------------------- |
+| 50 ~ 100 Diamonds       | 50, 60, 75, 90, 100                         |
+| 50,000 ~ 200,000 RP     | 50,000, 100,000, 150,000, 200,000           |
+| 100 ~ 300 Diamonds      | 100, 150, 200, 250, 300                     |
+| 100,000 ~ 500,000 RP    | 100,000, 200,000, 300,000, 400,000, 500,000 |
+| Cards, such as `*3 ~ 4` | Each number                                 |
+
+"Limited Theme Prism Pack" is a prism pack from all limited themes, which the game calls Prism LE Pack. An event with other boxes gets a text made from its own contents.
+
+**The first event, Amusement Park Firework,** is older than the list in `emt`. It has no banner, so it needs one from the panel before it can run.
+
+### `Promotion.getCollectEventInfo`, params `[uid, token, code]`
+
+Called at login while an event is on, and when the window is open at midnight. `code` is `cet.code`.
+
+```json
+{
+  "code": 1000,
+  "result": {
+    "ticketCount": 64,
+    "normalCreatedAt": 1798174800000,
+    "premiumCreatedAt": 1798174800000,
+    "premiumTodayCount": 2
+  },
+  "invoke": []
+}
+```
+
+- `ticketCount` is how many items the player has. `Game.stageComplete` sends the new number after a song, and the game ignores it below 1.
+- The other keys are when the last box of each kind was opened, or null, and how many premium ones were opened today. The game works out the wait from them.
+- If the event is not on for this player, the server sends zeros and null.
+
+### `Promotion.playGotcha`, params `[uid, token, code, box]`
+
+`box` is one of the types above.
+
+```json
+{
+  "code": 1000,
+  "result": {
+    "receiveItem": [
+      { "tag": "collectEvent", "item": 9, "quantity": 75, "context": [], "providableItemCode": 0 }
+    ],
+    "ticketCount": 34
+  },
+  "invoke": []
+}
+```
+
+- `receiveItem` is a list of [rewards](cards.md#9-the-reward-object). The tag is not checked, and the original one is unknown.
+- The game takes the diamonds from its own balance, and sets the items to `ticketCount`. It counts premium boxes and starts the wait by itself.
+- What the game does with an empty list, when all cards went to the mailbox, is **unconfirmed**.
+
+| Code                     | Effect                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| -9008                    | "Coming Soon" in English, "the period has ended" in Korean, and the window closes. For an event that is over |
+| Others from the list     | Nothing visible, no hang                                                                                     |
+| Any other, such as -1000 | Restart. For everything the game should not have asked, and if the boxes changed since the login             |

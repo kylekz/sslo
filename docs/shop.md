@@ -731,16 +731,17 @@ This is category 2 above. The client calls it "Favorite Card" on screen and `Lea
 
 After a timeout the client offers to send the same call again, with nothing to mark it as a repeat.
 
-| Call                                                                                                    | Second run                                                           |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `buyCardPack`, `buyRecommendItem`, `buyHeadphone`, `buyRhythmPoint`, `buySpecialItem`, `buyInvenExpand` | **Buys twice.** This is a [known limit](server.md#known-limits)      |
-| `changeTheme`                                                                                           | Changes the theme again, for another theme exchanger                 |
-| `stageStart`                                                                                            | Costs a second headphone, and the first session never completes      |
-| `stageComplete`                                                                                         | Gets the same reply, and pays nothing new                            |
-| `changeNickname`                                                                                        | 1000, without a charge                                               |
-| `buyArtistPack`                                                                                         | -6056, already owned                                                 |
-| `takeAttachment`, `takeAttachmentAll`, `takeAttachmentSelectItem`                                       | Nothing, the message is gone                                         |
-| `intensify`, `upgrade`, `sell`, `sells`                                                                 | -1000, because the cards are gone. The restart shows the real result |
-| `CardBook.getReward`                                                                                    | -1000, because it is no longer the next one                          |
+| Call                                                                                                    | Second run                                                              |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `buyCardPack`, `buyRecommendItem`, `buyHeadphone`, `buyRhythmPoint`, `buySpecialItem`, `buyInvenExpand` | **Buys twice.** This is a [known limit](server.md#known-limits)         |
+| `Promotion.playGotcha`                                                                                  | Opens a second box, if the player can pay for it. A free one gets -1000 |
+| `changeTheme`                                                                                           | Changes the theme again, for another theme exchanger                    |
+| `stageStart`                                                                                            | Costs a second headphone, and the first session never completes         |
+| `stageComplete`                                                                                         | Gets the same reply, and pays nothing new                               |
+| `changeNickname`                                                                                        | 1000, without a charge                                                  |
+| `buyArtistPack`                                                                                         | -6056, already owned                                                    |
+| `takeAttachment`, `takeAttachmentAll`, `takeAttachmentSelectItem`                                       | Nothing, the message is gone                                            |
+| `intensify`, `upgrade`, `sell`, `sells`                                                                 | -1000, because the cards are gone. The restart shows the real result    |
+| `CardBook.getReward`                                                                                    | -1000, because it is no longer the next one                             |
 
 After a refused repeat of a call that worked, the player misses the popup, and may see the old balance until the next login.

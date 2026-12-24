@@ -185,10 +185,10 @@ layer(TestApp)("Songs", (it) => {
   it.effect("shows the best score of this month next to the best one ever", () =>
     Effect.gen(function* () {
       const player = yield* newPlayer("KimLip");
-      yield* playSong(player, 900);
+      yield* playSong(player, { score: 900 });
       yield* TestClock.adjust("31 days");
       const later = yield* player.relogin;
-      yield* playSong(later, 500);
+      yield* playSong(later, { score: 500 });
       const Scores = Schema.Struct({
         musicList: Schema.Array(
           Schema.Struct({ highscore: Schema.Int, worldRecordHighscore: Schema.Int }),
@@ -203,11 +203,11 @@ layer(TestApp)("Songs", (it) => {
     Effect.gen(function* () {
       yield* TestClock.setTime(Date.UTC(1971, 0, 10));
       const player = yield* newPlayer("JinSoul");
-      yield* playSong(player, 700);
-      yield* playSong(player, 900);
+      yield* playSong(player, { score: 700 });
+      yield* playSong(player, { score: 900 });
       yield* TestClock.adjust("31 days");
       const later = yield* player.relogin;
-      yield* playSong(later, 500);
+      yield* playSong(later, { score: 500 });
       const records = (year: string) =>
         Effect.map(
           resultOf(
@@ -238,7 +238,19 @@ layer(TestApp)("Songs", (it) => {
       );
       yield* TestClock.adjust("60 seconds");
       const { reward } = yield* resultOf(
-        player.call("Game.rehearsalStageComplete", musicID, 900_000, 0, 0, 0, 100, 100, 0),
+        player.call(
+          "Game.rehearsalStageComplete",
+          musicID,
+          900_000,
+          0,
+          0,
+          0,
+          100,
+          100,
+          0,
+          false,
+          0,
+        ),
         Schema.Struct({ reward: Schema.Array(Schema.Unknown) }),
       );
       assert.deepStrictEqual(reward, []);

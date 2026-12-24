@@ -4,14 +4,17 @@ import type { LedgerCause } from "@/lib/server/playerDirectory.server";
 import { LEVELS } from "@sslo/beatmaps/chart";
 import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
 import type { ContentChange } from "@sslo/content/changes";
+import type { EventRun } from "@sslo/content/events";
 import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/GameContent";
+import { momentOf } from "@sslo/content/koreanDays";
 import type { Waiting } from "@sslo/content/nextCatalog";
 import { describePrize, type PrizeNames } from "@sslo/content/prizes";
-import { formatDay, formatLastDay, formatNumber, plural } from "./format";
+import { formatDay, formatLastDay, formatNumber, formatTime, plural } from "./format";
 
 export type GameInfo = {
   readonly releases: ReadonlyArray<{ readonly id: number; readonly name: string }>;
   readonly products: ReadonlyArray<ProductInfo>;
+  readonly events: ReadonlyArray<{ readonly code: number; readonly name: string }>;
 };
 
 export const releaseName = ({ releases }: GameInfo, code: number): string =>
@@ -25,6 +28,15 @@ export const describeDates = ({
   endsOn,
 }: Pick<ScheduledTheme, "startsOn" | "endsOn">): string =>
   `${formatDay(startsOn)} to ${formatLastDay(endsOn)}`;
+
+export const eventName = ({ events }: Pick<GameInfo, "events">, { event }: EventRun): string =>
+  events.find(({ code }) => code === event)?.name ?? `Event ${event}`;
+
+export const describeTimes = ({
+  startsAt,
+  endsAt,
+}: Pick<EventRun, "startsAt" | "endsAt">): string =>
+  `${formatTime(momentOf(startsAt))} to ${formatTime(momentOf(endsAt))}`;
 
 /** One change in words. `from` and `to` are left out where there is nothing to compare. */
 export type ChangeText = {
@@ -51,6 +63,21 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
         from: describeDates(change.from),
         to: describeDates(change.to),
       };
+    case "event_scheduled":
+      return { title: `${eventName(game, change.run)} runs`, to: describeTimes(change.run) };
+    case "event_unscheduled":
+      return {
+        title: `${eventName(game, change.run)} off the schedule`,
+        from: describeTimes(change.run),
+      };
+    case "event_rescheduled":
+      return {
+        title: `${eventName(game, change.to)} moved`,
+        from: describeTimes(change.from),
+        to: describeTimes(change.to),
+      };
+    case "event_changed":
+      return { title: `Event ${change.name}`, to: "Other texts, pictures, prices or boxes" };
     case "product": {
       const product = findProduct(game, change.product);
       const describe = (terms: ProductTerms | null) =>
@@ -213,6 +240,7 @@ const SUBJECTS = {
   artist: "artist",
   card_edges: "card edges",
   song: "song",
+  event: "event",
 } satisfies Record<CatalogAction["subject"], string>;
 
 export const describeAction = (action: AdminAction, nickname: string | null): string => {
@@ -240,6 +268,7 @@ const causes = new Map(
     buyHeadphone: "Bought headphones",
     buyRhythmPoint: "Bought rhythm points",
     buySpecialItem: "Bought a theme exchanger",
+    event: "Opened a box in an event",
     grade: "Merged two cards",
     league: "Weekly league",
     limited: "Opened a limited pack",

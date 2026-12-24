@@ -1,4 +1,5 @@
 import { assert, layer } from "@effect/vitest";
+import { gameCodeOf } from "@sslo/content/events";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
 import type { Gift } from "@sslo/database/types";
@@ -16,7 +17,7 @@ import { Memberships } from "../src/identity/Memberships.ts";
 import { Mailbox } from "../src/mail/Mailbox.ts";
 import { SURE_POWER_UP } from "./CatalogTest.ts";
 import { LoadedDice } from "./LoadedDice.ts";
-import { publish } from "./originalCatalog.ts";
+import { CANDLES, ORIGINAL_CATALOG, publish } from "./originalCatalog.ts";
 import {
   call,
   createGuest,
@@ -32,11 +33,20 @@ import {
 const DALCOM_ID = 3;
 const PASSWORD = "Correct-horse1";
 
-/** Limited packs are on sale from the first day. */
+/** Limited packs are on sale from the first day, and an event is on. */
+const RUN = {
+  id: 1,
+  kind: "collecting",
+  event: CANDLES.code,
+  startsAt: "1970-01-01T00:00",
+  endsAt: "1970-02-01T00:00",
+} as const;
 const CONTENT = {
   ...ORIGINAL_CONTENT,
   themes: [{ id: 1, release: 7002, startsOn: "1970-01-01", endsOn: "1970-02-01" }],
   lastThemeId: 1,
+  events: [RUN],
+  lastEventId: 1,
 };
 const [TEN = 0, ONE = 0] = packOffers(CONTENT).map(({ code }) => code);
 
@@ -82,7 +92,7 @@ layer(TestApp)("Replies", (it) => {
 
       // Later publications would need the game's files
       yield* ask("Platform.checkAssetBundle", 0);
-      yield* publish(CONTENT);
+      yield* publish(CONTENT, { ...ORIGINAL_CATALOG, events: [CANDLES] });
       yield* LoadedDice.always(0);
       yield* newPlayer("Friend");
 
@@ -123,7 +133,6 @@ layer(TestApp)("Replies", (it) => {
         "PostBox.getMessageList",
         "PostBox.pullNoticeMessage",
         "Promotion.getAdminInfo",
-        "Promotion.getCollectEventInfo",
         "Promotion.getNewsData",
         "StarLeague.getRank",
         "Store.getConsumableItemCount",
@@ -146,7 +155,9 @@ layer(TestApp)("Replies", (it) => {
       for (const kind of ["stage", "rehearsalStage"]) {
         const { musicID } = yield* resultOf(say(`Game.${kind}Start`, 1, 0, 0, false), Play);
         yield* TestClock.adjust("60 seconds");
-        yield* say(`Game.${kind}Complete`, musicID, 900_000, 0, 0, 0, 100, 100, leader?.objectID);
+        const judgements = [900_000, 0, 0, 0, 100, 100] as const;
+        const items = kind === "stage" ? 10 : 0;
+        yield* say(`Game.${kind}Complete`, musicID, ...judgements, leader?.objectID, false, items);
       }
       yield* say("Game.getStageStatus");
       yield* say("Game.getMyRecords", 1, "1970");
@@ -252,6 +263,11 @@ layer(TestApp)("Replies", (it) => {
       yield* sendMail({ kind: "background", code: 1012 });
       yield* sendMail({ kind: "profile_set", code: 25_005 });
       yield* say("PostBox.takeAttachmentAll");
+
+      const event = gameCodeOf(RUN);
+      yield* say("Promotion.getCollectEventInfo", event);
+      for (const box of [5, 6, 8]) yield* say("Promotion.playGotcha", event, box);
+      yield* say("Promotion.getCollectEventInfo", event);
 
       // From guest to member and back, and then away
       const members = yield* Memberships;

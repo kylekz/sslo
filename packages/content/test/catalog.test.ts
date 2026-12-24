@@ -86,6 +86,7 @@ const LIVE: GameCatalog = {
   ],
   releases: [release(10, 1, false, [card(1, 101), card(2, 102), card(3, 103)])],
   songs: [song(1, "Hi High", 1)],
+  events: [],
 };
 
 const withChuu = (releases: ReadonlyArray<Release>): GameCatalog => ({
@@ -103,21 +104,21 @@ const WITH_CARD: Release = {
 
 describe("The next publication", () => {
   it("is the live game while nothing changed", () => {
-    const { catalog, waiting, newcomers } = nextCatalog(LIVE, LIVE, new Set(), NOW);
+    const { catalog, waiting, newcomers } = nextCatalog(LIVE, LIVE, new Set(), [], NOW);
     assert.deepStrictEqual(findCatalogChanges(LIVE, catalog), []);
     assert.deepStrictEqual([waiting, newcomers], [[], []]);
   });
 
   it("holds a new member back until players can get a card of theirs", () => {
     const limited = release(11, 1, true, [card(5, 104)]);
-    const early = nextCatalog(withChuu([REGULAR, limited]), LIVE, new Set([11]), NOW);
+    const early = nextCatalog(withChuu([REGULAR, limited]), LIVE, new Set([11]), [], NOW);
     assert.strictEqual(early.catalog.groups[0]?.members.length, 3);
     assert.deepStrictEqual(early.waiting, [
       { kind: "members", group: "[+ +]", membersWithoutCard: ["Chuu"] },
       { kind: "theme", name: "Theme 11", reason: "no_cards" },
     ]);
 
-    const ready = nextCatalog(withChuu([WITH_CARD, limited]), LIVE, new Set([11]), NOW);
+    const ready = nextCatalog(withChuu([WITH_CARD, limited]), LIVE, new Set([11]), [], NOW);
     assert.deepStrictEqual(ready.waiting, []);
     assert.deepStrictEqual(ready.newcomers, [{ group: "[+ +]", name: "Chuu", card: 4 }]);
     assert.deepStrictEqual(
@@ -138,10 +139,10 @@ describe("The next publication", () => {
       groups: [...LIVE.groups, group(2, "ODD", [1, 2, 3])],
       releases: [...LIVE.releases, release(12, 2, false, cards)],
     };
-    assert.deepStrictEqual(nextCatalog(draft, LIVE, new Set(), NOW).waiting, [
+    assert.deepStrictEqual(nextCatalog(draft, LIVE, new Set(), [], NOW).waiting, [
       { kind: "group", group: "ODD", membersWithoutCard: ["HeeJin", "HyunJin", "HaSeul"] },
     ]);
-    const incomplete = nextCatalog(draft, LIVE, new Set([12]), NOW);
+    const incomplete = nextCatalog(draft, LIVE, new Set([12]), [], NOW);
     assert.strictEqual(incomplete.catalog.groups.length, 1);
     assert.deepStrictEqual(incomplete.waiting, [
       { kind: "group", group: "ODD", membersWithoutCard: ["HaSeul"] },
@@ -152,7 +153,7 @@ describe("The next publication", () => {
       ...draft,
       releases: [...LIVE.releases, release(12, 2, false, [...cards, card(8, 203)])],
     };
-    const { catalog, waiting, newcomers } = nextCatalog(complete, LIVE, new Set([12]), NOW);
+    const { catalog, waiting, newcomers } = nextCatalog(complete, LIVE, new Set([12]), [], NOW);
     assert.deepStrictEqual([waiting, newcomers], [[], []]);
     assert.deepStrictEqual(
       findCatalogChanges(LIVE, catalog).map(({ kind }) => kind),
@@ -178,7 +179,7 @@ describe("Moving a theme to another group", () => {
   };
 
   it("swaps the cards of members who are not in it", () => {
-    const { catalog, waiting, replaced, unequipped } = nextCatalog(draft, live, new Set(), NOW);
+    const { catalog, waiting, replaced, unequipped } = nextCatalog(draft, live, new Set(), [], NOW);
     assert.deepStrictEqual(waiting, []);
     assert.deepStrictEqual(replaced, [{ from: 23, to: 3 }]);
     assert.deepStrictEqual(unequipped, []);
@@ -195,6 +196,7 @@ describe("Moving a theme to another group", () => {
       { ...draft, groups: [...live.groups, group(2, "Hyper-Ego", [1, 2, 4])] },
       live,
       new Set(),
+      [],
       NOW,
     );
     assert.deepStrictEqual(findCatalogChanges(live, early.catalog), []);
@@ -204,7 +206,7 @@ describe("Moving a theme to another group", () => {
     );
 
     const onlyThere = { ...live, releases: [other] };
-    const stuck = nextCatalog({ ...draft, releases: [moved] }, onlyThere, new Set(), NOW);
+    const stuck = nextCatalog({ ...draft, releases: [moved] }, onlyThere, new Set(), [], NOW);
     assert.deepStrictEqual(stuck.waiting, [
       { kind: "theme", name: "Theme 20", reason: "owned_cards" },
     ]);
@@ -213,7 +215,7 @@ describe("Moving a theme to another group", () => {
 
   it("empties the places that two cards could share", () => {
     const both = { ...live, groups: draft.groups, releases: [REGULAR, other] };
-    const { unequipped } = nextCatalog(draft, both, new Set(), NOW);
+    const { unequipped } = nextCatalog(draft, both, new Set(), [], NOW);
     assert.deepStrictEqual(unequipped, [21, 22]);
   });
 });
@@ -269,7 +271,7 @@ describe("Songs", () => {
   };
   const NEW = 30_001;
   const next = (draft: GameCatalog, live = LIVE) => {
-    const { catalog, waiting } = nextCatalog(draft, live, new Set([12]), NOW);
+    const { catalog, waiting } = nextCatalog(draft, live, new Set([12]), [], NOW);
     return { catalog, waiting, changes: findCatalogChanges(live, catalog) };
   };
 

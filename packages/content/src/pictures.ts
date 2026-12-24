@@ -14,6 +14,9 @@ export const PICTURE_SIZES = {
   album: { width: 256, height: 256 },
   shopPack: { width: 230, height: 200 },
   shopBackdrop: { width: 236, height: 478 },
+  eventItem: { width: 140, height: 140 },
+  eventBackground: { width: 1100, height: 590 },
+  eventBanner: { width: 1136, height: 260 },
 } as const;
 export type PictureKind = keyof typeof PICTURE_SIZES;
 
@@ -27,6 +30,9 @@ export const uploadPath = (name: string): string => `/custom/${name}.png`;
 export const edgePath = (path: string, size: EdgeSize): string =>
   path.replace(/\.png$/, `_${size}.png`);
 
-/** The game adds its language to the names of shop pictures. Ours are the same in all of them. */
+/** The game adds its language to the names of some pictures. The original ones only exist with it. */
+export const englishPath = (path: string): string => path.replace(/\.png$/i, "_enUS.png");
+
+/** Uploads are the same in all languages. */
 export const uploadName = (path: string): string | undefined =>
   /^\/custom\/([0-9a-f]{64}(?:_(?:Large|Small|Collection))?)(?:_enUS|_koKR)?\.png$/.exec(path)?.[1];

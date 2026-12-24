@@ -294,7 +294,7 @@ Sent when the result screen opens, only for a cleared song. **There is no score 
 | 12 to 14 | Mission good, perfect, super perfect                                               | short  |
 | 15       | Score per card, a JSON string: `[{"o":1,"s":123456}]`. `o` is -1 for an empty slot | string |
 
-The song and difficulty are not sent. The server reads params 0 to 9 and takes the rest from the stored play.
+The song and difficulty are not sent. The server reads params 0 to 11 and takes the rest from the stored play.
 
 ```json
 {
@@ -318,7 +318,7 @@ The song and difficulty are not sent. The server reads params 0 to 9 and takes t
 | `reward`           | **Must be an array. Null throws and the result screen hangs.** `[]` is safe and shows no popup |
 | `firstClearReward` | Keep null. An object starts a card reward flow that needs another call                         |
 | `transactionID`    | Only sent back by `Game.provideRewardAgain`, after watching an ad                              |
-| `ticketCount`      | Event tickets. Ignored below 1                                                                 |
+| `ticketCount`      | The new number of [event items](missions.md#collecting-events). Ignored below 1                |
 | `challenge`        | Null leaves the current challenge alone                                                        |
 
 The callback receives these as `(handle, challenge, transactionID, rewardList, count)`. `count` is the `quantity` of a reward whose tag contains `leagueGiftHeadPhone`, or 0.

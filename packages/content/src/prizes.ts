@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { GRADE_LETTERS } from "./catalog.ts";
+import { GRADE_LETTERS } from "./grades.ts";
 import { SELECTORS } from "./selectors.ts";
 
 /** Which cards a prize can hold. Limited cards are only in the pools that name them. */
