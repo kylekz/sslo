@@ -198,4 +198,89 @@ layer(TestApp)("Songs", (it) => {
       assert.deepStrictEqual(musicList, [{ highscore: 500, worldRecordHighscore: 900 }]);
     }),
   );
+
+  it.effect("lists the best score of each month in one year", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(Date.UTC(1971, 0, 10));
+      const player = yield* newPlayer("JinSoul");
+      yield* playSong(player, 700);
+      yield* playSong(player, 900);
+      yield* TestClock.adjust("31 days");
+      const later = yield* player.relogin;
+      yield* playSong(later, 500);
+      const records = (year: string) =>
+        Effect.map(
+          resultOf(
+            later.call("Game.getMyRecords", SONG, year),
+            Schema.Struct({
+              myRecordList: Schema.Array(
+                Schema.Struct({ highscore: Schema.Int, yearMonth: Schema.String }),
+              ),
+            }),
+          ),
+          ({ myRecordList }) => myRecordList.toSorted((a, b) => b.highscore - a.highscore),
+        );
+      assert.deepStrictEqual(yield* records("1971"), [
+        { highscore: 900, yearMonth: "197101" },
+        { highscore: 500, yearMonth: "197102" },
+      ]);
+      assert.deepStrictEqual(yield* records("1970"), []);
+    }),
+  );
+
+  it.effect("takes a headphone for a rehearsal, but gives nothing for it", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("Choerry");
+      const before = yield* getPlayer(player.id);
+      const { musicID } = yield* resultOf(
+        player.call("Game.rehearsalStageStart", SONG, EASY, 0, false),
+        Schema.Struct({ musicID: Schema.Int }),
+      );
+      yield* TestClock.adjust("60 seconds");
+      const { reward } = yield* resultOf(
+        player.call("Game.rehearsalStageComplete", musicID, 900_000, 0, 0, 0, 100, 100, 0),
+        Schema.Struct({ reward: Schema.Array(Schema.Unknown) }),
+      );
+      assert.deepStrictEqual(reward, []);
+      const after = yield* getPlayer(player.id);
+      assert.strictEqual(after.headphones, before.headphones - 1);
+      assert.strictEqual(after.rhythmPoints, before.rhythmPoints);
+      const { musicList } = yield* resultOf(
+        player.call("Game.getStageStatus"),
+        Schema.Struct({ musicList: Schema.Array(Schema.Unknown) }),
+      );
+      assert.deepStrictEqual(musicList, []);
+    }),
+  );
+
+  it.effect("remembers favourites, and ignores what does not exist", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("Yves");
+      const set = (...lists: ReadonlyArray<ReadonlyArray<number>>) =>
+        codeOf(player.call("Game.setFavorites", ...lists.map((codes) => JSON.stringify(codes))));
+      const favourites = Effect.map(
+        resultOf(
+          player.call("Game.getFavorites"),
+          Schema.Struct({
+            linkeds: Schema.Array(Schema.Int),
+            groups: Schema.Array(Schema.Int),
+            plays: Schema.Array(Schema.Struct({ musicID: Schema.Int, count: Schema.Int })),
+          }),
+        ),
+        ({ linkeds, groups, plays: counts }) => [linkeds, groups, counts],
+      );
+      assert.strictEqual(yield* set([SONG, 999], [1001, 7], [], []), GameCode.Ok);
+      // The client sends the same again if the reply got lost
+      assert.strictEqual(yield* set([SONG], [], [], []), GameCode.Ok);
+      assert.deepStrictEqual(yield* favourites, [[SONG], [1001], []]);
+
+      yield* playSong(player);
+      yield* playSong(player);
+      // A result that is not possible does not count
+      const play = yield* start(player);
+      yield* finish(player, play);
+      assert.strictEqual(yield* set([], [], [SONG], [1001]), GameCode.Ok);
+      assert.deepStrictEqual(yield* favourites, [[], [], [{ musicID: SONG, count: 2 }]]);
+    }),
+  );
 });

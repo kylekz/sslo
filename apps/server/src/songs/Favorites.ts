@@ -1,6 +1,6 @@
 import { Database } from "@sslo/database/Database";
 import { favorites, plays } from "@sslo/database/schema";
-import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 
@@ -70,7 +70,9 @@ const make = Effect.gen(function* () {
     db
       .select({ songCode: plays.songCode, count: count() })
       .from(plays)
-      .where(and(eq(plays.playerId, playerId), isNotNull(plays.completedAt)))
+      .where(
+        and(eq(plays.playerId, playerId), isNotNull(plays.completedAt), isNull(plays.rejection)),
+      )
       .groupBy(plays.songCode)
       .pipe(Effect.orDie),
   );
