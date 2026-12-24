@@ -1,0 +1,432 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>NAIL card border</title>
+<!--
+  The border for cards of the theme "NAIL": hands behind the card hold on to it with long lacquered nails. The frame is
+  the dark metal wall of the photos, with its red light, and the flames on it are like the tattoo on her hand.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** The rim of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const rim = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  rim.setAttribute("d", rectangle(0));
+  const LENGTH = rim.getTotalLength();
+
+  /** A point on the rim, moved outwards by some pixels, and the direction the rim has there. */
+  const place = (distance, outwards = 0) => {
+    const along = ((distance % LENGTH) + LENGTH) % LENGTH;
+    const here = rim.getPointAtLength(along);
+    const next = rim.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    const [alongX, alongY] = [(next.x - here.x) / length, (next.y - here.y) / length];
+    return {
+      x: here.x + alongY * outwards,
+      y: here.y - alongX * outwards,
+      angle: (Math.atan2(alongY, alongX) * 180) / Math.PI,
+    };
+  };
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const steel = material(
+    "steel",
+    [
+      "#5e0a07",
+      "#98130b",
+      "#460806",
+      "#1c0405",
+      "#0c0304",
+      "#0e0406",
+      "#160709",
+      "#22100f",
+      "#2f1a17",
+      "#3a201b",
+      "#5c2c20",
+      "#d85a30",
+      "#ffc79a",
+      "#b83a1c",
+      "#7c160e",
+      "#5e100b",
+      "#460c09",
+    ],
+    { round: 1.9, waves: 3 },
+  );
+  const tattoo = material(
+    "tattoo",
+    [
+      "#4a0306",
+      "#6e060a",
+      "#3a0205",
+      "#250103",
+      "#3c0205",
+      "#6a0308",
+      "#96050c",
+      "#bd0a12",
+      "#d91218",
+      "#ea1f22",
+      "#f8403a",
+      "#ffb0a0",
+      "#ffffff",
+      "#ff9a88",
+      "#f0453c",
+      "#cf1c1c",
+      "#a80f12",
+    ],
+    { round: 1.1, light: [0.7, 1], shadow: "#120002" },
+  );
+
+  const glow = layer({ filter: soft("haze", 4), opacity: 0.75 });
+  add(glow, "path", { ...ring(3, -9), fill: "#ff2410" });
+  // Shade behind the white emblem, because one of the photos is very light there
+  add(layer({ filter: soft("dusk", 8), opacity: 0.62 }), "ellipse", {
+    cx: 207,
+    cy: 62,
+    rx: 30,
+    ry: 17,
+    fill: "#5a0604",
+  });
+  const shade = layer({
+    filter: soft("shade", 1.4),
+    opacity: 0.85,
+    transform: "translate(0.8 1.4)",
+  });
+  const metal = layer({ filter: steel });
+  for (const parent of [shade, metal])
+    add(parent, "path", { ...ring(2.5, -8.5), fill: parent === shade ? "#0a0000" : "#000" });
+  // A thin line of light in the metal
+  add(layer({}), "path", {
+    d: rectangle(-3.6),
+    fill: "none",
+    stroke: "#ff3a20",
+    "stroke-width": 0.7,
+    opacity: 0.9,
+  });
+
+  const tattoos = layer({ filter: tattoo });
+  const right = CARD.width - 10;
+  const bottom = right + CARD.height;
+  const left = bottom + CARD.width - 10;
+  /** A blade that lies along the rim, thick in the middle and pointed at both ends. */
+  const blade = (from, to, outwards, inwards) => {
+    const count = 60;
+    const side = (depth) =>
+      Array.from({ length: count + 1 }, (_, index) => {
+        const part = index / count;
+        const { x, y } = place(
+          from + (to - from) * part,
+          depth * Math.sin(part * Math.PI) ** 0.75 - 1.5,
+        );
+        return `${x.toFixed(2)} ${y.toFixed(2)}`;
+      });
+    add(tattoos, "path", {
+      d: `M${[...side(outwards), ...side(-inwards).toReversed()].join("L")}Z`,
+    });
+  };
+  /** A thorn that grows out of a blade and bends along the rim: clockwise, or the other way if the length is negative. */
+  const thorn = (at, length, height) => {
+    const point = (part, outwards) => {
+      const { x, y } = place(at + length * part, outwards);
+      return `${x.toFixed(2)} ${y.toFixed(2)}`;
+    };
+    add(tattoos, "path", {
+      d:
+        `M${point(-0.45, -2)}Q${point(-0.12, height * 0.4)} ${point(0.22, height * 0.68)}` +
+        `Q${point(0.52, height * 0.95)} ${point(1, height)}Q${point(0.46, height * 0.38)} ${point(0.5, -2)}Z`,
+    });
+  };
+  // Around the bottom right corner
+  blade(right + 186, bottom + 128, 4.5, 6);
+  thorn(right + 222, -34, 12);
+  thorn(right + 250, -40, 16);
+  thorn(right + 282, -30, 13);
+  thorn(bottom + 14, 34, 14);
+  thorn(bottom + 42, 40, 14);
+  thorn(bottom + 76, 32, 10);
+  // On the right and the left side, below the emblem and the letter of the grade
+  blade(right + 84, right + 168, 3.5, 4);
+  thorn(right + 122, -34, 13);
+  thorn(right + 138, 28, 10);
+  blade(left + 96, left + 200, 3.5, 4);
+  thorn(left + 150, 38, 14);
+  thorn(left + 172, 26, 9);
+  thorn(left + 134, -28, 10);
+
+  /** The skin under the nail is only a shadow, because the hand is behind the card. */
+  const under = layer({ filter: soft("under", 1.6) });
+  const nails = layer({ filter: raised("above", "#080000", 0.9, 1.5) });
+  soft("glint", 0.4);
+  const lacquers = [
+    ["#5e0207", "#a8060f", "#e01020", "#ff3a3a", "#b0060f"],
+    ["#1c0406", "#3c070b", "#6a0c12", "#a81a1e", "#33060a"],
+  ];
+  /** One long nail from the rim, where its root is hidden, to its tip. */
+  let count = 0;
+  const nail = (x, y, angle, length, width, lacquer) => {
+    count += 1;
+    const id = `nail-${count}`;
+    const half = width / 2;
+    const d =
+      `M0 ${-half * 0.86}C${length * 0.3} ${-half * 1.12} ${length * 0.62} ${-half * 0.92} ${length} ${-half * 0.1}` +
+      `Q${length * 1.035} 0 ${length} ${half * 0.1}C${length * 0.62} ${half * 0.92} ${length * 0.3} ${half * 1.12} 0 ${half * 0.86}` +
+      `Q${-half * 0.9} 0 0 ${-half * 0.86}Z`;
+    const transform = `translate(${x} ${y}) rotate(${angle})`;
+    add(under, "path", {
+      d,
+      transform: `translate(1.5 2.4) ${transform}`,
+      fill: "#140002",
+      opacity: 0.8,
+    });
+    const colour = gradient(
+      id,
+      "linear",
+      { x1: 0, y1: -half, x2: 0, y2: half, gradientUnits: "userSpaceOnUse" },
+      lacquers[lacquer],
+    );
+    const group = add(nails, "g", { transform });
+    add(group, "path", { d, fill: colour, stroke: "#2a0104", "stroke-width": 0.45 });
+    // The light runs along the nail as one long line, and as a small one at its root
+    add(group, "path", {
+      d: `M${length * 0.1} ${-half * 0.5}C${length * 0.36} ${-half * 0.72} ${length * 0.6} ${-half * 0.55} ${length * 0.86} ${-half * 0.16}`,
+      fill: "none",
+      stroke: "#fff",
+      "stroke-width": width * 0.13,
+      "stroke-linecap": "round",
+      opacity: 0.92,
+      filter: "url(#glint)",
+    });
+    add(group, "path", {
+      d: `M${length * 0.06} ${half * 0.52}C${length * 0.3} ${half * 0.76} ${length * 0.5} ${half * 0.62} ${length * 0.66} ${half * 0.42}`,
+      fill: "none",
+      stroke: "#ff9a7a",
+      "stroke-width": width * 0.06,
+      "stroke-linecap": "round",
+      opacity: 0.8,
+    });
+  };
+  // One hand at the bottom left, the other at the top right
+  nail(7, 257, 19, 31, 11, 0);
+  nail(5.5, 276.5, 7, 34, 11.6, 1);
+  nail(6, 297.5, -5, 33.5, 11.6, 0);
+  nail(8, 318, -15, 29, 10.6, 1);
+  nail(156, 6.5, 71, 33, 11, 1);
+  nail(177, 6, 83, 38, 12, 0);
+  nail(198.5, 6, 93, 38, 12, 1);
+  nail(219.5, 7, 105, 32, 11, 0);
+
+  const flashes = layer({});
+  sparkle(flashes, 20, 275, 8, 0.95);
+  sparkle(flashes, 178.5, 15, 9, 0.95);
+  sparkle(flashes, 250, 236, 6, 0.8);
+  sparkle(flashes, 120, 343, 7, 0.8);
+</script>

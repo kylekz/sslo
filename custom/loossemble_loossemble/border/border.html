@@ -1,0 +1,548 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Loossemble card border</title>
+<!--
+  The border for cards of the theme "Loossemble": the neon sign of the bowling alley where the photos were taken, with
+  two of its shiny balls, two pins, the arrows of a lane, and the star shapes such places have on their signs.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** The rim of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const rim = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  rim.setAttribute("d", rectangle(0));
+  const LENGTH = rim.getTotalLength();
+
+  /** A point on the rim, moved outwards by some pixels, and the direction the rim has there. */
+  const place = (distance, outwards = 0) => {
+    const along = ((distance % LENGTH) + LENGTH) % LENGTH;
+    const here = rim.getPointAtLength(along);
+    const next = rim.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    const [alongX, alongY] = [(next.x - here.x) / length, (next.y - here.y) / length];
+    return {
+      x: here.x + alongY * outwards,
+      y: here.y - alongX * outwards,
+      angle: (Math.atan2(alongY, alongX) * 180) / Math.PI,
+    };
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const PINK = { glow: "#ff2f8e", tube: "#ff5aa6", core: "#ffe6f2" };
+  const ORANGE = { glow: "#ff5a14", tube: "#ff8a3c", core: "#fff0d8" };
+  const VIOLET = { glow: "#6a3cff", tube: "#9a7bff", core: "#eee8ff" };
+
+  const lacquer = material(
+    "lacquer",
+    [
+      "#40205a",
+      "#5d3a7c",
+      "#2e1540",
+      "#150820",
+      "#0d0416",
+      "#10061a",
+      "#180a26",
+      "#1e0d2f",
+      "#230f37",
+      "#2c1445",
+      "#3d1f5c",
+      "#8d62bd",
+      "#ecdcff",
+      "#9068c0",
+      "#5c3786",
+      "#4a2b6e",
+      "#40245f",
+    ],
+    { round: 2, shadow: "#05010a" },
+  );
+  const porcelain = material(
+    "porcelain",
+    [
+      "#8a6f8e",
+      "#a68ba8",
+      "#b9a3ba",
+      "#cdbccd",
+      "#ddd0dc",
+      "#eae0e8",
+      "#f4edf1",
+      "#fbf7f8",
+      "#fffdfb",
+      "#fffefc",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#fffdf8",
+      "#fff4ea",
+      "#ffe9dc",
+      "#ffdccf",
+    ],
+    { round: 2.6, light: [1.4, 1.2], shadow: "#0a0412" },
+  );
+
+  const glow = layer({ filter: soft("haze", 3.4) });
+  const board = layer({ filter: lacquer });
+  const signs = layer({});
+
+  /** A glass tube full of light: colour around it, colour in it, and an almost white line in the middle. */
+  const neon = (d, { glow: around, tube, core }, width = 2.3, attributes = {}) => {
+    add(glow, "path", {
+      d,
+      fill: "none",
+      stroke: around,
+      "stroke-width": width * 3.4,
+      opacity: 0.85,
+      ...attributes,
+    });
+    const line = {
+      d,
+      fill: "none",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      ...attributes,
+    };
+    add(signs, "path", { ...line, stroke: around, "stroke-width": width + 1.6, opacity: 0.55 });
+    add(signs, "path", { ...line, stroke: tube, "stroke-width": width });
+    add(signs, "path", { ...line, stroke: core, "stroke-width": width * 0.42 });
+  };
+
+  add(board, "path", ring(5, -10));
+
+  /** A tube along the rim, from one distance to another. */
+  const tube = (from, to, outwards, colours) => {
+    const count = Math.ceil((to - from) / 3);
+    const points = Array.from({ length: count + 1 }, (_, index) =>
+      place(from + ((to - from) * index) / count, outwards),
+    );
+    neon(`M${points.map(({ x, y }) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`, colours);
+    // The black ends where the glass goes into the wall
+    for (const { x, y, angle } of [points[0], points.at(-1)])
+      add(signs, "rect", {
+        x: -2.2,
+        y: -1.9,
+        width: 4.4,
+        height: 3.8,
+        rx: 1,
+        fill: "#17101f",
+        stroke: "#54406b",
+        "stroke-width": 0.4,
+        transform: `translate(${x} ${y}) rotate(${angle})`,
+      });
+  };
+  const right = CARD.width - 10;
+  const bottom = right + CARD.height;
+  const left = bottom + CARD.width - 10;
+  tube(6, right - 2, 1.4, ORANGE);
+  tube(right + 8, bottom - 26, 1.4, ORANGE);
+  tube(bottom + 26, left - 28, 1.4, ORANGE);
+  tube(left + 34, LENGTH - 6, 1.4, ORANGE);
+  tube(10, right - 9, -5.6, PINK);
+  tube(right + 15, right + 190, -5.6, VIOLET);
+  tube(right + 200, bottom - 30, -5.6, PINK);
+  tube(left + 38, left + 178, -5.6, VIOLET);
+  tube(left + 188, LENGTH - 8, -5.6, PINK);
+
+  // The arrows that show the way on a lane
+  for (const step of [-3, -2, -1, 0, 1, 2, 3]) {
+    const x = 148 + step * 13;
+    const y = 334.6 - (3 - Math.abs(step)) * 0.9;
+    neon(`M${x - 2.6} ${y + 2.2}L${x} ${y - 2.2}L${x + 2.6} ${y + 2.2}`, VIOLET, 1.3);
+  }
+
+  /** The star of old signs: long and short needles around a dot. */
+  const burst = (x, y, size, colours, turn = 0) => {
+    const needles = Array.from({ length: 8 }, (_, index) => {
+      const angle = ((index * 45 + turn) * Math.PI) / 180;
+      const length = size * (index % 2 === 0 ? 1 : 0.56);
+      const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+      const width = size * 0.055;
+      return `M${x + dx * length} ${y + dy * length}L${x - dy * width} ${y + dx * width}L${x + dy * width} ${y - dx * width}Z`;
+    }).join("");
+    add(glow, "circle", { cx: x, cy: y, r: size * 0.42, fill: colours.glow });
+    add(signs, "path", {
+      d: needles,
+      fill: colours.core,
+      stroke: colours.tube,
+      "stroke-width": 0.9,
+      "stroke-linejoin": "round",
+    });
+    add(signs, "circle", {
+      cx: x,
+      cy: y,
+      r: size * 0.15,
+      fill: colours.core,
+      stroke: colours.tube,
+      "stroke-width": 1,
+    });
+  };
+  burst(246, 25, 17, ORANGE, 0);
+  burst(228.5, 15.5, 6.8, PINK, 20);
+  burst(256.5, 48, 6, VIOLET, 10);
+  burst(12.5, 288, 6.5, PINK, 12);
+
+  const pin = (x, foot, height, tilt) => {
+    // Half of its width at each height, from the foot to the top of the head
+    const profile = [
+      [0, 0.085],
+      [0.04, 0.105],
+      [0.2, 0.165],
+      [0.36, 0.19],
+      [0.5, 0.165],
+      [0.64, 0.1],
+      [0.73, 0.078],
+      [0.82, 0.1],
+      [0.91, 0.115],
+      [0.98, 0.075],
+      [1, 0.02],
+    ];
+    const side = (sign) => profile.map(([level, half]) => [sign * half * height, -level * height]);
+    const transform = `translate(${x} ${foot}) rotate(${tilt})`;
+    // Each one has its own layer, because shapes in the same one would grow together
+    add(layer({ filter: porcelain }), "path", {
+      d: softShape([...side(1), ...side(-1).toReversed()]),
+      transform,
+    });
+    const stripes = layer({});
+    for (const level of [0.69, 0.755])
+      add(stripes, "path", {
+        d: `M${-0.088 * height} ${-level * height}q${0.088 * height} ${0.03 * height} ${0.176 * height} 0`,
+        fill: "none",
+        stroke: "#ff3d2e",
+        "stroke-width": height * 0.034,
+        transform,
+      });
+  };
+  pin(256.3, 350.5, 41, 7);
+  pin(246.6, 353.5, 41, -4);
+
+  const balls = layer({ filter: raised("on-floor", "#05010a", 0.85, 1.6) });
+  /** A shiny ball with a marbled pattern and three holes for the fingers. */
+  const ball = (id, x, y, radius, [dark, middle, light], swirls, holes) => {
+    add(add(defs, "clipPath", { id: `${id}-outline` }), "circle", { cx: x, cy: y, r: radius });
+    const at = {
+      cx: x - radius * 0.32,
+      cy: y - radius * 0.38,
+      r: radius * 1.35,
+      gradientUnits: "userSpaceOnUse",
+    };
+    const group = add(balls, "g", { "clip-path": `url(#${id}-outline)` });
+    add(group, "circle", {
+      cx: x,
+      cy: y,
+      r: radius,
+      fill: gradient(`${id}-colour`, "radial", at, [light, middle, middle, dark, dark]),
+    });
+    const marble = add(group, "g", {
+      filter: `url(#marble)`,
+      fill: "none",
+      "stroke-linecap": "round",
+    });
+    for (const [colour, width, d] of swirls)
+      add(marble, "path", { d, stroke: colour, "stroke-width": width, opacity: 0.75 });
+    // Darker towards its lower edge
+    add(group, "circle", {
+      cx: x - radius * 0.34,
+      cy: y - radius * 0.4,
+      r: radius * 1.52,
+      fill: "none",
+      stroke: "#2a0420",
+      "stroke-width": radius * 0.62,
+      opacity: 0.6,
+      filter: "url(#dusk)",
+    });
+    for (const [dx, dy, size] of holes)
+      add(group, "ellipse", {
+        cx: x + dx * radius,
+        cy: y + dy * radius,
+        rx: size * radius,
+        ry: size * radius * 0.86,
+        fill: "#1c0214",
+        stroke: "#ffffff66",
+        "stroke-width": 0.35,
+      });
+    // The lamps above and the floor below, mirrored in the ball
+    add(group, "ellipse", {
+      cx: x - radius * 0.38,
+      cy: y - radius * 0.5,
+      rx: radius * 0.34,
+      ry: radius * 0.17,
+      fill: "#fff",
+      opacity: 0.95,
+      transform: `rotate(-32 ${x - radius * 0.38} ${y - radius * 0.5})`,
+      filter: "url(#glint)",
+    });
+    add(group, "path", {
+      d: `M${x - radius * 0.62} ${y + radius * 0.62}Q${x} ${y + radius * 1.06} ${x + radius * 0.66} ${y + radius * 0.56}`,
+      fill: "none",
+      stroke: "#ffc07a",
+      "stroke-width": radius * 0.09,
+      opacity: 0.8,
+      filter: "url(#glint)",
+    });
+  };
+  soft("marble", 0.9);
+  soft("dusk", 2.4);
+  soft("glint", 0.45);
+  ball(
+    "orange",
+    47,
+    345.4,
+    8.8,
+    ["#a32400", "#ff5a1e", "#ffb35c"],
+    [
+      ["#ffd48a", 2, "M39 348q7-9 17-3"],
+      ["#d8380a", 2, "M41 341q8 5 14 0"],
+    ],
+    [
+      [0.32, -0.3, 0.12],
+      [0.02, -0.4, 0.12],
+      [0.2, -0.02, 0.13],
+    ],
+  );
+  ball(
+    "pink",
+    21.5,
+    336,
+    18.5,
+    ["#8a0a5c", "#ff3f9d", "#ff9fd0"],
+    [
+      ["#ffd0ea", 4, "M4 338q12-16 26-6t12-8"],
+      ["#c71a83", 4.5, "M6 326q14 8 22-2t14 6"],
+      ["#ff86c2", 3, "M10 348q14-10 28-2"],
+    ],
+    [
+      [0.34, -0.34, 0.115],
+      [0.06, -0.46, 0.115],
+      [0.24, -0.02, 0.13],
+    ],
+  );
+
+  const flashes = layer({});
+  sparkle(flashes, 246, 25, 9, 0.95);
+  sparkle(flashes, 13.5, 326, 7, 0.9);
+  sparkle(flashes, 252, 311, 5, 0.8);
+</script>

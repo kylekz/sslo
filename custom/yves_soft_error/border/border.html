@@ -1,0 +1,520 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Soft Error card border</title>
+<!--
+  The border for cards of the theme "Soft Error": the leash of the robot dog in the photos is a black braid, like the hair
+  of Yves there. It runs around the card over cold brushed metal. The dog sits at the end of it, its bone lies on the other
+  side, and its name tag makes the white emblem readable on the pale walls.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** The rim of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const rim = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  rim.setAttribute("d", rectangle(0));
+  const LENGTH = rim.getTotalLength();
+
+  /** A point on the rim, moved outwards by some pixels, and the direction the rim has there. */
+  const place = (distance, outwards = 0) => {
+    const along = ((distance % LENGTH) + LENGTH) % LENGTH;
+    const here = rim.getPointAtLength(along);
+    const next = rim.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    const [alongX, alongY] = [(next.x - here.x) / length, (next.y - here.y) / length];
+    return {
+      x: here.x + alongY * outwards,
+      y: here.y - alongX * outwards,
+      angle: (Math.atan2(alongY, alongX) * 180) / Math.PI,
+    };
+  };
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const BLACK = [
+    "#2c3340",
+    "#48525f",
+    "#262c38",
+    "#0f131a",
+    "#07090d",
+    "#080a0f",
+    "#0c0f15",
+    "#11151c",
+    "#161b23",
+    "#1f2630",
+    "#323c4a",
+    "#9fb4c8",
+    "#ffffff",
+    "#a8bccf",
+    "#54647a",
+    "#37445a",
+    "#2a3444",
+  ];
+  const ice = material(
+    "ice",
+    [
+      "#6f89a4",
+      "#9cb4ca",
+      "#7e98b2",
+      "#a3b8cc",
+      "#bccddd",
+      "#cfdce8",
+      "#dde8f1",
+      "#e8f0f6",
+      "#f1f6fa",
+      "#f8fbfd",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#f2f8fd",
+      "#dbe8f3",
+      "#c2d6e6",
+      "#b0c8dc",
+    ],
+    { round: 1.5, light: [0.9, 1.2], shadow: "#14202e" },
+  );
+  const shell = material("shell", BLACK, { round: 1.7, light: [1.1, 1.4], shadow: "#000308" });
+  const chrome = material(
+    "chrome",
+    [
+      "#56708a",
+      "#8ca4ba",
+      "#4c6074",
+      "#1a242f",
+      "#080c11",
+      "#0a0f15",
+      "#1c2833",
+      "#51667a",
+      "#93a8bb",
+      "#d5e2ec",
+      "#ffffff",
+      "#a9bccd",
+      "#5d7488",
+      "#8099ae",
+      "#dfeaf3",
+      "#ffffff",
+      "#f2f8fc",
+    ],
+    { round: 1, light: [0.7, 1], shadow: "#000308" },
+  );
+  const porcelain = material(
+    "porcelain",
+    [
+      "#8da0b4",
+      "#a9b9c9",
+      "#b9c7d5",
+      "#cbd7e2",
+      "#dae3eb",
+      "#e6edf3",
+      "#f0f4f8",
+      "#f8fafc",
+      "#fefeff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#fbfdff",
+      "#eef4f9",
+      "#e2ebf3",
+    ],
+    { round: 2.6, light: [1.5, 1.7], shadow: "#0a1420" },
+  );
+
+  const haze = layer({ filter: soft("haze", 3.2), opacity: 0.6 });
+  add(haze, "path", { ...ring(4, -9), fill: "#4d8dff" });
+  add(layer({ filter: ice }), "path", ring(4, -9.4));
+  // Small lamps that blink when something is wrong
+  const lamps = layer({});
+  for (const [at, colour] of [
+    [128, "#2f6bff"],
+    [440, "#2f6bff"],
+    [447, "#ff3b4e"],
+    [738, "#2f6bff"],
+    [1020, "#2f6bff"],
+  ]) {
+    const { x, y } = place(at, 2.2);
+    add(haze, "circle", { cx: x, cy: y, r: 3.4, fill: colour });
+    add(lamps, "circle", {
+      cx: x,
+      cy: y,
+      r: 1.7,
+      fill: colour,
+      stroke: "#fff",
+      "stroke-width": 0.5,
+    });
+  }
+
+  // The braid: tufts from the left and the right that lie over each other in turns
+  const braid = layer({ filter: raised("raised", "#000308", 0.8, 1.2) });
+  gradient("tuft", "linear", { x1: 0, y1: 0, x2: 1, y2: 0.35 }, [
+    "#040508",
+    "#161b23",
+    "#8094a8",
+    "#1a202a",
+    "#06080b",
+    "#12171e",
+  ]);
+  const tufts = 176;
+  for (let index = 0; index < tufts; index += 1) {
+    const { x, y, angle } = place((index / tufts) * LENGTH, -3.6);
+    const side = index % 2 === 0 ? 1 : -1;
+    const tuft = add(braid, "g", {
+      transform: `translate(${x} ${y}) rotate(${angle}) scale(1 ${side})`,
+    });
+    add(tuft, "path", {
+      d: "M-6.8 -3.4C-4.4 -6.2 0.2 -5.6 3.6 -2.4C5.4 -0.6 6.4 1 6.8 2.4C3 2.8 -2.4 1.4 -5 -0.6C-6.2 -1.5 -6.9 -2.5 -6.8 -3.4Z",
+      fill: "url(#tuft)",
+      stroke: "#04060a",
+      "stroke-width": 0.45,
+    });
+    add(tuft, "path", {
+      d: "M-5.6 -3.3C-2.4 -4.6 2 -2.6 5.6 1.6M-5.2 -2C-2 -2.8 1.6 -1 4.4 1.5",
+      fill: "none",
+      stroke: "#a9bccd",
+      "stroke-width": 0.28,
+      opacity: 0.55,
+    });
+  }
+
+  // The name tag hangs on a clip at the top
+  const tag = layer({ filter: raised("tag-shadow", "#000308", 0.5, 1.8) });
+  add(tag, "circle", {
+    cx: 206,
+    cy: 64.5,
+    r: 30,
+    fill: gradient("enamel", "radial", { cx: 0.34, cy: 0.28, r: 0.9 }, [
+      "#4a5668",
+      "#1d232d",
+      "#0c0f15",
+      "#07090d",
+      "#1a212b",
+    ]),
+    stroke: "#dfeaf3",
+    "stroke-width": 1.5,
+  });
+  add(tag, "circle", {
+    cx: 206,
+    cy: 64.5,
+    r: 27.4,
+    fill: "none",
+    stroke: "#7f94a8",
+    "stroke-width": 0.5,
+  });
+  add(tag, "path", {
+    d: "M181.5 55A26 26 0 0 1 195 41A34 34 0 0 0 184.5 57Z",
+    fill: "#fff",
+    opacity: 0.6,
+    filter: soft("glint", 0.8),
+  });
+  const clip = layer({ filter: chrome });
+  add(clip, "path", { d: "M202 38.5v-4a4 4 0 0 1 8 0v4Z" });
+  add(clip, "path", {
+    d: "M206 15.5a9.6 9.6 0 1 0 0.01 0ZM206 18.1a7 7 0 1 1 -0.01 0Z",
+    "fill-rule": "evenodd",
+  });
+  // Bands where the leash is sewn
+  for (const at of [96, 480, 636, 930]) {
+    const { x, y, angle } = place(at, -3.6);
+    for (const shift of [-2.2, 2.2])
+      add(clip, "rect", {
+        x: shift - 1.5,
+        y: -6.8,
+        width: 3,
+        height: 13.6,
+        rx: 1.2,
+        transform: `translate(${x} ${y}) rotate(${angle})`,
+      });
+  }
+
+  // The bone
+  add(layer({ filter: porcelain }), "path", {
+    d: "M-11 -3.4C-12.5 -8.8 -19.5 -8 -18.8 -2.8C-23 -1.6 -22 5.6 -17 4.8C-16 9.4 -10 8.6 -10 3.6L10 3.6C10 8.6 16 9.4 17 4.8C22 5.6 23 -1.6 18.8 -2.8C19.5 -8 12.5 -8.8 11 -3.4Z",
+    transform: "translate(236 341) rotate(-24) scale(0.98)",
+  });
+
+  // The dog. It looks up at the photo
+  const dog = layer({ filter: shell });
+  const parts = layer({});
+  const body = "translate(1.6 296.4) scale(0.925)";
+  for (const d of [
+    // Tail, back leg, body, front legs
+    "M12 47C4 45 1 38 3 30C3.6 27.6 6.8 28 6.6 30.6C6.2 36 8.5 40 14 41.5Z",
+    "M10 41C10 35 17 32.5 22 36C26 39 25 47 21 50.5L25 57C26 60 24 62.5 20 62.5H8C4.5 62.5 4 59 6.5 57C10 54 9.5 47 10 41Z",
+    "M12 38C11 30 17 23 25 24C31 25 33.5 31 32.5 38L31 50H16C13.5 46 12.5 42 12 38Z",
+    "M26.5 36C30 34 34.5 36 34.5 40L34 55L38 58.5C39.5 60.5 38.5 62.5 36 62.5H28.5C26.5 62.5 26 61 26 59Z",
+  ])
+    add(dog, "path", { d, transform: body });
+  const head = layer({ filter: shell });
+  for (const d of [
+    // Ear, head, snout
+    "M11 9C7 10 5.5 17 8 23C9.5 26 13 25 13.5 21.5L15 12Z",
+    "M12.5 9C15 3.5 26 2.5 31 7C34 9.7 34.5 13 34 16L40 17.5C42.5 18.5 42.5 23.5 39.5 24.5L31 26.5C24 29.5 15 27 12.5 21C11 17 11 12.5 12.5 9Z",
+  ])
+    add(head, "path", { d, transform: body });
+  const joints = add(layer({ filter: chrome }), "g", { transform: body });
+  for (const [x, y, radius] of [
+    [16.5, 41.5, 3.3],
+    [29.8, 40, 2.5],
+    [22, 26.8, 2],
+  ])
+    add(joints, "circle", { cx: x, cy: y, r: radius });
+  const eyes = add(layer({}), "g", { transform: body });
+  add(eyes, "path", {
+    d: "M22 11.5Q28 9.5 33 12.5L32.5 17.5Q27 19.5 22.5 17Z",
+    fill: "#05070b",
+    stroke: "#5b6f84",
+    "stroke-width": 0.5,
+  });
+  add(haze, "circle", { cx: 27, cy: 310, r: 6.5, fill: "#2f8bff" });
+  add(eyes, "path", {
+    d: "M23.8 13.6h3.2v2.6h-3.2ZM28.8 13.4h3v2.6h-3Z",
+    fill: "#7fd0ff",
+    stroke: "#2f8bff",
+    "stroke-width": 0.7,
+  });
+  add(eyes, "path", { d: "M24.2 14h1.4v0.9h-1.4ZM29.2 13.8h1.3v0.9h-1.3Z", fill: "#fff" });
+  add(eyes, "circle", {
+    cx: 40.4,
+    cy: 20,
+    r: 1.3,
+    fill: "#05070b",
+    stroke: "#8fa6bb",
+    "stroke-width": 0.35,
+  });
+  add(eyes, "path", {
+    d: "M28 61.5v-2.5M31 61.8v-2.5M9 61.5v-2.2M12.5 61.8v-2.2",
+    stroke: "#8fa6bb",
+    "stroke-width": 0.5,
+  });
+  // Its collar, where the leash begins
+  add(eyes, "path", {
+    d: "M14 27.2Q22 32 31.5 27.5",
+    fill: "none",
+    stroke: "#2f6bff",
+    "stroke-width": 2.4,
+    "stroke-linecap": "round",
+  });
+  add(eyes, "path", {
+    d: "M14.5 26.6Q22 31 31 26.9",
+    fill: "none",
+    stroke: "#a9ccff",
+    "stroke-width": 0.5,
+    "stroke-linecap": "round",
+  });
+
+  const flashes = layer({});
+  sparkle(flashes, 184, 45, 8, 0.95);
+  sparkle(flashes, 248, 23, 9, 0.9);
+  sparkle(flashes, 252, 334, 7, 0.9);
+  sparkle(flashes, 18, 301, 5, 0.85);
+</script>

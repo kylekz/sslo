@@ -1,0 +1,524 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>I Did card border</title>
+<!--
+  The border for cards of the theme "I Did": a boxing ring, as in the photos, with its three ropes, the padded corners,
+  bandages and a pair of gloves. The playing cards came with the album, for its title song Viola. The bell of the ring makes
+  the white emblem readable on the white wall.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** The rim of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const rim = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  rim.setAttribute("d", rectangle(0));
+  const LENGTH = rim.getTotalLength();
+
+  /** A point on the rim, moved outwards by some pixels, and the direction the rim has there. */
+  const place = (distance, outwards = 0) => {
+    const along = ((distance % LENGTH) + LENGTH) % LENGTH;
+    const here = rim.getPointAtLength(along);
+    const next = rim.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    const [alongX, alongY] = [(next.x - here.x) / length, (next.y - here.y) / length];
+    return {
+      x: here.x + alongY * outwards,
+      y: here.y - alongX * outwards,
+      angle: (Math.atan2(alongY, alongX) * 180) / Math.PI,
+    };
+  };
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const RED = [
+    "#5a0308",
+    "#86060e",
+    "#6a040a",
+    "#4a0206",
+    "#5e0308",
+    "#80060d",
+    "#a00a12",
+    "#bd1018",
+    "#d3171e",
+    "#e42a2c",
+    "#f44d48",
+    "#ffb6ac",
+    "#ffffff",
+    "#ffb0a4",
+    "#f04a42",
+    "#d0201f",
+    "#b01318",
+  ];
+  const BLACK = [
+    "#26272c",
+    "#3c3e46",
+    "#22232a",
+    "#0e0f13",
+    "#08090c",
+    "#0a0b0e",
+    "#0f1014",
+    "#15161b",
+    "#1b1c22",
+    "#26272f",
+    "#3a3c46",
+    "#9599a6",
+    "#ffffff",
+    "#a4a8b4",
+    "#565a66",
+    "#3a3d47",
+    "#2c2e36",
+  ];
+  const WHITE = [
+    "#6f727a",
+    "#8f929a",
+    "#a6a9b0",
+    "#bcbfc5",
+    "#cfd1d6",
+    "#dfe0e4",
+    "#ebecef",
+    "#f4f5f6",
+    "#fbfbfc",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#f6f6f8",
+    "#e8e9ec",
+    "#dcdde2",
+  ];
+  const leather = material("leather", RED, { round: 2.6, light: [1.5, 1.9], shadow: "#120000" });
+  const thick = { round: 1.2, light: [0.8, 1.1], shadow: "#000" };
+  const redRope = material("red-rope", RED, thick);
+  const blackRope = material("black-rope", BLACK, thick);
+  const whiteRope = material("white-rope", WHITE, thick);
+  const metal = material("metal", BLACK, { round: 2.2, light: [1.2, 1.7], shadow: "#000" });
+
+  const shade = layer({
+    filter: soft("shade", 1.8),
+    opacity: 0.55,
+    transform: "translate(0.8 1.8)",
+  });
+  add(shade, "path", { ...ring(4, -9), fill: "#000" });
+  add(layer({ filter: blackRope }), "path", ring(4.4, 0.4));
+  add(layer({ filter: redRope }), "path", ring(-0.4, -4.4));
+  add(layer({ filter: whiteRope }), "path", ring(-5.2, -9.2));
+
+  // Straps hold the ropes together
+  const straps = layer({ filter: metal });
+  for (const at of [150, 330, 420, 700, 930, 1010]) {
+    const { x, y, angle } = place(at, -2.4);
+    add(straps, "rect", {
+      x: -2.6,
+      y: -8,
+      width: 5.2,
+      height: 16,
+      rx: 1.6,
+      transform: `translate(${x} ${y}) rotate(${angle})`,
+    });
+  }
+
+  /** Bandage around the ropes: strips of cloth that lie over each other. */
+  const bandage = layer({ filter: raised("raised", "#000", 0.6, 1.1) });
+  const cloth = gradient("cloth", "linear", { x1: 0, y1: 0, x2: 1, y2: 0 }, [
+    "#d8d4cc",
+    "#ffffff",
+    "#f7f4ee",
+    "#e3ded4",
+    "#bdb7ab",
+  ]);
+  const wrap = (from, count, lean = 9) => {
+    for (let index = 0; index < count; index += 1) {
+      const { x, y, angle } = place(from + index * 5.6, -2.4);
+      const strip = add(bandage, "g", {
+        transform: `translate(${x} ${y}) rotate(${angle + lean})`,
+      });
+      add(strip, "path", {
+        d: "M-4.4 -9.6Q0 -10.6 4.4 -9.4L4.6 9.4Q0 10.6 -4.4 9.6Z",
+        fill: cloth,
+        stroke: "#9a9488",
+        "stroke-width": 0.35,
+      });
+      add(strip, "path", {
+        d: "M-2.6 -9V9M-0.8 -9.4V9.4M1 -9.4V9.4M2.8 -9V9M-4 -6H4.2M-4 -3H4.2M-4 0H4.2M-4 3H4.2M-4 6H4.2",
+        stroke: "#b4ad9f",
+        "stroke-width": 0.22,
+        opacity: 0.75,
+        fill: "none",
+      });
+    }
+  };
+  wrap(386, 10);
+  // Its loose end
+  add(bandage, "path", {
+    d: "M241 236C247 240 256 238 259 246C262 254 253 258 256 268C257 273 261 274 262 279L256.5 281C255 276 250 274 249 267C247 257 254 254 252 249C250 245 243 247 238 243Z",
+    fill: cloth,
+    stroke: "#9a9488",
+    "stroke-width": 0.4,
+  });
+  add(bandage, "path", {
+    d: "M243 240C249 243 255 241 256.5 247C258 254 250 257 252.5 268C253.5 273 258 275 260 280",
+    fill: "none",
+    stroke: "#b4ad9f",
+    "stroke-width": 0.3,
+  });
+
+  // The pads in the corners
+  const pads = layer({ filter: leather });
+  const pad = (x, y, turn) => {
+    const transform = `translate(${x} ${y}) rotate(${turn})`;
+    add(pads, "path", {
+      d: "M-13 -7Q-13 -10 -10 -10H10Q13 -10 13 -7V7Q13 10 10 10H-10Q-13 10 -13 7Z",
+      transform,
+    });
+    return transform;
+  };
+  const seams = layer({});
+  for (const transform of [pad(244, 335, -45), pad(243, 26, 45), pad(27, 26, -45)]) {
+    add(seams, "path", {
+      d: "M-10.6 -4.6H10.6M-10.6 4.6H10.6",
+      stroke: "#fff",
+      "stroke-width": 0.7,
+      "stroke-dasharray": "2 1.5",
+      opacity: 0.85,
+      transform,
+    });
+    add(seams, "rect", {
+      x: -3.4,
+      y: -2.3,
+      width: 6.8,
+      height: 4.6,
+      rx: 0.8,
+      fill: "#fff",
+      transform,
+    });
+  }
+
+  // The bell, with the emblem in its middle
+  const bell = layer({ filter: raised("bell-shadow", "#000", 0.55, 2) });
+  const face = gradient("face", "radial", { cx: 0.36, cy: 0.3, r: 0.85 }, [
+    "#6d717d",
+    "#3c3f49",
+    "#24262d",
+    "#15161b",
+    "#2e3038",
+  ]);
+  add(bell, "path", {
+    d: "M201 30h10l2 7h-14Z",
+    fill: "#2a2c34",
+    stroke: "#0a0b0e",
+    "stroke-width": 0.5,
+  });
+  add(bell, "circle", {
+    cx: 206,
+    cy: 64,
+    r: 30.5,
+    fill: face,
+    stroke: "#c9ccd6",
+    "stroke-width": 1.1,
+  });
+  for (const [radius, colour, width] of [
+    [27.6, "#0a0b0e", 1.2],
+    [26.6, "#8a8e9a", 0.5],
+    [23.4, "#4d505c", 0.4],
+  ])
+    add(bell, "circle", {
+      cx: 206,
+      cy: 64,
+      r: radius,
+      fill: "none",
+      stroke: colour,
+      "stroke-width": width,
+    });
+  add(bell, "path", {
+    d: "M181 53A27 27 0 0 1 196 39.5A33 33 0 0 0 184.5 56Z",
+    fill: "#fff",
+    opacity: 0.5,
+    filter: soft("glint", 0.8),
+  });
+
+  // Two playing cards behind the gloves
+  const cards = layer({ filter: "url(#raised)" });
+  const SPADE =
+    "M0 -5C-1 -2.6 -4.6 -0.8 -4.6 1.8C-4.6 4 -1.9 4.4 -0.7 2.8C-0.7 4 -1.2 4.8 -2 5.4H2C1.2 4.8 0.7 4 0.7 2.8C1.9 4.4 4.6 4 4.6 1.8C4.6 -0.8 1 -2.6 0 -5Z";
+  const HEART =
+    "M0 5C-4 2 -5 0 -4.9 -1.8C-4.7 -4.4 -1.5 -5 0 -2.2C1.5 -5 4.7 -4.4 4.9 -1.8C5 0 4 2 0 5Z";
+  for (const [x, y, turn, sign, colour] of [
+    [14, 306.5, -13, HEART, "#d3171e"],
+    [26.5, 303.5, 8, SPADE, "#111217"],
+  ]) {
+    const card = add(cards, "g", { transform: `translate(${x} ${y}) rotate(${turn}) scale(0.92)` });
+    add(card, "rect", {
+      x: -9,
+      y: -13,
+      width: 18,
+      height: 28,
+      rx: 2,
+      fill: "#fdfdfb",
+      stroke: "#8c8e96",
+      "stroke-width": 0.4,
+    });
+    add(card, "path", { d: sign, fill: colour, transform: "translate(0 -4) scale(1.05)" });
+    add(card, "path", { d: sign, fill: colour, transform: "translate(-6.2 -9.8) scale(0.3)" });
+  }
+
+  // The gloves. Each part has its own layer, because shapes in the same one would grow together
+  const glove = (transform) => {
+    add(layer({ filter: leather }), "path", {
+      d: "M-10.4 13.4Q0 16.4 10.4 13.4L11.6 23.4Q0 27 -11.6 23.4Z",
+      transform,
+    });
+    const cuff = layer({});
+    add(cuff, "path", {
+      d: "M-10.8 19Q0 22.2 10.8 19",
+      fill: "none",
+      stroke: "#fff",
+      "stroke-width": 3.2,
+      transform,
+    });
+    add(cuff, "path", {
+      d: "M-10 19.2Q0 22.4 10 19.2",
+      fill: "none",
+      stroke: "#111217",
+      "stroke-width": 0.8,
+      "stroke-dasharray": "1.6 1.2",
+      transform,
+    });
+    add(layer({ filter: leather }), "path", {
+      d: "M-10 13.6C-12.4 6 -12.8 -4 -10.4 -10.4C-6.6 -19.6 8.6 -20 12.4 -10.6C14.6 -4.4 13 6 10 13.6Q0 16 -10 13.6Z",
+      transform,
+    });
+    add(layer({ filter: leather }), "path", {
+      d: "M-9.4 11.6C-13.6 7.4 -15.4 0.6 -13.4 -4.4C-11.8 -8.2 -6.8 -7.8 -5.8 -3.6C-5 0.2 -4.8 5.4 -4.4 10.4C-5.6 12.6 -8 13 -9.4 11.6Z",
+      transform,
+    });
+    const folds = layer({});
+    add(folds, "path", {
+      d: "M-1.5 -14.6Q4.4 -16.8 8.6 -12.4M0.6 -3.4Q5.6 -5 10.4 -2.6M1 1Q5.6 -0.4 10.6 1.6",
+      fill: "none",
+      stroke: "#4a0206",
+      "stroke-width": 0.7,
+      "stroke-linecap": "round",
+      opacity: 0.75,
+      transform,
+    });
+  };
+  glove("translate(37 339.5) rotate(30) scale(0.62)");
+  glove("translate(20 331) rotate(-10) scale(0.98)");
+
+  const flashes = layer({});
+  sparkle(flashes, 13, 319, 7, 0.95);
+  sparkle(flashes, 184, 45, 8, 0.9);
+  sparkle(flashes, 240, 332, 6, 0.85);
+  sparkle(flashes, 246, 22, 6, 0.85);
+</script>

@@ -1,0 +1,461 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>TTYL card border</title>
+<!--
+  The border for cards of the theme "TTYL", which means "talk to you later": bubbles of a chat made of sour lime jelly, with
+  the jagged edges and the stars of the album's lettering. As on the album cover, a butterfly sits behind the title, which
+  also makes the white emblem readable on the pale photos.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const LIME = [
+    "#4f7a06",
+    "#7cab10",
+    "#5a8a08",
+    "#4c7a06",
+    "#5e8f0a",
+    "#76ab10",
+    "#8cc218",
+    "#9fd31f",
+    "#b0e02a",
+    "#c0ea40",
+    "#d2f46a",
+    "#f4ffd0",
+    "#ffffff",
+    "#eeffc0",
+    "#c6f050",
+    "#a6da2a",
+    "#8ec41c",
+  ];
+  const jelly = material("jelly", LIME, { round: 1.9, light: [1.1, 1.5], shadow: "#1a2a02" });
+  const lilac = material(
+    "lilac",
+    [
+      "#7a5aa8",
+      "#9a7cc6",
+      "#8064b2",
+      "#8468b8",
+      "#957bc8",
+      "#a78fd6",
+      "#b8a2e2",
+      "#c6b2ec",
+      "#d2c0f4",
+      "#dccdf9",
+      "#e8dcff",
+      "#faf6ff",
+      "#ffffff",
+      "#f4ecff",
+      "#d8c6fa",
+      "#c0aaee",
+      "#ae96e2",
+    ],
+    { round: 1.9, light: [1.1, 1.5], shadow: "#1c1030" },
+  );
+
+  /** Always the same uneven numbers between 0 and 1. */
+  const uneven = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const PIXEL = 1.5;
+  const COLUMNS = 180;
+  const ROWS = 240;
+  /** Whether a large pixel belongs to the frame. Its edges have steps of different lengths, like the lettering. */
+  const isFrame = (column, row) => {
+    const x = (column + 0.5) * PIXEL;
+    const y = (row + 0.5) * PIXEL;
+    const across = Math.max(CARD.x - x, x - CARD.x - CARD.width);
+    const down = Math.max(CARD.y - y, y - CARD.y - CARD.height);
+    const outside = Math.max(across, down);
+    const seed =
+      Math.floor((across > down ? row : column) / 7) +
+      (across > down ? 90 : 0) +
+      (x > 135 ? 41 : 0) +
+      (y > 180 ? 67 : 0);
+    // The corners are cut off in steps
+    const isCorner = across + down > -4 && across > -9 && down > -9;
+    return (
+      !isCorner &&
+      outside < 2.4 + Math.floor(uneven(seed) * 3) * PIXEL &&
+      outside > -7.6 - Math.floor(uneven(seed + 9) * 2) * PIXEL
+    );
+  };
+  const pixels = { dark: [], deep: [], lime: [], pale: [], white: [] };
+  for (let row = 1; row < ROWS - 1; row += 1)
+    for (let column = 1; column < COLUMNS - 1; column += 1) {
+      if (!isFrame(column, row)) continue;
+      const isOpen = (dx, dy) => !isFrame(column + dx, row + dy);
+      const isDotted = (column + row) % 2 === 0;
+      let kind = "lime";
+      if (isOpen(-1, 0) || isOpen(1, 0) || isOpen(0, -1) || isOpen(0, 1)) kind = "dark";
+      else if (isOpen(-2, 0) || isOpen(0, -2)) kind = "white";
+      else if (isOpen(2, 0) || isOpen(0, 2)) kind = "deep";
+      else if (isOpen(-3, 0) || isOpen(0, -3)) kind = "pale";
+      else if (isDotted && (isOpen(3, 0) || isOpen(0, 3))) kind = "deep";
+      else if (isDotted && (isOpen(-4, 0) || isOpen(0, -4))) kind = "pale";
+      pixels[kind].push(`M${column * PIXEL} ${row * PIXEL}h${PIXEL}v${PIXEL}h${-PIXEL}Z`);
+    }
+  const glow = layer({ filter: soft("haze", 3), opacity: 0.7 });
+  add(glow, "path", { ...ring(4, -8), fill: "#b6ff2a" });
+  // Without smoothing, there are no thin gaps between the squares
+  const frame = layer({ "shape-rendering": "crispEdges" });
+  for (const [kind, colour] of [
+    ["dark", "#2f5200"],
+    ["deep", "#6fa50c"],
+    ["lime", "#a9de28"],
+    ["pale", "#d6ff74"],
+    ["white", "#fbffe6"],
+  ])
+    add(frame, "path", { d: pixels[kind].join(""), fill: colour });
+  // A thin violet line keeps the lime away from the photo
+  add(layer({}), "path", {
+    d: rectangle(-11.2, 1),
+    fill: "none",
+    stroke: "#6a4a9c",
+    "stroke-width": 0.8,
+    opacity: 0.7,
+  });
+
+  /** The star next to the group's name on the posters of the album. */
+  const STAR = [
+    ".......#.......",
+    ".......#.......",
+    "..#....#....#..",
+    "...##.###.##...",
+    "....#######....",
+    "###############",
+    "....#######....",
+    "...##.###.##...",
+    "..#....#....#..",
+    ".......#.......",
+    ".......#.......",
+  ];
+  const stars = layer({ filter: raised("raised", "#1a2a02", 0.75, 1) });
+  const star = (x, y, size, colour = "#fff") => {
+    const d = STAR.flatMap((row, line) =>
+      [...row].flatMap((cell, column) =>
+        cell === "#" ? [`M${column} ${line}h1.02v1.02h-1.02Z`] : [],
+      ),
+    ).join("");
+    add(stars, "path", {
+      d,
+      fill: colour,
+      transform: `translate(${x} ${y}) scale(${size / 15}) translate(-7.5 -5.5)`,
+    });
+  };
+
+  // The butterfly: solid in the middle, dots at the rims of its wings, like a printed picture
+  const butterfly = layer({});
+  const WINGS = [
+    "M2 -2C8 -20 24 -32 37 -29C43 -26 40 -10 33 -3C26 3 12 5 2 3Z",
+    "M2 4C12 6 24 9 27 17C29 25 21 34 14 31C8 28 4 15 2 4Z",
+  ];
+  const at = "translate(206 66)";
+  add(
+    add(defs, "pattern", {
+      id: "dots",
+      width: 2.6,
+      height: 2.6,
+      patternUnits: "userSpaceOnUse",
+      patternTransform: "rotate(45)",
+    }),
+    "circle",
+    { cx: 1.3, cy: 1.3, r: 0.92, fill: "#eaffb0" },
+  );
+  const fade = gradient(
+    "fade",
+    "radial",
+    { cx: 206, cy: 66, r: 40, gradientUnits: "userSpaceOnUse" },
+    ["#000", "#000", "#222", "#888", "#fff"],
+  );
+  add(add(defs, "mask", { id: "rims" }), "rect", {
+    x: 0,
+    y: 0,
+    width: 270,
+    height: 360,
+    fill: fade,
+  });
+  const wing = gradient(
+    "wing",
+    "radial",
+    { cx: 0, cy: 0, r: 46, gradientUnits: "userSpaceOnUse" },
+    ["#2f5a00", "#3f7002", "#558c08", "#7db414", "#a9de28"],
+  );
+  add(defs, "g", { id: "wings" }, []);
+  const both = document.querySelector("#wings");
+  for (const side of [1, -1])
+    for (const d of WINGS) add(both, "path", { d, transform: `${at} scale(${side} 1)` });
+  add(butterfly, "use", {
+    href: "#wings",
+    fill: "#1f3300",
+    opacity: 0.45,
+    transform: "translate(0.8 1.8)",
+    filter: soft("under", 1.6),
+  });
+  add(butterfly, "use", {
+    href: "#wings",
+    fill: wing,
+    stroke: "#e9ffb4",
+    "stroke-width": 0.9,
+    opacity: 0.94,
+  });
+  add(butterfly, "g", { mask: "url(#rims)" }, []);
+  add(butterfly.lastChild, "use", { href: "#wings", fill: "url(#dots)" });
+  for (const side of [1, -1])
+    add(butterfly, "path", {
+      d: "M3 -1C12 -8 24 -18 36 -26M3 0C14 -4 26 -9 36 -14M3 1C13 1 23 0 31 -4M3 6C11 10 18 15 24 20M3 7C8 14 12 22 15 29M1 -8C3 -16 7 -21 12 -24",
+      fill: "none",
+      stroke: "#254600",
+      "stroke-width": 0.75,
+      opacity: 0.5,
+      transform: `${at} scale(${side} 1)`,
+    });
+
+  // Bubbles of a chat
+  const bubble = (parent, x, y, width, height, tail) => {
+    const corner = Math.min(height / 2, 11);
+    // The tail comes first, so that the bubble covers where it begins
+    add(parent, "path", { d: tail });
+    add(parent, "path", {
+      d:
+        `M${x + corner} ${y}h${width - 2 * corner}a${corner} ${corner} 0 0 1 ${corner} ${corner}v${height - 2 * corner}a${corner} ${corner} 0 0 1 ${-corner} ${corner}` +
+        `h${2 * corner - width}a${corner} ${corner} 0 0 1 ${-corner} ${-corner}v${2 * corner - height}a${corner} ${corner} 0 0 1 ${corner} ${-corner}Z`,
+    });
+  };
+  const chat = layer({ filter: jelly });
+  bubble(chat, 4, 315, 37, 27, "M8 334C9 344 7 350 3 354C12 353 20 347 23 338Z");
+  const reply = layer({ filter: lilac });
+  bubble(reply, 228, 327, 36, 22, "M260 341C259 348 261 352 265 354.5C257 355 250 351 247 344Z");
+  const signs = layer({ filter: "url(#raised)" });
+  for (const x of [13.5, 22.5, 31.5])
+    add(signs, "circle", { cx: x, cy: 328.5, r: 2.7, fill: "#fff" });
+  add(signs, "path", {
+    d: "M246 344.4C240.3 340 238.8 337.2 239.9 334.5C241.1 331.9 244.7 332 246 334.9C247.3 332 250.9 331.9 252.1 334.5C253.2 337.2 251.7 340 246 344.4Z",
+    fill: "#fff",
+  });
+
+  star(20, 296, 17);
+  star(248, 24, 25);
+  star(256, 178, 17);
+  star(257, 198, 9, "#d9ff70");
+  star(116, 343, 15);
+  star(133, 347, 8, "#d9ff70");
+  star(12, 176, 11);
+
+  const flashes = layer({});
+  sparkle(flashes, 11, 320, 6, 0.9);
+  sparkle(flashes, 234, 330.5, 5.5, 0.9);
+</script>
