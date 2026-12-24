@@ -15,9 +15,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useChange } from "@/hooks/use-change";
-import { describeItems } from "@/lib/describe";
+import { describeItems, prizeNames } from "@/lib/describe";
 import { plural } from "@/lib/format";
 import { $sendGiftToEveryone } from "@/lib/functions/players";
+import { prizeOptionsQuery } from "@/lib/queries/content";
 import { activityQuery, playerCountQuery } from "@/lib/queries/players";
 import type { GiftRequest } from "@/lib/server/gifts.server";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/_admin/gifts")({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
       queryClient.query(playerCountQuery),
+      queryClient.query(prizeOptionsQuery),
       queryClient.infiniteQuery(activityQuery(SENT)),
     ]),
   component: Gifts,
@@ -104,6 +106,7 @@ function Confirmation({
 }) {
   const id = useId();
   const [typed, setTyped] = useState("");
+  const names = prizeNames(useSuspenseQuery(prizeOptionsQuery).data);
 
   return (
     <AlertDialog open onOpenChange={(isOpen) => !isOpen && onCancel()}>
@@ -111,8 +114,8 @@ function Confirmation({
         <AlertDialogHeader>
           <AlertDialogTitle>Send this to all {plural(players, "player")}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Each player gets {describeItems(gift.items)} with the title “{gift.subject}”. It cannot
-            be taken back.
+            Each player gets {describeItems(gift.items, names)} with the title “{gift.subject}”. It
+            cannot be taken back.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <form

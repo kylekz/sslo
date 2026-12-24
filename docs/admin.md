@@ -56,7 +56,12 @@ These changes are in the custom seed, together with our own albums. A database w
 
 ## Gifts
 
-A gift holds diamonds, rhythm points, headphones and theme exchangers, and each kind arrives as a message of its own. Gifts do not wait for a publication. They arrive at once, cannot be taken back, and stay in the mailbox for 1 to 365 days.
+A gift can hold diamonds, rhythm points, headphones and theme exchangers. "Add something else" adds up to 20 other things: packs, cards, a card that the player can choose, power-up cards, wallpapers and profile pictures. Each thing arrives as a message of its own.
+
+- **Gifts do not wait for a publication.** They arrive at once, cannot be taken back, and stay in the mailbox for 1 to 365 days.
+- **Packs and cards can be about** all regular themes, all limited ones, one theme, one album or one artist. The cards are drawn when the player takes them.
+- **Only what is published can be chosen.** A player who has not logged in since the last publication sees such a message after their next login.
+- **Players who already have a wallpaper or a picture** get 400 or 30 diamonds for it, as the original game promised.
 
 ## What happens after publishing
 

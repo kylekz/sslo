@@ -9,10 +9,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { describeAction, describeItems } from "@/lib/describe";
+import { describeAction, describeItems, prizeNames } from "@/lib/describe";
 import { formatTime, plural } from "@/lib/format";
+import { prizeOptionsQuery } from "@/lib/queries/content";
 import { activityQuery } from "@/lib/queries/players";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 /** What admins did, newest first. */
@@ -27,6 +28,7 @@ export function ActivityTable({
     activityQuery(filter),
   );
   const entries = data?.pages.flatMap((page) => page.entries);
+  const names = prizeNames(useSuspenseQuery(prizeOptionsQuery).data);
 
   return (
     <div className="flex flex-col items-start gap-2">
@@ -58,7 +60,7 @@ export function ActivityTable({
                   )}
                   {action.kind === "gift_sent" ? (
                     <p className="text-muted-foreground">
-                      {describeItems(action.items)}, “{action.subject}”, for{" "}
+                      {describeItems(action.items, names)}, “{action.subject}”, for{" "}
                       {plural(action.days, "day")}
                     </p>
                   ) : (

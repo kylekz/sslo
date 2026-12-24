@@ -1,14 +1,15 @@
 import { NumberField } from "@/components/number-field";
+import { PrizePicker } from "@/components/prize-picker";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { GiftRequest } from "@/lib/server/gifts.server";
-import type { GiftItems } from "@sslo/content/adminActions";
+import type { Prize } from "@sslo/content/prizes";
 import { SecureRandom } from "effect/crypto";
 import { type ReactNode, useId, useState } from "react";
 
-const EMPTY: GiftItems = {
+const EMPTY = {
   diamonds: Number.NaN,
   rhythmPoints: Number.NaN,
   headphones: Number.NaN,
@@ -37,15 +38,16 @@ export function GiftForm({
   // Browsers only have crypto.randomUUID with HTTPS or on localhost
   const [giftId] = useState(() => SecureRandom.uuidV4Unsafe());
   const [items, setItems] = useState(EMPTY);
+  const [prizes, setPrizes] = useState<ReadonlyArray<Prize>>([]);
   const [subject, setSubject] = useState("A gift from the team");
   const [message, setMessage] = useState("");
   const [days, setDays] = useState(30);
-  const item = (name: keyof GiftItems) => ({
+  const item = (name: keyof typeof EMPTY) => ({
     isOptional: true,
     value: items[name],
     onChange: (value: number) => setItems((current) => ({ ...current, [name]: value })),
   });
-  const isEmpty = Object.values(items).every((quantity) => !quantity);
+  const isEmpty = prizes.length === 0 && Object.values(items).every((quantity) => !quantity);
 
   return (
     <form
@@ -58,6 +60,7 @@ export function GiftForm({
             rhythmPoints: items.rhythmPoints || 0,
             headphones: items.headphones || 0,
             themeChangers: items.themeChangers || 0,
+            prizes,
           },
           subject: subject.trim(),
           // The game needs a text, and shows both in the same place
@@ -83,6 +86,7 @@ export function GiftForm({
             {...item("themeChangers")}
           />
         </div>
+        <PrizePicker prizes={prizes} onChange={setPrizes} />
         <Field>
           <FieldLabel htmlFor={`${id}-subject`}>Title</FieldLabel>
           <Input

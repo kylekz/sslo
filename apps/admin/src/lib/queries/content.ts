@@ -1,5 +1,10 @@
 import { type EdgeSource, loadLetters, samplesOf } from "@/lib/edges";
-import { $fetchContent, $fetchGame, $fetchPublications } from "@/lib/functions/content";
+import {
+  $fetchContent,
+  $fetchGame,
+  $fetchPrizeOptions,
+  $fetchPublications,
+} from "@/lib/functions/content";
 import { $fetchEdges } from "@/lib/functions/edges";
 import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups";
 import { $fetchSong, $fetchSongs } from "@/lib/functions/songs";
@@ -12,6 +17,12 @@ export const gameQuery = queryOptions({
   queryKey: ["game"],
   queryFn: ({ signal }) => $fetchGame({ signal }),
   staleTime: Number.POSITIVE_INFINITY,
+});
+
+/** Themes, albums, artists and pictures that a gift can hold, with their names. */
+export const prizeOptionsQuery = queryOptions({
+  queryKey: ["content", "prize-options"],
+  queryFn: ({ signal }) => $fetchPrizeOptions({ signal }),
 });
 
 /** What is live, the draft, and how they differ. */

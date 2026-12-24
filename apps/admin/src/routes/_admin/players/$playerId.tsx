@@ -25,6 +25,7 @@ import { describeCause, describeLeague } from "@/lib/describe";
 import { formatChange, formatDate, formatNumber, formatTime } from "@/lib/format";
 import { $sendGift } from "@/lib/functions/players";
 import { numberParam } from "@/lib/number-param";
+import { prizeOptionsQuery } from "@/lib/queries/content";
 import { activityQuery, balanceHistoryQuery, playerQuery } from "@/lib/queries/players";
 import type { GiftRequest } from "@/lib/server/gifts.server";
 import { GiftIcon } from "@hugeicons/core-free-icons";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/_admin/players/$playerId")({
   loader: ({ context: { queryClient }, params: { playerId } }) =>
     Promise.all([
       queryClient.query(playerQuery(playerId)),
+      queryClient.query(prizeOptionsQuery),
       queryClient.infiniteQuery(balanceHistoryQuery(playerId)),
       queryClient.infiniteQuery(activityQuery({ playerId })),
     ]),

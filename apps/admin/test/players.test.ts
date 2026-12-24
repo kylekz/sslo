@@ -1,4 +1,6 @@
+import { describeItems, prizeNames } from "@/lib/describe";
 import { ActivityLog } from "@/lib/server/activityLog.server";
+import { Draft } from "@/lib/server/draft.server";
 import { type GiftRequest, Gifts } from "@/lib/server/gifts.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
 import { assert, layer } from "@effect/vitest";
@@ -47,6 +49,38 @@ layer(TestPanel)("Gifts", (it) => {
       const lifetime = (first?.expiresAt.getTime() ?? 0) - (first?.createdAt.getTime() ?? 0);
       assert.strictEqual(lifetime, 30 * 24 * 60 * 60 * 1000);
       assert.strictEqual(yield* errorOf(gifts.sendToPlayer(admin, 999, request)), "NoSuchPlayer");
+    }),
+  );
+
+  it.effect("hold cards and wallpapers, which wait until the player's game knows them", () =>
+    Effect.gen(function* () {
+      const gifts = yield* Gifts;
+      const { live } = yield* Draft;
+      const admin = yield* addAdmin("Hana");
+      const player = yield* addPlayer("eclipse");
+      const prizes = [
+        { kind: "pack", pack: "premium", pool: { kind: "limited" }, size: 10 },
+        { kind: "background", code: 1012 },
+      ] as const;
+      yield* gifts.sendToPlayer(admin, player.id, gift({ diamonds: 5, prizes }));
+      const { id: revisionId } = yield* live;
+      assert.deepStrictEqual(
+        (yield* mailOf(player.id)).map((message) => [message.gift, message.revisionId]),
+        [
+          [{ kind: "currency", currency: "diamond", quantity: 5 }, null],
+          [prizes[0], revisionId],
+          [prizes[1], revisionId],
+        ],
+      );
+      const { entries } = yield* (yield* ActivityLog).list({ kind: "gift_sent" });
+      const { action } = entries.find(({ playerId }) => playerId === player.id) ?? {};
+      const items = action?.kind === "gift_sent" ? action.items : undefined;
+      const options = { themes: [], groups: [], artists: [], profileSets: [] };
+      const names = prizeNames({ ...options, backgrounds: [{ code: 1012, name: "Be Honest" }] });
+      assert.strictEqual(
+        items && describeItems(items, names),
+        "5 diamonds, a premium pack with 10 cards from limited themes, the wallpaper “Be Honest”",
+      );
     }),
   );
 

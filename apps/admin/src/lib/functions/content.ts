@@ -1,8 +1,10 @@
 import { ContentEditor } from "@/lib/server/contentEditor.server";
+import { Draft } from "@/lib/server/draft.server";
 import { runChange } from "@/lib/server/forms.server";
 import { GameTables } from "@/lib/server/gameTables.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { run } from "@/lib/server/runtime.server";
+import { themesIn } from "@sslo/content/catalog";
 import {
   FeaturedPacks,
   ProductKey,
@@ -18,6 +20,30 @@ import { Effect, Schema } from "effect";
 export const $fetchGame = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
   .handler(() => run(Effect.map(GameTables, ({ products }) => ({ products }))));
+
+const named = ({ code, name }: { readonly code: number; readonly name: string }) => ({
+  code,
+  name,
+});
+
+/** Everything that a gift can name. New themes are in it once they are published. */
+export const $fetchPrizeOptions = createServerFn({ method: "GET" })
+  .middleware([adminMiddleware])
+  .handler(() =>
+    run(
+      Effect.gen(function* () {
+        const { catalog } = yield* (yield* Draft).live;
+        const { backgrounds, profileSets } = yield* GameTables;
+        return {
+          themes: themesIn(catalog).map(named),
+          groups: catalog.groups.map(named),
+          artists: catalog.artists.map(named),
+          backgrounds,
+          profileSets,
+        };
+      }),
+    ),
+  );
 
 export const $fetchContent = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
@@ -100,11 +126,11 @@ export const $saveSongRewards = createServerFn({ method: "POST" })
     ),
   );
 
-const Draft = Schema.Struct({ version: Schema.Int });
+const DraftVersion = Schema.Struct({ version: Schema.Int });
 
 export const $publish = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .validator(Schema.toStandardSchemaV1(Draft))
+  .validator(Schema.toStandardSchemaV1(DraftVersion))
   .handler(({ data, context }) =>
     runChange(
       Effect.flatMap(ContentEditor, (editor) => editor.publish(context.admin, data.version)),
@@ -113,7 +139,7 @@ export const $publish = createServerFn({ method: "POST" })
 
 export const $discardDraft = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .validator(Schema.toStandardSchemaV1(Draft))
+  .validator(Schema.toStandardSchemaV1(DraftVersion))
   .handler(({ data, context }) =>
     runChange(
       Effect.flatMap(ContentEditor, (editor) => editor.discard(context.admin, data.version)),

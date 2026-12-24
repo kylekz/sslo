@@ -6,6 +6,7 @@ import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
 import type { ContentChange } from "@sslo/content/changes";
 import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/GameContent";
 import type { Waiting } from "@sslo/content/nextCatalog";
+import { describePrize, type PrizeNames } from "@sslo/content/prizes";
 import { formatDay, formatLastDay, formatNumber, plural } from "./format";
 
 export type GameInfo = {
@@ -165,12 +166,35 @@ export const describeWaiting = (item: Waiting): WaitingText => {
   }
 };
 
-export const describeItems = (items: GiftItems): string =>
+type Named = { readonly code: number; readonly name: string };
+
+/** Everything that a prize can name. */
+export type PrizeOptions = {
+  readonly themes: ReadonlyArray<Named>;
+  readonly groups: ReadonlyArray<Named>;
+  readonly artists: ReadonlyArray<Named>;
+  readonly backgrounds: ReadonlyArray<Named>;
+  readonly profileSets: ReadonlyArray<Named>;
+};
+
+const nameIn = (options: ReadonlyArray<Named>) => (code: number) =>
+  options.find((option) => option.code === code)?.name ?? `${code}`;
+
+export const prizeNames = (options: PrizeOptions): PrizeNames => ({
+  theme: nameIn(options.themes),
+  group: nameIn(options.groups),
+  artist: nameIn(options.artists),
+  background: nameIn(options.backgrounds),
+  profileSet: nameIn(options.profileSets),
+});
+
+export const describeItems = (items: GiftItems, names: PrizeNames): string =>
   [
     items.diamonds > 0 && plural(items.diamonds, "diamond"),
     items.rhythmPoints > 0 && plural(items.rhythmPoints, "rhythm point"),
     items.headphones > 0 && plural(items.headphones, "headphone"),
     items.themeChangers > 0 && plural(items.themeChangers, "theme exchanger"),
+    ...(items.prizes ?? []).map((prize) => describePrize(prize, names)),
   ]
     .filter(Boolean)
     .join(", ");

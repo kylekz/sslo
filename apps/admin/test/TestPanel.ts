@@ -42,6 +42,8 @@ export const LIMITED = [2002, 1002, 3003, 4002];
 /** The game's files are not in the repository, so tests only know one song. */
 const GameTablesTest = Layer.succeed(GameTables, {
   products: [],
+  backgrounds: [{ code: 1012, name: "[&] 'Be Honest'" }],
+  profileSets: [{ code: 25_005, name: "HEAT" }],
   songNames: new Map([[1001, "Hi High"]]),
   originalSongs: new Map([
     [
