@@ -285,8 +285,8 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 | Icarus                           | Club Icarus        | 2     | 2025-06-13 | 104 | 1:25   | 127  | 263    | 420  |                                                             |
 | Goddess                          | Club Icarus        | 4     | 2025-06-13 | 175 | 1:27   | 165  | 349    | 616  |                                                             |
 | BURN                             | BURN               | 2     | 2025-04-04 | 108 | 1:40   | 165  | 309    | 522  |                                                             |
-| Blue Blood                       | Hyper-Ego          | 3     | 2026       | 177 | 1:15   | 148  | 286    | 473  | Replaces the fan-made charts                                |
-| Pixel Memory                     | Hyper-Ego          | 6     | 2026       | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well |
+| Blue Blood                       | Hyper-Ego          | 3     | 2026-08-07 | 177 | 1:15   | 148  | 286    | 473  | Replaces the fan-made charts                                |
+| Pixel Memory                     | Hyper-Ego          | 6     | 2026-08-07 | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well |
 | Air Force One                    | Version Up         | 2     | 2023-07-12 | 138 | 1:27   | 173  | 327    | 565  |                                                             |
 | Algorithm                        | K                  | 2     | 2023-10-31 | 115 | 1:18   | 139  | 267    | 436  |                                                             |
 | sAvioR                           | sAvioR             | 1     | 2025-11-13 | 100 | 1:57   | 183  | 355    | 594  | With its whole intro, so it is longer than most             |
@@ -294,7 +294,7 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 | Ring of Chaos                    | Ring of Chaos      | 1     | 2025-10-23 | 109 | 1:39   | 173  | 321    | 518  |                                                             |
 | Pressure                         | Pressure           | 1     | 2025-10-30 | 144 | 1:44   | 215  | 422    | 689  |                                                             |
 
-Titles, tracks and dates come from the bought files. Those of Hyper-Ego only name the year, and the panel needs the day. All 14 stay on the beat from start to end but Pixel Memory. The beatmaps are as generated, and nobody has corrected them yet.
+Titles, tracks and dates come from the bought files. All 14 stay on the beat from start to end but Pixel Memory. The beatmaps are as generated, and nobody has corrected them yet.
 
 **The fan-made charts are worth replacing.** In Blue Blood, 48% of the easy notes are within 30 ms of an eighth note, where chance would give 35% and an original song such as Hi High has 99%. Its files also state about twice the real length, and hard needs three fingers at one point. Virtual Angel is better in time, with 82%. In both, easy and normal show 13 lanes, and easy has no holds. The song in the game is also the demo version of Blue Blood.
 
