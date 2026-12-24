@@ -2,7 +2,7 @@
 
 How to add something the original game never had: a song with its beatmaps, cards, a border, a theme, the art of an album, and the names for all of it.
 
-Where another document has the details, this one links to it. Facts about songs come from the 3.12.4 client's code and from measuring the 97 songs in `work`. New songs have been published in a trial copy of the panel and downloaded from the server, but nobody has played one in the running game yet. Guesses are marked **unconfirmed**.
+Where another document has the details, this one links to it. Facts about songs come from the 3.12.4 client's code and from measuring the 97 songs in `work`. One new song has been [played in the emulator](#tried-in-the-game). Guesses are marked **unconfirmed**.
 
 ## At a glance
 
@@ -333,7 +333,7 @@ The panel refuses audio that the game cannot play, charts that need three finger
 ### Publishing and taking back
 
 - A song comes with the next publication once its group is live and has a picture of the album.
-- **Published songs are never removed,** because players have records and favourites for them. "Hide in the game" takes one out of the list (read from the code, not tried in the game).
+- **Published songs are never removed,** because players have records and favourites for them. "Hide in the game" takes one out of the list, and their records stay.
 - **A better beatmap** is a new file with a new address. Players get it when they open the game the next time. Until then, their results count with the beatmap they have.
 - **Going back** means uploading the earlier files again. They are still in the database, but the panel has no list of them yet.
 - A new song can be the song of the day from the next day on.
@@ -346,15 +346,17 @@ The panel refuses audio that the game cannot play, charts that need three finger
 
 **Known gap:** the game says that the download of a new song has 0 MB, because `AssetURLData` does not list it. It only shows that number.
 
-## Next step: play one in the game
+## Tried in the game
 
-Publish a song on a server with its own database, and check in the emulator that:
+Goddess was added in a test copy of the panel and played in the emulator, with a program that touches the lanes at the times in the beatmap:
 
-- it is in the list with its picture and colours, and the preview plays,
-- the download works, and all three beatmaps start,
-- easy has 4 lanes, normal 7 and hard 13, and lane 0 is on the left,
-- the notes are in time at the start **and** at the end,
-- the result, stars and record are saved, and are still there after a new login,
-- a hidden song is gone from the list, and the records and the league still open.
+- It is at the front of the song list, with its picture and colours. The download works.
+- All three beatmaps run to the end, with 4, 7 and 13 lanes. Lane 0 is on the left. The game counts as many notes as we do: 165, 349 and 616.
+- The notes stay in time. On normal, all 349 were "super perfect", from the first to the last. The music did not drift between second 5 and second 76.
+- Stars, record and league score are saved, and still there after a restart.
+- Once hidden, it is gone from the list. The league and the records still open, and the score stays.
+- Blue Blood plays our audio instead of the fan-made one.
 
-Then the same on the iPhone, which has a different delay between sound and picture.
+**The sound is late in the emulator,** by up to 200 ms on easy and less on harder levels. Original songs are late as well: on hard, Stylish by 9 ms and Satellite by 100, with Goddess in between at 35. So timing by ear has to be judged on a real phone.
+
+**Not tried yet:** the iPhone, the other new songs, and whether the beatmaps are fun.

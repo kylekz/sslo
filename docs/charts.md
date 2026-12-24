@@ -2,7 +2,7 @@
 
 What the fields in a `.seq` file mean, for making custom charts later. `packages/toolkit/seq.py` reads and writes the format.
 
-This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was compared with the two bundled charts and the 345 files in `work/fan`. Nothing here has been watched running on a device. Guesses are marked **unconfirmed**.
+This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was compared with the two bundled charts and the 345 files in `work/fan`. Charts we made ourselves run in the emulator. Guesses are marked **unconfirmed**.
 
 ## Lanes
 
@@ -15,7 +15,7 @@ This comes from the 3.12.4 client code (`libil2cpp.so` and `libseq.so`) and was 
 | 113  | hard, 13 lanes  | 0 to 12               |
 
 - A channel is a position on a 13-lane board, so all three modes share one coordinate system. Any other type is treated as 104.
-- Channel 0 is the leftmost lane. This is from the layout code, and is **unconfirmed** on screen.
+- Channel 0 is the leftmost lane.
 - Events on a channel the mode does not use are ignored. They are not drawn, judged or counted. Many easy and normal charts have leftover notes on channels 13 to 31.
 
 ## Notes
