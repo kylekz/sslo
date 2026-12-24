@@ -13,7 +13,8 @@ case $1 in
     adb install-multiple -r $root/work/patched/$game.apk $root/work/patched/config.arm64_v8a.apk
     grant ;;
   start) adb logcat -c; adb shell monkey -p $game -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
-  stop) adb shell am force-stop $game ;;
+  # The game only remembers which files it has when it goes to the background. Otherwise it may keep outdated ones
+  stop) adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am force-stop $game ;;
   reset) adb shell pm clear $game; grant ;;
   shot) adb exec-out screencap -p > $2 && sips -Z ${3:-1000} $2 >/dev/null ;;
   # Coordinates are in the 1000 pixel wide screenshots that "shot" takes

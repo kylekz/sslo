@@ -25,6 +25,7 @@ Everything but gifts only changes a draft, which all admins share. Players see i
 The panel does not tell the original game from anything newer. The game server copies the original artists, groups, themes, cards, edges and songs into the database when it first starts, and from then on they can be changed like new ones.
 
 - **A group is an album.** Its cards are played in its songs, and a deck has one place for each member. LOONA has a group for each album, such as [+ +], and so do its units. Members can differ: HaSeul is not in [#], and Mix & Match only has three. A solo artist is a group with three cards of the same person. Groups have 3 to 12 members, because the game has no deck bonus for others.
+- **The pictures of a group** are its emblem, the one in the card book and the background of its songs. Each member also has a round portrait, and a grey picture for cards the player does not have. The browser draws the grey one from a photo and the emblem.
 - **A theme** is a set of cards for the members of a group. Regular ones are in every card pack. Limited ones are only sold while they are on the schedule. That cannot be changed later.
 - **Cards** come from any photo, because the browser crops it to the size the game needs. The browser also draws the prism card, by laying `src/assets/prism-layer.png` over the photo. An admin can choose another picture for it. Members can be missing from a theme.
 - **Card edges** only need a border. The browser adds the letters, the stars and the dark parts for all five grades. It takes the letters, their glow and the stars from original edges, as the part they all have in common (`src/lib/edges.ts`). Finished pictures for single grades also work. [card-borders.md](card-borders.md) explains how to make a border.
@@ -43,7 +44,7 @@ Published cards stay in the game, because players can own them. There is one exc
 It holds a few changes to the original game, which nobody sees until they are published:
 
 - Chuu has her place in the six albums of LOONA that the game left her out of. She waits there for her first cards.
-- ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul.
+- ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul. Their songs also get the backgrounds the fan build has for them, instead of the small pictures from the card book.
 - Four members of ARTMS get their right names, and Chuu her own dates. The fan build had mixed them up. It also showed names in yyxy and ARTMS as on solo cards, such as "HeeJin Vocal".
 - 5 diamonds for each of 10 songs a day, and 10 for three stars.
 
