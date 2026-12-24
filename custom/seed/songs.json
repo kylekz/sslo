@@ -125,6 +125,30 @@
       "name": "Algorithm (Eng Rock Ver.)",
       "group_code": 50017,
       "is_hidden": false
+    },
+    {
+      "code": 30022,
+      "name": "From Wings To Soul",
+      "group_code": 50001,
+      "is_hidden": false
+    },
+    {
+      "code": 30023,
+      "name": "Born Stunner",
+      "group_code": 50001,
+      "is_hidden": false
+    },
+    {
+      "code": 30024,
+      "name": "Icarus Gang",
+      "group_code": 50001,
+      "is_hidden": false
+    },
+    {
+      "code": 30025,
+      "name": "Hyper Crush",
+      "group_code": 50001,
+      "is_hidden": false
     }
   ],
   "changed": [

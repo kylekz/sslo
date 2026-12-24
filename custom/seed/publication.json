@@ -1,8 +1,10 @@
 {
-  "publishedAt": "2026-12-24T13:03:51.348Z",
+  "publishedAt": "2026-12-24T13:43:30.533Z",
   "content": {
     "themes": [],
     "lastThemeId": 0,
+    "events": [],
+    "lastEventId": 0,
     "featuredPacks": {
       "priceOfTen": 150,
       "priceOfOne": 15,
