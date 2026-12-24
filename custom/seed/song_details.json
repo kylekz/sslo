@@ -271,6 +271,22 @@
       "easy_notes": 175,
       "normal_notes": 327,
       "hard_notes": 561
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.)",
+      "song_code": 30016,
+      "track_number": 1,
+      "released_on": "2026-10-22",
+      "genre": 0,
+      "audio": "/custom/b7bdd076d2a2a991c06a94800ad07d3c42ada4604ae1bcef21eba6b564b67f86.ogg",
+      "preview": "/custom/37406eced599bf1c2fe516d98c621f121c8e3929f418acf17dbe85997cb4e62d.ogg",
+      "easy": "/custom/bb8a2267e428d0de5bf111b8dc6c41880a78994ae9fbe70b11488dc02661ade6.seq",
+      "normal": "/custom/0c88b1c7e1951a21df7cec0b9b3119068b97c60046c2ee3bc16ecbe0bf6d3002.seq",
+      "hard": "/custom/71eec19caf39e4067d28d0d1cccf8fbcdfb337c7fc654143a0bfa5818ab06407.seq",
+      "seconds": 75.25556144067797,
+      "easy_notes": 145,
+      "normal_notes": 290,
+      "hard_notes": 482
     }
   ],
   "changed": [],

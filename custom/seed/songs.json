@@ -89,6 +89,12 @@
       "name": "Icarus (EL CAPITXN Remix)",
       "group_code": 50011,
       "is_hidden": false
+    },
+    {
+      "code": 30016,
+      "name": "Blue Blood (DEMO Ver.)",
+      "group_code": 50012,
+      "is_hidden": false
     }
   ],
   "changed": [

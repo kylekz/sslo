@@ -107,6 +107,15 @@
       "grade_a": "/custom/1563272a31bc46ce294cac278169ea75a4950282879ef7631b48d01df70a1b8f.png",
       "grade_s": "/custom/70460029fa1a38f9a0281f8bb4fd5520a2206c69a8957ed995f91022f9c32d06.png",
       "grade_r": "/custom/a1ffe3ea60cf6729f677f45b70ffff0cf42fcc8e6f5ba90b30b795d81a6cb690.png"
+    },
+    {
+      "code": 1013,
+      "name": "Blue Blood (DEMO Ver.)",
+      "grade_c": "/custom/3bbab29de570c2a7479f4679986b10dcd8def771f9f026bf3cb7b07c5a446f08.png",
+      "grade_b": "/custom/2c580bc34dd4155f17b3bdc2ba46892315f5198347151f02da52a5c0a57dad91.png",
+      "grade_a": "/custom/c76f992e7b3e0a97b1270422307ca8634c8622c12dd2c5f1ba450d6b856437df.png",
+      "grade_s": "/custom/57c045685fcbd88431bca63f48813bd17b1956b83977fcc29800e4d68b45f933.png",
+      "grade_r": "/custom/ec225ba11a3154aacf96c62a31f9687c67a5116935304e46120cb67b1565780f.png"
     }
   ],
   "changed": [],

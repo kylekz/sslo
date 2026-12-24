@@ -879,6 +879,86 @@
       "is_own_picture": false,
       "small_picture": "/custom/a04d7ee9834a2b3048e469d93ea4f42ae08ca81775bfd29218aece93fab7e2ca.png",
       "large_picture": "/custom/f817b3cb6f2c0b34a3bc30e6f30aa99d6d8a0d979fb67c7f3a6c51b43220cd53.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), HeeJin",
+      "code": 50089,
+      "theme_code": 50011,
+      "member_code": 50049,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/dcd27c81587ce445a81eb9dc15ae8e25db4a68ef4c14063f9e9824fb6124c522.png",
+      "large_picture": "/custom/ec0798f25fa662d9d73e794f7aaed83728101481133c453bcf5246988e2233bf.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), HeeJin",
+      "code": 50090,
+      "theme_code": 50011,
+      "member_code": 50049,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/98e6da0db26e451d80ec01f0bf4a46f2ca2edb552f785c38effbaf03768f3b09.png",
+      "large_picture": "/custom/41570b09bd742b07079d8bec5ce9b9d1eb01e0a88659765d3af04a319519c019.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), Kim Lip",
+      "code": 50091,
+      "theme_code": 50011,
+      "member_code": 50050,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/e894e137ed6724c502f441a5c8bd7dd8daf1f4eadf67fc48ad55ec396fef4590.png",
+      "large_picture": "/custom/0733624d02fda19d53864fd059c30f3fe7ae68387547e970a28a7b91a30b284a.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), Kim Lip",
+      "code": 50092,
+      "theme_code": 50011,
+      "member_code": 50050,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/2c73b26e33f10e15ac33205d5cfe317f1ca193e613c1f8858e41c1d0f28b3a2b.png",
+      "large_picture": "/custom/49a09c9589849f84afeaeb0a9dbf967d960165ea2f908bfd613db4cc862a6cd5.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), JinSoul",
+      "code": 50093,
+      "theme_code": 50011,
+      "member_code": 50051,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/e2d56d6ed96e3938ea3b1c1a1a6cef28af4c1af24fad0ffbd51022f0435cbe62.png",
+      "large_picture": "/custom/32caa5064486e459c8496d8333f1a831a9e7139ea0975420daac742a2df45560.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), JinSoul",
+      "code": 50094,
+      "theme_code": 50011,
+      "member_code": 50051,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/15d2d91223cf3bb0d4ba3a38e0f0f4c628843f0abdcc7d329c33d8ba4985aa99.png",
+      "large_picture": "/custom/ed7e598584b1ba2f7f30603ec36523f77dc162046d94dfc368ceec1e49065ffc.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), Choerry",
+      "code": 50095,
+      "theme_code": 50011,
+      "member_code": 50052,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/f1b5aefb6986247d2ad44b17be874db5682b280ea597f88b0c6a6754afeb5dbb.png",
+      "large_picture": "/custom/2596b065de4c30de500484fa9c1c8f60a7c18df51d04536705c7890e288bd756.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), Choerry",
+      "code": 50096,
+      "theme_code": 50011,
+      "member_code": 50052,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/71ccbbc35b341ba3acb59eea88736cbe900a3e1a8b2042a911d5617ccd1b6bcb.png",
+      "large_picture": "/custom/4958e561b6dcf2261072e41fa9e9a235a85ca5bbeba035bad5cf7b265f5708d6.png"
     }
   ],
   "changed": [

@@ -89,6 +89,15 @@
       "edges_code": 1012,
       "small_name": "/custom/b74052436784a9a50314222176575712dff7138a6669a365340ed730b18c1997.png",
       "large_name": "/custom/f2155e04f51375375525ce67017c8c58c1c871795cc9cae4ba7b4a813363e189.png"
+    },
+    {
+      "code": 50011,
+      "release_id": 50011,
+      "name": "Blue Blood (DEMO Ver.)",
+      "group_code": 50012,
+      "edges_code": 1013,
+      "small_name": "/custom/d6f5534a04df4299bd589418ac75fb5d10adc259cfb6c6da0a1b9a71ec59a9ef.png",
+      "large_name": "/custom/3a0bcf3e001302b865f052aa7cd12bf817aad6f9f55cddede281a7183f6a3839.png"
     }
   ],
   "changed": [

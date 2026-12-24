@@ -109,6 +109,16 @@
       "album_picture": "/custom/21ff5841c865803f5b71f3145befd00ed2cd6b85481847f8b85fd8e93894fbcb.png",
       "album_colour": "#363d44",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50012,
+      "name": "Blue Blood (DEMO Ver.)",
+      "emblem": "/custom/8c5268f140c5c31936a97afc99e6e0a0ba88c9a8185edb3eb954cf1e42a2268d.png",
+      "cover": "/custom/2957ff5a66e29c054110e0e0401537c6a83e121eed2cf2c5971cb07c3ef57fb4.png",
+      "background": "/custom/8f087c00bf95fe85ee7fe7ae5d3d766e95f38532696c08b6ff3144bae189dce8.png",
+      "album_picture": "/custom/9f2da57c7077bcebf5fb1b1497f7c15e4d2fad4334fdf5859d9b39dba709c18d.png",
+      "album_colour": "#212429",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

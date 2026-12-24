@@ -527,6 +527,50 @@
       "portrait": "/custom/a343082f94546d44ae80dc5eedb8f3dec2375c7a072b3e0d1eebaabe164ddc4c.png",
       "small_placeholder": "/custom/f3f7a45ad6713bb75e4ceb138cc52583c33986eba39ee014d927277f37451720.png",
       "large_placeholder": "/custom/bc161ded631cdc88e039a7f0a00bab33725090e2cf5fc2f74b8da393ff46cac1.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), HeeJin",
+      "code": 50049,
+      "group_code": 50012,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/883da309a1579a84bf5508af095c6a1d4edc05e180d3290ff454ffbceca3cef9.png",
+      "small_placeholder": "/custom/9db14ffeed6957178d73a0ec5935449412381f273ca20e51f3f49e28d89a3d50.png",
+      "large_placeholder": "/custom/d94fa19c695f1646bf6c25d1c1282c1e9887ba4615d763ad818934bf87936ae5.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), Kim Lip",
+      "code": 50050,
+      "group_code": 50012,
+      "artist_code": 6,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/413e72977488eeb137e0cf7f4d3ca769bc9ff9a3241e1bbca1412273a07354a8.png",
+      "small_placeholder": "/custom/ee526b711245d9bbf940e6d4976ffaaad643c96bc0e8089011ad5bbd9ee7f1bc.png",
+      "large_placeholder": "/custom/23b842a6c03c4cedc081874410ca8bbbe553acc5f623115f071066dd17e8a699.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), JinSoul",
+      "code": 50051,
+      "group_code": 50012,
+      "artist_code": 7,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/771d940a96fad9cd53456612475568b61a3daf18825eadb9be1d613d771379c1.png",
+      "small_placeholder": "/custom/76a6fe5e1037735cfceba3ee38e300dfb4c5b5c20d5815dfe335b5d7e40f686a.png",
+      "large_placeholder": "/custom/be45d2d4d2ef9033d46bf0d2369ebdf91e78184b0c8574c6c5a43a7504d4ca35.png"
+    },
+    {
+      "//": "Blue Blood (DEMO Ver.), Choerry",
+      "code": 50052,
+      "group_code": 50012,
+      "artist_code": 8,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/42062cd9b3f6e544991eb551456fa0fd5d4edc65187b53102b099d9294f81a22.png",
+      "small_placeholder": "/custom/804ea1afe3ce708d413cb20e349225bfa4819ba1f93b5995b43a19712155a0db.png",
+      "large_placeholder": "/custom/a5a6592fcd5e2d6440a56585f2056df54a1e077e1028dea5f76bd64310329f2f.png"
     }
   ],
   "changed": [
