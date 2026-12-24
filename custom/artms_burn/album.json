@@ -1,0 +1,14 @@
+{
+  "name": "BURN",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "BURN",
+  "songs": [
+    {
+      "files": "artms_burn",
+      "title": "BURN",
+      "trackNumber": 2,
+      "releasedOn": "2025-04-04",
+      "genre": "Dance"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Birth",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "Birth",
+  "songs": [
+    {
+      "files": "artms_birth",
+      "title": "Birth",
+      "trackNumber": 11,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
+    }
+  ]
+}

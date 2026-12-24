@@ -1,0 +1,15 @@
+{
+  "name": "Can You Entertain?",
+  "artists": ["Kim Lip"],
+  "theme": "Can You Entertain?",
+  "colour": "#b8202f",
+  "songs": [
+    {
+      "files": "kimlip_can_you_entertain",
+      "title": "Can You Entertain?",
+      "trackNumber": 1,
+      "releasedOn": "2025-10-16",
+      "genre": "Dance"
+    }
+  ]
+}

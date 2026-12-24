@@ -12,6 +12,7 @@
     "patch": "turbo run patch",
     "patch:ios": "turbo run patch:ios",
     "dev": "turbo run dev",
+    "sandbox": "bun packages/toolkit/sandbox.ts",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",

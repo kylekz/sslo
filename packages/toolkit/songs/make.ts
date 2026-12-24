@@ -94,7 +94,9 @@ await writePreview(name, targets.song, charts, pathOf(".html"));
 const report = {
   source,
   bpm,
+  // Seconds in the original, to look up in the lyrics which part it is
   start: Number(part.start.toFixed(3)),
+  end: Number((part.start + part.bars * part.barSeconds).toFixed(3)),
   bars: part.bars,
   seconds: Number((ticks / ticksPerSecond).toFixed(1)),
   notes: Object.fromEntries(charts.map(({ level, notes: own }) => [level, countNotes(own)])),

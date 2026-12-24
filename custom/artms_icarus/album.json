@@ -1,0 +1,21 @@
+{
+  "name": "Club Icarus",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "Icarus",
+  "songs": [
+    {
+      "files": "artms_icarus",
+      "title": "Icarus",
+      "trackNumber": 2,
+      "releasedOn": "2025-06-13",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_goddess",
+      "title": "Goddess",
+      "trackNumber": 4,
+      "releasedOn": "2025-06-13",
+      "genre": "Dance"
+    }
+  ]
+}

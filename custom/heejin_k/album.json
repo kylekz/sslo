@@ -1,0 +1,15 @@
+{
+  "name": "K",
+  "artists": ["HeeJin"],
+  "theme": "K",
+  "colour": "#4d5e72",
+  "songs": [
+    {
+      "files": "heejin_algorithm",
+      "title": "Algorithm",
+      "trackNumber": 2,
+      "releasedOn": "2023-10-31",
+      "genre": "Dance"
+    }
+  ]
+}

@@ -8,6 +8,9 @@ import { Tokens } from "./Tokens.ts";
 /** Short, because this login can change the game for everyone. */
 export const ADMIN_SESSION_LIFETIME = Duration.hours(12);
 
+/** The cookie in which the browser keeps the token of the login. */
+export const ADMIN_SESSION_COOKIE = "sslo_admin";
+
 export type Admin = { readonly id: number; readonly username: string };
 
 /** The password was right, but the member may not use the admin panel. */

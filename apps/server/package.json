@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "bun --watch src/main.ts",
     "start": "bun src/main.ts",
+    "give:cards": "bun scripts/give-cards.ts",
     "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "bun run lint --fix",
     "format": "bun fmt",

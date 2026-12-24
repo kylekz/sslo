@@ -1,0 +1,15 @@
+{
+  "name": "Pressure",
+  "artists": ["Choerry"],
+  "theme": "Pressure",
+  "colour": "#6f3f9c",
+  "songs": [
+    {
+      "files": "choerry_pressure",
+      "title": "Pressure",
+      "trackNumber": 1,
+      "releasedOn": "2025-10-30",
+      "genre": "Dance"
+    }
+  ]
+}

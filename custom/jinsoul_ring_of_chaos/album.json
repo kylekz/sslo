@@ -1,0 +1,15 @@
+{
+  "name": "Ring of Chaos",
+  "artists": ["JinSoul"],
+  "theme": "Ring of Chaos",
+  "colour": "#1f4fae",
+  "songs": [
+    {
+      "files": "jinsoul_ring_of_chaos",
+      "title": "Ring of Chaos",
+      "trackNumber": 1,
+      "releasedOn": "2025-10-23",
+      "genre": "Dance"
+    }
+  ]
+}

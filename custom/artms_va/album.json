@@ -1,0 +1,21 @@
+{
+  "name": "DALL",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "Virtual Angel",
+  "songs": [
+    {
+      "files": "artms_virtual_angel",
+      "title": "Virtual Angel",
+      "trackNumber": 2,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_hitchhiker",
+      "title": "Hitchhiker's Guide to the Galaxy",
+      "trackNumber": 4,
+      "releasedOn": "2024-05-31",
+      "genre": "Dance"
+    }
+  ]
+}

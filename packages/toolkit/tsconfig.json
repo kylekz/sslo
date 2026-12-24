@@ -5,5 +5,5 @@
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["songs", "*.config.ts"]
+  "include": ["songs", "*.ts"]
 }

@@ -1,0 +1,15 @@
+{
+  "name": "Savior",
+  "artists": ["HeeJin"],
+  "theme": "Savior",
+  "colour": "#d9478a",
+  "songs": [
+    {
+      "files": "heejin_savior",
+      "title": "sAvioR",
+      "trackNumber": 1,
+      "releasedOn": "2025-11-13",
+      "genre": "Dance"
+    }
+  ]
+}

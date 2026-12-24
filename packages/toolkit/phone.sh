@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Drives the game in the emulator. Usage: phone.sh boot | install | start | stop | reset | shot <file> | tap <x> <y> | log
+# Drives the game in the emulator. Usage: phone.sh boot | install | start | stop | reset | shot <file> | tap <x> <y> | type <text> | log
 source ${0:A:h}/env.sh
 root=${0:A:h:h:h}
 game=com.dalcomsoft.sslo
@@ -19,5 +19,7 @@ case $1 in
   shot) adb exec-out screencap -p > $2 && sips -Z ${3:-1000} $2 >/dev/null ;;
   # Coordinates are in the 1000 pixel wide screenshots that "shot" takes
   tap) adb shell input tap $(( $2 * 2400 / 1000 )) $(( $3 * 2400 / 1000 )) ;;
+  # Into the field that was tapped before. Closes the keyboard afterwards
+  type) adb shell input text $2; sleep 0.5; adb shell input keyevent KEYCODE_ENTER ;;
   log) adb logcat -d -s Unity:V AndroidRuntime:E DEBUG:F libc:F -v brief | sed -E 's/^.\/[A-Za-z]+ *\( *[0-9]+\): ?//' | grep -Ev '^$|^[A-Za-z0-9_.<>`]+(\.[A-Za-z0-9_<>`]+)*:[A-Za-z0-9_.<>`|]+\(|AVProVideo' ;;
 esac

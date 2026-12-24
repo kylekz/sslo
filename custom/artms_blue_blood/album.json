@@ -1,0 +1,21 @@
+{
+  "name": "Hyper-Ego",
+  "artists": ["HeeJin", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "Blue Blood",
+  "songs": [
+    {
+      "files": "artms_blue_blood",
+      "title": "Blue Blood",
+      "trackNumber": 3,
+      "releasedOn": "2026-08-07",
+      "genre": "Dance"
+    },
+    {
+      "files": "artms_pixel_memory",
+      "title": "Pixel Memory",
+      "trackNumber": 6,
+      "releasedOn": "2026-08-07",
+      "genre": "Dance"
+    }
+  ]
+}
