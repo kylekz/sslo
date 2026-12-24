@@ -14,7 +14,7 @@ import { ORIGINAL_CONTENT } from "../src/GameContent.ts";
 import { minuteAt, momentOf } from "../src/koreanDays.ts";
 import { nextCatalog } from "../src/nextCatalog.ts";
 import type { BoxOption } from "../src/prizes.ts";
-import { ORIGINAL_MISSIONS } from "../src/regularMissions.ts";
+import { EMPTY_CATALOG } from "./emptyCatalog.ts";
 
 const RUN: EventRun = {
   id: 1,
@@ -40,13 +40,8 @@ const event = (code: number, name: string): CollectingEvent => ({
 });
 
 const catalog = (events: ReadonlyArray<CollectingEvent>): GameCatalog => ({
-  artists: [],
-  groups: [],
-  edges: [],
-  releases: [],
-  songs: [],
+  ...EMPTY_CATALOG,
   events,
-  missions: ORIGINAL_MISSIONS,
 });
 
 describe("Runs of an event", () => {

@@ -9,6 +9,14 @@ import {
   type RegularGoal,
 } from "@sslo/content/missions";
 import type { BoxOption, Prize } from "@sslo/content/prizes";
+import {
+  type Bundle,
+  FIRST_BUNDLE,
+  type Handwriting,
+  type Price,
+  type Voice,
+  type WallpaperAccess,
+} from "@sslo/content/storeItems";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -571,8 +579,8 @@ export const collectibles = snakeCase.table(
 );
 
 /**
- * What the admin panel published. The newest one is live, and rows are never changed. The first one is the original
- * game, which the server adds itself.
+ * What the admin panel published. The newest one is live, and rows are never changed, except to add what the original
+ * game had of a new kind of content. The first one is the original game, which the server adds itself.
  */
 export const contentRevisions = snakeCase.table(
   "content_revisions",
@@ -969,6 +977,91 @@ export const regularMissions = snakeCase.table("regular_missions", {
   goal: jsonb().$type<RegularGoal>().notNull(),
   reward: jsonb().$type<Prize>().notNull(),
   link: jsonb().$type<MissionLink>(),
+});
+
+/** Pictures behind the lobby. */
+export const wallpapers = snakeCase.table(
+  "wallpapers",
+  {
+    /** The game stores it in 16 bits. */
+    code: smallint().primaryKey(),
+    name: text().notNull(),
+    /** The album that the shop lists it under. */
+    groupCode: integer()
+      .notNull()
+      .references(() => groups.code),
+    smallPicture: text().notNull(),
+    largePicture: text().notNull(),
+    /** How players get it, with its price if it is for sale. */
+    access: jsonb().$type<WallpaperAccess>().notNull(),
+  },
+  (table) => [index().on(table.groupCode)],
+);
+
+/** Profile pictures that players only get together. The ones that everyone has are only in the game's files. */
+export const profileSets = snakeCase.table(
+  "profile_sets",
+  {
+    code: integer().primaryKey(),
+    name: text().notNull(),
+    groupCode: integer()
+      .notNull()
+      .references(() => groups.code),
+  },
+  (table) => [index().on(table.groupCode)],
+);
+
+export const profilePictures = snakeCase.table(
+  "profile_pictures",
+  {
+    code: integer().primaryKey(),
+    setCode: integer()
+      .notNull()
+      .references(() => profileSets.code, { onDelete: "cascade" }),
+    memberCode: integer()
+      .notNull()
+      .references(() => groupMembers.code, { onDelete: "cascade" }),
+    picture: text().notNull(),
+  },
+  (table) => [uniqueIndex().on(table.setCode, table.memberCode), index().on(table.memberCode)],
+);
+
+/** The voice and the handwriting of one artist. */
+export const artistPacks = snakeCase.table(
+  "artist_packs",
+  {
+    /** The game stores it in 16 bits. */
+    code: smallint().primaryKey(),
+    name: text().notNull(),
+    artistCode: integer()
+      .notNull()
+      .references(() => artists.code),
+    /** In diamonds. */
+    price: integer().notNull(),
+    isOnSale: boolean().notNull(),
+    /** In the list of packs, and in the window about this one. */
+    picture: text().notNull(),
+    detailPicture: text().notNull(),
+    handwriting: jsonb().$type<Handwriting>().notNull(),
+    voice: jsonb().$type<Voice>().notNull(),
+  },
+  (table) => [index().on(table.artistCode)],
+);
+
+/** Offers in the shop with wallpapers and profile pictures. */
+export const bundles = snakeCase.table("bundles", {
+  /** Never given twice, because players can buy each number once. */
+  code: smallint().primaryKey().generatedByDefaultAsIdentity({ startWith: FIRST_BUNDLE }),
+  name: text().notNull(),
+  koreanName: text(),
+  text: text().notNull(),
+  koreanText: text(),
+  picture: text().notNull(),
+  price: jsonb().$type<Price>().notNull(),
+  contents: jsonb().$type<Bundle["contents"]>().notNull(),
+  /** Minutes in Korean time, such as 2026-12-25T14:00, like those of events. */
+  startsAt: text().notNull(),
+  endsAt: text().notNull(),
 });
 
 /**

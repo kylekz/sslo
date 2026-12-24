@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import type { StoreItem } from "./catalogChanges.ts";
 import type { ContentChange } from "./changes.ts";
 import { Prize } from "./prizes.ts";
 
@@ -31,7 +32,8 @@ export type AdminAction =
       /** Something players can collect, or a part of it. */
       readonly kind: "catalog_changed";
       readonly change: "created" | "changed" | "deleted" | "released" | "held_back";
-      readonly subject: "theme" | "group" | "artist" | "card_edges" | "song" | "event" | "mission";
+      readonly subject:
+        "theme" | "group" | "artist" | "card_edges" | "song" | "event" | "mission" | StoreItem;
       readonly name: string;
     }
   | {

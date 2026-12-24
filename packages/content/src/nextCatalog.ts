@@ -30,11 +30,17 @@ export type Waiting =
       readonly reason: "group_waits" | "no_album_picture";
     }
   | {
+      /** Something of an album or an artist that is not in the game yet. */
+      readonly kind: "wallpaper" | "profile_set" | "artist_pack";
+      readonly name: string;
+    }
+  | {
       readonly kind: "event" | "mission";
       readonly name: string;
       /** The missions and levels with something that is not in the game. */
       readonly parts: ReadonlyArray<string>;
-    };
+    }
+  | { readonly kind: "bundle"; readonly name: string };
 
 /** A member who joins a group that players already have decks of. */
 export type Newcomer = {
@@ -61,7 +67,7 @@ export type NextCatalog = {
  * What players could collect after the next publication. New themes only come when an admin has released them. A group
  * comes once each member has a card in a regular theme, and so does a new member of a group that is already there.
  * Whatever has to wait stays the way players have it. Events only come with a place on the schedule, because there are
- * many of them, and missions only if everything that they name is in the game.
+ * many of them, and missions and offers only if everything that they name is in the game.
  */
 export const nextCatalog = (
   draft: GameCatalog,
@@ -168,7 +174,44 @@ export const nextCatalog = (
   });
 
   const usedArtists = new Set(groups.flatMap(({ members }) => members.map(({ artist }) => artist)));
-  const { isPossible, hasPrize } = availabilityIn({ groups, releases, songs });
+  /** Players can own these, so they stay as they are in the game if the draft of them has to wait. */
+  const readyOrLive = <Item extends { readonly code: number; readonly name: string }>(
+    kind: "wallpaper" | "profile_set" | "artist_pack",
+    items: ReadonlyArray<Item>,
+    published: ReadonlyArray<Item>,
+    isReady: (item: Item) => boolean,
+  ): ReadonlyArray<Item> =>
+    items.flatMap((item) => {
+      if (isReady(item)) return [item];
+      waiting.push({ kind, name: item.name });
+      return published.filter(({ code }) => code === item.code);
+    });
+  const wallpapers = readyOrLive("wallpaper", draft.wallpapers, live.wallpapers, ({ group }) =>
+    groupCodes.has(group),
+  );
+  const profileSets = readyOrLive(
+    "profile_set",
+    draft.profileSets.map((set) => ({
+      ...set,
+      pictures: set.pictures.filter(({ member }) => memberCodes.has(member)),
+    })),
+    live.profileSets,
+    ({ group, pictures }) => groupCodes.has(group) && pictures.length > 0,
+  );
+  const artistPacks = readyOrLive(
+    "artist_pack",
+    draft.artistPacks,
+    live.artistPacks,
+    ({ artist }) => usedArtists.has(artist),
+  );
+
+  const { isPossible, hasPrize } = availabilityIn({
+    groups,
+    releases,
+    songs,
+    wallpapers,
+    profileSets,
+  });
   const isComplete = (mission: EventMission | RegularMission): boolean =>
     isPossible(mission) && hasPrize(mission.reward);
   /** What keeps an event from working. The boxes of collecting events only offer what is published. */
@@ -206,7 +249,25 @@ export const nextCatalog = (
     return live.missions.filter(({ code }) => code === mission.code);
   });
 
-  const catalog = { artists: [], groups, edges: [], releases, songs, events, missions };
+  const bundles = draft.bundles.filter(({ name, contents }) => {
+    const isReady = contents.every(hasPrize);
+    if (!isReady) waiting.push({ kind: "bundle", name: name.english });
+    return isReady;
+  });
+
+  const catalog = {
+    artists: [],
+    groups,
+    edges: [],
+    releases,
+    songs,
+    events,
+    missions,
+    wallpapers,
+    profileSets,
+    artistPacks,
+    bundles,
+  };
   const usedEdges = new Set(themesIn(catalog).map(({ edges }) => edges));
   return {
     catalog: {

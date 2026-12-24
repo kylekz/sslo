@@ -6,7 +6,9 @@ import { asc, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { Database } from "./Database.ts";
 import {
+  artistPacks,
   artists,
+  bundles,
   cardDesigns,
   cardEdges,
   collectingEvents,
@@ -17,12 +19,15 @@ import {
   missionTabs,
   passLevels,
   passMissions,
+  profilePictures,
+  profileSets,
   regularMissions,
   songDetails,
   songs,
   starPasses,
   themeReleases,
   themes,
+  wallpapers,
 } from "./schema.ts";
 
 const withoutCode = ({ songCode: _, ...details }: typeof songDetails.$inferSelect) => details;
@@ -182,10 +187,16 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       .select()
       .from(regularMissions)
       .orderBy(asc(regularMissions.period), asc(regularMissions.position)),
+    wallpapers: db.select().from(wallpapers).orderBy(asc(wallpapers.code)),
+    profileSets: db.select().from(profileSets).orderBy(asc(profileSets.code)),
+    profilePictures: db.select().from(profilePictures).orderBy(asc(profilePictures.code)),
+    artistPacks: db.select().from(artistPacks).orderBy(asc(artistPacks.code)),
+    bundles: db.select().from(bundles).orderBy(asc(bundles.code)),
   });
   const membersByGroup = Map.groupBy(rows.members, ({ groupCode }) => groupCode);
   const themesByRelease = Map.groupBy(rows.themes, ({ releaseId }) => releaseId);
   const cardsByTheme = Map.groupBy(rows.cards, ({ themeCode }) => themeCode);
+  const picturesBySet = Map.groupBy(rows.profilePictures, ({ setCode }) => setCode);
 
   const catalog: GameCatalog = {
     artists: rows.artists.map(({ code, name, birthday, debutedOn, debutAlbum }) => ({
@@ -261,6 +272,30 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       }),
     ],
     missions: yield* readRegularMissions(rows.missions),
+    wallpapers: rows.wallpapers.map(({ groupCode, smallPicture, largePicture, ...wallpaper }) => ({
+      ...wallpaper,
+      group: groupCode,
+      small: smallPicture,
+      large: largePicture,
+    })),
+    profileSets: rows.profileSets.map(({ groupCode, ...set }) => ({
+      ...set,
+      group: groupCode,
+      pictures: (picturesBySet.get(set.code) ?? []).map(({ code, memberCode, picture }) => ({
+        code,
+        member: memberCode,
+        picture,
+      })),
+    })),
+    artistPacks: rows.artistPacks.map(({ artistCode, ...pack }) => ({
+      ...pack,
+      artist: artistCode,
+    })),
+    bundles: rows.bundles.map(({ name, koreanName, text, koreanText, ...bundle }) => ({
+      ...bundle,
+      name: { english: name, korean: koreanName },
+      text: { english: text, korean: koreanText },
+    })),
   };
   return {
     catalog,

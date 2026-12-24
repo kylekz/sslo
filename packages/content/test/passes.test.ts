@@ -18,7 +18,7 @@ import {
   weekOfPass,
 } from "../src/passes.ts";
 import type { Prize } from "../src/prizes.ts";
-import { ORIGINAL_MISSIONS } from "../src/regularMissions.ts";
+import { EMPTY_CATALOG } from "./emptyCatalog.ts";
 
 const text = (english: string) => ({ english, korean: null });
 const diamond: Prize = { kind: "currency", currency: "diamond", quantity: 1 };
@@ -138,15 +138,7 @@ describe("Star passes", () => {
   });
 
   it("wait while a reward or a mission names something that is not in the game", () => {
-    const catalog = (pass: StarPass): GameCatalog => ({
-      artists: [],
-      groups: [],
-      edges: [],
-      releases: [],
-      songs: [],
-      events: [pass],
-      missions: ORIGINAL_MISSIONS,
-    });
+    const catalog = (pass: StarPass): GameCatalog => ({ ...EMPTY_CATALOG, events: [pass] });
     const ofAlbum: Prize = {
       kind: "pack",
       pack: "premium",

@@ -14,6 +14,7 @@ import {
 import { NEW_GOALS, suggestLink, suggestText, suggestTitle } from "../src/missionTexts.ts";
 import { nextCatalog } from "../src/nextCatalog.ts";
 import { ORIGINAL_MISSIONS } from "../src/regularMissions.ts";
+import { EMPTY_CATALOG } from "./emptyCatalog.ts";
 
 const text = (english: string) => ({ english, korean: null });
 
@@ -138,10 +139,7 @@ const catalog = (
   events: ReadonlyArray<MissionEvent>,
   missions: ReadonlyArray<RegularMission> = ORIGINAL_MISSIONS,
 ): GameCatalog => ({
-  artists: [],
-  groups: [],
-  edges: [],
-  releases: [],
+  ...EMPTY_CATALOG,
   songs: [{ code: 1, name: "Hidden", group: 1, isHidden: true, details: null }],
   events,
   missions,

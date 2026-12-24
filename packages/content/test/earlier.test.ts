@@ -2,7 +2,7 @@ import { assert, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 import { GameCatalog } from "../src/catalog.ts";
 import { GameContent, ORIGINAL_CONTENT } from "../src/GameContent.ts";
-import { ORIGINAL_MISSIONS } from "../src/regularMissions.ts";
+import { EMPTY_CATALOG } from "./emptyCatalog.ts";
 
 it.effect("reads publications from before songs could be new", () =>
   Effect.gen(function* () {
@@ -37,7 +37,6 @@ it.effect("reads publications from before there were events and missions", () =>
     );
     const empty = { artists: [], groups: [], edges: [], releases: [], songs: [] };
     const catalog = yield* Schema.decodeUnknownEffect(GameCatalog)(empty);
-    assert.deepStrictEqual(catalog.events, []);
-    assert.deepStrictEqual(catalog.missions, ORIGINAL_MISSIONS);
+    assert.deepStrictEqual(catalog, EMPTY_CATALOG);
   }),
 );

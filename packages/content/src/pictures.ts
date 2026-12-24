@@ -20,6 +20,12 @@ export const PICTURE_SIZES = {
   eventBackdrop: { width: 1136, height: 640 },
   eventTab: { width: 1136, height: 1134 },
   passPreview: { width: 190, height: 201 },
+  smallWallpaper: { width: 226, height: 226 },
+  largeWallpaper: { width: 1024, height: 1024 },
+  profilePicture: { width: 122, height: 122 },
+  handwriting: { width: 330, height: 72 },
+  artistPack: { width: 236, height: 236 },
+  artistPackDetails: { width: 474, height: 424 },
 } as const;
 export type PictureKind = keyof typeof PICTURE_SIZES;
 

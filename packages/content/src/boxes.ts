@@ -91,8 +91,8 @@ export const ORIGINAL_BOXES = {
   },
 } as const satisfies { normal: NormalBox; premium: PremiumBox };
 
-/** The names of what boxes can hold. Wallpapers and pictures only have a number here, and no box has them. */
-export const boxNames = (catalog: GameCatalog): PrizeNames => {
+/** The names of everything that prizes can name. */
+export const catalogNames = (catalog: GameCatalog): PrizeNames => {
   const nameIn =
     (options: ReadonlyArray<{ readonly code: number; readonly name: string }>) => (code: number) =>
       options.find((option) => option.code === code)?.name ?? `${code}`;
@@ -100,8 +100,8 @@ export const boxNames = (catalog: GameCatalog): PrizeNames => {
     theme: nameIn(themesIn(catalog)),
     group: nameIn(catalog.groups),
     artist: nameIn(catalog.artists),
-    background: String,
-    profileSet: String,
+    background: nameIn(catalog.wallpapers),
+    profileSet: nameIn(catalog.profileSets),
   };
 };
 

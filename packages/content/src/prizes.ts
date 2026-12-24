@@ -34,6 +34,17 @@ export type PowerUp = (typeof POWER_UPS)[number];
 
 const quantity = (maximum: number) => Schema.Int.check(Schema.isBetween({ minimum: 1, maximum }));
 
+/** A wallpaper for the lobby, which the game calls a background in most places. */
+export const BackgroundPrize = Schema.Struct({
+  kind: Schema.Literal("background"),
+  code: Schema.Int,
+});
+/** Several profile pictures that belong together. */
+export const ProfileSetPrize = Schema.Struct({
+  kind: Schema.Literal("profile_set"),
+  code: Schema.Int,
+});
+
 const SIMPLE_PRIZES = [
   Schema.Struct({
     kind: Schema.Literal("currency"),
@@ -61,10 +72,8 @@ const SIMPLE_PRIZES = [
     percent: Schema.Literals(POWER_UPS),
     quantity: quantity(100),
   }),
-  /** A wallpaper for the lobby, which the game calls a background in most places. */
-  Schema.Struct({ kind: Schema.Literal("background"), code: Schema.Int }),
-  /** Several profile pictures that belong together. The number is the `eventType` of their rows. */
-  Schema.Struct({ kind: Schema.Literal("profile_set"), code: Schema.Int }),
+  BackgroundPrize,
+  ProfileSetPrize,
 ] as const;
 
 /** One of several things that can be in a box. Its chance is its share of all weights. */

@@ -14,6 +14,8 @@ import {
 } from "./catalog.ts";
 import { readableText } from "./missionTexts.ts";
 
+export type StoreItem = "wallpaper" | "profile_set" | "artist_pack" | "bundle";
+
 /** One difference between two versions of what players can collect. It holds names, so it stays readable for good. */
 export type CatalogChange =
   | { readonly kind: "group_added"; readonly name: string; readonly members: number }
@@ -48,6 +50,12 @@ export type CatalogChange =
       readonly name: string;
     }
   | { readonly kind: "artist_changed" | "edges_changed" | "event_changed"; readonly name: string }
+  | {
+      /** Something the shop sells, or that players can get as a reward. */
+      readonly kind: "item_added" | "item_changed" | "item_removed";
+      readonly item: StoreItem;
+      readonly name: string;
+    }
   | {
       /** A daily or weekly mission. */
       readonly kind: "mission_added" | "mission_changed" | "mission_removed";
@@ -229,6 +237,26 @@ const missionChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<Catal
   ];
 };
 
+const itemChanges = <Item extends { readonly code: number }>(
+  item: StoreItem,
+  from: ReadonlyArray<Item>,
+  to: ReadonlyArray<Item>,
+  nameOf: (row: Item) => string,
+): ReadonlyArray<CatalogChange> => {
+  const before = byCode(from);
+  const after = byCode(to);
+  return [
+    ...from
+      .filter(({ code }) => !after.has(code))
+      .map((row) => ({ kind: "item_removed", item, name: nameOf(row) }) as const),
+    ...to.flatMap((row): ReadonlyArray<CatalogChange> => {
+      const old = before.get(row.code);
+      if (old === undefined) return [{ kind: "item_added", item, name: nameOf(row) }];
+      return Equal.equals(old, row) ? [] : [{ kind: "item_changed", item, name: nameOf(row) }];
+    }),
+  ];
+};
+
 /** What players would notice. Published things stay, because players can own the cards. */
 export const findCatalogChanges = (
   from: GameCatalog,
@@ -242,6 +270,10 @@ export const findCatalogChanges = (
     ...songChanges(from, to),
     ...changedEvents(from, to),
     ...missionChanges(from, to),
+    ...itemChanges("wallpaper", from.wallpapers, to.wallpapers, ({ name }) => name),
+    ...itemChanges("profile_set", from.profileSets, to.profileSets, ({ name }) => name),
+    ...itemChanges("artist_pack", from.artistPacks, to.artistPacks, ({ name }) => name),
+    ...itemChanges("bundle", from.bundles, to.bundles, ({ name }) => name.english),
     ...to.artists
       .filter((artist) => !isSameArtist(artists.get(artist.code) ?? artist, artist))
       .map(({ name }) => ({ kind: "artist_changed", name }) as const),
