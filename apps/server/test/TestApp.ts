@@ -108,9 +108,13 @@ const REPOSITORY = join(import.meta.dirname, "../../..");
 
 /** The original game instead of stand-ins. Its files are not in git, so only some computers can run this. */
 export const RetailApp = appWith(Catalog.layer, fillDatabase("retail"), REPOSITORY);
+/** The same with everything we made, which also needs our pictures and music. */
+export const CustomApp = appWith(Catalog.layer, fillDatabase("custom"), REPOSITORY);
 export const hasGameFiles = ["work/catalog", "content/dump/tables"].every((folder) =>
   existsSync(join(REPOSITORY, folder)),
 );
+
+export const hasCustomSeed = hasGameFiles && existsSync(join(REPOSITORY, "content/seed"));
 
 /** Sends a call the way the game does. */
 export const call = (

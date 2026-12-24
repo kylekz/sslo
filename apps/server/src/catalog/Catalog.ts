@@ -72,17 +72,6 @@ const Achievement = Schema.Struct({
 });
 export type Achievement = typeof Achievement.Type;
 
-const Mission = Schema.Struct({
-  code: Schema.Int,
-  /** 0 for daily missions and 1 for weekly ones. */
-  type: Schema.Literals([0, 1]),
-  /** How often the mission has to be done. */
-  value: Schema.Int,
-  item: Schema.Int,
-  rewardQuantity: Schema.Int,
-});
-export type Mission = typeof Mission.Type;
-
 /** The rewards for each calendar day, named by the picture the client shows. */
 const AttendanceDay = Schema.Struct({
   code: Schema.Int,
@@ -198,7 +187,6 @@ const make = Effect.all(
     themes: table("tmd", Theme),
     achievements: table("cac", Achievement),
     upgradeOdds: table("cid", UpgradeOdds),
-    missions: table("mss", Mission),
     attendance: table("attendance", AttendanceDay),
     attendanceBonuses: table("acd", AttendanceBonus),
     playTime: table("play_time", PlayTimeReward),

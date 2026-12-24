@@ -1,3 +1,4 @@
+import { boxNames } from "@sslo/content/boxes";
 import { Cache, Context, Duration, Effect, Exit, FileSystem, Layer, Schema } from "effect";
 import { createCipheriv, createDecipheriv } from "node:crypto";
 import { AppConfig } from "../AppConfig.ts";
@@ -5,8 +6,11 @@ import { Content } from "../http/Content.ts";
 import { catalogEdits } from "./catalogTables.ts";
 import { eventEdits, eventTexts } from "./eventTables.ts";
 import { LiveContent, type Revision } from "./LiveContent.ts";
+import { regularMissionEdits } from "./missionTables.ts";
+import { makeRewardLooks } from "./rewardLooks.ts";
 import { shopEdits } from "./shopTables.ts";
-import { checksum, Rows, type Table, TABLES } from "./tables.ts";
+import { checksum, type Edit, Rows, type Table, TABLES } from "./tables.ts";
+import { makeTextBook } from "./textBook.ts";
 
 /** Stands in for pictures that nobody has any more. */
 const BLANK_PICTURE = "blank.png";
@@ -55,22 +59,28 @@ const make = Effect.gen(function* () {
     return url.href;
   };
 
+  const editsOf = Effect.fnUntraced(function* (revision: Revision) {
+    const texts = makeTextBook(yield* read("lcd"));
+    const looks = makeRewardLooks(yield* read("emd"), boxNames(revision.catalog));
+    const tools = { addressOf, texts, looks };
+    // These find out which texts are new, so they come before the table with all texts
+    const missions = [...eventEdits(revision, tools), ...regularMissionEdits(revision, tools)];
+    return [
+      ...shopEdits(revision, addressOf, hasPicture),
+      ...missions,
+      ...catalogEdits(
+        live.original.catalog,
+        revision.catalog,
+        { people: yield* read("atd"), groupRows: yield* read("grd") },
+        [...eventTexts(revision), ...texts.added],
+        addressOf,
+      ),
+    ];
+  });
+
   const build = Effect.fn("LiveTables.build")(function* (revision: Revision) {
-    const { original } = live;
-    const edits =
-      revision.id === original.id
-        ? []
-        : [
-            ...shopEdits(revision, addressOf, hasPicture),
-            ...eventEdits(revision, addressOf),
-            ...catalogEdits(
-              original.catalog,
-              revision.catalog,
-              { people: yield* read("atd"), groupRows: yield* read("grd") },
-              eventTexts(revision),
-              addressOf,
-            ),
-          ];
+    const edits: ReadonlyArray<Edit> =
+      revision.id === live.original.id ? [] : yield* editsOf(revision);
     const tables = (yield* Effect.forEach(
       edits,
       Effect.fnUntraced(function* ({ table, edit }) {

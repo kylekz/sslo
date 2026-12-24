@@ -18,11 +18,21 @@ export const countNotes = ({ miss, good, perfect, superPerfect }: Judgements): n
 export const deckView = (deck: Deck) =>
   deck.map(({ cardCode, grade, level }) => ({ c: cardCode, g: grade, l: level }));
 
+/** Notes that are not in the result count as missed, so leaving them out gains nothing. */
+export const countMissed = (song: Song, difficulty: Difficulty, judgements: Judgements): number =>
+  noteCount(song, difficulty) - countNotes(judgements) + judgements.miss;
+
+/** Only a miss ends a combo in this game. Holds add to it as well, so it can be higher than the number of notes. */
+export const isFullCombo = (
+  song: Song,
+  difficulty: Difficulty,
+  { maxCombo, ...judgements }: Judgements & { readonly maxCombo: number },
+): boolean =>
+  countMissed(song, difficulty, judgements) === 0 && maxCombo >= noteCount(song, difficulty);
+
 /** 1 to 3 stars, by the share of notes missed. Finishing a song always earns one. */
 export const starsFor = (song: Song, difficulty: Difficulty, judgements: Judgements): Stars => {
-  const notes = noteCount(song, difficulty);
-  // Notes that are not in the result count as missed, so leaving them out gains nothing
-  const missed = (100 * (notes - countNotes(judgements) + judgements.miss)) / notes;
+  const missed = (100 * countMissed(song, difficulty, judgements)) / noteCount(song, difficulty);
   if (missed <= song.threeStarMaxMiss) return 3;
   return missed <= song.twoStarMaxMiss ? 2 : 1;
 };

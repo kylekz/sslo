@@ -1,3 +1,4 @@
+import { missionCheck } from "./availability.ts";
 import {
   type CardDesign,
   firstRegularCards,
@@ -7,6 +8,7 @@ import {
   themesIn,
 } from "./catalog.ts";
 import { type EventRun, isRunOf } from "./events.ts";
+import { missionsIn } from "./missions.ts";
 
 /** Something in the draft that the next publication leaves out, because the game could not use it yet. */
 export type Waiting =
@@ -25,6 +27,12 @@ export type Waiting =
       readonly kind: "song";
       readonly name: string;
       readonly reason: "group_waits" | "no_album_picture";
+    }
+  | {
+      readonly kind: "event" | "mission";
+      readonly name: string;
+      /** The missions with something that is not in the game. */
+      readonly missions: ReadonlyArray<string>;
     };
 
 /** A member who joins a group that players already have decks of. */
@@ -52,7 +60,7 @@ export type NextCatalog = {
  * What players could collect after the next publication. New themes only come when an admin has released them. A group
  * comes once each member has a card in a regular theme, and so does a new member of a group that is already there.
  * Whatever has to wait stays the way players have it. Events only come with a place on the schedule, because there are
- * many of them.
+ * many of them, and missions only if everything that they name is in the game.
  */
 export const nextCatalog = (
   draft: GameCatalog,
@@ -159,8 +167,28 @@ export const nextCatalog = (
   });
 
   const usedArtists = new Set(groups.flatMap(({ members }) => members.map(({ artist }) => artist)));
-  const events = draft.events.filter((event) => schedule.some((run) => isRunOf(run, event)));
-  const catalog = { artists: [], groups, edges: [], releases, songs, events };
+  const isPossible = missionCheck({ groups, releases, songs });
+  const events = draft.events
+    .filter((event) => schedule.some((run) => isRunOf(run, event)))
+    .flatMap((event) => {
+      if (event.kind === "collecting") return [event];
+      const impossible = missionsIn(event).filter(({ mission }) => !isPossible(mission));
+      if (impossible.length === 0) return [event];
+      waiting.push({
+        kind: "event",
+        name: event.name.english,
+        missions: impossible.map(({ mission }) => mission.text.english),
+      });
+      return live.events.filter(({ kind, code }) => kind === event.kind && code === event.code);
+    });
+  const missions = draft.missions.flatMap((mission) => {
+    if (isPossible(mission)) return [mission];
+    const name = mission.title.english;
+    waiting.push({ kind: "mission", name, missions: [mission.text.english] });
+    return live.missions.filter(({ code }) => code === mission.code);
+  });
+
+  const catalog = { artists: [], groups, edges: [], releases, songs, events, missions };
   const usedEdges = new Set(themesIn(catalog).map(({ edges }) => edges));
   return {
     catalog: {

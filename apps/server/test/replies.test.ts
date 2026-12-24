@@ -1,6 +1,6 @@
 import { assert, layer } from "@effect/vitest";
 import { gameCodeOf } from "@sslo/content/events";
-import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
 import type { Gift } from "@sslo/database/types";
 import { Effect, Ref, Schema } from "effect";
@@ -17,7 +17,7 @@ import { Memberships } from "../src/identity/Memberships.ts";
 import { Mailbox } from "../src/mail/Mailbox.ts";
 import { SURE_POWER_UP } from "./CatalogTest.ts";
 import { LoadedDice } from "./LoadedDice.ts";
-import { CANDLES, ORIGINAL_CATALOG, publish } from "./originalCatalog.ts";
+import { CANDLES, ORIGINAL_CATALOG, PLAY_MISSIONS, publish } from "./originalCatalog.ts";
 import {
   call,
   createGuest,
@@ -45,9 +45,9 @@ const CONTENT = {
   ...ORIGINAL_CONTENT,
   themes: [{ id: 1, release: 7002, startsOn: "1970-01-01", endsOn: "1970-02-01" }],
   lastThemeId: 1,
-  events: [RUN],
-  lastEventId: 1,
-};
+  events: [RUN, { ...RUN, id: 2, kind: "missions", event: PLAY_MISSIONS.code }],
+  lastEventId: 2,
+} satisfies GameContent;
 const [TEN = 0, ONE = 0] = packOffers(CONTENT).map(({ code }) => code);
 
 /** Calls for things that have ended or cost real money. The client has to be able to live with the refusal. */
@@ -92,7 +92,7 @@ layer(TestApp)("Replies", (it) => {
 
       // Later publications would need the game's files
       yield* ask("Platform.checkAssetBundle", 0);
-      yield* publish(CONTENT, { ...ORIGINAL_CATALOG, events: [CANDLES] });
+      yield* publish(CONTENT, { ...ORIGINAL_CATALOG, events: [CANDLES, PLAY_MISSIONS] });
       yield* LoadedDice.always(0);
       yield* newPlayer("Friend");
 
@@ -164,14 +164,15 @@ layer(TestApp)("Replies", (it) => {
       yield* say("Game.setFavorites", "[1]", "[1001]", "[]", "[]");
       yield* say("Game.getFavorites");
 
-      const missions = yield* resultOf(
-        say("Mission.getMissionList"),
-        Schema.Array(Schema.Struct({ progressId: Schema.Int, status: Schema.Int })),
-      );
-      yield* say(
-        "Mission.getMissionReward",
-        missions.find(({ status }) => status === 1)?.progressId,
-      );
+      const claimFrom = Effect.fnUntraced(function* (list: string) {
+        const missions = yield* resultOf(
+          say(list),
+          Schema.Array(Schema.Struct({ progressId: Schema.Int, status: Schema.Int })),
+        );
+        const finished = missions.find(({ status }) => status === 1);
+        yield* say("Mission.getMissionReward", finished?.progressId);
+      });
+      yield* claimFrom("Mission.getMissionList");
 
       yield* say("Store.buyHeadphone", 3);
       yield* say("Store.buyRhythmPoint", 0);
@@ -181,6 +182,7 @@ layer(TestApp)("Replies", (it) => {
       yield* say("Store.equipArtistPack", 7, true);
       yield* say("Store.buyInvenExpand");
       yield* say("Store.buyCardPack", 5);
+      yield* claimFrom("Mission.getEventMissionList");
       yield* say("Store.checkDuplicateItem", 1, 1);
       yield* say("Store.buyRecommendItem", TEN, 0);
       yield* say("Store.buyRecommendItem", ONE, 0);

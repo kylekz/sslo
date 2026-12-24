@@ -7,6 +7,9 @@ import {
 } from "@sslo/content/catalog";
 import type { CollectingEvent } from "@sslo/content/events";
 import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import type { EventMission, MissionEvent } from "@sslo/content/missions";
+import { NEW_GOALS } from "@sslo/content/missionTexts";
+import { ORIGINAL_MISSIONS } from "@sslo/content/regularMissions";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
 import { DateTime, Effect } from "effect";
@@ -136,6 +139,7 @@ export const ORIGINAL_CATALOG: GameCatalog = {
   ],
   songs: [{ code: 1, name: "Hi High", group: 1001, isHidden: false, details: null }],
   events: [],
+  missions: ORIGINAL_MISSIONS,
 };
 
 /** Publishes the original game, as the server does when it starts for the first time. */
@@ -211,4 +215,81 @@ export const CANDLES: CollectingEvent = {
       },
     ],
   },
+};
+
+const eventMission = (
+  code: number,
+  goal: EventMission["goal"],
+  mission: Partial<EventMission> = {},
+): EventMission => ({
+  code,
+  title: { english: "Song Clear", korean: "곡 클리어" },
+  text: { english: `Mission ${code}`, korean: null },
+  reward: { kind: "currency", currency: "rhythm_point", quantity: 100 },
+  link: null,
+  goal,
+  ...mission,
+});
+
+/** An event with two tabs, a bonus for the first one and one for everything. */
+export const PLAY_MISSIONS: MissionEvent = {
+  kind: "missions",
+  code: 8,
+  name: { english: "Play Missions", korean: "플레이 미션" },
+  help: { english: "Event Period : {period}", korean: "이벤트 기간 : {period}" },
+  banner: "/play.png",
+  footer: "/play_footer.png",
+  backdrop: "/play_backdrop.png",
+  footerTitle: { english: "Event Reward", korean: "이벤트 보상" },
+  tabs: [
+    {
+      title: { english: "Mission 1", korean: "미션 1" },
+      description: { english: "Play!", korean: null },
+      background: "/play_1.png",
+      missions: [
+        eventMission(
+          101,
+          { ...NEW_GOALS.songs, songs: { kind: "song", song: 1 }, count: 2 },
+          {
+            text: { english: "Clear song {count} times (any mode)", korean: null },
+            link: { kind: "songs", songs: { kind: "song", song: 1 }, difficulty: 2 },
+          },
+        ),
+        eventMission(102, { ...NEW_GOALS.songs, minScore: 1_000_000, count: 1 }),
+        eventMission(
+          103,
+          { kind: "missions", of: "tab", count: "all" },
+          {
+            text: { english: "Clear all {count} missions above", korean: null },
+            reward: { kind: "background", code: 1011 },
+          },
+        ),
+      ],
+    },
+    {
+      title: { english: "Mission 2", korean: "미션 2" },
+      description: { english: "Collect!", korean: null },
+      background: "/play_2.png",
+      missions: [
+        eventMission(
+          104,
+          { ...NEW_GOALS.cards, count: 5 },
+          { link: { kind: "shop", tab: "limited_packs" } },
+        ),
+        eventMission(
+          105,
+          { kind: "missions", of: "event", count: "all" },
+          {
+            reward: {
+              kind: "single_cards",
+              pool: { kind: "regular" },
+              grade: 4,
+              isPrism: false,
+              quantity: 1,
+            },
+          },
+        ),
+      ],
+    },
+  ],
 };

@@ -7,6 +7,7 @@ import { LiveContent } from "../content/LiveContent.ts";
 import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError, refuse } from "../game/GameError.ts";
+import { did } from "../missions/deeds.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { type Card, Cards } from "./Cards.ts";
 import { GRADE, maxLevel, nextGrade, statsCode, upgradeColumn } from "./grades.ts";
@@ -85,6 +86,12 @@ const make = Effect.gen(function* () {
       .insert(rolls)
       .values({ playerId: player.id, subject, detail: { from: target, attempts } })
       .pipe(Effect.orDie);
+    yield* did({
+      kind: "card_powered_up",
+      card: target,
+      attempts: attempts.length,
+      successes: attempts.filter(({ isSuccess }) => isSuccess).length,
+    });
     return { card: yield* cards.transform(target, { level }), attempts };
   });
 
@@ -109,7 +116,10 @@ const make = Effect.gen(function* () {
     const { price } = yield* oddsOf(target, material);
     yield* wallet.spend(player, "rhythm_point", price, `grade:${target.id}`);
     yield* cards.remove([material.id]);
-    return yield* cards.transform(target, { grade: nextGrade(target.grade), level: 1 });
+    yield* did({ kind: "card_powered_up", card: target, attempts: 1, successes: 1 });
+    const made = yield* cards.transform(target, { grade: nextGrade(target.grade), level: 1 });
+    yield* did({ kind: "cards_received", cards: [made], isUpgrade: true });
+    return made;
   });
 
   /** Swaps the picture for a random other theme of the same member. The card keeps its strength. */

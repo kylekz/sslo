@@ -3,7 +3,7 @@ import { contentRevisions, mail } from "@sslo/database/schema";
 import type { Gift } from "@sslo/database/types";
 import { and, desc, eq, exists, gt, isNull, lte, or, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
-import { CurrentPlayer } from "../game/GameCall.ts";
+import { CurrentPlayer } from "../game/CurrentPlayer.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 

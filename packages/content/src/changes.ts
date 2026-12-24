@@ -8,6 +8,7 @@ import type {
   ScheduledTheme,
   SongRewards,
 } from "./GameContent.ts";
+import type { MissionPool } from "./missions.ts";
 
 /** One difference between two versions of the content, for reviews and for the history. */
 export type ContentChange =
@@ -26,7 +27,8 @@ export type ContentChange =
       readonly to: ProductTerms | null;
     }
   | { readonly kind: "featured_packs"; readonly from: FeaturedPacks; readonly to: FeaturedPacks }
-  | { readonly kind: "song_rewards"; readonly from: SongRewards; readonly to: SongRewards };
+  | { readonly kind: "song_rewards"; readonly from: SongRewards; readonly to: SongRewards }
+  | { readonly kind: "mission_pool"; readonly from: MissionPool; readonly to: MissionPool };
 
 const scheduleChanges = (from: GameContent, to: GameContent): ReadonlyArray<ContentChange> => {
   const before = new Map(from.themes.map((theme) => [theme.id, theme]));
@@ -98,5 +100,8 @@ export const findChanges = (from: GameContent, to: GameContent): ReadonlyArray<C
   ) {
     changes.push({ kind: "song_rewards", from: rewards[0], to: rewards[1] });
   }
+  const pools = [from.missionPool, to.missionPool] as const;
+  if (pools[0].daily !== pools[1].daily || pools[0].weekly !== pools[1].weekly)
+    changes.push({ kind: "mission_pool", from: pools[0], to: pools[1] });
   return changes;
 };

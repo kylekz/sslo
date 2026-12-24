@@ -57,9 +57,11 @@ export const collectingAt = (
   { content, catalog }: Pick<Revision, "content" | "catalog">,
   time: number,
 ): { readonly run: EventRun; readonly event: CollectingEvent } | undefined => {
-  const run = content.events.find((candidate) => isRunning(candidate, time));
+  const run = content.events.find(
+    (candidate) => candidate.kind === "collecting" && isRunning(candidate, time),
+  );
   const event = run && catalog.events.find((candidate) => isRunOf(run, candidate));
-  return run && event && { run, event };
+  return run && event?.kind === "collecting" ? { run, event } : undefined;
 };
 
 const make = Effect.gen(function* () {

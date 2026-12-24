@@ -11,7 +11,6 @@ import {
 } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
-import { Missions } from "../missions/Missions.ts";
 import { Favorites } from "./Favorites.ts";
 import { deckView, starGrade } from "./scoring.ts";
 import { Songs } from "./Songs.ts";
@@ -71,12 +70,6 @@ const complete = Effect.fnUntraced(function* ([
   const player = yield* LockedPlayer;
   const outcome = { score, miss, good, perfect, superPerfect, maxCombo };
   const { play, isNew } = yield* (yield* Songs).complete(player, playId, outcome, leaderId);
-  if (isNew)
-    yield* (yield* Missions).record(player.id, {
-      kind: "song_cleared",
-      songCode: play.songCode,
-      groupCode: play.groupCode,
-    });
   // The client takes this as the new number of items it has, unless it is 0
   const ticketCount = yield* (yield* Collecting).collect(player.id, play, isNew ? eventItems : 0);
   const rewards = [

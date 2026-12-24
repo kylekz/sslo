@@ -17,6 +17,7 @@ import { Rewards } from "../src/economy/Rewards.ts";
 import { describeGift } from "../src/economy/rewardView.ts";
 import { CurrentPlayer, type Invoke } from "../src/game/GameCall.ts";
 import { Pushes } from "../src/game/Pushes.ts";
+import { type Deed, Deeds } from "../src/missions/deeds.ts";
 import { getPlayer, hasGameFiles, newPlayer, RetailApp, setPlayer } from "./TestApp.ts";
 
 const TABLES = join(import.meta.dirname, "../../../content/dump/tables");
@@ -296,6 +297,7 @@ describe.skipIf(!hasGameFiles)("With the original game", () => {
               .pipe(
                 Effect.provideService(CurrentPlayer, { id, loggedInAt }),
                 Effect.provideServiceEffect(Pushes, Ref.make<ReadonlyArray<Invoke>>([])),
+                Effect.provideServiceEffect(Deeds, Ref.make<ReadonlyArray<Deed>>([])),
               );
             assert.deepStrictEqual(others, [], name);
             assert.isAbove(view?.quantity ?? 0, 0, name);

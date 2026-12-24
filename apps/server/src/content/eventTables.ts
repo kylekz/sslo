@@ -7,16 +7,18 @@ import {
   gameCodeOf,
   isRunOf,
   type NormalBox,
-  PERIOD,
   type PremiumBox,
 } from "@sslo/content/events";
 import { momentOf } from "@sslo/content/koreanDays";
 import type { PrizeNames } from "@sslo/content/prizes";
 import { Equal } from "effect";
 import type { Revision } from "./LiveContent.ts";
-import { type AddressOf, type Edit, type NewText, textCode } from "./tables.ts";
+import { numberedRuns } from "./missionNumbers.ts";
+import { missionEventRows, type Tools } from "./missionTables.ts";
+import { type AddressOf, type Edit, type NewText, type Row, textCode } from "./tables.ts";
+import { fillPeriod } from "./textBook.ts";
 
-type Content = Pick<Revision, "content" | "catalog">;
+type Content = Pick<Revision, "content" | "catalog" | "publishedAt">;
 
 /** The game's number for collecting events in its list of all kinds. */
 export const COLLECTING = 1;
@@ -68,9 +70,9 @@ const textsOf = (
 ): ReadonlyArray<NewText> => {
   const period = describePeriod(run);
   /** With the dates of this run. Texts that nobody has translated are in English everywhere. */
-  const withPeriod = ({ english, korean }: EventText) => {
-    const text = english.replaceAll(PERIOD, period.english);
-    return { text, korean: korean?.replaceAll(PERIOD, period.korean) ?? text };
+  const withPeriod = (original: EventText) => {
+    const { english, korean } = fillPeriod(original, period);
+    return { text: english, korean: korean ?? english };
   };
   const { normalBox, premiumBox } = event;
   const name = withPeriod(event.name);
@@ -107,66 +109,73 @@ const textsOf = (
   ];
 };
 
-/** All texts of events, which go into one table with everything else that players can read. */
+/** The texts of collecting events, which go into one table with everything else that players can read. */
 export const eventTexts = (revision: Content): ReadonlyArray<NewText> => {
   const names = boxNames(revision.catalog);
-  return runsIn(revision).flatMap(({ run, event }) => textsOf(run, event, names));
+  return runsIn(revision).flatMap(({ run, event }) =>
+    event.kind === "collecting" ? textsOf(run, event, names) : [],
+  );
 };
 
-/** Adds a row for each run to the game's list of events, and one to the table with the prices and pictures. */
-export const eventEdits = (revision: Content, addressOf: AddressOf): ReadonlyArray<Edit> => {
-  const runs = runsIn(revision);
+const listedRow = (run: EventRun, { banner }: CollectingEvent, addressOf: AddressOf): Row => ({
+  code: gameCodeOf(run),
+  eventType: COLLECTING,
+  eventCode: gameCodeOf(run),
+  eventGroupCode: null,
+  eventPeriod: null,
+  eventNameLocale: textOf(run, "name"),
+  helpDescLocale: textOf(run, "help"),
+  eventImageMain: addressOf(banner),
+  eventImageHead: addressOf(banner),
+  eventImageTail: null,
+  eventImageTailbg: null,
+  eventStartAt: momentOf(run.startsAt),
+  eventEndAt: momentOf(run.endsAt),
+  // The game puts items on notes until the later one of the two, so another time would only confuse
+  eventItemEndAt: momentOf(run.endsAt),
+  orderIndex: gameCodeOf(run),
+});
+
+const collectingRow = (
+  run: EventRun,
+  { normalBox, premiumBox, itemPicture, background }: CollectingEvent,
+  addressOf: AddressOf,
+): Row => ({
+  code: gameCodeOf(run),
+  TitleLocale: textOf(run, "title"),
+  itemLocale: textOf(run, "item"),
+  eventDescLocale: textOf(run, "description"),
+  DescLocale1: hasOriginalText(normalBox) ? ORIGINAL_BOX_TEXTS.normal : textOf(run, "normalBox"),
+  DescLocale2: hasOriginalPremiumText(premiumBox)
+    ? ORIGINAL_BOX_TEXTS.premium
+    : textOf(run, "premiumBox"),
+  openItemValue1: normalBox.price,
+  openItemCooltime1: 0,
+  openItemValue2: premiumBox.price,
+  openItemCooltime2: premiumBox.hours,
+  openItemValue3: premiumBox.diamonds,
+  openItemMaxcount: premiumBox.perDay,
+  paymentItem: 2,
+  eventItemImage: addressOf(itemPicture),
+  eventBgImage: addressOf(background),
+});
+
+/** Adds a row for each run to the game's list of events, and its rows to the table for its kind. */
+export const eventEdits = (revision: Content, tools: Tools): ReadonlyArray<Edit> => {
+  const { addressOf } = tools;
+  const numbers = new Map(numberedRuns(revision).map((numbered) => [numbered.run.id, numbered]));
+  const rows = runsIn(revision).map(({ run, event }) =>
+    event.kind === "collecting"
+      ? {
+          listed: listedRow(run, event, addressOf),
+          collecting: [collectingRow(run, event, addressOf)],
+          missions: [],
+        }
+      : { ...missionEventRows(revision, run, event, numbers.get(run.id), tools), collecting: [] },
+  );
   return [
-    {
-      table: "emt",
-      edit: (rows) => [
-        ...rows,
-        ...runs.map(({ run, event }) => ({
-          code: gameCodeOf(run),
-          eventType: COLLECTING,
-          eventCode: gameCodeOf(run),
-          eventGroupCode: null,
-          eventPeriod: null,
-          eventNameLocale: textOf(run, "name"),
-          helpDescLocale: textOf(run, "help"),
-          eventImageMain: addressOf(event.banner),
-          eventImageHead: addressOf(event.banner),
-          eventImageTail: null,
-          eventImageTailbg: null,
-          eventStartAt: momentOf(run.startsAt),
-          eventEndAt: momentOf(run.endsAt),
-          // The game puts items on notes until the later one of the two, so another time would only confuse
-          eventItemEndAt: momentOf(run.endsAt),
-          orderIndex: gameCodeOf(run),
-        })),
-      ],
-    },
-    {
-      table: "cet",
-      edit: (rows) => [
-        ...rows,
-        ...runs.map(({ run, event: { normalBox, premiumBox, ...event } }) => ({
-          code: gameCodeOf(run),
-          TitleLocale: textOf(run, "title"),
-          itemLocale: textOf(run, "item"),
-          eventDescLocale: textOf(run, "description"),
-          DescLocale1: hasOriginalText(normalBox)
-            ? ORIGINAL_BOX_TEXTS.normal
-            : textOf(run, "normalBox"),
-          DescLocale2: hasOriginalPremiumText(premiumBox)
-            ? ORIGINAL_BOX_TEXTS.premium
-            : textOf(run, "premiumBox"),
-          openItemValue1: normalBox.price,
-          openItemCooltime1: 0,
-          openItemValue2: premiumBox.price,
-          openItemCooltime2: premiumBox.hours,
-          openItemValue3: premiumBox.diamonds,
-          openItemMaxcount: premiumBox.perDay,
-          paymentItem: 2,
-          eventItemImage: addressOf(event.itemPicture),
-          eventBgImage: addressOf(event.background),
-        })),
-      ],
-    },
+    { table: "emt", edit: (before) => [...before, ...rows.map(({ listed }) => listed)] },
+    { table: "cet", edit: (before) => [...before, ...rows.flatMap((row) => row.collecting)] },
+    { table: "emd", edit: (before) => [...before, ...rows.flatMap((row) => row.missions)] },
   ];
 };

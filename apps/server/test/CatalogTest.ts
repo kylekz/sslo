@@ -1,5 +1,5 @@
 import { Layer } from "effect";
-import { type Achievement, type Card, Catalog, type Mission } from "../src/catalog/Catalog.ts";
+import { type Achievement, type Card, Catalog } from "../src/catalog/Catalog.ts";
 
 const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) =>
   new Map(rows.map((row) => [row.code, row]));
@@ -102,16 +102,6 @@ export const CatalogTest = Layer.succeed(Catalog, {
     { code: 1000, collectionPointType: 1, pointValue: 3, rewardQuantity: 2000 },
   ]),
   upgradeOdds: byCode(upgradeOdds),
-  missions: byCode<Mission>([
-    { code: 1, type: 0, value: 1, item: 6, rewardQuantity: 3 },
-    { code: 2, type: 0, value: 1, item: 4, rewardQuantity: 1000 },
-    { code: 3, type: 0, value: 1, item: 4, rewardQuantity: 1500 },
-    { code: 4, type: 0, value: 1, item: 11, rewardQuantity: 1 },
-    { code: 5, type: 0, value: 4, item: 12, rewardQuantity: 1 },
-    { code: 11, type: 1, value: 20, item: 4, rewardQuantity: 5000 },
-    { code: 14, type: 1, value: 5, item: 13, rewardQuantity: 1 },
-    { code: 15, type: 1, value: 4, item: 2, rewardQuantity: 50 },
-  ]),
   // The clock of a test starts on the first of January 1970
   attendance: byCode(
     range(31).map((index) => ({

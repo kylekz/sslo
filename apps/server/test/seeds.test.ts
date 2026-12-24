@@ -3,6 +3,7 @@ import { assert, layer } from "@effect/vitest";
 import { FIRST_NEW_CODE, FIRST_NEW_EDGES, SONG_CODES } from "@sslo/content/catalog";
 import { FIRST_NEW_EVENT } from "@sslo/content/events";
 import { GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import { FIRST_NEW_MISSION } from "@sslo/content/missions";
 import { EDGE_SIZES } from "@sslo/content/pictures";
 import { Database } from "@sslo/database/Database";
 import {
@@ -13,9 +14,11 @@ import {
   contentDraft,
   contentRevisions,
   databaseSeed,
+  eventMissions,
   groupMembers,
   groups,
   pictures,
+  regularMissions,
   songDetails,
   songFiles,
   songs,
@@ -29,7 +32,7 @@ import { join } from "node:path";
 import { AppConfig } from "../src/AppConfig.ts";
 import { readCustomSeed } from "../src/seed/customSeed.ts";
 import { customCatalog, fillDatabase } from "../src/seed/fillDatabase.ts";
-import { CONTENT_TABLES } from "../src/seed/kinds.ts";
+import { CONTENT_KINDS, CONTENT_TABLES } from "../src/seed/kinds.ts";
 import { readRows } from "../src/seed/rows.ts";
 import { saveSeed } from "../src/seed/saveSeed.ts";
 import { BLUE_BLOOD, GameFiles } from "./GameFiles.ts";
@@ -219,10 +222,41 @@ const useThePanel = Effect.gen(function* () {
     name: "Moon Collecting",
     itemPicture: yield* upload("a moon", "png"),
   });
+  // One more mission in the middle of an original event, whose bonus is the last one
+  const [bonus] = yield* db
+    .update(eventMissions)
+    .set({ position: 4 })
+    .where(eq(eventMissions.code, 52))
+    .returning();
+  if (bonus === undefined) return yield* Effect.die("the original game has a mission event");
+  yield* db.insert(eventMissions).values({
+    ...bonus,
+    code: FIRST_NEW_MISSION,
+    position: 3,
+    goal: {
+      kind: "cards",
+      cards: { kind: "group", group: 1001, member: 2 },
+      grade: 2,
+      isPrism: false,
+      includesUpgrades: true,
+      isDistinct: false,
+      count: 1,
+    },
+    link: { kind: "shop", tab: "card_packs" },
+  });
+  yield* db.update(regularMissions).set({ use: "pool" }).where(eq(regularMissions.code, 3));
   yield* db.update(contentDraft).set({
     content: {
       ...ORIGINAL_CONTENT,
+      missionPool: { daily: 1, weekly: 0 },
       events: [
+        {
+          id: 2,
+          kind: "missions",
+          event: 3,
+          startsAt: "2026-06-01T14:00",
+          endsAt: "2026-06-15T14:00",
+        },
         {
           id: 1,
           kind: "collecting",
@@ -231,7 +265,7 @@ const useThePanel = Effect.gen(function* () {
           endsAt: "2026-06-15T14:00",
         },
       ],
-      lastEventId: 1,
+      lastEventId: 2,
       songRewards: { diamonds: 5, songsPerDay: 10, threeStarBonus: 10 },
     },
   });
@@ -422,7 +456,7 @@ layer(Seeds)("The seeds", (it) => {
           yield* Effect.forEach(CONTENT_TABLES.toReversed(), (table) => db.delete(table));
           assert.deepStrictEqual(yield* fillDatabase(), {
             seed,
-            added: ["collectibles", "collecting events"],
+            added: CONTENT_KINDS.map(({ name }) => name),
           });
           // It was not published by that either
           assert.deepStrictEqual(yield* contentNow, before);

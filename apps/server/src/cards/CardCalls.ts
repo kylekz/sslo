@@ -11,7 +11,6 @@ import {
 } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { IntList } from "../game/params.ts";
-import { Missions } from "../missions/Missions.ts";
 import { Players } from "../players/Players.ts";
 import { Favorites } from "../songs/Favorites.ts";
 import { CardBook } from "./CardBook.ts";
@@ -38,12 +37,11 @@ const requireNoEvent = (...rates: ReadonlyArray<number>) =>
         }),
       );
 
-/** Counts a bought pack for missions, and shows its cards. */
-const handOver = Effect.fnUntraced(function* (
-  playerId: number,
-  pack: { readonly category: number; readonly size: number; readonly cards: ReadonlyArray<Card> },
-) {
-  yield* (yield* Missions).record(playerId, { kind: "cards_bought", count: pack.size });
+const showPack = Effect.fnUntraced(function* (pack: {
+  readonly category: number;
+  readonly size: number;
+  readonly cards: ReadonlyArray<Card>;
+}) {
   return reply([
     rewardView("cardPack", pack.category, pack.size, pack.cards.map((yield* Cards).view)),
   ]);
@@ -106,10 +104,6 @@ export const cardCalls = [
       yield* requireNoEvent(chanceRate, priceRate);
       const player = yield* LockedPlayer;
       const { card, attempts } = yield* (yield* Upgrades).levelUp(player, targetId, materialIds);
-      yield* (yield* Missions).record(player.id, {
-        kind: "cards_upgraded",
-        count: attempts.length,
-      });
       const intensifyResult = attempts.map(({ isSuccess }) => (isSuccess ? SUCCESS : FAILURE));
       return reply({ intensifyResult, card: (yield* Cards).view(card), provide: null });
     }),
@@ -121,7 +115,6 @@ export const cardCalls = [
       yield* requireNoEvent(priceRate);
       const player = yield* LockedPlayer;
       const card = yield* (yield* Upgrades).gradeUp(player, targetId, materialId);
-      yield* (yield* Missions).record(player.id, { kind: "cards_upgraded", count: 1 });
       return reply({ intensifyResult: [SUCCESS], card: (yield* Cards).view(card), provide: null });
     }),
   ),
@@ -139,8 +132,7 @@ export const cardCalls = [
     // A longer form sends the pack to a friend. The client has that button switched off
     [Schema.Int, Schema.optionalKey(Schema.Never)],
     Effect.fnUntraced(function* ([code]) {
-      const player = yield* LockedPlayer;
-      return yield* handOver(player.id, yield* (yield* CardPacks).buy(player, code));
+      return yield* showPack(yield* (yield* CardPacks).buy(yield* LockedPlayer, code));
     }),
   ),
   /** The offers that sell limited cards. The second number is the stock the client last saw, which ours do not have. */
@@ -148,8 +140,7 @@ export const cardCalls = [
     "Store.buyRecommendItem",
     [Schema.Int, Schema.Int, Schema.optionalKey(Schema.Never)],
     Effect.fnUntraced(function* ([code]) {
-      const player = yield* LockedPlayer;
-      return yield* handOver(player.id, yield* (yield* CardPacks).buyLimited(player, code));
+      return yield* showPack(yield* (yield* CardPacks).buyLimited(yield* LockedPlayer, code));
     }),
   ),
   /** Asked before buying an offer, in case it holds something a player can only own once. Cards are never that. */

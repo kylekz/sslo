@@ -13,6 +13,7 @@ import { prizeByIcon } from "../economy/originalPrizes.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
+import { did } from "../missions/deeds.ts";
 import type { Player } from "../players/Players.ts";
 
 /** The client only shows rewards with exactly these tags. */
@@ -83,6 +84,7 @@ const make = Effect.gen(function* () {
         reason: "already attended today",
       });
     }
+    yield* did({ kind: "attended" });
     const reason = `attendance:${KoreanTime.day(now)}`;
     const daily = yield* rewards.give(
       player,

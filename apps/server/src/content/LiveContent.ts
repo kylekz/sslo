@@ -8,7 +8,7 @@ import { asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
 import { Context, DateTime, Duration, Effect, Layer, Schedule, Schema } from "effect";
 import { poolFilter } from "../cards/pools.ts";
 import { Catalog } from "../catalog/Catalog.ts";
-import { CurrentPlayer } from "../game/GameCall.ts";
+import { CurrentPlayer } from "../game/CurrentPlayer.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { type LiveSong, liveSongs } from "../songs/liveSongs.ts";
 
@@ -162,11 +162,11 @@ const make = Effect.gen(function* () {
    */
   const knownSongs = Effect.map(atLogin, (revision) => revision.songs);
 
-  /** The songs there were at some moment, but never one that the player's game does not know. */
-  const songsAt = Effect.fn("LiveContent.songsAt")(function* (moment: Date) {
+  /** What was live at some moment, but never something that the player's game does not know. */
+  const knownAt = Effect.fn("LiveContent.knownAt")(function* (moment: Date) {
     const { loggedInAt } = yield* CurrentPlayer;
     const time = Math.min(loggedInAt.getTime(), moment.getTime());
-    return (yield* at(new Date(Math.max(original.publishedAt, time)))).songs;
+    return yield* at(new Date(Math.max(original.publishedAt, time)));
   });
 
   /**
@@ -204,7 +204,7 @@ const make = Effect.gen(function* () {
     knownCards,
     cardsIn,
     knownSongs,
-    songsAt,
+    knownAt,
     priceOf,
     findOffer,
   };

@@ -1,20 +1,16 @@
 import { Schema } from "effect";
 import { KoreanMinute, momentOf } from "./koreanDays.ts";
+import { MissionEvent } from "./missions.ts";
 import { BoxOption } from "./prizes.ts";
+import { EventText } from "./texts.ts";
+
+export { EventText } from "./texts.ts";
 
 /** Where a picture is, below the address the game downloads its files from. */
 const PicturePath = Schema.String;
 
 const between = (minimum: number, maximum: number) =>
   Schema.Int.check(Schema.isBetween({ minimum, maximum }));
-
-/** A text in the two languages that the events of the original game had. All others show the English one. */
-export const EventText = Schema.Struct({
-  english: Schema.String,
-  /** Null where nobody has translated it. */
-  korean: Schema.NullOr(Schema.String),
-});
-export type EventText = typeof EventText.Type;
 
 /** Stands in the texts of an event for the days it runs, which are only known once it is on the schedule. */
 export const PERIOD = "{period}";
@@ -64,14 +60,17 @@ export const CollectingEvent = Schema.Struct({
 export type CollectingEvent = typeof CollectingEvent.Type;
 
 /** Everything about an event but its dates. Each kind counts its codes for itself, as the game's tables do. */
-export const GameEvent = CollectingEvent;
+export const GameEvent = Schema.Union([CollectingEvent, MissionEvent]);
 export type GameEvent = typeof GameEvent.Type;
+export type EventKind = GameEvent["kind"];
+
+export const EVENT_KINDS = ["collecting", "missions"] as const satisfies ReadonlyArray<EventKind>;
 
 /** An event on the schedule. The same one can run several times, and players start each run with nothing. */
 export const EventRun = Schema.Struct({
   /** Never used again, because the game and the progress of players know the run by it. */
   id: Schema.Int,
-  kind: Schema.Literal("collecting"),
+  kind: Schema.Literals(EVENT_KINDS),
   /** The code of the event. */
   event: Schema.Int,
   startsAt: KoreanMinute,
@@ -90,9 +89,15 @@ export const isRunning = (
   time: number,
 ): boolean => momentOf(startsAt) <= time && time < momentOf(endsAt);
 
-/** Whether both would be on at some moment. The game only finds one collecting event. */
+/**
+ * Whether two runs cannot be on together, but would at some moment. The game only finds one collecting event. It shows
+ * any number of events with missions, but the same one twice would only confuse.
+ */
 export const isClashing = (one: EventRun, other: EventRun): boolean =>
-  one.startsAt < other.endsAt && other.startsAt < one.endsAt;
+  one.kind === other.kind &&
+  (one.kind === "collecting" || one.event === other.event) &&
+  one.startsAt < other.endsAt &&
+  other.startsAt < one.endsAt;
 
 export const isRunOf = (
   { kind, event }: Pick<EventRun, "kind" | "event">,

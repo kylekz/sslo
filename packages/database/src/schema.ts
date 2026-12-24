@@ -1,7 +1,8 @@
 import type { AdminAction } from "@sslo/content/adminActions";
 import type { GameCatalog } from "@sslo/content/catalog";
 import type { GameContent } from "@sslo/content/GameContent";
-import type { BoxOption } from "@sslo/content/prizes";
+import type { EventGoal, MissionLink, RegularGoal } from "@sslo/content/missions";
+import type { BoxOption, Prize } from "@sslo/content/prizes";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -11,6 +12,7 @@ import {
   check,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -388,7 +390,10 @@ export const mail = snakeCase.table(
   ],
 );
 
-/** Progress in the daily and weekly missions. Each period gets new rows. */
+/**
+ * Progress in missions. Daily and weekly ones get new rows in each period, and those of an event in each run of it. The
+ * game knows a row by its ID.
+ */
 export const missionProgress = snakeCase.table(
   "mission_progress",
   {
@@ -396,15 +401,22 @@ export const missionProgress = snakeCase.table(
     playerId: integer()
       .notNull()
       .references(() => players.id, { onDelete: "cascade" }),
+    /** Daily and weekly missions, and those of events, count their numbers for themselves. */
     missionCode: integer().notNull(),
     /** The Korean date the mission's day or week started on. */
-    period: date().notNull(),
+    period: date(),
+    /** The ID of the event's run in GameContent. */
+    runId: integer(),
     progress: integer().notNull().default(0),
+    /** The songs or cards that were counted, for missions that count each one once. */
+    counted: integer().array().notNull().default([]),
     claimedAt: timestamp({ withTimezone: true }),
     createdAt,
   },
   (table) => [
     uniqueIndex("mission_progress_key").on(table.playerId, table.period, table.missionCode),
+    uniqueIndex("mission_progress_run_key").on(table.playerId, table.runId, table.missionCode),
+    check("mission_progress_one_owner", sql`num_nonnulls(${table.period}, ${table.runId}) = 1`),
   ],
 );
 
@@ -740,7 +752,7 @@ export const cardDesigns = snakeCase.table(
 
 /**
  * Events in which players collect an item in songs and open boxes with it. When they run is on the schedule, which is
- * part of GameContent. Other kinds of events get tables of their own.
+ * part of GameContent.
  */
 export const collectingEvents = snakeCase.table("collecting_events", {
   code: integer().primaryKey(),
@@ -766,6 +778,85 @@ export const collectingEvents = snakeCase.table("collecting_events", {
   premiumHours: smallint().notNull(),
   premiumPerDay: smallint().notNull(),
   premiumContents: jsonb().$type<ReadonlyArray<BoxOption>>().notNull(),
+});
+
+/**
+ * Events with missions, in tabs. Like collecting events, they have no dates here. Their numbers and those of their
+ * missions are only ours, because each run gets numbers of its own in the game.
+ */
+export const missionEvents = snakeCase.table("mission_events", {
+  code: integer().primaryKey(),
+  name: text().notNull(),
+  koreanName: text(),
+  help: text().notNull(),
+  koreanHelp: text(),
+  banner: text().notNull(),
+  footer: text().notNull(),
+  backdrop: text().notNull(),
+  footerTitle: text().notNull(),
+  koreanFooterTitle: text(),
+});
+
+export const missionTabs = snakeCase.table(
+  "mission_tabs",
+  {
+    eventCode: integer()
+      .notNull()
+      .references(() => missionEvents.code, { onDelete: "cascade" }),
+    /** Counted from 1, like in the game. */
+    position: smallint().notNull(),
+    title: text().notNull(),
+    koreanTitle: text(),
+    description: text().notNull(),
+    koreanDescription: text(),
+    background: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.eventCode, table.position] })],
+);
+
+export const eventMissions = snakeCase.table(
+  "event_missions",
+  {
+    code: integer().primaryKey(),
+    eventCode: integer().notNull(),
+    tab: smallint().notNull(),
+    /** The place in the tab. */
+    position: smallint().notNull(),
+    title: text().notNull(),
+    koreanTitle: text(),
+    text: text().notNull(),
+    koreanText: text(),
+    goal: jsonb().$type<EventGoal>().notNull(),
+    reward: jsonb().$type<Prize>().notNull(),
+    link: jsonb().$type<MissionLink>(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.eventCode, table.tab],
+      foreignColumns: [missionTabs.eventCode, missionTabs.position],
+    }).onDelete("cascade"),
+    index().on(table.eventCode, table.tab),
+  ],
+);
+
+export const missionPeriod = pgEnum("mission_period", ["daily", "weekly"]);
+export const missionUse = pgEnum("mission_use", ["always", "pool", "never"]);
+
+/** Daily and weekly missions. The numbers are those in the game. */
+export const regularMissions = snakeCase.table("regular_missions", {
+  code: smallint().primaryKey(),
+  period: missionPeriod().notNull(),
+  /** The place in the list of its period. */
+  position: smallint().notNull(),
+  /** Whether it is always there, one of those that the server picks from, or not in the game. */
+  use: missionUse().notNull(),
+  title: text().notNull(),
+  koreanTitle: text(),
+  text: text().notNull(),
+  koreanText: text(),
+  goal: jsonb().$type<RegularGoal>().notNull(),
+  reward: jsonb().$type<Prize>().notNull(),
+  link: jsonb().$type<MissionLink>(),
 });
 
 /**

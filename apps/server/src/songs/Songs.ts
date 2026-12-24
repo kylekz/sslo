@@ -17,12 +17,15 @@ import { Wallet } from "../economy/Wallet.ts";
 import { refuse } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import { Mailbox } from "../mail/Mailbox.ts";
+import { did } from "../missions/deeds.ts";
 import { type Player, Players } from "../players/Players.ts";
 import type { LiveSong } from "./liveSongs.ts";
 import {
+  countMissed,
   countNotes,
   highestScore,
   isAllPerfect,
+  isFullCombo,
   type Judgements,
   noteCount,
   rhythmPointsFor,
@@ -203,6 +206,18 @@ const make = Effect.gen(function* () {
         setWhere: sql`${monthlyScores.score} < excluded.score`,
       })
       .pipe(Effect.orDie);
+
+    yield* did({
+      kind: "song_cleared",
+      songCode,
+      groupCode: play.groupCode,
+      difficulty,
+      score: result.score,
+      misses: countMissed(song, difficulty, result),
+      goods: result.good,
+      superPerfects: result.superPerfect,
+      isFullCombo: isFullCombo(song, difficulty, result),
+    });
 
     // Selling the card during the song leaves the player without a leader
     const leader = (yield* cards.equipped(player.id)).find((card) => card.id === leaderId);

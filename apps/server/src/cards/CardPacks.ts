@@ -11,6 +11,7 @@ import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
+import { did } from "../missions/deeds.ts";
 import type { Player } from "../players/Players.ts";
 import { Cards } from "./Cards.ts";
 import { guaranteedGrade, limitedPrismPercent, PACK_ODDS, PRISM_PERCENT } from "./odds.ts";
@@ -129,6 +130,17 @@ const make = Effect.gen(function* () {
     }
   });
 
+  /** Adds the cards of a pack that was bought. */
+  const handOver = Effect.fnUntraced(function* (
+    playerId: number,
+    contents: ReadonlyArray<NewCard>,
+  ) {
+    const created = yield* cards.create(playerId, contents);
+    yield* did({ kind: "cards_bought", count: created.length });
+    yield* did({ kind: "cards_received", cards: created, isUpgrade: false });
+    return created;
+  });
+
   const buy = Effect.fn("CardPacks.buy")(function* (player: Player, code: number) {
     const pack = catalog.cardPacks.get(code);
     // The table also lists the free packs that were given for watching an ad
@@ -148,7 +160,7 @@ const make = Effect.gen(function* () {
     return {
       category: pack.paymentCategory,
       size,
-      cards: yield* cards.create(player.id, contents),
+      cards: yield* handOver(player.id, contents),
     };
   });
 
@@ -198,7 +210,7 @@ const make = Effect.gen(function* () {
       size,
       subject,
     );
-    return { category: PREMIUM, size, cards: yield* cards.create(player.id, contents) };
+    return { category: PREMIUM, size, cards: yield* handOver(player.id, contents) };
   });
 
   return { open, drawSingles, openBox, buy, buyLimited, limitedBoughtToday };

@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import type { CardDesign, GameCatalog, Group, Release, Song, SongDetails } from "../src/catalog.ts";
 import { findCatalogChanges } from "../src/catalogChanges.ts";
 import { nextCatalog } from "../src/nextCatalog.ts";
+import { ORIGINAL_MISSIONS } from "../src/regularMissions.ts";
 
 const NOW = 1_000;
 
@@ -87,6 +88,7 @@ const LIVE: GameCatalog = {
   releases: [release(10, 1, false, [card(1, 101), card(2, 102), card(3, 103)])],
   songs: [song(1, "Hi High", 1)],
   events: [],
+  missions: ORIGINAL_MISSIONS,
 };
 
 const withChuu = (releases: ReadonlyArray<Release>): GameCatalog => ({

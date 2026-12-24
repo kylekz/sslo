@@ -14,6 +14,7 @@ import { ORIGINAL_CONTENT } from "../src/GameContent.ts";
 import { minuteAt, momentOf } from "../src/koreanDays.ts";
 import { nextCatalog } from "../src/nextCatalog.ts";
 import type { BoxOption } from "../src/prizes.ts";
+import { ORIGINAL_MISSIONS } from "../src/regularMissions.ts";
 
 const RUN: EventRun = {
   id: 1,
@@ -45,6 +46,7 @@ const catalog = (events: ReadonlyArray<CollectingEvent>): GameCatalog => ({
   releases: [],
   songs: [],
   events,
+  missions: ORIGINAL_MISSIONS,
 });
 
 describe("Runs of an event", () => {
@@ -61,6 +63,13 @@ describe("Runs of an event", () => {
     const next = { ...RUN, startsAt: RUN.endsAt, endsAt: "2027-02-01T14:00" };
     assert.isFalse(isClashing(RUN, next));
     assert.isTrue(isClashing(RUN, { ...next, startsAt: "2027-01-05T13:59" }));
+  });
+
+  it("with missions only clash with the same event", () => {
+    const missions = { ...RUN, id: 2, kind: "missions" } as const;
+    assert.isFalse(isClashing(RUN, missions));
+    assert.isFalse(isClashing(missions, { ...missions, id: 3, event: 7 }));
+    assert.isTrue(isClashing(missions, { ...missions, id: 3 }));
   });
 
   it("name their days like the original game", () => {

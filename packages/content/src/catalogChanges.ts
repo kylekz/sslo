@@ -46,7 +46,12 @@ export type CatalogChange =
       readonly kind: "song_changed" | "song_recorded" | "song_hidden" | "song_shown";
       readonly name: string;
     }
-  | { readonly kind: "artist_changed" | "edges_changed" | "event_changed"; readonly name: string };
+  | { readonly kind: "artist_changed" | "edges_changed" | "event_changed"; readonly name: string }
+  | {
+      /** A daily or weekly mission. */
+      readonly kind: "mission_added" | "mission_changed" | "mission_removed";
+      readonly name: string;
+    };
 
 const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) =>
   new Map(rows.map((row) => [row.code, row]));
@@ -206,6 +211,23 @@ const changedEvents = (from: GameCatalog, to: GameCatalog): ReadonlyArray<Catalo
     )
     .map(({ name }) => ({ kind: "event_changed", name: name.english }));
 
+/** By their texts, because several can have the same title. */
+const missionChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<CatalogChange> => {
+  const before = byCode(from.missions);
+  const after = byCode(to.missions);
+  return [
+    ...from.missions
+      .filter(({ code }) => !after.has(code))
+      .map(({ text }) => ({ kind: "mission_removed", name: text.english }) as const),
+    ...to.missions.flatMap((mission): ReadonlyArray<CatalogChange> => {
+      const old = before.get(mission.code);
+      const name = mission.text.english;
+      if (old === undefined) return [{ kind: "mission_added", name }];
+      return Equal.equals(old, mission) ? [] : [{ kind: "mission_changed", name }];
+    }),
+  ];
+};
+
 /** What players would notice. Published things stay, because players can own the cards. */
 export const findCatalogChanges = (
   from: GameCatalog,
@@ -218,6 +240,7 @@ export const findCatalogChanges = (
     ...themeChanges(from, to),
     ...songChanges(from, to),
     ...changedEvents(from, to),
+    ...missionChanges(from, to),
     ...to.artists
       .filter((artist) => !isSameArtist(artists.get(artist.code) ?? artist, artist))
       .map(({ name }) => ({ kind: "artist_changed", name }) as const),

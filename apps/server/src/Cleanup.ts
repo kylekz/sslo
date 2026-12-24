@@ -1,3 +1,4 @@
+import { momentOf } from "@sslo/content/koreanDays";
 import { Database } from "@sslo/database/Database";
 import {
   adminSessions,
@@ -10,8 +11,9 @@ import {
   playTime,
   sessions,
 } from "@sslo/database/schema";
-import { and, isNull, lt, notExists, or, sql } from "drizzle-orm";
+import { and, isNotNull, isNull, lt, notExists, notInArray, or, sql } from "drizzle-orm";
 import { DateTime, Effect, Layer, Schedule } from "effect";
+import { LiveContent } from "./content/LiveContent.ts";
 
 /** The game creates a guest as soon as someone taps the button, and many never choose a nickname. */
 const ABANDONED_AFTER = { days: 7 };
@@ -31,7 +33,21 @@ export const cleanUp = Effect.fn("cleanUp")(
     yield* db.delete(sessions).where(lt(sessions.expiresAt, today));
     yield* db.delete(adminSessions).where(lt(adminSessions.expiresAt, today));
     yield* db.delete(mail).where(or(lt(mail.expiresAt, today), lt(mail.takenAt, old)));
-    yield* db.delete(missionProgress).where(lt(missionProgress.createdAt, old));
+    // An event can run for longer than that, so its missions stay for as long after its end
+    const { content } = yield* (yield* LiveContent).current;
+    const recentRuns = content.events.filter(({ endsAt }) => momentOf(endsAt) > old.getTime());
+    yield* db.delete(missionProgress).where(
+      and(
+        lt(missionProgress.createdAt, old),
+        or(
+          isNotNull(missionProgress.period),
+          notInArray(
+            missionProgress.runId,
+            recentRuns.map(({ id }) => id),
+          ),
+        ),
+      ),
+    );
     yield* db.delete(playTime).where(lt(playTime.startedAt, old));
     yield* db.delete(players).where(
       and(

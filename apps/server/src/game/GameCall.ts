@@ -1,8 +1,13 @@
-import { Context, Effect, Schema } from "effect";
+import { Context, Effect, Ref, Schema } from "effect";
 import type { Json } from "../json.ts";
+import { type Deed, Deeds } from "../missions/deeds.ts";
+import { Missions } from "../missions/Missions.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { Sessions } from "../players/Sessions.ts";
+import { CurrentPlayer } from "./CurrentPlayer.ts";
 import type { GameError } from "./GameError.ts";
+
+export { CurrentPlayer } from "./CurrentPlayer.ts";
 
 /** A message for one of the client's own listeners, delivered alongside a normal reply. */
 export type Invoke = { readonly method: string; readonly params: ReadonlyArray<Json> };
@@ -18,11 +23,6 @@ export const reply = (result: Json = null, ...invoke: ReadonlyArray<Invoke>): Re
   result,
   invoke,
 });
-
-export class CurrentPlayer extends Context.Service<
-  CurrentPlayer,
-  { readonly id: number; readonly loggedInAt: Date }
->()("@sslo/server/game/CurrentPlayer") {}
 
 type Failure = GameError | Schema.SchemaError;
 
@@ -77,7 +77,8 @@ export const playerCall = <const P extends Schema.Tuple.Elements, R>(
 
 /**
  * A call that changes what the player owns. Holding the player's row until the end makes their calls run one at a
- * time, so two purchases sent together cannot spend the same balance, and a failure undoes everything.
+ * time, so two purchases sent together cannot spend the same balance, and a failure undoes everything. At the end,
+ * whatever the player did in it counts for their missions.
  */
 export const playerTransaction = <const P extends Schema.Tuple.Elements, R>(
   name: string,
@@ -89,8 +90,14 @@ export const playerTransaction = <const P extends Schema.Tuple.Elements, R>(
     params,
     Effect.fnUntraced(function* (decoded: Schema.Tuple<P>["Type"]) {
       const { id } = yield* CurrentPlayer;
+      const deeds = yield* Ref.make<ReadonlyArray<Deed>>([]);
+      const missions = yield* Missions;
       return yield* (yield* Players).exclusively(id, (player) =>
-        handle(decoded).pipe(Effect.provideService(LockedPlayer, player)),
+        handle(decoded).pipe(
+          Effect.provideService(LockedPlayer, player),
+          Effect.provideService(Deeds, deeds),
+          Effect.tap(() => Effect.flatMap(Ref.get(deeds), (done) => missions.record(id, done))),
+        ),
       );
     }),
   );

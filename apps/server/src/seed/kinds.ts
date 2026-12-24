@@ -5,6 +5,8 @@ import type { Effect, FileSystem, PlatformError, Schema } from "effect";
 import type { AppConfig } from "../AppConfig.ts";
 import { collectibles } from "./collectibles.ts";
 import { collecting } from "./collectingEvents.ts";
+import { missions } from "./missionEvents.ts";
+import { daily } from "./regularMissions.ts";
 
 /**
  * Content that the admin panel edits in tables of its own. A database gets each kind while its tables are empty, so one
@@ -24,6 +26,11 @@ export type ContentKind = {
 };
 
 /** A kind comes after the ones it refers to. */
-export const CONTENT_KINDS: ReadonlyArray<ContentKind> = [collectibles, collecting];
+export const CONTENT_KINDS: ReadonlyArray<ContentKind> = [
+  collectibles,
+  collecting,
+  missions,
+  daily,
+];
 
 export const CONTENT_TABLES = CONTENT_KINDS.flatMap(({ tables }) => tables);

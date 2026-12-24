@@ -15,6 +15,7 @@ import { CurrentPlayer, type Invoke } from "../src/game/GameCall.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Pushes } from "../src/game/Pushes.ts";
 import { Mailbox } from "../src/mail/Mailbox.ts";
+import { type Deed, Deeds } from "../src/missions/deeds.ts";
 import { SURE_POWER_UP } from "./CatalogTest.ts";
 import { LoadedDice } from "./LoadedDice.ts";
 import { ORIGINAL_CATALOG, publish } from "./originalCatalog.ts";
@@ -51,6 +52,7 @@ const asCall = Effect.fnUntraced(function* <A, E, R>(
   const result = yield* effect.pipe(
     Effect.provideService(CurrentPlayer, { id: player.id, loggedInAt }),
     Effect.provideService(Pushes, pushes),
+    Effect.provideServiceEffect(Deeds, Ref.make<ReadonlyArray<Deed>>([])),
   );
   return { result, invoke: yield* Ref.get(pushes) };
 });

@@ -30,7 +30,7 @@ layer(TestApp)("Cleanup", (it) => {
           players: 2,
           cards: 11,
           ledger: 3,
-          missions: 8,
+          missions: 10,
           sessions: 1,
         });
 

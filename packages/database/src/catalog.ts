@@ -1,15 +1,20 @@
 import type { GameCatalog } from "@sslo/content/catalog";
 import type { CollectingEvent } from "@sslo/content/events";
+import { type MissionEvent, RegularMission } from "@sslo/content/missions";
 import { asc, eq } from "drizzle-orm";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 import { Database } from "./Database.ts";
 import {
   artists,
   cardDesigns,
   cardEdges,
   collectingEvents,
+  eventMissions,
   groupMembers,
   groups,
+  missionEvents,
+  missionTabs,
+  regularMissions,
   songDetails,
   songs,
   themeReleases,
@@ -44,6 +49,72 @@ export const collectingEventOf = (
         },
       };
 
+type MissionRow = Pick<
+  typeof eventMissions.$inferSelect,
+  "code" | "title" | "koreanTitle" | "text" | "koreanText" | "reward" | "link"
+>;
+
+const missionFields = ({
+  code,
+  title,
+  koreanTitle,
+  text,
+  koreanText,
+  reward,
+  link,
+}: MissionRow) => ({
+  code,
+  title: { english: title, korean: koreanTitle },
+  text: { english: text, korean: koreanText },
+  reward,
+  link,
+});
+
+export type MissionEventRows = {
+  readonly events: ReadonlyArray<typeof missionEvents.$inferSelect>;
+  /** In the order of their places, like the missions. */
+  readonly tabs: ReadonlyArray<typeof missionTabs.$inferSelect>;
+  readonly missions: ReadonlyArray<typeof eventMissions.$inferSelect>;
+};
+
+/** Puts the rows of events together. */
+export const missionEventsOf = ({
+  events,
+  tabs,
+  missions,
+}: MissionEventRows): ReadonlyArray<MissionEvent> => {
+  const tabsByEvent = Map.groupBy(tabs, ({ eventCode }) => eventCode);
+  const missionsByTab = Map.groupBy(missions, ({ eventCode, tab }) => `${eventCode}:${tab}`);
+  return events.map((event) => ({
+    kind: "missions",
+    code: event.code,
+    name: { english: event.name, korean: event.koreanName },
+    help: { english: event.help, korean: event.koreanHelp },
+    banner: event.banner,
+    footer: event.footer,
+    backdrop: event.backdrop,
+    footerTitle: { english: event.footerTitle, korean: event.koreanFooterTitle },
+    tabs: (tabsByEvent.get(event.code) ?? []).map((tab) => ({
+      title: { english: tab.title, korean: tab.koreanTitle },
+      description: { english: tab.description, korean: tab.koreanDescription },
+      background: tab.background,
+      missions: (missionsByTab.get(`${event.code}:${tab.position}`) ?? []).map((row) => ({
+        ...missionFields(row),
+        goal: row.goal,
+      })),
+    })),
+  }));
+};
+
+/** Which goals a mission can have depends on its period, which the table does not know. */
+export const readRegularMissions = (rows: ReadonlyArray<typeof regularMissions.$inferSelect>) =>
+  Schema.decodeUnknownEffect(Schema.Array(RegularMission))(
+    rows.flatMap((row) => {
+      const { period, use, goal } = row;
+      return use === "never" ? [] : [{ ...missionFields(row), period, use, goal }];
+    }),
+  );
+
 /** Reads what players can collect as the admin panel has it now, published or not. */
 export const readCatalog = Effect.fn("readCatalog")(function* () {
   const { db } = yield* Database;
@@ -60,7 +131,14 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       .from(songs)
       .leftJoin(songDetails, eq(songDetails.songCode, songs.code))
       .orderBy(asc(songs.code)),
-    events: db.select().from(collectingEvents).orderBy(asc(collectingEvents.code)),
+    collecting: db.select().from(collectingEvents).orderBy(asc(collectingEvents.code)),
+    missionEvents: db.select().from(missionEvents).orderBy(asc(missionEvents.code)),
+    missionTabs: db.select().from(missionTabs).orderBy(asc(missionTabs.position)),
+    eventMissions: db.select().from(eventMissions).orderBy(asc(eventMissions.position)),
+    missions: db
+      .select()
+      .from(regularMissions)
+      .orderBy(asc(regularMissions.period), asc(regularMissions.position)),
   });
   const membersByGroup = Map.groupBy(rows.members, ({ groupCode }) => groupCode);
   const themesByRelease = Map.groupBy(rows.themes, ({ releaseId }) => releaseId);
@@ -126,7 +204,15 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       group: groupCode,
       details: details && withoutCode(details),
     })),
-    events: rows.events.flatMap((row) => collectingEventOf(row) ?? []),
+    events: [
+      ...rows.collecting.flatMap((row) => collectingEventOf(row) ?? []),
+      ...missionEventsOf({
+        events: rows.missionEvents,
+        tabs: rows.missionTabs,
+        missions: rows.eventMissions,
+      }),
+    ],
+    missions: yield* readRegularMissions(rows.missions),
   };
   return {
     catalog,

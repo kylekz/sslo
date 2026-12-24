@@ -2,6 +2,8 @@ import { Effect, Schema } from "effect";
 import { GameEvent } from "./events.ts";
 import { GRADE_LETTERS } from "./grades.ts";
 import { KoreanDay } from "./koreanDays.ts";
+import { RegularMission } from "./missions.ts";
+import { ORIGINAL_MISSIONS } from "./regularMissions.ts";
 
 export { GRADE_LETTERS, type GradeLetter } from "./grades.ts";
 
@@ -163,7 +165,9 @@ export const Song = Schema.Struct({
 });
 export type Song = typeof Song.Type;
 
-/** Everything players can collect, the songs they play it in, and events. Each publication keeps a copy of it. */
+/**
+ * Everything players can collect, the songs they play it in, events and missions. Each publication keeps a copy of it.
+ */
 export const GameCatalog = Schema.Struct({
   artists: Schema.Array(Artist),
   groups: Schema.Array(Group),
@@ -172,6 +176,10 @@ export const GameCatalog = Schema.Struct({
   songs: Schema.Array(Song),
   /** In a publication only the ones that its schedule names. */
   events: Schema.Array(GameEvent).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
+  /** The daily and weekly ones, in the order the game shows them. */
+  missions: Schema.Array(RegularMission).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(ORIGINAL_MISSIONS)),
+  ),
 });
 export type GameCatalog = typeof GameCatalog.Type;
 
@@ -197,7 +205,7 @@ export type SoloPosition = (typeof SOLO_POSITIONS)[number];
 export const isSolo = ({ members }: Pick<Group, "members">): boolean =>
   new Set(members.map(({ artist }) => artist)).size === 1;
 
-export const themesIn = ({ releases }: GameCatalog): ReadonlyArray<Theme> =>
+export const themesIn = ({ releases }: Pick<GameCatalog, "releases">): ReadonlyArray<Theme> =>
   releases.flatMap(({ themes }) => themes);
 
 /** The first normal card of each member in a regular theme, which every player can get. */

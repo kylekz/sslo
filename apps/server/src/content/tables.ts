@@ -30,6 +30,8 @@ export const TABLES = {
   msd: "MusicData",
   emt: "EventManagementData",
   cet: "CollectEventData",
+  emd: "EventMissionData",
+  mss: "MissionData",
   lcd: "LocaleData",
 } as const;
 export type Table = keyof typeof TABLES;

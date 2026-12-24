@@ -77,7 +77,21 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
         to: describeTimes(change.to),
       };
     case "event_changed":
-      return { title: `Event ${change.name}`, to: "Other texts, pictures, prices or boxes" };
+      return { title: `Event ${change.name}`, to: "Other texts, pictures, boxes or missions" };
+    case "mission_added":
+      return { title: change.name, to: "New daily or weekly mission" };
+    case "mission_changed":
+      return { title: change.name, to: "Other goal, reward or text of a daily or weekly mission" };
+    case "mission_removed":
+      return { title: change.name, to: "No longer a daily or weekly mission" };
+    case "mission_pool": {
+      const describe = ({ daily, weekly }: typeof change.to) => `${daily} a day, ${weekly} a week`;
+      return {
+        title: "Missions from the pool",
+        from: describe(change.from),
+        to: describe(change.to),
+      };
+    }
     case "product": {
       const product = findProduct(game, change.product);
       const describe = (terms: ProductTerms | null) =>
@@ -190,6 +204,12 @@ export const describeWaiting = (item: Waiting): WaitingText => {
       };
     case "song":
       return { title: item.name, reason: SONG_REASONS[item.reason] };
+    case "event":
+    case "mission":
+      return {
+        title: item.name,
+        reason: `Something in it is not in the game yet, or a hidden song: ${item.missions.join("; ")}`,
+      };
   }
 };
 

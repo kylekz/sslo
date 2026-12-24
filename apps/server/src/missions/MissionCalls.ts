@@ -19,8 +19,13 @@ export const missionCalls = [
     }),
   ),
 
-  /** All events and passes have ended. */
-  playerCall("Mission.getEventMissionList", [], () => Effect.succeed(reply([]))),
+  playerTransaction(
+    "Mission.getEventMissionList",
+    [],
+    Effect.fnUntraced(function* () {
+      return reply(yield* (yield* Missions).listEvents((yield* LockedPlayer).id));
+    }),
+  ),
   playerCall("Mission.getContentMissionList", [], () => Effect.succeed(reply([]))),
   /** An empty list would leave the client waiting forever, so it has to be told that there is no pass. */
   playerCall("StarPass.getPassStatus", [], () =>

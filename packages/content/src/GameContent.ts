@@ -1,6 +1,7 @@
 import { Effect, Schema } from "effect";
 import { EventRun } from "./events.ts";
 import { KoreanDay } from "./koreanDays.ts";
+import { MissionPool } from "./missions.ts";
 
 const between = (minimum: number, maximum: number) =>
   Schema.Int.check(Schema.isBetween({ minimum, maximum }));
@@ -52,6 +53,9 @@ export const ProductTerms = Schema.Struct({
 });
 export type ProductTerms = typeof ProductTerms.Type;
 
+/** Without a pool, which the original game did not have. */
+const NO_POOL: MissionPool = { daily: 0, weekly: 0 };
+
 /** Everything the admin panel decides about the game. It is saved and published as a whole. */
 export const GameContent = Schema.Struct({
   themes: Schema.Array(ScheduledTheme),
@@ -59,6 +63,7 @@ export const GameContent = Schema.Struct({
   /** Also the ones that have ended, so that the game does not have to load its texts again without them. */
   events: Schema.Array(EventRun).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
   lastEventId: Schema.Int.pipe(Schema.withDecodingDefaultKey(Effect.succeed(0))),
+  missionPool: MissionPool.pipe(Schema.withDecodingDefaultKey(Effect.succeed(NO_POOL))),
   featuredPacks: FeaturedPacks,
   songRewards: SongRewards,
   /** Only products that differ from the game's own table. */
@@ -72,6 +77,7 @@ export const ORIGINAL_CONTENT: GameContent = {
   lastThemeId: 0,
   events: [],
   lastEventId: 0,
+  missionPool: NO_POOL,
   featuredPacks: { priceOfTen: 150, priceOfOne: 15, singlesPerDay: 10, themePercent: 20 },
   songRewards: { diamonds: 0, songsPerDay: 0, threeStarBonus: 0 },
   products: [],

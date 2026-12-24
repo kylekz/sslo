@@ -8,7 +8,9 @@ import {
   type ProductTerms,
   withTerms,
 } from "@sslo/content/GameContent";
+import { NEW_GOALS } from "@sslo/content/missionTexts";
 import { packOffers } from "@sslo/content/offers";
+import { ORIGINAL_MISSIONS } from "@sslo/content/regularMissions";
 import { Database } from "@sslo/database/Database";
 import { cards, mail } from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
@@ -31,6 +33,7 @@ import {
   GODDESS,
   member,
   ORIGINAL_CATALOG,
+  PLAY_MISSIONS,
   publish,
   publishOriginal,
 } from "./originalCatalog.ts";
@@ -428,7 +431,23 @@ const TABLES = {
   ],
   emt: [{ code: 16, eventType: 1, eventCode: 2 }],
   cet: [{ code: 2, openItemValue1: 70 }],
-  lcd: [{ code: 1, enUS: "[+ +]", koKR: "[+ +]" }],
+  emd: [
+    // The original reward for the first tab, with a picture and a name of its own
+    { code: 9, value: 5, item: 80_010, rewardQuantity: 1, itemIcon: 1655, itemName: 5 },
+    { code: 10, value: 0, item: 0, rewardQuantity: 0, itemIcon: 0, itemName: 0 },
+  ],
+  mss: ORIGINAL_MISSIONS.map(({ code }, orderIndex) => ({ code, orderIndex, conditionCode: 1 })),
+  lcd: [
+    { code: 1, enUS: "[+ +]", koKR: "[+ +]" },
+    { code: 2, enUS: "Clear song 2 times (any mode)", koKR: "곡 클리어 2회 (모드 상관없이)" },
+    { code: 3, enUS: "Song Clear", koKR: "곡 클리어" },
+    {
+      code: 4,
+      enUS: "Clear song {0} times. (any difficulty)",
+      koKR: "난이도에 상관없이 곡을 {0}회 클리어하세요.",
+    },
+    { code: 5, enUS: "'Wallpaper'", koKR: "배경" },
+  ],
 } satisfies Partial<Record<Table, ReadonlyArray<Columns>>>;
 
 const FilesTest = Layer.effect(
@@ -783,6 +802,7 @@ layer(TablesTest)("Published tables", (it) => {
           ],
           songs: ORIGINAL_CATALOG.songs,
           events: [],
+          missions: ORIGINAL_CATALOG.missions,
         },
       );
       const [group] = yield* changedRows(revision, "grd");
@@ -881,6 +901,113 @@ layer(TablesTest)("Published tables", (it) => {
       const odds = JSON.stringify(textOf(event?.DescLocale2));
       for (const line of ["100 to 300 diamonds (2%)", "One is free every hour.", "up to 5 a day"])
         assert.include(odds, line);
+    }),
+  );
+
+  it.effect(
+    "have the missions of a run that is not over, with the game's own texts and pictures",
+    () =>
+      Effect.gen(function* () {
+        const run = { kind: "missions", event: PLAY_MISSIONS.code } as const;
+        const revision = yield* publish(
+          {
+            ...ORIGINAL_CONTENT,
+            events: [
+              { ...run, id: 3, startsAt: "1969-12-01T14:00", endsAt: "1969-12-10T14:00" },
+              { ...run, id: 4, startsAt: "2026-12-25T00:00", endsAt: "2027-01-05T14:00" },
+            ],
+            lastEventId: 4,
+            themes: [{ id: 9, release: 7002, startsOn: "2026-12-28", endsOn: "2027-01-28" }],
+          },
+          { ...ORIGINAL_CATALOG, events: [PLAY_MISSIONS] },
+        );
+        const listed = yield* changedRows(revision, "emt");
+        assert.deepStrictEqual(
+          listed.map(({ code }) => code),
+          [10_003, 10_004],
+        );
+        assert.deepInclude(listed[1], {
+          eventType: 2,
+          eventCode: 10_004,
+          eventImageMain: urlOf("/play.png"),
+          eventImageHead: urlOf("/play.png"),
+          eventImageTail: urlOf("/play_footer.png"),
+          eventImageTailbg: urlOf("/play_backdrop.png"),
+        });
+
+        const rows = yield* changedRows(revision, "emd");
+        assert.deepStrictEqual(
+          rows.map(({ code, eventCode, groupCode, orderIndex, value, uri }) => [
+            code,
+            eventCode,
+            groupCode,
+            orderIndex,
+            value,
+            uri,
+          ]),
+          [
+            [10_001, 10_004, 1, 1, 2, "ss://selectmusic?music=1&difficult=2"],
+            [10_002, 10_004, 1, 2, 1, null],
+            [10_003, 10_004, 1, 3, 2, null],
+            [10_004, 10_004, 2, 1, 5, "ss://store?menu=101"],
+            [10_005, 10_004, 2, 2, 4, null],
+            // The last page
+            [10_006, 10_004, 3, 1, 0, null],
+          ],
+        );
+        const [first, second, bonus, , grand] = rows;
+        const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+        const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0)?.enUS;
+        assert.deepInclude(first, { titleLocale: 3, descLocale: 2, itemIcon: 227 });
+        assert.strictEqual(textOf(first?.tabTitleLocale), "Mission 1");
+        assert.strictEqual(first?.backgroundImage, urlOf("/play_1.png"));
+        assert.deepInclude(second, { tabTitleLocale: null, backgroundImage: null });
+        assert.deepInclude(bonus, { itemIcon: 1655, itemName: 5, rewardQuantity: 1 });
+        assert.strictEqual(textOf(bonus?.descLocale), "Clear all 2 missions above");
+        assert.strictEqual(textOf(grand?.itemName), "R Grade Card");
+      }),
+  );
+
+  it.effect("only have other daily missions after a change", () =>
+    Effect.gen(function* () {
+      const same = yield* publish({ ...ORIGINAL_CONTENT, lastEventId: 50 });
+      assert.deepStrictEqual(yield* changedRows(same, "mss"), []);
+
+      const [first, ...others] = ORIGINAL_MISSIONS;
+      if (first === undefined) return yield* Effect.die("there are daily missions");
+      const weekly = others.map((mission) =>
+        mission.code === 11 && mission.goal.kind === "songs" && mission.period === "weekly"
+          ? { ...mission, goal: { ...mission.goal, songs: { kind: "any" } as const, count: 30 } }
+          : mission,
+      );
+      const added = {
+        ...first,
+        code: 10_001,
+        text: { english: "Collect {count} cards", korean: null },
+        goal: { ...NEW_GOALS.cards, count: 1_500 },
+        link: { kind: "shop", tab: "limited_packs" } as const,
+      };
+      const revision = yield* publish(
+        { ...ORIGINAL_CONTENT, lastEventId: 50 },
+        { ...ORIGINAL_CATALOG, missions: [added, first, ...weekly] },
+      );
+      const rows = new Map(
+        (yield* changedRows(revision, "mss")).map((row) => [row.code, row] as const),
+      );
+      assert.strictEqual(rows.size, 11);
+      // The others only move
+      assert.deepStrictEqual(rows.get(1), { code: 1, orderIndex: 1, conditionCode: 1 });
+      assert.deepInclude(rows.get(11), {
+        type: 1,
+        value: 30,
+        descLocale: 4,
+        conditionCode: 10_000,
+        uri: "ss://selectmusic",
+      });
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const mission = rows.get(10_001);
+      assert.deepInclude(mission, { type: 0, value: 1_500, uri: "ss://store?menu=2000" });
+      assert.strictEqual(texts.get(mission?.descLocale ?? 0)?.enUS, "Collect 1,500 cards");
     }),
   );
 

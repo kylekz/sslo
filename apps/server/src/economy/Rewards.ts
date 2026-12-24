@@ -9,10 +9,11 @@ import { Cards } from "../cards/Cards.ts";
 import { POWER_UP_CARDS } from "../cards/grades.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
-import type { CurrentPlayer } from "../game/GameCall.ts";
+import type { CurrentPlayer } from "../game/CurrentPlayer.ts";
 import { refuse } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 import { Mailbox } from "../mail/Mailbox.ts";
+import { did } from "../missions/deeds.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { type Collectible, Collectibles } from "../profile/Collectibles.ts";
 import {
@@ -163,6 +164,7 @@ const make = Effect.gen(function* () {
       case "cards": {
         if (!(yield* cards.hasRoom(player, quantity))) return yield* new NoRoom();
         const created = yield* cards.create(player.id, gift.cards);
+        yield* did({ kind: "cards_received", cards: created, isUpgrade: false });
         return [rewardView(tag, item, quantity, created.map(cards.view))];
       }
     }
@@ -243,6 +245,7 @@ const make = Effect.gen(function* () {
       return yield* refuse(`card ${cardCode} was not offered`);
     if (!(yield* cards.hasRoom(player, 1))) return yield* new NoRoom();
     const created = yield* cards.create(player.id, [{ cardCode, grade: selector.grade, level: 1 }]);
+    yield* did({ kind: "cards_received", cards: created, isUpgrade: false });
     return rewardView(tag, cardsItem(selector), 1, created.map(cards.view));
   });
 
