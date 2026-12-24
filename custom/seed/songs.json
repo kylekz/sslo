@@ -197,6 +197,24 @@
       "name": "Butterfly Effect",
       "group_code": 24001,
       "is_hidden": false
+    },
+    {
+      "code": 30034,
+      "name": "Club for the Broken",
+      "group_code": 50004,
+      "is_hidden": false
+    },
+    {
+      "code": 30035,
+      "name": "Obsessed",
+      "group_code": 50004,
+      "is_hidden": false
+    },
+    {
+      "code": 30036,
+      "name": "Verified Beauty",
+      "group_code": 50004,
+      "is_hidden": false
     }
   ],
   "changed": [
