@@ -9,10 +9,13 @@ type Box = {
   readonly height: number;
 };
 
-/** Where the card is within its edges. Around it is room for things that stick out. */
+/**
+ * Where the card is within its edges. Around it is room for things that stick out. The game stretches the photos of
+ * small cards a little, so there the card is larger than its photo. Measured in the original edges.
+ */
 export const CARD = {
   largeEdge: { x: 22, y: 21, width: 226, height: 318 },
-  smallEdge: { x: 15.5, y: 18, width: 85, height: 120 },
+  smallEdge: { x: 11, y: 12, width: 94, height: 132 },
 } as const satisfies Record<string, Box>;
 
 /** Where the original edges have the letter of the grade. */
@@ -32,7 +35,7 @@ const EMPTY_STAR = { x: 38, y: 163, width: 36, height: 33 };
 const STARS = 5;
 const STAR_DISTANCE = 29;
 
-/** Cards of grade R go up to level 99, so they have a single star with a number next to it. */
+/** Cards of grade R go up to level 50, so they have a single star with a number next to it. */
 const GOLD_STAR = {
   largeEdge: { x: 34, y: 239, width: 47, height: 49 },
   smallEdge: { x: 19, y: 114, width: 22, height: 20 },
@@ -41,7 +44,7 @@ const GOLD_STAR = {
 /** Dark bands behind the stars and the names, so that both are readable on any photo. */
 const BANDS = {
   largeEdge: { top: 66, bottom: 84, darkness: 0.8 },
-  smallEdge: { top: 0, bottom: 23, darkness: 0.6 },
+  smallEdge: { top: 0, bottom: 29, darkness: 0.6 },
 };
 
 /** The light that rises from the bottom of better cards. */
@@ -295,8 +298,9 @@ const paintEdge =
       shade.addColorStop(1, "rgb(0 0 0 / 53%)");
       context.fillStyle = shade;
       // Next to the letter, the band is already part of its glow
-      context.fillRect(card.x, card.y, card.width, Math.min(top, area.y - card.y));
-      context.fillRect(area.x + area.width, area.y, card.width, top - (area.y - card.y));
+      const above = Math.min(top, area.y - card.y);
+      context.fillRect(card.x, card.y, card.width, above);
+      context.fillRect(area.x + area.width, area.y, card.width, top - above);
       context.fillStyle = `rgb(0 0 0 / ${darkness})`;
       context.fillRect(card.x, bottom - band, card.width, band);
     }

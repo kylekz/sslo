@@ -1,30 +1,30 @@
 /**
- * Exports the border of a theme in custom/ and shows it on cards: bun run preview:border <theme>
+ * Exports the border of an album in custom/ and shows it on cards: bun run preview:border <folder>
  * The page it opens draws with the code of the admin panel, so cards look like they will after the upload.
  */
+import { GRADE_LETTERS } from "@sslo/content/catalog";
 import { edgePath } from "@sslo/content/pictures";
 import { Schema } from "effect";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { CHROME } from "./chrome";
 import page from "./preview-border/page.html";
 import type { Setup } from "./preview-border/setup";
 
 const REPOSITORY = join(import.meta.dir, "../../..");
 const CUSTOM = join(REPOSITORY, "custom");
-const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const MOST_CARDS = 5;
 const PATIENCE = 60_000;
 
-const theme = process.argv[2];
-if (theme === undefined || !existsSync(join(CUSTOM, theme, "border"))) {
+const folder = process.argv[2];
+if (folder === undefined || !existsSync(join(CUSTOM, folder, "border"))) {
   console.error(
-    "Usage: bun run preview:border <theme>, for a theme with a folder custom/<theme>/border",
+    "Usage: bun run preview:border <folder>, for an album with a folder custom/<folder>/border",
   );
   process.exit(1);
 }
-const design = join(CUSTOM, theme, "border/border.html");
-const border = join(CUSTOM, theme, "border/border.png");
+const design = join(CUSTOM, folder, "border/border.html");
+const border = join(CUSTOM, folder, "border/border.png");
 
 if (existsSync(design)) {
   // Graphics cards draw the edges slightly differently, so the picture is made without one
@@ -65,9 +65,11 @@ const addressOf = (url: string) =>
 const cardsIn = (pattern: string) => [
   ...new Bun.Glob(pattern).scanSync({ cwd: CUSTOM, absolute: true }),
 ];
-const own = cardsIn(`${theme}/*/card.jpg`);
-// A border can come before the photos of its theme
-const photos = (own.length > 0 ? own : cardsIn("*/*/card.jpg")).toSorted().slice(0, MOST_CARDS);
+const own = cardsIn(`${folder}/*/card.jpg`);
+// A border can come before the photos of its album
+const available = (own.length > 0 ? own : cardsIn("*/*/card.jpg")).toSorted();
+// One for each grade, so that an album with few members still shows all of them
+const photos = GRADE_LETTERS.flatMap((_, index) => available[index % available.length] ?? []);
 
 const setup = {
   edges: originals.map(({ code, gradeC, gradeB, gradeA, gradeS, gradeR }) => ({
@@ -110,6 +112,12 @@ const server = Bun.serve({
         return new Response();
       },
     },
+    "/warning": {
+      POST: async (request) => {
+        console.warn(await request.text());
+        return new Response();
+      },
+    },
     "/failure": {
       POST: async (request) => {
         reject(new Error(await request.text()));
@@ -134,7 +142,7 @@ const chrome = Bun.spawn(
 const timer = setTimeout(() => reject(new Error("Chrome did not finish in time")), PATIENCE);
 try {
   // It shows pictures of the game, so it stays out of the repository
-  const result = join(tmpdir(), `${theme}-border-preview.png`);
+  const result = join(tmpdir(), `${folder}-border-preview.png`);
   await Bun.write(result, await preview);
   console.info(`Preview: ${result}`);
 } finally {

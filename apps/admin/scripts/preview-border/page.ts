@@ -33,6 +33,30 @@ const paintCard = async (context: CanvasRenderingContext2D, { kind, photo, edge,
   context.fillText(name, x + width * 0.94, y + height * 0.94);
 };
 
+/** Of 255. The rim of a fainter glow cannot be seen. */
+const VISIBLE = 8;
+
+/** Whatever reaches the edge of the picture ends in a straight line there. */
+const findCutOff = (border: ImageBitmap) => {
+  const { width, height } = border;
+  const context = new OffscreenCanvas(width, height).getContext("2d");
+  if (context === null) throw new Error("this browser cannot draw");
+  context.drawImage(border, 0, 0);
+  const sides = {
+    top: [0, 0, width, 1],
+    right: [width - 1, 0, 1, height],
+    bottom: [0, height - 1, width, 1],
+    left: [0, 0, 1, height],
+  } satisfies Record<string, readonly [x: number, y: number, across: number, down: number]>;
+  return Object.entries(sides).flatMap(([side, [x, y, across, down]]) =>
+    context
+      .getImageData(x, y, across, down)
+      .data.some((value, index) => index % 4 === 3 && value > VISIBLE)
+      ? [side]
+      : [],
+  );
+};
+
 const drawPreview = async () => {
   const setup = Schema.decodeUnknownSync(Setup)(await (await fetch("/setup")).json());
   const letters = await loadLetters(samplesOf(setup.edges));
@@ -47,6 +71,12 @@ const drawPreview = async () => {
   context.fillRect(0, 0, canvas.width, canvas.height);
 
   await withPicture(await load("/border.png"), async (border) => {
+    const cutOff = findCutOff(border);
+    if (cutOff.length > 0)
+      await fetch("/warning", {
+        method: "POST",
+        body: `The border touches the edge of the picture, and is cut off there: ${cutOff.join(", ")}`,
+      });
     for (const [column, { name, picture }] of setup.photos.entries()) {
       const photo = await load(picture);
       const [normal, prism] = [await cardPictures(photo), await prismPictures(photo)];
