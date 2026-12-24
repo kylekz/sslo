@@ -1,0 +1,530 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ring of Chaos card border</title>
+<!--
+  The border for cards of the theme "Ring of Chaos": stripes like on a racing jacket, a record and chrome hoops.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter
+      id="navy"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.7" dy="-1" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.7" dy="1" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.08 0.09 0.07 0.06 0.07 0.08 0.10 0.11 0.13 0.20 0.29 0.83 1.00 0.67 0.36 0.27 0.23"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.15 0.18 0.14 0.12 0.12 0.15 0.18 0.22 0.25 0.31 0.39 0.85 1.00 0.71 0.45 0.37 0.34"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.48 0.56 0.43 0.37 0.39 0.47 0.58 0.69 0.78 0.80 0.82 0.96 1.00 0.92 0.84 0.82 0.81"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="red"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.5" dy="-0.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.5" dy="0.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.58 0.67 0.51 0.45 0.47 0.56 0.69 0.82 0.93 0.94 0.94 0.99 1.00 0.97 0.95 0.94 0.94"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.06 0.07 0.06 0.05 0.05 0.06 0.07 0.09 0.10 0.17 0.26 0.82 1.00 0.66 0.33 0.24 0.21"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.11 0.12 0.09 0.08 0.09 0.10 0.13 0.15 0.17 0.24 0.32 0.83 1.00 0.68 0.39 0.30 0.27"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="white"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.5" dy="-0.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.5" dy="0.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.58 0.67 0.51 0.45 0.47 0.56 0.69 0.82 0.93 0.94 0.94 0.99 1.00 0.97 0.95 0.94 0.94"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.59 0.68 0.52 0.46 0.47 0.57 0.70 0.84 0.95 0.95 0.96 0.99 1.00 0.98 0.96 0.96 0.96"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.62 0.72 0.55 0.48 0.50 0.60 0.74 0.88 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="silver"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.7" dy="-1" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.7" dy="1" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="2"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.60 0.80 0.52 0.28 0.16 0.16 0.30 0.54 0.78 0.96 1.00 0.80 0.56 0.74 0.98 1.00 1.00"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.61 0.81 0.53 0.29 0.17 0.17 0.31 0.55 0.79 0.96 1.00 0.81 0.57 0.75 0.98 1.00 1.00"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.66 0.86 0.58 0.34 0.22 0.22 0.36 0.60 0.84 0.99 1.00 0.86 0.62 0.80 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="vinyl"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-1.2" dy="-1.6" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="1.2" dy="1.6" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.05 0.06 0.04 0.04 0.04 0.05 0.06 0.07 0.08 0.15 0.25 0.82 1.00 0.65 0.32 0.23 0.19"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.06 0.06 0.05 0.04 0.04 0.05 0.07 0.08 0.09 0.16 0.25 0.82 1.00 0.65 0.33 0.24 0.20"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.08 0.09 0.07 0.06 0.07 0.08 0.10 0.11 0.13 0.20 0.29 0.83 1.00 0.67 0.36 0.27 0.23"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="blur-small" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.3" />
+    </filter>
+    <filter id="blur-large" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.6" />
+    </filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="raised" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0.6" dy="1.2" stdDeviation="1" flood-color="#07040c" flood-opacity="0.8" />
+    </filter>
+  </defs>
+  <g id="glow" filter="url(#blur-large)" fill="#2f6bff" opacity="0.6"></g>
+  <g
+    id="shadow"
+    filter="url(#blur-small)"
+    fill="#07040c"
+    opacity="0.8"
+    transform="translate(0.7 1.3)"
+  ></g>
+  <g id="outside" filter="url(#navy)"></g>
+  <g id="middle" filter="url(#white)"></g>
+  <g id="line" filter="url(#red)"></g>
+  <g id="inside" filter="url(#navy)"></g>
+  <g id="flags" filter="url(#raised)"></g>
+  <g filter="url(#raised)">
+    <g id="chevrons" filter="url(#red)"></g>
+  </g>
+  <g filter="url(#raised)">
+    <g id="hoops" filter="url(#silver)"></g>
+  </g>
+  <g filter="url(#raised)">
+    <g id="record" filter="url(#vinyl)"></g>
+  </g>
+  <g id="grooves" fill="none"></g>
+  <g filter="url(#raised)">
+    <g id="label" filter="url(#red)"></g>
+  </g>
+  <g id="hole"></g>
+  <g id="sparkles" fill="#fff"></g>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    document.getElementById(layer).append(element);
+    return element;
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** The outline of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  {
+    const { x, y, width, height, corner } = CARD;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    outline.setAttribute(
+      "d",
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+        `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`,
+    );
+  }
+  const LENGTH = outline.getTotalLength();
+
+  /** A point on the outline, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  // Whole numbers of waves make uneven edges meet where they started
+  const wave = (distance, count, shift) =>
+    Math.sin((distance / LENGTH) * Math.PI * 2 * count + shift);
+  const steps = Array.from({ length: 260 }, (_, index) => (index / 260) * LENGTH);
+  const ring = (outer, inner) =>
+    softShape(steps.map((at) => place(at, outer))) + softShape(steps.map((at) => place(at, inner)));
+  const band = (layer, outer, inner, attributes = {}) =>
+    draw(layer, "path", { d: ring(outer, inner), "fill-rule": "evenodd", ...attributes });
+
+  for (const layer of ["glow", "shadow"]) band(layer, 3.4, -10);
+  band("outside", 3.6, 0.2);
+  band("middle", 0.4, -3.6);
+  band("line", -3.4, -6.2);
+  band("inside", -6, -10);
+
+  // Two rows of a chequered flag on the left side and at the bottom
+  const flag = (x, y, columns, rows, size) => {
+    draw("flags", "rect", { x, y, width: columns * size, height: rows * size, fill: "#f4f6ff" });
+    for (let row = 0; row < rows; row++)
+      for (let column = 0; column < columns; column++)
+        if ((row + column) % 2 === 0)
+          draw("flags", "rect", {
+            x: x + column * size,
+            y: y + row * size,
+            width: size,
+            height: size,
+            fill: "#e0182e",
+          });
+  };
+  flag(15, 232, 2, 10, 6.6);
+  flag(62, 333, 12, 2, 6.6);
+
+  // Arrows that hurry to the right
+  for (const [index, x] of [214, 226, 238].entries())
+    draw("chevrons", "path", {
+      d: `M${x} 324h8l9 11l-9 11h-8l9 -11Z`,
+      opacity: 0.72 + index * 0.14,
+    });
+
+  // Hoops that have come loose at the top right
+  for (const [x, y, rx, ry, turn, width] of [
+    [237, 31, 25, 21, -18, 3.4],
+    [246, 40, 17, 22, 28, 3],
+    [226, 22, 17, 12, 12, 2.6],
+    [252, 72, 9.5, 12.5, -20, 2.4],
+  ])
+    draw("hoops", "ellipse", {
+      cx: x,
+      cy: y,
+      rx,
+      ry,
+      fill: "none",
+      stroke: "#fff",
+      "stroke-width": width,
+      transform: `rotate(${turn} ${x} ${y})`,
+    });
+
+  // The record at the bottom left
+  const [recordX, recordY] = [27, 332];
+  draw("record", "circle", { cx: recordX, cy: recordY, r: 22 });
+  for (let radius = 11.5; radius < 21; radius += 1.6)
+    draw("grooves", "circle", {
+      cx: recordX,
+      cy: recordY,
+      r: radius,
+      stroke: "#8fa6e8",
+      "stroke-width": 0.35,
+      opacity: 0.55,
+    });
+  for (const turn of [-52, 128])
+    draw("grooves", "path", {
+      d: `M${recordX} ${recordY}l20 -6.4a21 21 0 0 1 0 12.8Z`,
+      fill: "#dfe8ff",
+      opacity: 0.2,
+      transform: `rotate(${turn} ${recordX} ${recordY})`,
+    });
+  draw("label", "circle", { cx: recordX, cy: recordY, r: 8.8 });
+  draw("hole", "circle", { cx: recordX, cy: recordY, r: 5, fill: "#f6f8ff" });
+  draw("hole", "circle", { cx: recordX, cy: recordY, r: 1.7, fill: "#10142a" });
+  const sparkle = (x, y, size) =>
+    draw("sparkles", "path", {
+      d:
+        `M${x} ${y - size}Q${x + size * 0.09} ${y - size * 0.09} ${x + size} ${y}Q${x + size * 0.09} ${y + size * 0.09} ${x} ${y + size}` +
+        `Q${x - size * 0.09} ${y + size * 0.09} ${x - size} ${y}Q${x - size * 0.09} ${y - size * 0.09} ${x} ${y - size}Z`,
+      filter: "url(#shine)",
+    });
+  sparkle(226, 16, 7);
+  sparkle(253, 66, 5);
+  sparkle(15, 319, 6);
+  sparkle(248, 214, 4.5);
+</script>

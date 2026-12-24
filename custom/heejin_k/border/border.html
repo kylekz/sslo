@@ -1,0 +1,443 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>K card border</title>
+<!--
+  The border for cards of the theme "K": lattice like on Korean doors, a hairpin with beads and lilac larkspur.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter
+      id="jade"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.8" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.5" dy="-0.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.5" dy="0.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="6"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="2"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.58 0.76 0.52 0.32 0.24 0.24 0.38 0.60 0.80 0.95 1.00 0.80 0.60 0.76 0.97 1.00 1.00"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.68 0.85 0.62 0.42 0.33 0.33 0.48 0.70 0.88 0.98 1.00 0.87 0.70 0.84 0.99 1.00 1.00"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.84 0.96 0.80 0.62 0.52 0.52 0.66 0.84 0.96 1.00 1.00 0.96 0.84 0.94 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="bead-white"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.6" dy="-0.9" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.6" dy="0.9" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.57 0.66 0.51 0.44 0.46 0.55 0.68 0.81 0.92 0.93 0.93 0.98 1.00 0.97 0.94 0.93 0.93"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.59 0.68 0.52 0.46 0.47 0.57 0.70 0.84 0.95 0.95 0.96 0.99 1.00 0.98 0.96 0.96 0.96"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.62 0.72 0.55 0.48 0.50 0.60 0.74 0.88 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="bead-blue"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-0.6" dy="-0.9" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="0.6" dy="0.9" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="11"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.17 0.20 0.15 0.13 0.14 0.17 0.21 0.25 0.28 0.34 0.41 0.86 1.00 0.73 0.47 0.40 0.37"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.30 0.35 0.26 0.23 0.24 0.29 0.36 0.42 0.48 0.52 0.57 0.90 1.00 0.80 0.62 0.56 0.54"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.57 0.66 0.51 0.44 0.46 0.55 0.68 0.81 0.92 0.93 0.93 0.98 1.00 0.97 0.94 0.93 0.93"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="blur-small" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.3" />
+    </filter>
+    <filter id="blur-large" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.6" />
+    </filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="raised" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0.6" dy="1.2" stdDeviation="1" flood-color="#0a1030" flood-opacity="0.8" />
+    </filter>
+    <radialGradient id="petal" cx="0.5" cy="1" r="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0.45" stop-color="#d5ccff" />
+      <stop offset="1" stop-color="#8f86ea" />
+    </radialGradient>
+    <radialGradient id="petal-deep" cx="0.5" cy="1" r="1">
+      <stop offset="0" stop-color="#e8e6ff" />
+      <stop offset="0.45" stop-color="#a7a6f5" />
+      <stop offset="1" stop-color="#5a62cc" />
+    </radialGradient>
+  </defs>
+  <g id="glow" filter="url(#blur-large)" fill="#7fa0ff" opacity="0.55"></g>
+  <g
+    id="shadow"
+    filter="url(#blur-small)"
+    fill="#0a1030"
+    opacity="0.8"
+    transform="translate(0.7 1.3)"
+  ></g>
+  <g id="ground" fill="#142052" opacity="0.88"></g>
+  <g id="lines" filter="url(#jade)"></g>
+  <g id="lattice" filter="url(#jade)" fill="none" stroke="#fff" stroke-width="1.9"></g>
+  <g filter="url(#raised)">
+    <g id="pin" filter="url(#jade)"></g>
+  </g>
+  <g id="thread" fill="none" stroke="#dfe6ff" stroke-width="0.8"></g>
+  <g filter="url(#raised)">
+    <g id="white-beads" filter="url(#bead-white)"></g>
+  </g>
+  <g filter="url(#raised)">
+    <g id="blue-beads" filter="url(#bead-blue)"></g>
+  </g>
+  <g id="stems" fill="none" stroke="#7fa58a" stroke-width="1.5" filter="url(#raised)"></g>
+  <g id="leaves" fill="#88b295" filter="url(#raised)"></g>
+  <g id="flowers"></g>
+  <g id="sparkles" fill="#fff"></g>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    document.getElementById(layer).append(element);
+    return element;
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** The outline of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  {
+    const { x, y, width, height, corner } = CARD;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    outline.setAttribute(
+      "d",
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+        `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`,
+    );
+  }
+  const LENGTH = outline.getTotalLength();
+
+  /** A point on the outline, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  // Whole numbers of waves make uneven edges meet where they started
+  const wave = (distance, count, shift) =>
+    Math.sin((distance / LENGTH) * Math.PI * 2 * count + shift);
+  const steps = Array.from({ length: 260 }, (_, index) => (index / 260) * LENGTH);
+  const ring = (outer, inner) =>
+    softShape(steps.map((at) => place(at, outer))) + softShape(steps.map((at) => place(at, inner)));
+  const band = (layer, outer, inner, attributes = {}) =>
+    draw(layer, "path", { d: ring(outer, inner), "fill-rule": "evenodd", ...attributes });
+
+  for (const layer of ["glow", "shadow"]) band(layer, 0.6, -9.6);
+  band("ground", 0, -9);
+  band("lines", 1, -1.8);
+  band("lines", -7.6, -9.8);
+
+  // Hooks that hold each other, in the corners and in the middle of the sides
+  const knot = (x, y, turn, size) =>
+    draw("lattice", "path", {
+      d: "M-12 -4.6H4.6V12M-4.6 -12V4.6H12M-12 4.6H-4.6V12M4.6 -12V-4.6H12M-8.4 -8.4H8.4V8.4H-8.4Z",
+      transform: `translate(${x} ${y}) rotate(${turn}) scale(${size})`,
+      "stroke-width": 1.9 / size,
+    });
+  knot(27, 27, 0, 0.82);
+  knot(243, 27, 0, 0.94);
+  knot(242, 333, 0, 0.94);
+  knot(243.5, 214, 45, 0.5);
+  knot(26.5, 176, 45, 0.5);
+  knot(160, 334.5, 45, 0.5);
+  knot(128, 25.5, 45, 0.5);
+
+  // The hairpin at the top right, with strings of beads
+  draw("pin", "path", {
+    d: "M196 12.6L250 20.4A4.4 4.4 0 0 1 249 28L195.6 15.2A1.4 1.4 0 0 1 196 12.6Z",
+  });
+  draw("white-beads", "circle", { cx: 254, cy: 25, r: 6.4 });
+  const hang = (x, y, sizes) => {
+    let down = y;
+    const from = y;
+    for (const [index, radius] of sizes.entries()) {
+      down += radius;
+      draw(index % 3 === 1 ? "blue-beads" : "white-beads", "circle", {
+        cx: x + Math.sin(down * 0.07) * 0.9,
+        cy: down,
+        r: radius,
+      });
+      down += radius + 1.3;
+    }
+    draw("thread", "path", { d: `M${x} ${from - 4}V${down - 3}` });
+    return down;
+  };
+  const end = hang(255, 34, [2.4, 3.4, 2.2, 2.2, 3.8, 2.2, 2.2, 4.6]);
+  hang(246, 33, [1.8, 2.6, 1.8, 1.8, 3.2]);
+  draw("blue-beads", "path", {
+    d: `M255 ${end - 1}C260 ${end + 7} 259 ${end + 13} 255 ${end + 16}C251 ${end + 13} 250 ${end + 7} 255 ${end - 1}Z`,
+  });
+
+  /** One flower of a larkspur, with five round petals. */
+  const flower = (x, y, size, turn, deep) => {
+    const group = draw("flowers", "g", {
+      transform: `translate(${x} ${y}) rotate(${turn})`,
+      filter: "url(#raised)",
+    });
+    group.id = `flower-${x}-${y}`;
+    for (let petal = 0; petal < 5; petal++)
+      draw(group.id, "path", {
+        d: `M0 0C${-size * 0.75} ${-size * 0.3} ${-size * 0.62} ${-size * 1.05} 0 ${-size}C${size * 0.62} ${-size * 1.05} ${size * 0.75} ${-size * 0.3} 0 0Z`,
+        transform: `rotate(${petal * 72})`,
+        fill: `url(#${deep ? "petal-deep" : "petal"})`,
+        stroke: "#6d6bd0",
+        "stroke-width": 0.25,
+      });
+    draw(group.id, "circle", { cx: 0, cy: 0, r: size * 0.24, fill: "#fbfaff" });
+    draw(group.id, "circle", { cx: 0, cy: 0, r: size * 0.1, fill: "#cfe08a" });
+  };
+  const leaf = (x, y, turn, size) =>
+    draw("leaves", "path", {
+      d: `M0 0C${size * 0.3} ${-size * 0.28} ${size * 0.8} ${-size * 0.2} ${size} 0C${size * 0.8} ${size * 0.2} ${size * 0.3} ${size * 0.28} 0 0Z`,
+      transform: `translate(${x} ${y}) rotate(${turn})`,
+    });
+  draw("stems", "path", { d: "M34 334C22 316 17 286 19 236" });
+  draw("stems", "path", { d: "M32 332C58 344 92 342 140 339" });
+  for (const [x, y, turn, size] of [
+    [24, 306, 150, 15],
+    [21, 282, -40, 13],
+    [62, 341, 60, 14],
+    [92, 341, -46, 13],
+    [36, 336, 118, 18],
+    [28, 330, 168, 17],
+    [116, 340, 40, 11],
+  ])
+    leaf(x, y, turn, size);
+  for (const [x, y, size, turn, deep] of [
+    [19, 234, 3.6, 0, true],
+    [22, 245, 4.8, 20, false],
+    [15, 254, 5.4, 50, true],
+    [23, 263, 6.2, 8, false],
+    [15, 274, 6.8, 30, false],
+    [25, 283, 7, 60, true],
+    [16, 295, 7.8, 12, false],
+    [27, 305, 8, 44, true],
+    [139, 339, 3.6, 10, true],
+    [128, 342, 4.8, 40, false],
+    [118, 337, 5.4, 0, true],
+    [107, 343, 6.2, 26, false],
+    [95, 337, 6.8, 54, false],
+    [83, 343, 7.2, 14, true],
+    [70, 336, 7.8, 36, false],
+    [56, 343, 8.2, 60, true],
+    [17, 316, 9, 24, true],
+    [44, 334, 10, 8, false],
+    [16, 336, 9.4, 40, false],
+    [30, 322, 11, 18, false],
+    [31, 344, 9.6, 52, true],
+  ])
+    flower(x, y, size, turn, deep);
+  const sparkle = (x, y, size) =>
+    draw("sparkles", "path", {
+      d:
+        `M${x} ${y - size}Q${x + size * 0.09} ${y - size * 0.09} ${x + size} ${y}Q${x + size * 0.09} ${y + size * 0.09} ${x} ${y + size}` +
+        `Q${x - size * 0.09} ${y + size * 0.09} ${x - size} ${y}Q${x - size * 0.09} ${y - size * 0.09} ${x} ${y - size}Z`,
+      filter: "url(#shine)",
+    });
+  sparkle(253, 22, 6);
+  sparkle(255, 82, 5);
+  sparkle(30, 321, 5);
+  sparkle(243, 333, 5);
+  sparkle(24, 100, 3.5);
+</script>
