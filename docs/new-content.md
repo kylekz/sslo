@@ -85,7 +85,7 @@ A darkened, almost grey card stands for each one that is missing. [asset-tables.
 - **Upload the emblem first,** because it is drawn into the picture. After a new emblem, upload the photos again.
 - **Do not skip it.** A member who joins an album brings along the picture of an older one, with the wrong photo and the wrong sign.
 
-**Still to do:** the pictures for Hyper-Ego, yyxy and Chuu's six LOONA albums are made and were tried in the game, but only with a test database. They have to be uploaded in the real panel, like those for DALL, Club Icarus and BURN.
+**Still to do:** the pictures of all our albums were tried in the game with a test database. They still have to go into the real panel. For the three places of Chuu's own album, her cards from the fan build are good enough as photos.
 
 ### Vocal, Dance and Rhythm
 
@@ -125,9 +125,26 @@ Try rough drafts on real cards before finishing one. Other colour tables give a 
 
 A theme is a set of cards for one group. [admin.md](admin.md#what-players-collect) explains regular and limited ones, which cannot be changed into each other later.
 
-- The name appears as white lettering, 233 × 45 and 149 × 22 pixels. The panel draws it.
+- The name appears as [lettering](#lettering), which the panel draws.
 - Limited themes also need pictures for the shop. The panel draws those too.
 - **Profile pictures** are separate. The original game had 753 of them (`prd`, 122 × 122), usually one for each member and theme, and players pick one for their own profile. New themes do not get any yet. The table would need new rows, and 111 of the originals are free for everyone.
+
+### Lettering
+
+The game shows the name of a theme as two pictures:
+
+|                                               | On cards, 149 × 22                  | Below decks, 233 × 45           |
+| --------------------------------------------- | ----------------------------------- | ------------------------------- |
+| Regular themes, such as Hi High and Butterfly | Gold (`255, 198, 0`), upright, bold | White with a soft glow, centred |
+| Limited themes, such as HEAT and Where you at | A design of its own for each theme  | The same as for regular ones    |
+
+- **The name on cards ends at the right edge,** because the name of the artist is right below it. The fan build has white names on the left for its five themes.
+- **For a regular theme, there is nothing to do.** The panel draws both when you make the theme or change its name.
+- **For a limited theme, a design of your own is worth it.** The panel only draws a plain white one in italics. Make a picture with a transparent background, best in the shape of the place, and with the letters touching the right edge. Up to four times the size is useful.
+- **In the panel:** open the theme and click on one of the two pictures under "Lettering". "Draw again" goes back to the one from the panel.
+- A new name replaces both pictures, also your own ones.
+
+**Done when** the name can be read on a card in the game, at all five grades.
 
 ## Album and era art
 
@@ -280,7 +297,7 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 | Song                             | Album              | Track | Released   | BPM | Length | Easy | Normal | Hard | Remarks                                                     |
 | -------------------------------- | ------------------ | ----- | ---------- | --- | ------ | ---- | ------ | ---- | ----------------------------------------------------------- |
 | Hitchhiker's Guide to the Galaxy | DALL               | 4     | 2024-05-31 | 150 | 1:40   | 203  | 392    | 652  |                                                             |
-| Birth                            | DALL               | 11    | 2024-05-31 | 85  | 1:31   | 131  | 257    | 409  | Without the first 8 bars, and with `--amount 1.2`           |
+| Birth                            | Birth              | 11    | 2024-05-31 | 85  | 1:31   | 131  | 257    | 409  | Without the first 8 bars, and with `--amount 1.2`           |
 | Virtual Angel                    | DALL               | 2     | 2024-05-31 | 166 | 1:42   | 202  | 403    | 703  | Replaces the fan-made charts                                |
 | Icarus                           | Club Icarus        | 2     | 2025-06-13 | 104 | 1:25   | 127  | 263    | 420  |                                                             |
 | Goddess                          | Club Icarus        | 4     | 2025-06-13 | 175 | 1:27   | 165  | 349    | 616  |                                                             |
