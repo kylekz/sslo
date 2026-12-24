@@ -1,0 +1,368 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>BURN card border</title>
+<!--
+  The border for cards of the theme "BURN": blue steel that glows red further down and burns, like the wall on the cover.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter
+      id="steel"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-1.1" dy="-1.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="1.1" dy="1.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="21"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="7"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.26 0.46 0.22 0.07 0.02 0.02 0.06 0.20 0.42 0.74 0.95 0.45 0.20 0.34 0.80 0.98 0.92"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.38 0.58 0.32 0.12 0.04 0.04 0.11 0.30 0.54 0.84 0.98 0.58 0.32 0.48 0.88 1.00 0.96"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.72 0.92 0.66 0.38 0.18 0.16 0.32 0.60 0.85 1.00 1.00 0.86 0.62 0.80 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter
+      id="ember"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-1.1" dy="-1.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="1.1" dy="1.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="21"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="7"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.90 1.00 0.75 0.42 0.24 0.22 0.45 0.80 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.25 0.42 0.14 0.03 0.01 0.01 0.04 0.16 0.38 0.66 0.92 0.50 0.32 0.55 0.90 0.98 0.90"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.10 0.16 0.05 0.02 0.01 0.01 0.02 0.04 0.08 0.22 0.62 0.12 0.06 0.16 0.55 0.80 0.60"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="blur-small" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.3" />
+    </filter>
+    <filter id="blur-large" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.6" />
+    </filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <!-- Bright shapes are hot, faint ones are cooler. Moving air bends them, and a table of colours sets them on fire. -->
+    <filter
+      id="fire"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1" result="heat" />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.06 0.022"
+        numOctaves="3"
+        seed="5"
+        result="air"
+      />
+      <feDisplacementMap in="heat" in2="air" scale="13" xChannelSelector="R" yChannelSelector="G" />
+      <feGaussianBlur stdDeviation="0.35" />
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 0 0 0 0" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.55 0.80 0.96 1.00 1.00 1.00 1.00 1.00 1.00" />
+        <feFuncG type="table" tableValues="0.00 0.02 0.06 0.14 0.26 0.41 0.58 0.76 0.92" />
+        <feFuncB type="table" tableValues="0.02 0.03 0.03 0.02 0.02 0.04 0.10 0.26 0.60" />
+        <feFuncA type="table" tableValues="0.00 0.35 0.88 1.00 1.00 1.00 1.00 1.00 1.00" />
+      </feComponentTransfer>
+    </filter>
+    <linearGradient id="cold-part" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.36" stop-color="#fff" />
+      <stop offset="0.7" stop-color="#000" />
+    </linearGradient>
+    <mask id="cold" maskUnits="userSpaceOnUse" x="0" y="0" width="270" height="360">
+      <rect width="270" height="360" fill="url(#cold-part)" />
+    </mask>
+    <linearGradient
+      id="burning-part"
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      y1="341"
+      x2="0"
+      y2="354"
+    >
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </linearGradient>
+    <mask id="burning" maskUnits="userSpaceOnUse" x="0" y="0" width="270" height="360">
+      <rect x="5" width="260" height="360" fill="url(#burning-part)" filter="url(#blur-small)" />
+    </mask>
+    <linearGradient id="glow-colour" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="340">
+      <stop offset="0.1" stop-color="#1c4bff" />
+      <stop offset="0.5" stop-color="#c01450" />
+      <stop offset="0.8" stop-color="#ff4a10" />
+    </linearGradient>
+  </defs>
+  <g id="glow" filter="url(#blur-large)" fill="url(#glow-colour)" opacity="0.8"></g>
+  <g mask="url(#burning)">
+    <g id="behind" filter="url(#fire)"></g>
+  </g>
+  <g
+    id="shadow"
+    filter="url(#blur-small)"
+    fill="#0a0206"
+    opacity="0.85"
+    transform="translate(0.7 1.3)"
+  ></g>
+  <g id="hot" filter="url(#ember)"></g>
+  <g mask="url(#cold)">
+    <g id="metal" filter="url(#steel)"></g>
+  </g>
+  <g mask="url(#burning)">
+    <g id="flames" filter="url(#fire)"></g>
+  </g>
+  <g id="sparks" filter="url(#shine)"></g>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    document.getElementById(layer).append(element);
+    return element;
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** The outline of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  {
+    const { x, y, width, height, corner } = CARD;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    outline.setAttribute(
+      "d",
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+        `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`,
+    );
+  }
+  const LENGTH = outline.getTotalLength();
+
+  /** A point on the outline, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  // Whole numbers of waves make uneven edges meet where they started
+  const wave = (distance, count, shift) =>
+    Math.sin((distance / LENGTH) * Math.PI * 2 * count + shift);
+  const steps = Array.from({ length: 260 }, (_, index) => (index / 260) * LENGTH);
+
+  const frame =
+    softShape(steps.map((at) => place(at, 0.4 * wave(at, 9, 3)))) +
+    softShape(steps.map((at) => place(at, -(9 + 0.7 * wave(at, 13, 1) + 0.6 * wave(at, 23, 4)))));
+  for (const layer of ["glow", "shadow", "hot", "metal"])
+    draw(layer, "path", { d: frame, "fill-rule": "evenodd" });
+
+  /** A flame that stands on (x, y), leans to one side and has a hot core. */
+  const flame = (layer, x, y, height, width, lean) => {
+    const tongue = (part, across) => {
+      const [tall, half] = [height * part, (width * across) / 2];
+      const tip = x + lean * part;
+      return (
+        `M${x - half} ${y}C${x - half * 1.5} ${y - tall * 0.35} ${tip - half * 0.2 - lean * 0.5} ${y - tall * 0.55} ${tip} ${y - tall}` +
+        `C${tip + half * 0.5 - lean * 0.1} ${y - tall * 0.6} ${x + half * 1.6} ${y - tall * 0.4} ${x + half} ${y}` +
+        `Q${x} ${y + half * 0.8} ${x - half} ${y}Z`
+      );
+    };
+    draw(layer, "path", { d: tongue(1, 1), opacity: 0.36 });
+    draw(layer, "path", { d: tongue(0.74, 0.7), opacity: 0.3 });
+    draw(layer, "path", { d: tongue(0.46, 0.42), opacity: 0.42 });
+  };
+
+  // Up the left side, from the largest fire in the corner
+  flame("behind", 15, 344, 156, 18, -3);
+  flame("behind", 21, 306, 128, 13, -6);
+  flame("behind", 14, 346, 96, 13, 2);
+  flame("flames", 25, 349, 104, 23, -7);
+  flame("flames", 35, 350, 58, 19, -4);
+  flame("flames", 17, 348, 60, 14, 2);
+  // Along the bottom, close enough to burn as one
+  for (const [index, height] of [22, 25, 34, 25, 33, 23, 28, 33, 22, 27, 21, 24].entries())
+    flame(
+      "flames",
+      52 + index * 15,
+      350,
+      height,
+      21,
+      index % 3 === 0 ? 7 : index % 3 === 1 ? -5 : 4,
+    );
+  // Up the right side
+  flame("behind", 256, 344, 138, 15, 3);
+  flame("behind", 244, 270, 120, 10, 11);
+  flame("flames", 247, 350, 80, 19, 6);
+  flame("flames", 233, 350, 29, 18, 4);
+  flame("flames", 257, 349, 62, 14, -2);
+  // The top right corner catches fire as well
+  flame("behind", 243, 112, 84, 9, 12);
+  flame("behind", 244, 66, 44, 9, 10);
+  flame("behind", 238, 23, 18, 13, -8);
+  flame("behind", 221, 23, 14, 13, -8);
+  flame("behind", 204, 23, 11, 12, -7);
+
+  const spark = (x, y, radius, color) =>
+    draw("sparks", "circle", { cx: x, cy: y, r: radius, fill: color });
+  for (const [x, y, radius, color] of [
+    [232, 12, 1.2, "#ffd27a"],
+    [212, 9, 0.8, "#ff9a3c"],
+    [190, 12, 0.9, "#ffb050"],
+    [173, 15, 0.7, "#ff7a30"],
+    [260, 60, 1, "#ffc060"],
+    [262, 40, 0.8, "#ff8c3a"],
+    [258, 158, 1.1, "#ffc060"],
+    [262, 184, 0.8, "#ff8c3a"],
+    [240, 224, 1, "#ffd890"],
+    [236, 206, 0.7, "#ff9a3c"],
+    [11, 168, 1.1, "#ffc060"],
+    [16, 148, 0.8, "#ff9a3c"],
+    [8, 138, 0.7, "#ff7a30"],
+    [34, 236, 1, "#ffd890"],
+    [37, 218, 0.7, "#ff9a3c"],
+    [70, 308, 1, "#ffd890"],
+    [84, 314, 0.8, "#ff9a3c"],
+    [112, 316, 0.9, "#ffc060"],
+  ])
+    spark(x, y, radius, color);
+</script>

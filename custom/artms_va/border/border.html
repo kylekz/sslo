@@ -1,0 +1,480 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Virtual Angel card border</title>
+<!--
+  The border for cards of the theme "Virtual Angel": icy silver that has grown like the jewellery in the photos, and a halo.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter
+      id="ice"
+      filterUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="270"
+      height="360"
+      color-interpolation-filters="sRGB"
+    >
+      <feFlood flood-color="#000" result="black" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" />
+      <feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0" result="round" />
+      <feOffset in="round" dx="-1.1" dy="-1.7" />
+      <feMerge result="from light">
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feOffset in="round" dx="1.1" dy="1.7" />
+      <feMerge>
+        <feMergeNode in="black" />
+        <feMergeNode />
+      </feMerge>
+      <feColorMatrix values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="from shade" />
+      <feComposite
+        in="from light"
+        in2="from shade"
+        operator="arithmetic"
+        k2="1"
+        k3="1"
+        k4="-0.5"
+        result="facing"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035 0.05"
+        numOctaves="2"
+        seed="4"
+        result="waves"
+      />
+      <feDisplacementMap
+        in="facing"
+        in2="waves"
+        scale="7"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+      <feGaussianBlur stdDeviation="0.3" />
+      <!-- From the side in the shade to the side in the light -->
+      <feComponentTransfer>
+        <feFuncR
+          type="table"
+          tableValues="0.62 0.82 0.52 0.24 0.10 0.08 0.20 0.44 0.68 0.92 1.00 0.74 0.50 0.68 0.96 1.00 1.00"
+        />
+        <feFuncG
+          type="table"
+          tableValues="0.80 0.95 0.70 0.42 0.24 0.22 0.38 0.62 0.84 0.98 1.00 0.86 0.68 0.82 0.99 1.00 1.00"
+        />
+        <feFuncB
+          type="table"
+          tableValues="0.96 1.00 0.90 0.68 0.46 0.44 0.62 0.82 0.95 1.00 1.00 0.96 0.88 0.96 1.00 1.00 1.00"
+        />
+      </feComponentTransfer>
+      <feGaussianBlur stdDeviation="0.2" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="blur-small" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.3" />
+    </filter>
+    <filter id="blur-large" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.6" />
+    </filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="blurred" />
+      <feMerge>
+        <feMergeNode in="blurred" />
+        <feMergeNode in="blurred" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <linearGradient id="streak">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+      <stop offset="0.5" stop-color="#fff" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <g id="glow" filter="url(#blur-large)" fill="#58c8ff" stroke="#58c8ff" opacity="0.6"></g>
+  <g id="streaks" filter="url(#shine)"></g>
+  <g
+    id="shadow"
+    filter="url(#blur-small)"
+    fill="#04122e"
+    opacity="0.8"
+    transform="translate(0.7 1.3)"
+  ></g>
+  <g id="metal" filter="url(#ice)"></g>
+  <g id="halo-light" filter="url(#blur-large)" fill="none" stroke="#bff4ff"></g>
+  <g id="halo" filter="url(#ice)" fill="none" stroke="#fff"></g>
+  <g id="pendant" filter="url(#ice)"></g>
+  <g id="sparkles" fill="#fff"></g>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+
+  const draw = (layer, shape, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", shape);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    document.getElementById(layer).append(element);
+    return element;
+  };
+
+  /** Draws a round line through the middles between the points, which makes a closed soft shape. */
+  const softShape = (points) => {
+    const middle = (index) => {
+      const [x, y] = points[index % points.length];
+      const [nextX, nextY] = points[(index + 1) % points.length];
+      return `${(x + nextX) / 2} ${(y + nextY) / 2}`;
+    };
+    const curves = points.map((_, index) => {
+      const [x, y] = points[(index + 1) % points.length];
+      return `Q${x} ${y} ${middle(index + 1)}`;
+    });
+    return `M${middle(0)}${curves.join("")}Z`;
+  };
+
+  /** The outline of the card, to find places on it by their distance from the top left corner, clockwise. */
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  {
+    const { x, y, width, height, corner } = CARD;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    outline.setAttribute(
+      "d",
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+        `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`,
+    );
+  }
+  const LENGTH = outline.getTotalLength();
+
+  /** A point on the outline, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  // Whole numbers of waves make uneven edges meet where they started
+  const wave = (distance, count, shift) =>
+    Math.sin((distance / LENGTH) * Math.PI * 2 * count + shift);
+  const steps = Array.from({ length: 260 }, (_, index) => (index / 260) * LENGTH);
+
+  const frame =
+    softShape(steps.map((at) => place(at, 0.6 * wave(at, 5, 2) + 0.4 * wave(at, 11, 5)))) +
+    softShape(steps.map((at) => place(at, -(8.2 + 1.3 * wave(at, 7, 1) + 0.9 * wave(at, 13, 4)))));
+  for (const layer of ["glow", "shadow", "metal"])
+    draw(layer, "path", { d: frame, "fill-rule": "evenodd" });
+
+  /** A soft arm through some points that gets thinner towards its end, like cooled down silver. */
+  const arm = (layers, points, from, to) => {
+    const guide = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const [[startX, startY], ...rest] = points;
+    guide.setAttribute(
+      "d",
+      `M${startX} ${startY}${rest
+        .map(([x, y], index) => {
+          const next = rest[index + 1];
+          return next === undefined
+            ? `L${x} ${y}`
+            : `Q${x} ${y} ${(x + next[0]) / 2} ${(y + next[1]) / 2}`;
+        })
+        .join("")}`,
+    );
+    const length = guide.getTotalLength();
+    const sides = Array.from({ length: 17 }, (_, index) => {
+      const part = index / 16;
+      const here = guide.getPointAtLength(part * length);
+      const next = guide.getPointAtLength(Math.min(part * length + 0.4, length));
+      const before = guide.getPointAtLength(Math.max(part * length - 0.4, 0));
+      const distance = Math.hypot(next.x - before.x, next.y - before.y);
+      const half = ((from + (to - from) * part) * (1 + 0.16 * Math.sin(part * 14 + startX))) / 2;
+      const [across, down] = [
+        (-(next.y - before.y) / distance) * half,
+        ((next.x - before.x) / distance) * half,
+      ];
+      return [
+        [here.x + across, here.y + down],
+        [here.x - across, here.y - down],
+      ];
+    });
+    const d = softShape([
+      ...sides.map(([side]) => side),
+      ...sides.toReversed().map(([, side]) => side),
+    ]);
+    const end = guide.getPointAtLength(length);
+    for (const layer of layers) {
+      draw(layer, "path", { d });
+      draw(layer, "circle", { cx: end.x, cy: end.y, r: to * 0.85 });
+    }
+  };
+  const grown = ["shadow", "metal"];
+
+  // Grown up the right side, from the bottom right corner
+  arm(
+    grown,
+    [
+      [244, 318],
+      [254, 296],
+      [247, 272],
+      [254, 250],
+      [248, 232],
+    ],
+    8,
+    3,
+  );
+  arm(
+    grown,
+    [
+      [250, 290],
+      [262, 282],
+      [260, 268],
+    ],
+    4.5,
+    2.4,
+  );
+  arm(
+    grown,
+    [
+      [249, 262],
+      [238, 254],
+      [238, 240],
+    ],
+    4,
+    2,
+  );
+  arm(
+    grown,
+    [
+      [236, 340],
+      [214, 349],
+      [192, 341],
+      [170, 347],
+      [152, 342],
+    ],
+    7.5,
+    2.8,
+  );
+  arm(
+    grown,
+    [
+      [206, 346],
+      [196, 354],
+      [184, 352],
+    ],
+    4,
+    2.2,
+  );
+
+  // Down from the halo
+  arm(
+    grown,
+    [
+      [249, 58],
+      [255, 80],
+      [248, 100],
+      [253, 122],
+      [248, 142],
+    ],
+    7,
+    2.6,
+  );
+  arm(
+    grown,
+    [
+      [252, 88],
+      [262, 98],
+      [260, 112],
+    ],
+    4,
+    2.2,
+  );
+  arm(
+    grown,
+    [
+      [214, 20],
+      [192, 14],
+      [172, 21],
+      [152, 16],
+      [136, 20],
+    ],
+    6.5,
+    2.6,
+  );
+  arm(
+    grown,
+    [
+      [186, 17],
+      [176, 9],
+      [164, 10],
+    ],
+    3.6,
+    2,
+  );
+
+  // On the left, between the letter of the grade and the stars
+  arm(
+    grown,
+    [
+      [21, 236],
+      [14, 216],
+      [21, 196],
+      [15, 174],
+      [21, 156],
+    ],
+    7,
+    2.8,
+  );
+  arm(
+    grown,
+    [
+      [17, 210],
+      [9, 200],
+      [10, 188],
+    ],
+    3.8,
+    2,
+  );
+
+  // The halo over the top right corner
+  for (const [layer, width] of [
+    ["halo-light", 5],
+    ["halo", 5.2],
+  ])
+    draw(layer, "ellipse", {
+      cx: 235,
+      cy: 33,
+      rx: 28,
+      ry: 10.5,
+      "stroke-width": width,
+      transform: "rotate(38 235 33)",
+    });
+
+  // The pendant at the bottom left: a cross that has grown arms
+  const pendant = ["shadow", "pendant"];
+  arm(
+    pendant,
+    [
+      [29, 328],
+      [27, 306],
+      [31, 286],
+      [27, 266],
+      [29, 250],
+    ],
+    11,
+    2.6,
+  );
+  arm(
+    pendant,
+    [
+      [29, 328],
+      [50, 331],
+      [70, 328],
+      [92, 333],
+      [112, 331],
+    ],
+    11,
+    2.6,
+  );
+  arm(
+    pendant,
+    [
+      [29, 328],
+      [18, 334],
+      [9, 333],
+    ],
+    10,
+    3.4,
+  );
+  arm(
+    pendant,
+    [
+      [29, 328],
+      [31, 342],
+      [28, 352],
+    ],
+    10,
+    3.4,
+  );
+  arm(
+    pendant,
+    [
+      [28, 300],
+      [17, 292],
+      [14, 278],
+    ],
+    5.4,
+    2.2,
+  );
+  arm(
+    pendant,
+    [
+      [62, 330],
+      [74, 342],
+      [88, 344],
+    ],
+    5.4,
+    2.2,
+  );
+  arm(
+    pendant,
+    [
+      [29, 326],
+      [35, 319],
+      [38, 309],
+    ],
+    6,
+    2.2,
+  );
+  arm(
+    pendant,
+    [
+      [29, 328],
+      [17, 344],
+      [12, 350],
+    ],
+    5,
+    2.2,
+  );
+  draw("shadow", "circle", { cx: 29, cy: 328, r: 11 });
+  draw("pendant", "circle", { cx: 29, cy: 328, r: 11 });
+
+  // Light that breaks in a lens, like in the photos
+  const streak = (x, y, length, turn, width) =>
+    draw("streaks", "ellipse", {
+      cx: x,
+      cy: y,
+      rx: length / 2,
+      ry: width,
+      fill: "url(#streak)",
+      opacity: 0.8,
+      transform: `rotate(${turn} ${x} ${y})`,
+    });
+  streak(206, 24, 96, 24, 0.7);
+  streak(212, 20, 70, 24, 0.4);
+  streak(246, 200, 70, 82, 0.5);
+
+  const sparkle = (x, y, size) =>
+    draw("sparkles", "path", {
+      d:
+        `M${x} ${y - size}Q${x + size * 0.09} ${y - size * 0.09} ${x + size} ${y}Q${x + size * 0.09} ${y + size * 0.09} ${x} ${y + size}` +
+        `Q${x - size * 0.09} ${y + size * 0.09} ${x - size} ${y}Q${x - size * 0.09} ${y - size * 0.09} ${x} ${y - size}Z`,
+      filter: "url(#shine)",
+    });
+  sparkle(29, 327, 13);
+  sparkle(254, 51, 9);
+  sparkle(214, 16, 7);
+  sparkle(249, 236, 6);
+  sparkle(20, 160, 6);
+  sparkle(152, 341, 5);
+</script>
