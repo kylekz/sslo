@@ -217,6 +217,27 @@ layer(TestPanel)("Themes", (it) => {
     }),
   );
 
+  it.effect("keep their lettering with the same name, unless somebody replaces it", () =>
+    Effect.gen(function* () {
+      const library = yield* ThemeLibrary;
+      const admin = yield* addAdmin("Lena");
+      const namesOf = Effect.map(library.find(HI_HIGH), (theme) => [
+        theme?.smallName,
+        theme?.largeName,
+      ]);
+      const [small, large] = yield* namesOf;
+      const name = (yield* library.find(HI_HIGH))?.name ?? "";
+      yield* library.change(admin, HI_HIGH, look(name));
+      assert.deepStrictEqual(yield* namesOf, [small, large]);
+
+      yield* library.putLettering(admin, HI_HIGH, { smallName: png("smallName", 1) });
+      const [newSmall, sameLarge] = yield* namesOf;
+      assert.notStrictEqual(newSmall, small);
+      assert.strictEqual(sameLarge, large);
+      assert.include(yield* changesNow, "theme_changed");
+    }),
+  );
+
   it.effect("get different numbers from two admins, and store the same picture once", () =>
     Effect.gen(function* () {
       const library = yield* ThemeLibrary;

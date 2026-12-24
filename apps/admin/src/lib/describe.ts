@@ -93,7 +93,7 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
         to: `New ${change.isLimited ? "limited" : "regular"} theme of ${change.group}, ${plural(change.cards, "card")}`,
       };
     case "theme_changed":
-      return { title: change.name, to: "New name or card edges" };
+      return { title: change.name, to: "New name, lettering or card edges" };
     case "theme_moved":
       return { title: change.name, from: change.from, to: change.to };
     // A song often has the name of a theme

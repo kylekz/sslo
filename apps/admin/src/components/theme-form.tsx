@@ -19,6 +19,7 @@ export function ThemeForm({
   theme?: {
     readonly name: string;
     readonly edges: number;
+    readonly isLimited: boolean;
     readonly group: { readonly code: number };
   };
   submitLabel: string;
@@ -32,7 +33,7 @@ export function ThemeForm({
   const [name, setName] = useState(theme?.name ?? "");
   const [groupCode, setGroupCode] = useState(theme?.group.code);
   const [edgesCode, setEdgesCode] = useState(theme?.edges ?? 0);
-  const [isLimited, setIsLimited] = useState(true);
+  const [isLimited, setIsLimited] = useState(theme?.isLimited ?? true);
   const groups = useSuspenseQuery(groupsQuery).data;
   const edges = useSuspenseQuery(edgesQuery).data;
   const chosen = edges.find(({ code }) => code === edgesCode);
@@ -42,7 +43,7 @@ export function ThemeForm({
       onSubmit={async (event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        const { smallName, largeName } = await namePictures(name.trim());
+        const { smallName, largeName } = await namePictures(name.trim(), isLimited);
         form.set("smallName", smallName);
         form.set("largeName", largeName);
         onSubmit(form);

@@ -30,6 +30,9 @@ export type ThemeLook = {
   readonly largeName: Uint8Array;
 };
 
+/** The name of a theme as pictures. Without one of them, the old one stays. */
+export type Lettering = Partial<Pick<ThemeLook, "smallName" | "largeName">>;
+
 type CardPicture = { readonly small: Uint8Array; readonly large: Uint8Array };
 
 export type CardUpload = {
@@ -126,6 +129,8 @@ const make = Effect.gen(function* () {
       release: release.id,
       name: theme.name,
       edges: theme.edges,
+      smallName: addressOf(theme.smallName),
+      largeName: addressOf(theme.largeName),
       group: { code: group.code, name: group.name },
       isLimited: release.isLimited,
       status: statusOf(live, released, release.id),
@@ -259,7 +264,7 @@ const make = Effect.gen(function* () {
     draft.change(
       Effect.gen(function* () {
         const { theme } = yield* locate(code);
-        // The original themes have their own lettering, which stays until the name changes
+        // Many themes have lettering that somebody designed, so it only changes with the name
         const names = look.name === theme.name ? {} : yield* saveNames(look);
         yield* db
           .update(themes)
@@ -270,6 +275,24 @@ const make = Effect.gen(function* () {
         yield* record(admin, "changed", look.name);
       }),
     ),
+  );
+
+  const putLettering = Effect.fn("ThemeLibrary.putLettering")(
+    (admin: Admin, code: number, { smallName, largeName }: Lettering) =>
+      draft.change(
+        Effect.gen(function* () {
+          const { theme } = yield* locate(code);
+          yield* db
+            .update(themes)
+            .set({
+              ...(smallName && { smallName: yield* pictures.save("smallName", smallName) }),
+              ...(largeName && { largeName: yield* pictures.save("largeName", largeName) }),
+            })
+            .where(eq(themes.code, code))
+            .pipe(Effect.orDie);
+          yield* record(admin, "changed", theme.name);
+        }),
+      ),
   );
 
   /** Decides whether the next publication brings a new theme to players. */
@@ -412,6 +435,7 @@ const make = Effect.gen(function* () {
     find,
     create,
     change,
+    putLettering,
     setReleased,
     putCard,
     putShopPictures,

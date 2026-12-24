@@ -183,18 +183,28 @@ const drawSoloName = (
   context.restore();
 };
 
-/** The game shows theme names as pictures. These look like the original ones: white, with a soft edge. */
-export const namePictures = async (name: string) => {
+/** Regular themes of the original game have their name in this colour on cards. Limited ones all look different. */
+const GOLD = "rgb(255 198 0)";
+
+/** The game shows theme names as pictures, a small one on cards and a large one below a deck. */
+export const namePictures = async (name: string, isLimited: boolean) => {
   await document.fonts.load(`700 28px ${FONT}`, name);
   const [smallName, largeName] = await Promise.all([
     draw("smallName", (context, width, height) => {
-      fitFont(context, name, "italic 600", 16, width - 6);
-      context.fillStyle = "white";
-      context.shadowColor = "black";
-      context.shadowBlur = 3;
       context.textAlign = "right";
-      context.textBaseline = "middle";
-      context.fillText(name, width - 3, height / 2);
+      if (isLimited) {
+        fitFont(context, name, "italic 600", 16, width - 6);
+        context.fillStyle = "white";
+        context.shadowColor = "black";
+        context.shadowBlur = 3;
+        context.textBaseline = "middle";
+        context.fillText(name, width - 3, height / 2);
+      } else {
+        fitFont(context, name, "700", 20, width - 4);
+        context.letterSpacing = "-0.5px";
+        context.fillStyle = GOLD;
+        context.fillText(name, width - 2, 17);
+      }
     }),
     draw("largeName", (context, width, height) => {
       fitFont(context, name, "700", 28, width - 12);
@@ -208,6 +218,18 @@ export const namePictures = async (name: string) => {
   ]);
   return { smallName, largeName };
 };
+
+/** Fits a finished lettering into its place, which is on the right for the small one and in the middle below decks. */
+export const ownNamePicture = (kind: "smallName" | "largeName", file: File) =>
+  withPicture(file, (picture) =>
+    draw(kind, (context, width, height) => {
+      const scale = Math.min(width / picture.width, height / picture.height);
+      const [drawnWidth, drawnHeight] = [picture.width * scale, picture.height * scale];
+      const left = kind === "smallName" ? width - drawnWidth : (width - drawnWidth) / 2;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(picture, left, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+    }),
+  );
 
 /** The part of a picture that is not empty, and how much of that part is filled. */
 const contentOf = (picture: ImageBitmap) => {

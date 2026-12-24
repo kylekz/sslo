@@ -78,6 +78,31 @@ export const $changeTheme = createServerFn({ method: "POST" })
     );
   });
 
+export const $putLettering = createServerFn({ method: "POST" })
+  .middleware([adminMiddleware])
+  .validator(
+    Schema.toStandardSchemaV1(
+      Schema.fromFormData(
+        Schema.Struct({
+          code: NumberText,
+          smallName: Schema.optionalKey(Upload),
+          largeName: Schema.optionalKey(Upload),
+        }),
+      ),
+    ),
+  )
+  .handler(async ({ data: { code, smallName, largeName }, context }) => {
+    const lettering = {
+      smallName: smallName && (await bytesOf(smallName)),
+      largeName: largeName && (await bytesOf(largeName)),
+    };
+    return runChange(
+      Effect.flatMap(ThemeLibrary, (library) =>
+        library.putLettering(context.admin, code, lettering),
+      ),
+    );
+  });
+
 export const $releaseTheme = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(

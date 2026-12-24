@@ -19,10 +19,11 @@ import {
   $changeTheme,
   $deleteTheme,
   $putCard,
+  $putLettering,
   $releaseTheme,
   $undoCards,
 } from "@/lib/functions/themes";
-import { cardPictures, prismPictures } from "@/lib/pictures";
+import { cardPictures, namePictures, ownNamePicture, prismPictures } from "@/lib/pictures";
 import { edgesQuery, groupsQuery, themeQuery } from "@/lib/queries/content";
 import { report } from "@/lib/refusals";
 import type { ThemeDetails } from "@/lib/server/themeLibrary.server";
@@ -137,6 +138,7 @@ function ThemePage() {
           </ThemeForm>
         </CardContent>
       </Card>
+      <Lettering theme={theme} />
       <Card>
         <CardHeader>
           <CardTitle>Cards</CardTitle>
@@ -156,6 +158,63 @@ function ThemePage() {
         </CardFooter>
       </Card>
     </Page>
+  );
+}
+
+function Lettering({
+  theme: { code, name, isLimited, smallName, largeName },
+}: {
+  theme: ThemeDetails;
+}) {
+  const put = useChange({
+    change: async (draw: () => Promise<Partial<Awaited<ReturnType<typeof namePictures>>>>) => {
+      const data = new FormData();
+      data.set("code", `${code}`);
+      for (const [kind, picture] of Object.entries(await draw())) data.set(kind, picture);
+      return $putLettering({ data });
+    },
+    onSuccess: (result) => report(result, "Saved to the draft."),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Lettering</CardTitle>
+        <CardDescription>
+          The name as the game shows it on cards and below decks. Click one to use a picture of your
+          own, best with a transparent background.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center gap-4">
+        <PictureInput
+          label="Name on cards"
+          picture={smallName}
+          isPending={put.isPending}
+          className="aspect-[149/22] h-8 w-auto! bg-neutral-800"
+          onPick={(file) =>
+            put.mutate(async () => ({ smallName: await ownNamePicture("smallName", file) }))
+          }
+        />
+        <PictureInput
+          label="Name below decks"
+          picture={largeName}
+          isPending={put.isPending}
+          className="aspect-[233/45] h-12 w-auto! bg-neutral-800"
+          onPick={(file) =>
+            put.mutate(async () => ({ largeName: await ownNamePicture("largeName", file) }))
+          }
+        />
+      </CardContent>
+      <CardFooter>
+        <Button
+          variant="outline"
+          disabled={put.isPending}
+          onClick={() => put.mutate(() => namePictures(name, isLimited))}
+        >
+          Draw again
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }
 
