@@ -4,21 +4,22 @@
 
 ## What it controls
 
-| Page         | What it does                                                                           |
-| ------------ | -------------------------------------------------------------------------------------- |
-| Themes       | Sets of cards: makes new ones, and changes the names, pictures and edges of any        |
-| Groups       | The albums that cards and songs belong to, and the artists on them                     |
-| Artists      | People, with the dates the game shows on their profile                                 |
-| Songs        | Adds songs, changes their facts, beatmaps and look in the list, and hides them         |
-| Card edges   | Borders of cards, made from two colours or a picture                                   |
-| Schedule     | Puts limited themes on sale for some days                                              |
-| Events       | Runs the original events again, and makes new ones, with their boxes and odds          |
-| Shop         | Prices, what is on sale, and the terms of limited packs                                |
-| Song rewards | Diamonds for cleared songs and for the first three stars                               |
-| Publish      | Shows what differs from the live game, and publishes it                                |
-| Players      | Finds players, shows what they own and what changed each balance, and sends them gifts |
-| Gifts        | Sends a gift to everyone                                                               |
-| Activity     | Lists changes by admins                                                                |
+| Page           | What it does                                                                           |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Themes         | Sets of cards: makes new ones, and changes the names, pictures and edges of any        |
+| Groups         | The albums that cards and songs belong to, and the artists on them                     |
+| Artists        | People, with the dates the game shows on their profile                                 |
+| Songs          | Adds songs, changes their facts, beatmaps and look in the list, and hides them         |
+| Card edges     | Borders of cards, made from two colours or a picture                                   |
+| Schedule       | Puts limited themes on sale for some days                                              |
+| Events         | Runs the original events again, and makes new ones, with boxes or missions             |
+| Daily missions | Changes the daily and weekly missions, and makes new ones                              |
+| Shop           | Prices, what is on sale, and the terms of limited packs                                |
+| Song rewards   | Diamonds for cleared songs and for the first three stars                               |
+| Publish        | Shows what differs from the live game, and publishes it                                |
+| Players        | Finds players, shows what they own and what changed each balance, and sends them gifts |
+| Gifts          | Sends a gift to everyone                                                               |
+| Activity       | Lists changes by admins                                                                |
 
 Everything but gifts only changes a draft, which all admins share. Players see it after the next publication.
 
@@ -52,6 +53,7 @@ These changes are in the custom seed, together with our own albums. A database w
 - The group of yyxy is called beauty&thebeat, after the album.
 - ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul. Both have new cards, borders and pictures, and new recordings of their first songs.
 - Four members of ARTMS get their right names, and Chuu her own dates. The fan build had mixed them up. It also showed names in yyxy and ARTMS as on solo cards, such as "HeeJin Vocal".
+- Chuu is in the events that ask for a card of each member of these albums. She has no card in their limited themes, so any card of hers from the same album counts. The last event asks for one more R card in each of them.
 - yyxy has better copies of its photos, and Chuu's solo album another cover and complete cards.
 - 5 diamonds for each of 10 songs a day, and 10 for the first three stars on each song and difficulty.
 
@@ -66,24 +68,46 @@ A gift can hold diamonds, rhythm points, headphones and theme exchangers. "Add s
 
 ## Events
 
-While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. [missions.md](missions.md#collecting-events) has the rules of the game.
+There are two kinds. While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. An event with missions has a page with tabs full of things to do. [missions.md](missions.md#8-events) has the rules of the game.
 
-- **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 are there. They have no dates of their own, and the game's texts show the ones you pick.
-- **Only one can be on at a time,** because the game only finds one. The next one can start the minute the last one ends.
-- **Players start each run with nothing.** What they did not spend is lost when it ends.
+- **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 collecting events and 99 with missions are there. They have no dates of their own, and the game's texts show the ones you pick.
+- **Only one collecting event can be on at a time,** because the game only finds one. The next one can start the minute the last one ends. Any number of events with missions can be on together, but not the same one twice.
+- **Players start each run with nothing.** What they did not spend or claim is lost when it ends.
+- **To end an event early,** change its end, or remove it from the schedule. Either way, it closes for everyone with the publication.
+- **Texts** can have a Korean version. `{period}` stands for the dates.
+- **An event can be deleted** if it is new and not on the schedule.
+
+### Collecting events
+
 - **A new event** needs a name, what players collect, three pictures and the contents of both boxes. It starts with the prices and boxes that all original events had. The browser crops the pictures. It makes the item as small as the original ones, in the middle of an empty picture.
 - **Weights** say how likely each thing in a box is. They do not have to add up to 100, and the panel shows the percentages. The game shows them to players too, and so does `/odds`.
 - **Boxes only offer what is published,** as gifts do. They cannot hold wallpapers, profile pictures or a choice between cards.
-- **Texts** can have a Korean version. `{period}` stands for the dates.
-- **To end an event early,** change its end, or remove it from the schedule. Either way, its boxes close for everyone with the publication.
 - **Changing prices or boxes while it is on** restarts the game of players who then open a box, so that they see the new ones.
-- **An event can be deleted** if it is new and not on the schedule.
+
+### Events with missions
+
+- **A new event** can start empty, or as a copy of any other one. It needs a banner, a picture for its last page, one behind everything, and a background for each tab.
+- **A mission** asks for songs, cards, power ups, bought cards or attendance, about anything that players have after the next publication. The panel suggests the title, the text and where "Go" leads. They follow the goal until you write others.
+- **A bonus** is a mission that asks for others: for all of a tab, all of the event, or a number of them. `{count}` in its text is the number, which follows when you add a mission.
+- **Limited themes** are only in packs while they are on the schedule. The panel says so if you run an event whose missions ask for one that is not.
+- **Changes while it is on** keep what players have done. They see new and changed missions after they open the game again. Until then, claiming one whose goal or reward changed restarts their game.
+- **An event waits** if it names something that players do not have, such as a theme that is not released or a hidden song. The publish page lists its missions.
+
+## Daily missions
+
+The five daily and five weekly missions of the original game can have other goals, rewards and texts, and leave the game. New ones are always there, or in the pool.
+
+- **The pool:** the server picks as many as you set for each day or week, the same for everyone. All of them take turns. A change starts with the next day or week, at 2 in the morning in Korea.
+- **Today’s album and song** come from the date. `{group}` and `{song}` stand for them in the text.
+- **Players see changes** after they open the game again. What they have done so far still counts.
+- **Missions that were live** cannot be deleted, only taken out of the game.
 
 ## What happens after publishing
 
 - **Song rewards** count from the next song. The diamonds wait in the mailbox, added up in one message, because the result screen can only hand out rhythm points.
 - **Prices and limited packs** reach a player the next time they open the game, because the game loads its tables then. Someone who is still playing cannot buy a product whose price changed. The shop tells them that it has new offers.
 - **New texts** make every player download all of the game's texts again, about 9 MB. That happens with new names of themes, groups, artists and songs, and with every new run of an event or other dates for one.
+- **Events with missions** mostly use texts that the game has already. The dates in the help are still new.
 - **An event** starts by itself on its date, for everyone who has opened the game since it was published.
 - **All dates are Korean.** A theme starts at midnight in Korea, and is gone at midnight after its last day. Events start and end at the minute you pick.
 
@@ -118,7 +142,7 @@ Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` fo
 - `lib/functions` holds the server functions, which the browser calls like normal ones. Each one uses `adminMiddleware`, except those in `session.ts`, which are about signing in. Hiding a page is not enough, because anyone can call the function behind it. The routes `pictures` and `recordings` check the admin themselves.
 - `lib/server` never reaches the browser. `run` in `runtime.server.ts` runs an Effect with the shared services.
 - `lib/queries` holds what the pages read, through TanStack Query.
-- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedules, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect, and `EventLibrary` the events.
+- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedules, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect, `EventLibrary` and `MissionEventLibrary` the events, and `MissionLibrary` the daily and weekly missions.
 - `ActivityLog` writes down each change in the same transaction. New pictures of single cards show up in the list of what a publication changed.
 - `components/ui` comes from shadcn. Add more with `bunx --bun shadcn add <name>` in `apps/admin`.
 - `main.ts` is the production server. It adds the security headers, so a file from another website has to be allowed there.

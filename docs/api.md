@@ -4,8 +4,8 @@ All 165 calls that the 3.12.4 client can send to the game server, under the name
 
 | Our answer     | Calls | Meaning                                                                                              |
 | -------------- | ----- | ---------------------------------------------------------------------------------------------------- |
-| Yes            | 73    | The server does what the call is for                                                                 |
-| Always …       | 27    | The same reply every time, for things that have ended or that the client only wants to see confirmed |
+| Yes            | 74    | The server does what the call is for                                                                 |
+| Always …       | 26    | The same reply every time, for things that have ended or that the client only wants to see confirmed |
 | Refuses with … | 21    | An error code that the client can handle, mostly for real money                                      |
 | **No**         | 44    | Unknown to the server, which answers -1000. That restarts the game                                   |
 
@@ -194,7 +194,7 @@ Both need `sslo setup` once. A call without callers is not always dead: buttons 
 | Call                            | Parameters                                  | When                                                                                     | Our answer  | More                    |
 | ------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------- | ----------------------- |
 | `Mission.getContentMissionList` | content codes (string: JSON array of short) | Logging in, or unlocking a song that has extra content. Only if `mct` and `mc` have rows | Always `[]` | [missions](missions.md) |
-| `Mission.getEventMissionList`   |                                             | Logging in, and opening the event missions                                               | Always `[]` | [missions](missions.md) |
+| `Mission.getEventMissionList`   |                                             | Logging in, and opening the event missions                                               | Yes         | [missions](missions.md) |
 | `Mission.getMissionList`        |                                             | Logging in, when missions reset, and after a refused claim                               | Yes         | [missions](missions.md) |
 | `Mission.getMissionReward`      | progressId (long)                           | Claiming a finished mission                                                              | Yes         | [missions](missions.md) |
 

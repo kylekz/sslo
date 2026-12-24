@@ -41,8 +41,8 @@ Rewards are `RecentProvide` objects. The tables use a different code for the sam
 | 8                               | Card pack                  | 0, with the cards in `context`                  |
 | 11, 12, 13                      | One B, A or S grade card   | 2, with the card in `context` (**unconfirmed**) |
 
-- Daily and weekly missions and the league only use codes 2, 4, 6 and 11 to 13, so currency rewards are always the free kind. The server does not start if one of them has a code that it does not know.
-- Event missions have about 320 more codes, such as one for a B card of each limited theme. [cards.md](cards.md#prizes) explains how the server gives them. These events are not built yet.
+- The original daily and weekly missions and the league only use codes 2, 4, 6 and 11 to 13, so currency rewards are always the free kind. The server does not start if the league has a code that it does not know.
+- Event missions have about 320 more codes, such as one for a B card of each limited theme. [cards.md](cards.md#prizes) explains how the server gives them.
 - The client adds currency to its own balance when the reward popup closes, and cards at once.
 - Cards that do not fit go to the mailbox (`economy/Rewards.ts`), and the reply pushes `exceedMaxCardInventory`.
 
@@ -50,16 +50,16 @@ Rewards are `RecentProvide` objects. The tables use a different code for the sam
 
 ### What is active today
 
-| Kind                                | Table               | Active                                     |
-| ----------------------------------- | ------------------- | ------------------------------------------ |
-| Daily (category 0)                  | `mss`, `type` 0     | yes                                        |
-| Weekly (category 1)                 | `mss`, `type` 1     | yes                                        |
-| Event (2)                           | `emd` with `emt`    | no, the last one ended on 4 September 2024 |
-| Star pass (3, 4)                    | `pms` with `sps`    | no, the last pass ended in November 2023   |
-| New player, returning player (5, 6) | `emt` types 4 and 5 | no rows exist                              |
-| Song content (7)                    | `mct`, `mc`         | no, both tables are empty                  |
+| Kind                                | Table               | Active                                                  |
+| ----------------------------------- | ------------------- | ------------------------------------------------------- |
+| Daily (category 0)                  | `mss`, `type` 0     | yes                                                     |
+| Weekly (category 1)                 | `mss`, `type` 1     | yes                                                     |
+| Event (2)                           | `emd` with `emt`    | while one is on, see [section 8](#missions-of-an-event) |
+| Star pass (3, 4)                    | `pms` with `sps`    | no, the last pass ended in November 2023                |
+| New player, returning player (5, 6) | `emt` types 4 and 5 | no rows exist                                           |
+| Song content (7)                    | `mct`, `mc`         | no, both tables are empty                               |
 
-There are no one-off missions.
+There are no one-off missions. The original daily and weekly ones, which `packages/content/src/regularMissions.ts` has as well:
 
 | Code | Mission                | Goal | Reward         | Advances when                              |
 | ---- | ---------------------- | ---- | -------------- | ------------------------------------------ |
@@ -76,13 +76,36 @@ There are no one-off missions.
 | 14   | Daily Mission Clear    | 5    | 1 S grade card | Mission 5 is completed                     |
 | 15   | Weekly Mission Clear   | 4    | 50 diamonds    | Another weekly mission is completed        |
 
-How `missions/Missions.ts` counts them:
+- **0 and 10 are left out**, because the patched game cannot show ads. The client only shows the missions it receives. Missions 5 and 15 can still be finished, but need all four of the others.
+- **The admin panel can change them,** add others, and put some into a [pool](#the-pool). Without a change they are as in the table.
 
-- **It leaves out 0 and 10**, because the patched game cannot show ads. The client only shows the missions it receives. Missions 5 and 15 can still be finished, but need all four of the others.
-- "Completed" means that the goal is reached, not that the reward was claimed. Missions 5 and 15 do not count themselves.
-- Rehearsals do not count, and neither do results the server does not believe.
-- Every card used up in a power up is one try. A grade up is one too.
+### How the server counts
+
+Any part of the server reports what a player does with `did` (`missions/deeds.ts`): a cleared song, cards they got, a power up, bought cards, or attendance. At the end of the call, in the same transaction, `Missions.record` counts all of it for every mission that is on. `missions/progress.ts` has the rules. So a card counts wherever it is from: a pack, the mailbox, a box, or the reward of another mission.
+
+What a mission can ask for is in `packages/content/src/missions.ts`:
+
+| Goal                  | Conditions                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clear songs           | Any song, one album or one song, a difficulty, at most so many misses or goods, at least so many super perfects or points, a full combo, and whether each song only counts once |
+| Get cards             | Any, one artist, or one album or theme with or without a member, a lowest grade, only prism, with or without upgrades, and whether each card only counts once                   |
+| Power up cards        | Tries or successes, one album, a lowest grade                                                                                                                                   |
+| Buy cards, attendance | Only how many                                                                                                                                                                   |
+| Finish other missions | In an event, those of the same tab or of the whole event, all or a number. Otherwise those of the same day or week                                                              |
+| Finish daily missions | Only weekly: on how many days the mission for the others was finished                                                                                                           |
+
+- "Finished" means that the goal is reached, not that the reward was claimed. Missions that count others do not count each other, except that the bonus of a tab counts for the event.
+- Rehearsals do not count, and neither do results the server does not believe. Notes that are missing in a result count as misses.
+- **No miss is what the game calls 3 stars.** A full combo is the same in the original songs, because only a miss ends a combo (`IngameView.OnMiss`). The server also compares the longest one with the number of notes.
+- Every card used up in a power up is one try. A grade up is a try and a success, and its card counts as one from an upgrade.
 - Purchases count cards, as the Korean text does, so a pack of 10 counts as 10. Limited packs count as well.
+- Cards from a theme exchanger, the first deck and power-up cards do not count as cards that a player got.
+
+**What the game knows decides.** It loads the missions with its tables when it starts, so the server uses those of the publication that the player logged in with. What was published since only takes missions away. If the goal or the reward of a mission is different now, claiming it restarts the game, which brings the new one.
+
+### The pool
+
+Daily and weekly missions are always there, or in the pool. The panel says how many the server picks from it for each day or week. All of them take turns, by the date, so everyone has the same ones. A change of the pool starts with the next day or week.
 
 ### Today's group and song
 
@@ -90,6 +113,7 @@ How `missions/Missions.ts` counts them:
 - Mission 1 needs `{"group":1001}`. The Go button opens that group.
 - Mission 2 needs `{"music":1001}`. The client fills in the name of the song and its group, such as "Clear 365 [Verse 1] by [#]" (**seen live**), and only that song counts.
 - Both codes must exist in `grd` and `msd`. If `music` is missing, the mission popup breaks.
+- The client fills the names in only if the `type` of the condition in `mdd` is 6 or 7, so new missions of this kind get rows 106 and 107. All others get 10000, for which it fills in the number and opens the link (`MissionAssist.GetCheckRandomDescription` and `GoMission`).
 - How the original chose them is unknown. The server picks them from the mission date, the same for everyone. Hidden songs are left out, and songs published during the day wait until tomorrow.
 
 ### `Mission.getMissionList`, params `[uid, token]`
@@ -123,15 +147,15 @@ Called at login, when the client passes the daily end time in the lobby, and aft
 }
 ```
 
-| Key                                                            | Type           | Meaning                                                         |
-| -------------------------------------------------------------- | -------------- | --------------------------------------------------------------- |
-| `code`                                                         | short          | Row in `mss`. **An unknown code stops the login**               |
-| `category`                                                     | int            | 0 daily, 1 weekly. Above 3 stops the login                      |
-| `status`                                                       | int            | 0 in progress, 1 reward ready, 2 claimed, 3 locked              |
-| `progress`                                                     | int            | Shown as `progress / value`. The server caps it at the goal     |
-| `progressId`                                                   | int            | Unique for each player, mission and period. Must fit in 32 bits |
-| `conditionScript`                                              | object or null | **Not a string**, unlike in the table. Values must be integers  |
-| `eventCode`, `groupCode`, `startedAt`, `endedAt`, `starPassID` | numbers        | Only for events and passes. Leave them out, but never send null |
+| Key                                                            | Type           | Meaning                                                                   |
+| -------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------- |
+| `code`                                                         | short          | Row in `mss`. **An unknown code stops the login**                         |
+| `category`                                                     | int            | 0 daily, 1 weekly. Above 3 stops the login                                |
+| `status`                                                       | int            | 0 in progress, 1 reward ready, 2 claimed, 3 locked                        |
+| `progress`                                                     | int            | Shown as `progress / value`. The server caps it at the goal               |
+| `progressId`                                                   | int            | Unique for each player, mission and period. Must fit in 32 bits           |
+| `conditionScript`                                              | object or null | **Not a string**, unlike in the table. Values must be integers            |
+| `eventCode`, `groupCode`, `startedAt`, `endedAt`, `starPassID` | numbers        | Only for events and passes. Leave them out otherwise, but never send null |
 
 Any code other than 1000 fails the login. In the lobby, a listed code makes the client ask again at once, over and over, until it succeeds.
 
@@ -150,7 +174,7 @@ Any code other than 1000 fails the login. In the lobby, a listed code makes the 
 ```
 
 - Each param is a full mission object. `conditionScript` can be left out here.
-- The client finds the mission by `category` and `progressId` and replaces it. Unknown IDs are ignored.
+- The client finds the mission by `category` and `progressId` and replaces it. Unknown IDs are ignored. For events it looks for the list by `eventCode` first, and reads `groupCode` from the new object, so both have to be there.
 - `status` 1 also shows a "mission cleared" notice and the red dot.
 
 ### `Mission.getMissionReward`, params `[uid, token, progressId]`
@@ -193,7 +217,7 @@ A new day or week starts when the player's missions are next needed, with new `p
 
 ### Condition scripts
 
-`mdd.conditionScript` is a JSON string. All keys must match (AND), and `value` in the mission row is how often. The meanings come from comparing each script with its mission text. Our server does not read them: the rules for the ten missions are in its code.
+`mdd.conditionScript` is a JSON string. All keys must match (AND), and `value` in the mission row is how often. The meanings come from comparing each script with its mission text. The client never checks one. `missions/originalGoals.ts` reads them for the retail seed, and stops at a key or type that it does not know. `originalMissions.test.ts` compares all of them with their texts, also those of star passes.
 
 | Key            | Values            | Meaning                                                     |
 | -------------- | ----------------- | ----------------------------------------------------------- |
@@ -228,11 +252,18 @@ A null script means no condition. For type 5004 it means every other mission of 
 | 5002, 6001                         | A card obtained                                                    |
 | 6002                               | Attendance. The client's own names for 6001 to 6003 are off by one |
 
-Three rows contradict their text. The text wins:
+Some rows contradict their text. The text wins:
 
 - `mss` codes 3 and 12 say "try", while their scripts say `success: 1`.
 - Script 107 has `miss: 0`, while the mission says any difficulty and no more.
+- `emd` 1624 says "6 Cards", while its script only counts prism cards.
+- `emd` 2451 says '[&]', while its script says [#]. So two missions of that event ask for the same.
 - Some type 6001 rows use `success` instead of `upgradeout`.
+- `pms` 171, 176, 181, 186, 191, 196 and 201 say "upgrade not included", while their scripts count upgrades. Whoever builds star passes has to correct these seven.
+
+In `emd` 944 to 948, only the English text is wrong: each has the one of the mission before it. The script fits the Korean text, so they get the right English ones.
+
+**Songs called by the name of their theme.** Second verses have the title of the song in the list, such as "WOW [Verse 2]", while the texts call them by their theme, such as 'Time to Shine'. That is how the original did it. The theme 19003 is called "You and Me" in the tables, but 'Fairy Tale' in its event.
 
 The fan build had other conditions for the daily missions, and the text of mission 2 without the song. An unchanged copy of the original table, from another fan build, confirms both corrections. The original had no text for popup 6058. `sslo build tables` corrects both, see [asset-tables.md](asset-tables.md#what-the-build-tool-changes).
 
@@ -240,11 +271,8 @@ The fan build had other conditions for the daily missions, and the text of missi
 
 | Call                                                      | Reply                                                                   |
 | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `Mission.getEventMissionList` `[uid, token]`              | `[]`                                                                    |
 | `Mission.getContentMissionList` `[uid, token, "[codes]"]` | `[]`. Not called while `mct` is empty                                   |
 | `StarPass.getMissionList`                                 | Not built, and not called while `StarPass.getPassStatus` returns -15001 |
-
-To bring an event with missions back, it needs a row in `emt`, as [collecting events](#8-events) have, and the list must contain its missions as category 2 with `eventCode` and `groupCode`. The event code of every row must exist in `emt`.
 
 ## 2. Attendance
 
@@ -711,7 +739,7 @@ Missions, the league and records all depend on songs. [song-loop.md](song-loop.m
 | `eventType` | Kind                      | Table | Original ones                     | On our server |
 | ----------- | ------------------------- | ----- | --------------------------------- | ------------- |
 | 1           | Collecting events         | `cet` | 14, and one that is only in `cet` | Yes           |
-| 2           | Missions                  | `emd` | 99                                | Not built     |
+| 2           | Missions                  | `emd` | 99                                | Yes           |
 | 3           | Star passes               | `sps` | 11                                | Not built     |
 | 4, 5        | New and returning players |       | None                              | Not built     |
 
@@ -721,17 +749,70 @@ All of them have ended. In our dump, each one even ends a minute before it start
 
 **An event has no dates of its own.** It is on while a run of it is on the schedule, and the same one can run again later. Players start each run with nothing. The [admin panel](admin.md#events) changes both.
 
-| What                                                | Where                                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| An event: texts, pictures, prices and boxes         | A table for each kind, such as `collecting_events`. A publication keeps those that it needs |
-| A run: the kind, the event, when it starts and ends | `events` in `GameContent`, next to the schedule of themes                                   |
-| What a player has in a run                          | `collecting_progress`, by player and run                                                    |
+| What                                                | Where                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| An event: texts, pictures, boxes or missions        | Tables for each kind, such as `collecting_events`. A publication keeps those that it needs |
+| A run: the kind, the event, when it starts and ends | `events` in `GameContent`, next to the schedule of themes                                  |
+| What a player has in a run                          | `collecting_progress` or `mission_progress`, by player and run                             |
 
-- **The game sees each run as an event of its own,** with the number 10,000 plus the ID of the run, both in `emt` and in `cet` (`content/eventTables.ts`). The original rows stay as they are. IDs are never used again.
+- **The game sees each run as an event of its own,** with the number 10,000 plus the ID of the run, both in `emt` and in the table of its kind (`content/eventTables.ts`). The original rows stay as they are. IDs are never used again. The game keeps the number in 16 bits, so there is room for 22,767 runs.
 - **The dates in the texts come from the run.** `{period}` stands for them in the texts of an event. So each run gets new texts, and publishing one makes every player load all texts again.
 - **Runs that are over stay in the tables.** Without them, the next publication would change the texts again.
 - **The server only counts a run that the player's game knows,** and that is on by the dates of both the newest publication and the one at their login.
+- **Which can be on together:** only one collecting event, and any number of events with missions, but not the same one twice.
 - **For another kind of event,** add its table and a [kind of content](server.md#a-new-kind-of-content), then the kind to `GameEvent` and `EventRun` in `packages/content/src/events.ts`, and its rows to `eventTables.ts`. Each kind needs a table of its own, because an existing database only gets the originals of a kind while its tables are empty.
+
+### Missions of an event
+
+A page with tabs of missions, each with a reward, a bonus for finishing a tab, and one for everything. Read from `EventMissionControl`, `EventMissionAssist` and `MissionEventDetailPopup`:
+
+- **The tabs:** the first one shows all missions. Then comes one for each `groupCode`, which has to count from 1 without gaps. The last one only shows the picture at the end, `eventImageTail`.
+- **A row with `value` 0** gives the last tab its title. Its `groupCode` is one more than the last tab. Without it, the page cannot open. The original has one for each event, and we add one.
+- **The first row of a tab** has its title, the line above its missions and its background: `tabTitleLocale`, `missionDescLocale` and `backgroundImage`. The others have null.
+- **The order** is `groupCode`, then `orderIndex`.
+- **The game finds the event by `emt.eventCode`,** and takes the first row that has it. So each run needs a number of its own there.
+- `priorMission` is never read. Status 3, locked, only matters for new and returning players.
+- `eventImageMain`, `eventImageHead` and `eventImageTail` are 1136 × 260, and `eventImageTailbg`, behind everything, is 1136 × 640. The game adds its language to these four. The background of a tab is 1136 × 1134, and is used as it is.
+
+**The numbers of missions.** `MissionInfo.code` has 16 bits, and a number that is not in `emd` stops the login. Each run needs rows of its own, because the event is in them. `content/missionNumbers.ts` counts through the runs of a publication, from 10,001. The numbers only have to be unique in one publication, because its table replaces the one before, and the game remembers none of them. Runs that were over when it was published get none. So they never run out: there is room for about 800 events that are on or planned at the same time. The server always uses the numbers of the publication that the player logged in with. Progress belongs to our own number of a mission, in `event_missions`, which Postgres never gives twice.
+
+**What is used again:** a text that the game has already keeps its number, with all its translations (`content/textBook.ts`). A run of an original event only adds two or three, such as the help with the new dates. Rewards get the picture and the name that they had in some original mission, and a plain picture of their kind otherwise (`content/rewardLooks.ts`).
+
+**What we changed in the original texts,** besides the dates:
+
+- During an event, its cards were in an album of their own, such as "[&] (Event)", which counted separately and was gone afterwards. Here they are in the real album from the start. So the lines about it are left out, and "(except event group)" as well. Cards of the theme count for missions about the album.
+- Limited packs and cards can hold every limited theme here, so lines such as "Only Limited Themes updated before May 2023" are left out too.
+- The names of two events went on with the text of their banner. They only have the first line.
+- Three events in a row listed the dates of all three weeks. Each one only names its own now.
+
+**Where "Go" leads:** links to the tabs 102, 103, 105 and 108 of the shop lead to the limited packs, 101. The last two do not exist in the tables, and the game stops at a tab that it does not find (`UriExecuteControl.OpenStorePopup`). If no limited theme is on sale during the event, 101 would only show an empty Home tab, so the link leads to the card packs, 2000. So do links to Home.
+
+**Chuu** is in 48 of these events and in the last one, but only in the custom seed. See [admin.md](admin.md#what-we-changed-about-the-original-game).
+
+### `Mission.getEventMissionList`, params `[uid, token]`
+
+Called at login, when an event is opened that the game has no missions for yet, and after code -13002. `result` is a bare array with the missions of all events that are on, in the form of [`getMissionList`](#missiongetmissionlist-params-uid-token):
+
+```json
+{
+  "code": 10001,
+  "category": 2,
+  "status": 0,
+  "progress": 1,
+  "progressId": 512,
+  "createdAt": 1798070400000,
+  "conditionScript": null,
+  "eventCode": 10001,
+  "groupCode": 1,
+  "startedAt": 1798038000000,
+  "endedAt": 1799125200000
+}
+```
+
+- `eventCode` is the number of the run, and `groupCode` the tab.
+- An event starts by itself in the game. The server sends its missions five seconds early, in case the clock of the phone is ahead.
+- The reward is claimed with [`getMissionReward`](#missiongetmissionreward-params-uid-token-progressid), like all others. After the end, the answer is -13002.
+- An empty `reward`, when all cards went to the mailbox, is **unconfirmed** in the game.
 
 ### Collecting events
 

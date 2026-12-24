@@ -46,8 +46,8 @@ A table left out of the context is not fatal by itself, but looking something up
 
 - Tables hold full URLs. `?v=` is the file's version, and the server ignores it.
 - The client changes some image URLs before asking for them:
-  - Shop images and the pictures in `emt` get `_enUS` or `_koKR` before `.png`. Those in `cet` do not.
-  - Items in `cet` are 140 × 140, but the item itself only fills about 30 × 30 in the middle. Backgrounds are 1100 × 590, and banners in `emt` 1136 × 260.
+  - Shop images and the pictures in `emt` get `_enUS` or `_koKR` before `.png`. Those in `cet`, and the backgrounds in `emd`, do not.
+  - Items in `cet` are 140 × 140, but the item itself only fills about 30 × 30 in the middle. Backgrounds are 1100 × 590, and banners in `emt` 1136 × 260. [missions.md](missions.md#missions-of-an-event) has the sizes for events with missions.
   - Card edges (`ThemeTypeData`) get `_Large`, `_Small`, `_Collection` or `_Zoom`.
 - Card edges are 270 × 360 in `_Large`, with the card at 22, 21 and 226 × 318 in size. The basic ones are only as large as the card. `_Small` and `_Collection` are 116 × 156, with the card at 11, 12 and 94 × 132 in size. That is larger than its photo of 85 × 120, because the game stretches those. The letter, the stars and the dark parts belong to the picture.
 - Cached files are named after the row's code, for example `dslkjfsdalhh/1001.a.bytes` for a song. `COLUMNS` in `packages/toolkit/game/tables.ts` lists these rules.

@@ -65,7 +65,9 @@ function Publish() {
   });
   const discard = useChange({
     change: () => $discardDraft({ data: { version } }),
-    onSuccess: announce("The schedules, the shop and song rewards are as in the live game again."),
+    onSuccess: announce(
+      "The schedules, the shop, song rewards and the pool of missions are as in the live game again.",
+    ),
   });
   const isPending = publish.isPending || discard.isPending;
 

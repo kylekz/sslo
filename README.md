@@ -138,7 +138,7 @@ How the original game works:
 ## What is missing
 
 - Anything that cost real money. The server refuses to start such a purchase.
-- Events with missions, star passes, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
+- Star passes, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
 
 The patched game has no ads or trackers any more, and talks to nothing but our server and the store's billing service. [patches.md](docs/patches.md#ads-and-trackers) has the details. On Android, its network traffic was watched to be sure. On the iPhone, only the question about tracking was seen to be gone.
 

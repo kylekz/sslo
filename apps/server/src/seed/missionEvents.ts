@@ -213,7 +213,8 @@ const addOriginals = Effect.gen(function* () {
       .sort((one, other) => one.groupCode - other.groupCode || one.orderIndex - other.orderIndex);
     const lastPage = textOf(rows.find(({ value }) => value === 0)?.tabTitleLocale ?? null);
     const banner = pathOf(event.eventImageMain);
-    const name = textOf(event.eventNameLocale);
+    // Two names go on with what their banner says
+    const name = textOf(event.eventNameLocale, (text) => text.trim().replace(/\n[^]*/, ""));
     const help = textOf(event.helpDescLocale, cleanHelp);
     yield* db.insert(missionEvents).values({
       code: event.eventCode,
