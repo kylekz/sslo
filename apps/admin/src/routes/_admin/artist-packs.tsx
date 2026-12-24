@@ -139,7 +139,7 @@ function ArtistPackDialog({ pack, onClose }: { pack?: ArtistPack; onClose: () =>
       item="artist_pack"
       saved={pack}
       title={pack?.name ?? "New artist pack"}
-      description="Players keep a pack when it is not on sale any more."
+      description="Players keep a pack when it is not on sale any more. The others see it with a lock."
       finished={finish(draft)}
       save={(design) => $saveArtistPack({ data: { code: pack?.code ?? null, design } })}
       onClose={onClose}

@@ -13,12 +13,17 @@ import {
   byCode,
   change,
   type EditsAndTexts,
-  NEVER,
   newText,
   type Put,
   putRows,
   textCode,
 } from "./tables.ts";
+
+/**
+ * When the sale of a pack ended that is off sale. The shop then says so, and its owners can still switch it on. A start
+ * in the future would hide it from them as well, and make the list of packs jump back to its start every second.
+ */
+const LONG_AGO = Date.UTC(2020, 0, 1);
 
 /** Where the game looks for the clips of an artist pack. Each column can have several, which we do not use. */
 export const VOICE_COLUMNS = {
@@ -170,9 +175,8 @@ export const artistPackEdits = (
       const before = originals.get(pack.code);
       const columns = {
         price: pack.price,
-        // Players who have it still see it, which they need to put it on
-        sellStartAt: pack.isOnSale ? null : NEVER,
-        SellEndAt: null,
+        sellStartAt: null,
+        SellEndAt: pack.isOnSale ? null : LONG_AGO,
         ...(isRenamed(pack) && { productName: textCode("artistPack", pack.code) }),
         ...(isOther(pack) && { description: textCode("artistPack", pack.code, 1) }),
         ...(before?.picture !== pack.picture && { productImage: addressOf(pack.picture) }),

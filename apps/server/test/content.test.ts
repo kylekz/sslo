@@ -1575,23 +1575,25 @@ layer(TablesTest)("Published tables", (it) => {
         voiceChallRetry: null,
       });
 
+      // One that starts later would be hidden from its owners too, and the list would never stand still
       const store = yield* changedRows(revision, "ats");
       assert.deepStrictEqual(
-        store.map(({ code, artistPackID, targetDevice, sellStartAt }) => [
+        store.map(({ code, artistPackID, targetDevice, SellEndAt }) => [
           code,
           artistPackID,
           targetDevice,
-          sellStartAt,
+          SellEndAt,
         ]),
         [
-          [21, 7, undefined, 4_102_444_800_000],
-          [22, 7, undefined, 4_102_444_800_000],
-          [23, 7, undefined, 4_102_444_800_000],
+          [21, 7, undefined, 1_577_836_800_000],
+          [22, 7, undefined, 1_577_836_800_000],
+          [23, 7, undefined, 1_577_836_800_000],
           [3_003, 1_001, 0, null],
           [3_004, 1_001, 1, null],
           [3_005, 1_001, 2, null],
         ],
       );
+      assert.isTrue(store.every(({ sellStartAt }) => sellStartAt === null));
       assert.deepInclude(store[3], { sku: null, paymentType: 1, price: 100, group: 1001 });
       const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
       const textOf = (code: Schema.Json | undefined) => texts.get(code ?? 0)?.enUS;
