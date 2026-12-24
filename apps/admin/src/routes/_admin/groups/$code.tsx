@@ -47,7 +47,13 @@ import {
   $putMemberPictures,
   $removeMember,
 } from "@/lib/functions/groups";
-import { coverPicture, emblemPicture, placeholderPictures, portraitPicture } from "@/lib/pictures";
+import {
+  backgroundPicture,
+  coverPicture,
+  emblemPicture,
+  placeholderPictures,
+  portraitPicture,
+} from "@/lib/pictures";
 import { artistsQuery, groupQuery, groupsQuery } from "@/lib/queries/content";
 import { report } from "@/lib/refusals";
 import type { GroupDetails } from "@/lib/server/groupLibrary.server";
@@ -106,12 +112,18 @@ function Look({ group }: { group: GroupDetails }) {
   const navigate = Route.useNavigate();
   const [name, setName] = useState(group.name);
   const change = useChange({
-    change: async (pictures: { readonly emblem?: File; readonly cover?: File }) => {
+    change: async (pictures: {
+      readonly emblem?: File;
+      readonly cover?: File;
+      readonly background?: File;
+    }) => {
       const data = new FormData();
       data.set("code", `${group.code}`);
       data.set("name", name.trim());
       if (pictures.emblem) data.set("emblem", await emblemPicture(name, pictures.emblem));
       if (pictures.cover) data.set("cover", await coverPicture(name, pictures.cover));
+      if (pictures.background)
+        data.set("background", await backgroundPicture(name, pictures.background));
       return $changeGroup({ data });
     },
     onSuccess: (result) => report(result, "Saved to the draft."),
@@ -169,6 +181,16 @@ function Look({ group }: { group: GroupDetails }) {
                   onPick={(cover) => change.mutate({ cover })}
                 />
               </Field>
+              <Field className="w-auto">
+                <FieldLabel>Background of its songs</FieldLabel>
+                <PictureInput
+                  label="Background of its songs"
+                  picture={group.background}
+                  isPending={change.isPending}
+                  className="aspect-video h-24 w-auto!"
+                  onPick={(background) => change.mutate({ background })}
+                />
+              </Field>
             </div>
             <div className="flex gap-2">
               <Button type="submit" disabled={change.isPending}>
@@ -199,7 +221,8 @@ function Members({ group }: { group: GroupDetails }) {
         <CardTitle>Members</CardTitle>
         <CardDescription>
           A deck has one place for each of them, in this order. The grey picture stands for a card
-          the player does not have. Click a picture to replace it with a photo.
+          the player does not have. Click a picture to replace it with a photo. Set the emblem
+          first, because grey pictures show it.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
@@ -207,6 +230,7 @@ function Members({ group }: { group: GroupDetails }) {
           <Member
             key={member.code}
             member={member}
+            emblem={group.emblem}
             index={index}
             isLast={index === group.members.length - 1}
           />
@@ -227,10 +251,12 @@ function Members({ group }: { group: GroupDetails }) {
 
 function Member({
   member,
+  emblem,
   index,
   isLast,
 }: {
   member: GroupDetails["members"][number];
+  emblem: string;
   index: number;
   isLast: boolean;
 }) {
@@ -241,7 +267,7 @@ function Member({
       data.set("code", `${code}`);
       if (photo.portrait) data.set("portrait", await portraitPicture(photo.portrait));
       if (photo.placeholder) {
-        const { small, large } = await placeholderPictures(photo.placeholder, name);
+        const { small, large } = await placeholderPictures(photo.placeholder, name, emblem);
         data.set("smallPlaceholder", small);
         data.set("largePlaceholder", large);
       }

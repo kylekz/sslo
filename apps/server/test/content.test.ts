@@ -558,6 +558,19 @@ layer(TablesTest)("Published tables", (it) => {
     }),
   );
 
+  it.effect("put another background behind all songs of a group", () =>
+    Effect.gen(function* () {
+      const revision = yield* publish(ORIGINAL_CONTENT, {
+        ...ORIGINAL_CATALOG,
+        groups: ORIGINAL_CATALOG.groups.map((group) => ({ ...group, background: "/new.png" })),
+      });
+      const [song] = yield* changedRows(revision, "msd");
+      assert.include(song?.image, "/new.png");
+      assert.strictEqual(song?.artistCode, "[1]");
+      assert.deepStrictEqual(yield* changedRows(revision, "grd"), []);
+    }),
+  );
+
   it.effect(
     "move a theme and a song to another group, without the cards that have no place there",
     () =>
@@ -569,7 +582,14 @@ layer(TablesTest)("Published tables", (it) => {
           ...ORIGINAL_CATALOG,
           groups: [
             ...ORIGINAL_CATALOG.groups,
-            { code, name: "Hyper-Ego", emblem: "/emblem.png", cover: "/cover.png", members: moved },
+            {
+              code,
+              name: "Hyper-Ego",
+              emblem: "/emblem.png",
+              cover: "/cover.png",
+              background: "/hyper-ego.png",
+              members: moved,
+            },
           ],
           releases: ORIGINAL_CATALOG.releases.map((release) => ({
             ...release,
@@ -607,6 +627,7 @@ layer(TablesTest)("Published tables", (it) => {
           groupData: code,
           artistCode: JSON.stringify(moved.map((row) => row.code)),
         });
+        assert.include(song?.image, "/hyper-ego.png");
         const texts = new Map(
           (yield* changedRows(revision, "lcd")).map((row) => [row.code, row.enUS]),
         );
@@ -675,7 +696,14 @@ layer(TablesTest)("Published tables", (it) => {
           ],
           groups: [
             ...ORIGINAL_CATALOG.groups,
-            { code, name: "Loossemble", emblem: "/custom/e.png", cover: "/custom/f.png", members },
+            {
+              code,
+              name: "Loossemble",
+              emblem: "/custom/e.png",
+              cover: "/custom/f.png",
+              background: "/custom/g.png",
+              members,
+            },
           ],
           edges: [
             ...ORIGINAL_CATALOG.edges,

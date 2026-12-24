@@ -13,8 +13,8 @@ import { Context, Effect, Layer } from "effect";
 import { GameTables } from "./gameTables.server";
 import { Refused } from "./refused.server";
 
-/** Twice what the largest pictures of the original game need. */
-const LARGEST_FILE = 400_000;
+/** Room for what a PNG file has besides its pixels. */
+const LARGEST_EXTRA = 10_000;
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 /** Where the first chunk of every PNG file keeps the width. The height comes right after it. */
@@ -30,10 +30,10 @@ const EDGE_KINDS = {
 } as const satisfies Record<EdgeSize, PictureKind>;
 
 const isUsable = (png: Uint8Array, kind: PictureKind): boolean => {
-  if (png.length < WIDTH_AT + 8 || png.length > LARGEST_FILE) return false;
+  const { width, height } = PICTURE_SIZES[kind];
+  if (png.length < WIDTH_AT + 8 || png.length > width * height * 4 + LARGEST_EXTRA) return false;
   if (SIGNATURE.some((byte, index) => png[index] !== byte)) return false;
   const header = new DataView(png.buffer, png.byteOffset);
-  const { width, height } = PICTURE_SIZES[kind];
   return header.getUint32(WIDTH_AT) === width && header.getUint32(WIDTH_AT + 4) === height;
 };
 

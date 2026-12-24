@@ -63,6 +63,7 @@ const isSameGroup = (before: Group, after: Group) => {
     before.name === after.name &&
     before.emblem === after.emblem &&
     before.cover === after.cover &&
+    before.background === after.background &&
     kept.every((member, index) => {
       const old = before.members[index];
       return (

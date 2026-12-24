@@ -33,16 +33,21 @@ export const $createGroup = createServerFn({ method: "POST" })
           name: Name,
           emblem: Upload,
           cover: Upload,
+          background: Upload,
           artists: Schema.fromJsonString(Schema.Array(Schema.Int)),
         }),
       ),
     ),
   )
   .handler(async ({ data, context }) => {
-    const [emblem, cover] = await Promise.all([bytesOf(data.emblem), bytesOf(data.cover)]);
+    const [emblem, cover, background] = await Promise.all([
+      bytesOf(data.emblem),
+      bytesOf(data.cover),
+      bytesOf(data.background),
+    ]);
     return run(
       Effect.flatMap(GroupLibrary, (library) =>
-        library.create(context.admin, { name: data.name, emblem, cover }, data.artists),
+        library.create(context.admin, { name: data.name, emblem, cover, background }, data.artists),
       ),
     );
   });
@@ -57,6 +62,7 @@ export const $changeGroup = createServerFn({ method: "POST" })
           name: Name,
           emblem: Schema.optionalKey(Upload),
           cover: Schema.optionalKey(Upload),
+          background: Schema.optionalKey(Upload),
         }),
       ),
     ),
@@ -66,6 +72,7 @@ export const $changeGroup = createServerFn({ method: "POST" })
       name: data.name,
       emblem: data.emblem && (await bytesOf(data.emblem)),
       cover: data.cover && (await bytesOf(data.cover)),
+      background: data.background && (await bytesOf(data.background)),
     };
     return runChange(
       Effect.flatMap(GroupLibrary, (library) => library.changeLook(context.admin, data.code, look)),

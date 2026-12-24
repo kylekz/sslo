@@ -45,7 +45,8 @@ CREATE TABLE "groups" (
 	"code" integer PRIMARY KEY,
 	"name" text NOT NULL,
 	"emblem" text NOT NULL,
-	"cover" text NOT NULL
+	"cover" text NOT NULL,
+	"background" text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "pictures" (

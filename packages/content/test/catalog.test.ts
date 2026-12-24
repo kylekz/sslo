@@ -10,6 +10,7 @@ const group = (code: number, name: string, artists: ReadonlyArray<number>): Grou
   name,
   emblem: "/emblem.png",
   cover: "/cover.png",
+  background: "/background.png",
   members: artists.map((artist) => ({
     code: code * 100 + artist,
     artist,

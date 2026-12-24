@@ -296,21 +296,23 @@ export const catalogEdits = (
 
   const groups = byCode(now.groups);
   const songs = byCode(now.songs);
-  /** Songs know the name and the members of their group. */
+  /** Songs know the name, the members and the background of their group. */
   const editSong = (row: Row): Row => {
     const before = originalSongs.get(row.code);
     const group = groups.get(songs.get(row.code)?.group ?? 0);
     if (group === undefined || before === undefined) return row;
-    const isMoved = group.code !== before.group;
-    const newName = nameIn(["localeDisplayGroupName"], textCode("group", group.code));
-    const originalSize = originalGroups.get(group.code)?.members.length;
-    if (!isMoved && group.members.length === originalSize) return change(row, newName);
+    const originalGroup = group.code === before.group ? originalGroups.get(group.code) : undefined;
+    const look = {
+      ...nameIn(["localeDisplayGroupName"], textCode("group", group.code)),
+      ...picture("image", group.background, originalGroup?.background),
+    };
+    if (group.members.length === originalGroup?.members.length) return change(row, look);
     const groupRow = groupRows.find(({ code }) => code === group.code);
     return change(row, {
       groupData: group.code,
       artistCode: JSON.stringify(group.members.map(({ code }) => code)),
       localeDisplayGroupName: groupRow?.localeName ?? null,
-      ...newName,
+      ...look,
     });
   };
 

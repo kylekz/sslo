@@ -269,7 +269,12 @@ layer(TestPanel)("Groups", (it) => {
       const library = yield* ThemeLibrary;
       const edges = yield* EdgeLibrary;
       const admin = yield* addAdmin("Kai");
-      const look3 = { name: "ODD", emblem: png("emblem", 1), cover: png("cover", 1) };
+      const look3 = {
+        name: "ODD",
+        emblem: png("emblem", 1),
+        cover: png("cover", 1),
+        background: png("background", 1),
+      };
       assert.strictEqual(yield* reasonOf(groups.create(admin, look3, [1, 2])), "group_size");
       const group = yield* groups.create(admin, look3, [3, 1, 2]);
       const members = (yield* groups.find(group))?.members ?? [];
@@ -354,7 +359,12 @@ layer(TestPanel)("Groups", (it) => {
         });
 
         const others = former.filter(({ name }) => name !== "HyunJin").map(({ artist }) => artist);
-        const emblem = { name: "Hyper-Ego", emblem: png("emblem", 1), cover: png("cover", 1) };
+        const emblem = {
+          name: "Hyper-Ego",
+          emblem: png("emblem", 1),
+          cover: png("cover", 1),
+          background: png("background", 1),
+        };
         const group = yield* groups.create(admin, emblem, others);
         yield* library.change(admin, second, look("Blue Blood", 0, group));
         yield* groups.moveSong(admin, 1, group);
@@ -398,7 +408,12 @@ layer(TestPanel)("Groups", (it) => {
     Effect.gen(function* () {
       const groups = yield* GroupLibrary;
       const admin = yield* addAdmin("Solo");
-      const solo = { name: "Chuu", emblem: png("emblem", 1), cover: png("cover", 1) };
+      const solo = {
+        name: "Chuu",
+        emblem: png("emblem", 1),
+        cover: png("cover", 1),
+        background: png("background", 1),
+      };
       const code = yield* groups.create(admin, solo, [CHUU]);
       const names = (yield* groups.find(code))?.members.map(({ name }) => name);
       assert.deepStrictEqual(names, ["Chuu (Vocal)", "Chuu (Dance)", "Chuu (Rhythm)"]);

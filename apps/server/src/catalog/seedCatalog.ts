@@ -51,7 +51,13 @@ const EdgesRow = Schema.Struct({
   gradeR: Schema.String,
 });
 
-const SongRow = Schema.Struct({ code: Schema.Int, localeName: Schema.Int, groupData: Schema.Int });
+const SongRow = Schema.Struct({
+  code: Schema.Int,
+  localeName: Schema.Int,
+  groupData: Schema.Int,
+  /** The picture behind the notes. All songs of an album have the same one. */
+  image: Schema.String,
+});
 
 const ThemeRow = Schema.Struct({
   code: Schema.Int,
@@ -100,6 +106,11 @@ const HYPER_EGO = {
   song: 24001,
   artists: ["HeeJin", "Kim Lip", "JinSoul", "Choerry"],
 };
+/** The songs of ARTMS show the small pictures of the card book, although the fan build has the right ones as well. */
+const ARTMS_BACKGROUNDS = {
+  dall: "/resources/images/game_bg/game_bg_artms_va.png",
+  hyperEgo: "/resources/images/game_bg/game_bg_artms.png",
+};
 
 /** The albums the original game left Chuu out of: [+ +], [x x], [#], [12:00], [&] and [Flip That]. */
 const GROUPS_WITHOUT_CHUU = [1001, 2001, 3001, 4001, 5001, 6001];
@@ -134,8 +145,13 @@ const prepareDraft = Effect.gen(function* () {
   const [artms] = yield* db.select().from(groups).where(eq(groups.code, ARTMS));
   if (artms !== undefined) {
     const { name, theme, song, artists: names } = HYPER_EGO;
-    yield* db.update(groups).set({ name: "DALL" }).where(eq(groups.code, ARTMS));
-    yield* db.insert(groups).values({ ...artms, code: FIRST_NEW_CODE, name });
+    yield* db
+      .update(groups)
+      .set({ name: "DALL", background: ARTMS_BACKGROUNDS.dall })
+      .where(eq(groups.code, ARTMS));
+    yield* db
+      .insert(groups)
+      .values({ ...artms, code: FIRST_NEW_CODE, name, background: ARTMS_BACKGROUNDS.hyperEgo });
     yield* db.update(themes).set({ groupCode: FIRST_NEW_CODE }).where(eq(themes.code, theme));
     yield* db.update(songs).set({ groupCode: FIRST_NEW_CODE }).where(eq(songs.code, song));
     const former = yield* db
@@ -259,6 +275,10 @@ const readOriginals = Effect.gen(function* () {
       name: textOf(group.localeName),
       emblem: pathOf(group.emblemImage),
       cover: pathOf(group.bestCardbookImage),
+      background: pathOf(
+        tables.songs.find(({ groupData }) => groupData === group.code)?.image ??
+          group.bestCardbookImage,
+      ),
     })),
     members: memberRows.map((member) => ({
       code: member.code,

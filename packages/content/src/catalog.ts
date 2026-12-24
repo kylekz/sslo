@@ -37,6 +37,8 @@ export const Group = Schema.Struct({
   emblem: PicturePath,
   /** The wide picture in the card book. */
   cover: PicturePath,
+  /** The picture behind the notes of its songs. */
+  background: PicturePath,
   /** In the order the game shows them. */
   members: Schema.Array(Member),
 });

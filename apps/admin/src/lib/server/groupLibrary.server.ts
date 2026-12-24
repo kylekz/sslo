@@ -38,6 +38,7 @@ export type GroupLook = {
   readonly name: string;
   readonly emblem: Uint8Array | undefined;
   readonly cover: Uint8Array | undefined;
+  readonly background: Uint8Array | undefined;
 };
 
 type CatalogChange = Extract<AdminAction, { kind: "catalog_changed" }>;
@@ -93,6 +94,7 @@ const make = Effect.gen(function* () {
       name: group.name,
       emblem: addressOf(group.emblem),
       cover: addressOf(group.cover),
+      background: addressOf(group.background),
       isLive: liveGroup !== undefined,
       songs: catalog.songs
         .filter((song) => song.group === code)
@@ -247,7 +249,7 @@ const make = Effect.gen(function* () {
   const create = Effect.fn("GroupLibrary.create")(
     (
       admin: Admin,
-      { name, emblem, cover }: { [K in keyof GroupLook]: NonNullable<GroupLook[K]> },
+      look: { [K in keyof GroupLook]: NonNullable<GroupLook[K]> },
       artistCodes: ReadonlyArray<number>,
     ) =>
       draft.change(
@@ -273,9 +275,10 @@ const make = Effect.gen(function* () {
             .insert(groups)
             .values({
               code,
-              name,
-              emblem: yield* pictures.save("emblem", emblem),
-              cover: yield* pictures.save("cover", cover),
+              name: look.name,
+              emblem: yield* pictures.save("emblem", look.emblem),
+              cover: yield* pictures.save("cover", look.cover),
+              background: yield* pictures.save("background", look.background),
             })
             .pipe(Effect.orDie);
           const firstMember = yield* nextMemberCode;
@@ -290,14 +293,14 @@ const make = Effect.gen(function* () {
               })),
             )
             .pipe(Effect.orDie);
-          yield* record(admin, "group", "created", name);
+          yield* record(admin, "group", "created", look.name);
           return code;
         }),
       ),
   );
 
   const changeLook = Effect.fn("GroupLibrary.changeLook")(
-    (admin: Admin, code: number, { name, emblem, cover }: GroupLook) =>
+    (admin: Admin, code: number, { name, emblem, cover, background }: GroupLook) =>
       draft.change(
         Effect.gen(function* () {
           yield* db
@@ -306,6 +309,7 @@ const make = Effect.gen(function* () {
               name,
               ...(emblem && { emblem: yield* pictures.save("emblem", emblem) }),
               ...(cover && { cover: yield* pictures.save("cover", cover) }),
+              ...(background && { background: yield* pictures.save("background", background) }),
             })
             .where(eq(groups.code, code))
             .pipe(Effect.orDie);

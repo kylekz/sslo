@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "e0f1467b-561a-42f1-823c-308fb63111ea",
+  "id": "2c71c953-b886-4ed7-bdbe-15f717179653",
   "prevIds": [
     "553dd481-4f92-48d3-af04-889df0843afb"
   ],
@@ -1261,6 +1261,22 @@
         "schema": "public",
         "table": "groups",
         "name": "cover",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "groups",
+        "name": "background",
         "type": "text",
         "typeSchema": null,
         "notNull": true,

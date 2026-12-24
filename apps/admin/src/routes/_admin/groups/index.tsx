@@ -34,7 +34,7 @@ import {
 import { useChange } from "@/hooks/use-change";
 import { plural } from "@/lib/format";
 import { $createGroup } from "@/lib/functions/groups";
-import { coverPicture, emblemPicture } from "@/lib/pictures";
+import { backgroundPicture, coverPicture, emblemPicture } from "@/lib/pictures";
 import { artistsQuery, groupsQuery } from "@/lib/queries/content";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -138,6 +138,7 @@ function NewGroup({ onClose }: { onClose: () => void }) {
       data.set("name", name);
       data.set("emblem", await emblemPicture(name.trim(), undefined));
       data.set("cover", await coverPicture(name.trim(), undefined));
+      data.set("background", await backgroundPicture(name.trim(), undefined));
       data.set("artists", JSON.stringify(chosen.map(({ code }) => code)));
       return $createGroup({ data });
     },

@@ -551,6 +551,7 @@ export const groups = snakeCase.table("groups", {
   name: text().notNull(),
   emblem: text().notNull(),
   cover: text().notNull(),
+  background: text().notNull(),
 });
 
 /** An artist's place in one group. */

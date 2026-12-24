@@ -67,6 +67,7 @@ export const ORIGINAL_CATALOG: GameCatalog = {
       name: "[+ +]",
       emblem: "/emblem.png",
       cover: "/cover.png",
+      background: "/background.png",
       members: NAMES.map((_, index) => member(index + 1, index + 1)),
     },
   ],

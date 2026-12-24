@@ -71,19 +71,23 @@ const sharpen = (context: CanvasRenderingContext2D) => {
 };
 
 /** Card edges have round corners, which square pictures would stick out of. */
+const cardOutline = ({ canvas: { width, height } }: CanvasRenderingContext2D) => {
+  const outline = new Path2D();
+  outline.roundRect(0, 0, width, height, width / 20);
+  return outline;
+};
+
 const drawCard = async (paint: (context: CanvasRenderingContext2D) => void) => {
-  const paintRounded = (context: CanvasRenderingContext2D, width: number, height: number) => {
-    context.beginPath();
-    context.roundRect(0, 0, width, height, width / 20);
-    context.clip();
-    paint(context);
-  };
   const [small, large] = await Promise.all([
-    draw("smallCard", (context, width, height) => {
-      paintRounded(context, width, height);
+    draw("smallCard", (context) => {
+      context.clip(cardOutline(context));
+      paint(context);
       sharpen(context);
     }),
-    draw("largeCard", paintRounded),
+    draw("largeCard", (context) => {
+      context.clip(cardOutline(context));
+      paint(context);
+    }),
   ]);
   return { small, large };
 };
@@ -165,26 +169,90 @@ export const namePictures = async (name: string) => {
   return { smallName, largeName };
 };
 
-/** The grey and dark version of a card, with the artist's name, which stands for one the player does not have. */
-export const placeholderPictures = async (file: File, name: string) => {
-  await document.fonts.load(`700 26px ${FONT}`, name);
-  return withPicture(file, (picture) =>
-    drawCard((context) => {
-      const { width, height } = context.canvas;
-      fill(context, picture);
-      // Takes the colour out. Not every browser has filters for drawing
-      context.globalCompositeOperation = "saturation";
-      context.fillStyle = "black";
-      context.fillRect(0, 0, width, height);
-      context.globalCompositeOperation = "source-over";
-      context.fillStyle = "rgb(0 0 0 / 50%)";
-      context.fillRect(0, 0, width, height);
-      fitFont(context, name, "700", width / 9, width * 0.8);
-      context.fillStyle = "white";
-      context.textAlign = "right";
-      context.fillText(name, width * 0.94, height * 0.93);
-    }),
+/** The part of a picture that is not empty. */
+const contentOf = (picture: ImageBitmap) => {
+  const canvas = new OffscreenCanvas(picture.width, picture.height);
+  const context = canvas.getContext("2d");
+  if (context === null) throw new Error("this browser cannot draw");
+  context.drawImage(picture, 0, 0);
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  const box = { left: canvas.width, top: canvas.height, right: 0, bottom: 0 };
+  for (let index = 0; index < canvas.width * canvas.height; index++) {
+    if ((data[index * 4 + 3] ?? 0) < 64) continue;
+    const [x, y] = [index % canvas.width, Math.floor(index / canvas.width)];
+    box.left = Math.min(box.left, x);
+    box.top = Math.min(box.top, y);
+    box.right = Math.max(box.right, x + 1);
+    box.bottom = Math.max(box.bottom, y + 1);
+  }
+  return box;
+};
+
+/** Puts the album's sign into the top left corner, no larger than the original ones. */
+const drawSign = (context: CanvasRenderingContext2D, emblem: ImageBitmap) => {
+  const { left, top, right, bottom } = contentOf(emblem);
+  const [width, height] = [right - left, bottom - top];
+  if (width <= 0 || height <= 0) return;
+  const unit = context.canvas.width / 226;
+  const scale = Math.min((78 * unit) / width, (37 * unit) / height);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(
+    emblem,
+    left,
+    top,
+    width,
+    height,
+    9 * unit,
+    9 * unit,
+    width * scale,
+    height * scale,
   );
+};
+
+/**
+ * The grey and dark version of a card, which stands for one the player does not have. It shows the artist's name and
+ * the sign of the album, if there is one yet. The small one also has a thin white frame, like in the original game.
+ */
+export const placeholderPictures = async (file: File, name: string, emblem?: string) => {
+  await document.fonts.load(`700 26px ${FONT}`, name);
+  const sign =
+    emblem === undefined ? undefined : await createImageBitmap(await (await fetch(emblem)).blob());
+  const paint = (context: CanvasRenderingContext2D, picture: ImageBitmap) => {
+    const { width, height } = context.canvas;
+    fill(context, picture);
+    // Takes most of the colour out. Not every browser has filters for drawing
+    context.globalCompositeOperation = "saturation";
+    context.fillStyle = "rgb(0 0 0 / 75%)";
+    context.fillRect(0, 0, width, height);
+    context.globalCompositeOperation = "source-over";
+    context.fillStyle = "rgb(0 0 0 / 46%)";
+    context.fillRect(0, 0, width, height);
+    if (sign !== undefined) drawSign(context, sign);
+    context.fillStyle = "white";
+  };
+  return withPicture(file, async (picture) => {
+    const [small, large] = await Promise.all([
+      draw("smallCard", (context, width, height) => {
+        context.clip(cardOutline(context));
+        paint(context, picture);
+        sharpen(context);
+        fitFont(context, name, "700", 16, width * 0.86);
+        context.textAlign = "center";
+        context.fillText(name, width / 2, height * 0.93);
+        context.strokeStyle = "white";
+        context.lineWidth = 2;
+        context.stroke(cardOutline(context));
+      }),
+      draw("largeCard", (context, width, height) => {
+        context.clip(cardOutline(context));
+        paint(context, picture);
+        fitFont(context, name, "700", 25, width * 0.8);
+        context.textAlign = "right";
+        context.fillText(name, width * 0.93, height * 0.926);
+      }),
+    ]);
+    return { small, large };
+  });
 };
 
 /** The name of an artist, which the game puts on their cards. */
@@ -224,24 +292,82 @@ export const emblemPicture = async (name: string, file: File | undefined) => {
   });
 };
 
-/** The wide picture of a group in the card book. Without one, it is the name on a dark background. */
+/** A name on a dark background, for groups without a photo. */
+const drawTitle = (context: CanvasRenderingContext2D, name: string, size: number) => {
+  const { width, height } = context.canvas;
+  const shade = context.createLinearGradient(0, 0, width, height);
+  shade.addColorStop(0, "rgb(38 38 48)");
+  shade.addColorStop(1, "rgb(12 12 18)");
+  context.fillStyle = shade;
+  context.fillRect(0, 0, width, height);
+  fitFont(context, name, "700", size, width * 0.875);
+  context.fillStyle = "white";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(name, width / 2, height / 2);
+};
+
+/** The wide picture of a group in the card book. */
 export const coverPicture = async (name: string, file: File | undefined) => {
   if (file !== undefined) {
     return withPicture(file, (picture) => draw("cover", (context) => fill(context, picture, 0.3)));
   }
   await document.fonts.load(`700 48px ${FONT}`, name);
-  return draw("cover", (context, width, height) => {
-    const shade = context.createLinearGradient(0, 0, width, height);
-    shade.addColorStop(0, "rgb(38 38 48)");
-    shade.addColorStop(1, "rgb(12 12 18)");
-    context.fillStyle = shade;
-    context.fillRect(0, 0, width, height);
-    fitFont(context, name, "700", 48, width - 60);
-    context.fillStyle = "white";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(name, width / 2, height / 2);
-  });
+  return draw("cover", (context) => drawTitle(context, name, 48));
+};
+
+/** Continues the colours at one edge of a photo to the edge of the canvas, too blurred to recognise. */
+const stretchEdge = (
+  context: CanvasRenderingContext2D,
+  picture: ImageBitmap,
+  from: number,
+  top: number,
+  height: number,
+) => {
+  const strip = new OffscreenCanvas(12, 2);
+  const stripContext = strip.getContext("2d");
+  if (stripContext === null) throw new Error("this browser cannot draw");
+  stripContext.imageSmoothingQuality = "high";
+  stripContext.drawImage(picture, 0, from, picture.width, picture.height / 8, 0, 0, 12, 2);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(strip, 0, top, context.canvas.width, height);
+};
+
+/** How many pixels a background takes to go from the photo to the blurred part. */
+const FADE = 70;
+
+/**
+ * What is behind the notes of a group's songs. The game fills the screen with this square, so phones only show the
+ * middle of it. Like in the original ones, a wide photo gets blurred parts above and below, which tablets show.
+ */
+export const backgroundPicture = async (name: string, file: File | undefined) => {
+  if (file === undefined) {
+    await document.fonts.load(`700 72px ${FONT}`, name);
+    return draw("background", (context) => drawTitle(context, name, 72));
+  }
+  return withPicture(file, (picture) =>
+    draw("background", (context, width, height) => {
+      const photoHeight = (picture.height * width) / picture.width;
+      const top = (height - photoHeight) / 2;
+      if (top <= 0) return fill(context, picture);
+      stretchEdge(context, picture, 0, 0, height / 2);
+      stretchEdge(context, picture, (picture.height * 7) / 8, height / 2, height / 2);
+      const photo = new OffscreenCanvas(width, photoHeight);
+      const photoContext = photo.getContext("2d");
+      if (photoContext === null) throw new Error("this browser cannot draw");
+      photoContext.imageSmoothingQuality = "high";
+      photoContext.drawImage(picture, 0, 0, width, photoHeight);
+      const fade = photoContext.createLinearGradient(0, 0, 0, photoHeight);
+      fade.addColorStop(0, "transparent");
+      fade.addColorStop(FADE / photoHeight, "black");
+      fade.addColorStop(1 - FADE / photoHeight, "black");
+      fade.addColorStop(1, "transparent");
+      photoContext.globalCompositeOperation = "destination-in";
+      photoContext.fillStyle = fade;
+      photoContext.fillRect(0, 0, width, photoHeight);
+      context.drawImage(photo, 0, top);
+    }),
+  );
 };
 
 /** Draws cards like a hand of cards, with how many the pack has. */

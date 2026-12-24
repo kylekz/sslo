@@ -63,9 +63,13 @@ const addOriginalGame = Effect.gen(function* () {
     .values(names.map((name, index) => ({ code: index + 1, name, ...faceOf(name) })));
   // The next artist gets the number after these
   yield* db.execute(sql`alter table ${artists} alter column code restart with 5`);
-  yield* db
-    .insert(groups)
-    .values({ code: PLUS, name: "[+ +]", emblem: "/emblem.png", cover: "/cover.png" });
+  yield* db.insert(groups).values({
+    code: PLUS,
+    name: "[+ +]",
+    emblem: "/emblem.png",
+    cover: "/cover.png",
+    background: "/background.png",
+  });
   yield* db.insert(groupMembers).values(
     names.slice(0, 3).map((name, position) => ({
       code: HEEJIN + position,
