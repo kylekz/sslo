@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
+import { KoreanDay } from "./koreanDays.ts";
 
 /** Where a picture is, below the address the game downloads its files from. */
 const PicturePath = Schema.String;
@@ -27,6 +28,15 @@ export const Member = Schema.Struct({
 });
 export type Member = typeof Member.Type;
 
+/** How an album looks in the list of songs. */
+export const AlbumLook = Schema.Struct({
+  picture: PicturePath,
+  /** The place in the list and the text on it, like #1c3f43. */
+  colour: Schema.String,
+  textColour: Schema.String,
+});
+export type AlbumLook = typeof AlbumLook.Type;
+
 /**
  * What the game calls a group is one album with the artists on it. Its cards are played in its songs, and a deck has
  * one place for each member. A solo artist is a group too, which has the same artist several times.
@@ -39,6 +49,8 @@ export const Group = Schema.Struct({
   cover: PicturePath,
   /** The picture behind the notes of its songs. */
   background: PicturePath,
+  /** Null for a group whose songs already have a look in the game's files, or that has none yet. */
+  album: Schema.NullOr(AlbumLook).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null))),
   /** In the order the game shows them. */
   members: Schema.Array(Member),
 });
@@ -95,11 +107,58 @@ export const Release = Schema.Struct({
 });
 export type Release = typeof Release.Type;
 
+/** The game's own numbers for them, in this order. */
+export const GENRES = [
+  "Dance",
+  "Ballad",
+  "Pop",
+  "R&B",
+  "Soul",
+  "Hip-hop",
+  "Electronica",
+  "Jazz",
+  "Rap",
+  "Rock",
+  "Metal",
+  "Folk",
+] as const;
+
+/** Where a file of a song is, below the address the game downloads its files from. */
+const SongPath = Schema.String;
+
+/** What players hear and play. The numbers are counted from the charts when they are uploaded. */
+export const Recording = Schema.Struct({
+  audio: SongPath,
+  preview: SongPath,
+  easy: SongPath,
+  normal: SongPath,
+  hard: SongPath,
+  seconds: Schema.Finite,
+  easyNotes: Schema.Int,
+  normalNotes: Schema.Int,
+  hardNotes: Schema.Int,
+});
+export type Recording = typeof Recording.Type;
+
+/** A song from the panel, or one of the original game that got a new recording there. */
+export const SongDetails = Schema.Struct({
+  trackNumber: Schema.Int,
+  releasedOn: KoreanDay,
+  /** Places in GENRES. */
+  genre: Schema.Int,
+  ...Recording.fields,
+});
+export type SongDetails = typeof SongDetails.Type;
+
 /** The cards of a group are played in its songs. */
 export const Song = Schema.Struct({
   code: Schema.Int,
   name: Schema.String,
   group: Schema.Int,
+  /** Hidden songs stay in the game, because players have records for them, but are not in the list. */
+  isHidden: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
+  /** Null for songs that are still as in the game's files. */
+  details: Schema.NullOr(SongDetails).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null))),
 });
 export type Song = typeof Song.Type;
 
@@ -121,6 +180,9 @@ export const FIRST_NEW_CODE = 50_001;
 
 /** The game stores the number of card edges in 16 bits, so it cannot pass 32,767. */
 export const FIRST_NEW_EDGES = 1_001;
+
+/** The game stores the number of a song in 16 bits too. The original ones end at 24,002. */
+export const SONG_CODES = { first: 30_001, last: 32_767 };
 
 /** The game's own rules for decks have no bonus for fewer or more cards than this. */
 export const GROUP_SIZE = { smallest: 3, largest: 12 };

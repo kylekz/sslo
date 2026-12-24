@@ -1,4 +1,6 @@
+import type { AlbumLook, SongDetails } from "@sslo/content/catalog";
 import type { ProductKey } from "@sslo/content/GameContent";
+import { dayAt } from "@sslo/content/koreanDays";
 import { Config, Context, Effect, FileSystem, Layer, Schema } from "effect";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +9,56 @@ const REPOSITORY = fileURLToPath(new URL("../../../../..", import.meta.url));
 
 const Texts = Schema.Array(Schema.Struct({ code: Schema.Int, enUS: Schema.NullOr(Schema.String) }));
 
-const Song = Schema.Struct({ code: Schema.Int, localeName: Schema.Int });
+const Song = Schema.Struct({
+  code: Schema.Int,
+  localeName: Schema.Int,
+  trackNumber: Schema.Int,
+  releaseDate: Schema.Finite,
+  /** Some songs have several genres, such as 3,4. The first one counts. */
+  musicType: Schema.String,
+  sound: Schema.String,
+  previewSound: Schema.String,
+  seqEasy: Schema.String,
+  seqNormal: Schema.String,
+  seqHard: Schema.String,
+  easyPatternCount: Schema.Int,
+  normalPatternCount: Schema.Int,
+  hardPatternCount: Schema.Int,
+  album: Schema.String,
+  albumBgColor: Schema.String,
+  albumFontColor: Schema.String,
+});
+
+const SongLength = Schema.Struct({ code: Schema.Int, seconds: Schema.Finite });
+
+/** The game's files name each other by their address on one of the original CDNs. */
+const pathOf = (url: string): string => decodeURI(new URL(url).pathname).replace(/^\/cdn/, "");
+
+/** The game writes colours like 0x1c3f43FF, with the opacity at the end. */
+const colourOf = (colour: string): string => `#${colour.slice(2, 8)}`;
+
+/** What the game's files say about a song, in the form the panel uses for its own songs. */
+const originalSong = (song: typeof Song.Type, seconds: number) => ({
+  details: {
+    trackNumber: song.trackNumber,
+    releasedOn: dayAt(song.releaseDate),
+    genre: Number.parseInt(song.musicType, 10),
+    audio: pathOf(song.sound),
+    preview: pathOf(song.previewSound),
+    easy: pathOf(song.seqEasy),
+    normal: pathOf(song.seqNormal),
+    hard: pathOf(song.seqHard),
+    seconds,
+    easyNotes: song.easyPatternCount,
+    normalNotes: song.normalPatternCount,
+    hardNotes: song.hardPatternCount,
+  } satisfies SongDetails,
+  look: {
+    picture: pathOf(song.album),
+    colour: colourOf(song.albumBgColor),
+    textColour: colourOf(song.albumFontColor),
+  } satisfies AlbumLook,
+});
 
 const Product = Schema.Struct({
   code: Schema.Int,
@@ -44,10 +95,11 @@ const make = Effect.gen(function* () {
   const table = <A, I>(name: string, row: Schema.Codec<A, I>) =>
     read(`catalog/${name}.json`, Schema.Array(row));
 
-  const { texts, songs, packs, headphones, points, specials, index } = yield* Effect.all(
+  const { texts, songs, lengths, packs, headphones, points, specials, index } = yield* Effect.all(
     {
       texts: read("catalog/lcd.json", Texts),
       songs: table("msd", Song),
+      lengths: table("song_lengths", SongLength),
       packs: table("cds", CardPack),
       headphones: table("hps", Product),
       points: table("rps", Product),
@@ -60,6 +112,8 @@ const make = Effect.gen(function* () {
   const english = new Map(texts.map((text) => [text.code, text.enUS?.trim()]));
   const nameOf = (row: { readonly localeName: number } | undefined): string =>
     (row && english.get(row.localeName)) || "Unknown";
+
+  const secondsOf = new Map(lengths.map(({ code, seconds }) => [code, seconds]));
 
   const productOf = (
     kind: ProductKey["kind"],
@@ -101,6 +155,9 @@ const make = Effect.gen(function* () {
   return {
     products,
     songNames: new Map(songs.map((song) => [song.code, nameOf(song)])),
+    originalSongs: new Map(
+      songs.map((song) => [song.code, originalSong(song, secondsOf.get(song.code) ?? 0)]),
+    ),
     gameFile,
   };
 });

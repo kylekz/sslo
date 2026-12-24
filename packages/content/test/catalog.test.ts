@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import type { CardDesign, GameCatalog, Group, Release } from "../src/catalog.ts";
+import type { CardDesign, GameCatalog, Group, Release, Song, SongDetails } from "../src/catalog.ts";
 import { findCatalogChanges } from "../src/catalogChanges.ts";
 import { nextCatalog } from "../src/nextCatalog.ts";
 
@@ -11,6 +11,7 @@ const group = (code: number, name: string, artists: ReadonlyArray<number>): Grou
   emblem: "/emblem.png",
   cover: "/cover.png",
   background: "/background.png",
+  album: null,
   members: artists.map((artist) => ({
     code: code * 100 + artist,
     artist,
@@ -56,6 +57,20 @@ const release = (
   ],
 });
 
+const song = (
+  code: number,
+  name: string,
+  groupCode: number,
+  changes: Partial<Song> = {},
+): Song => ({
+  code,
+  name,
+  group: groupCode,
+  isHidden: false,
+  details: null,
+  ...changes,
+});
+
 const LIVE: GameCatalog = {
   artists: ["HeeJin", "HyunJin", "HaSeul", "Chuu"].map((name, index) => ({
     code: index + 1,
@@ -70,7 +85,7 @@ const LIVE: GameCatalog = {
     { code: 1, name: "Unused", pictures: { C: "/c", B: "/b", A: "/a", S: "/s", R: "/r" } },
   ],
   releases: [release(10, 1, false, [card(1, 101), card(2, 102), card(3, 103)])],
-  songs: [{ code: 1, name: "Hi High", group: 1 }],
+  songs: [song(1, "Hi High", 1)],
 };
 
 const withChuu = (releases: ReadonlyArray<Release>): GameCatalog => ({
@@ -152,14 +167,14 @@ describe("Moving a theme to another group", () => {
   const live: GameCatalog = {
     ...LIVE,
     releases: [REGULAR, other],
-    songs: [...LIVE.songs, { code: 2, name: "Blue Blood", group: 1 }],
+    songs: [...LIVE.songs, song(2, "Blue Blood", 1)],
   };
   const moved = release(20, 2, false, [card(21, 201), card(22, 202)]);
   const draft: GameCatalog = {
     ...live,
     groups: [...live.groups, group(2, "Hyper-Ego", [1, 2])],
     releases: [REGULAR, moved],
-    songs: [...LIVE.songs, { code: 2, name: "Blue Blood", group: 2 }],
+    songs: [...LIVE.songs, song(2, "Blue Blood", 2)],
   };
 
   it("swaps the cards of members who are not in it", () => {
@@ -233,6 +248,82 @@ describe("Catalogue changes", () => {
       { kind: "theme_changed", name: "Theme 10" },
       { kind: "cards_changed", theme: "Theme 10", members: ["HeeJin"] },
       { kind: "artist_changed", name: "HeeJin" },
+    ]);
+  });
+});
+
+describe("Songs", () => {
+  const details: SongDetails = {
+    trackNumber: 4,
+    releasedOn: "2025-06-13",
+    genre: 0,
+    audio: "/custom/a.ogg",
+    preview: "/custom/p.ogg",
+    easy: "/custom/4.seq",
+    normal: "/custom/7.seq",
+    hard: "/custom/13.seq",
+    seconds: 87,
+    easyNotes: 165,
+    normalNotes: 349,
+    hardNotes: 616,
+  };
+  const NEW = 30_001;
+  const next = (draft: GameCatalog, live = LIVE) => {
+    const { catalog, waiting } = nextCatalog(draft, live, new Set([12]), NOW);
+    return { catalog, waiting, changes: findCatalogChanges(live, catalog) };
+  };
+
+  it("come out at once in a group whose songs already have a picture", () => {
+    const draft = { ...LIVE, songs: [...LIVE.songs, song(NEW, "Goddess", 1, { details })] };
+    const { waiting, changes } = next(draft);
+    assert.deepStrictEqual(waiting, []);
+    assert.deepStrictEqual(changes, [{ kind: "song_added", name: "Goddess", group: "[+ +]" }]);
+  });
+
+  it("wait for their group, and for a picture of the album", () => {
+    const icarus = group(2, "Club Icarus", [1, 2, 3]);
+    const draft = {
+      ...LIVE,
+      groups: [...LIVE.groups, icarus],
+      songs: [...LIVE.songs, song(NEW, "Goddess", 2, { details })],
+    };
+    assert.deepInclude(next(draft).waiting, {
+      kind: "song",
+      name: "Goddess",
+      reason: "group_waits",
+    });
+
+    const cards = [card(6, 201), card(7, 202), card(8, 203)];
+    const released = { ...draft, releases: [...LIVE.releases, release(12, 2, false, cards)] };
+    assert.deepStrictEqual(next(released).waiting, [
+      { kind: "song", name: "Goddess", reason: "no_album_picture" },
+    ]);
+
+    const album = { picture: "/custom/icarus.png", colour: "#102030", textColour: "#ffffff" };
+    const ready = { ...released, groups: [...LIVE.groups, { ...icarus, album }] };
+    const { catalog, waiting } = next(ready);
+    assert.deepStrictEqual(waiting, []);
+    assert.strictEqual(catalog.songs.length, 2);
+  });
+
+  it("tell a new recording, new facts and hiding apart", () => {
+    const live = { ...LIVE, songs: [song(1, "Hi High", 1), song(NEW, "Goddess", 1, { details })] };
+    const change = (changed: Song) =>
+      next(
+        { ...live, songs: live.songs.map((old) => (old.code === changed.code ? changed : old)) },
+        live,
+      ).changes.map(({ kind }) => kind);
+    assert.deepStrictEqual(change(song(1, "Hi High", 1, { details })), ["song_recorded"]);
+    assert.deepStrictEqual(
+      change(song(NEW, "Goddess", 1, { details: { ...details, easy: "/custom/new.seq" } })),
+      ["song_recorded"],
+    );
+    assert.deepStrictEqual(
+      change(song(NEW, "Goddess", 1, { details: { ...details, trackNumber: 5 } })),
+      ["song_changed"],
+    );
+    assert.deepStrictEqual(change(song(NEW, "Goddess", 1, { details, isHidden: true })), [
+      "song_hidden",
     ]);
   });
 });

@@ -9,6 +9,7 @@ import {
   bytea,
   check,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -552,6 +553,10 @@ export const groups = snakeCase.table("groups", {
   emblem: text().notNull(),
   cover: text().notNull(),
   background: text().notNull(),
+  /** How its songs look in the list. All three are null as long as the ones in the game's files are used. */
+  albumPicture: text(),
+  albumColour: text(),
+  albumTextColour: text(),
 });
 
 /** An artist's place in one group. */
@@ -575,7 +580,7 @@ export const groupMembers = snakeCase.table(
   (table) => [index().on(table.groupCode), index().on(table.artistCode)],
 );
 
-/** Which group's cards play a song. Everything else about songs is in the game's files. */
+/** Which group's cards play a song. The game's files have everything else, unless there is a row in song_details. */
 export const songs = snakeCase.table(
   "songs",
   {
@@ -584,9 +589,33 @@ export const songs = snakeCase.table(
     groupCode: integer()
       .notNull()
       .references(() => groups.code),
+    /** Hidden songs stay in the game, because players have records for them. */
+    isHidden: boolean().notNull().default(false),
   },
   (table) => [index().on(table.groupCode)],
 );
+
+/** Songs from the admin panel, and songs of the original game that got a new recording there. */
+export const songDetails = snakeCase.table("song_details", {
+  songCode: integer()
+    .primaryKey()
+    .references(() => songs.code, { onDelete: "cascade" }),
+  trackNumber: smallint().notNull(),
+  releasedOn: date().notNull(),
+  /** The game's own number for it. */
+  genre: smallint().notNull(),
+  /** Paths below the CDN address, like those of pictures. */
+  audio: text().notNull(),
+  preview: text().notNull(),
+  easy: text().notNull(),
+  normal: text().notNull(),
+  hard: text().notNull(),
+  /** Counted from the charts. */
+  seconds: doublePrecision().notNull(),
+  easyNotes: smallint().notNull(),
+  normalNotes: smallint().notNull(),
+  hardNotes: smallint().notNull(),
+});
 
 /** Borders of cards, with one picture for each grade. */
 export const cardEdges = snakeCase.table("card_edges", {
@@ -675,5 +704,15 @@ export const cardDesigns = snakeCase.table(
 export const pictures = snakeCase.table("pictures", {
   name: text().primaryKey(),
   png: bytea().notNull(),
+  createdAt,
+});
+
+/**
+ * Audio and charts uploaded in the admin panel, below /custom/ like pictures. The name is a hash of the content with
+ * the ending .ogg or .seq, so nothing changes under the same name. None are deleted, for the same reason.
+ */
+export const songFiles = snakeCase.table("song_files", {
+  name: text().primaryKey(),
+  content: bytea().notNull(),
   createdAt,
 });

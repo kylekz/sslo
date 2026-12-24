@@ -1,5 +1,5 @@
 import type { GameCatalog } from "@sslo/content/catalog";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { Database } from "./Database.ts";
 import {
@@ -8,10 +8,13 @@ import {
   cardEdges,
   groupMembers,
   groups,
+  songDetails,
   songs,
   themeReleases,
   themes,
 } from "./schema.ts";
+
+const withoutCode = ({ songCode: _, ...details }: typeof songDetails.$inferSelect) => details;
 
 /** Reads what players can collect as the admin panel has it now, published or not. */
 export const readCatalog = Effect.fn("readCatalog")(function* () {
@@ -24,7 +27,11 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
     releases: db.select().from(themeReleases).orderBy(asc(themeReleases.id)),
     themes: db.select().from(themes).orderBy(asc(themes.code)),
     cards: db.select().from(cardDesigns).orderBy(asc(cardDesigns.code)),
-    songs: db.select().from(songs).orderBy(asc(songs.code)),
+    songs: db
+      .select()
+      .from(songs)
+      .leftJoin(songDetails, eq(songDetails.songCode, songs.code))
+      .orderBy(asc(songs.code)),
   });
   const membersByGroup = Map.groupBy(rows.members, ({ groupCode }) => groupCode);
   const themesByRelease = Map.groupBy(rows.themes, ({ releaseId }) => releaseId);
@@ -38,8 +45,12 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
       debutedOn,
       debutAlbum,
     })),
-    groups: rows.groups.map((group) => ({
+    groups: rows.groups.map(({ albumPicture, albumColour, albumTextColour, ...group }) => ({
       ...group,
+      album:
+        albumPicture === null || albumColour === null || albumTextColour === null
+          ? null
+          : { picture: albumPicture, colour: albumColour, textColour: albumTextColour },
       members: (membersByGroup.get(group.code) ?? []).map(
         ({ code, artistCode, lettering, portrait, smallPlaceholder, largePlaceholder }) => ({
           code,
@@ -81,7 +92,11 @@ export const readCatalog = Effect.fn("readCatalog")(function* () {
         })),
       })),
     })),
-    songs: rows.songs.map(({ code, name, groupCode }) => ({ code, name, group: groupCode })),
+    songs: rows.songs.map(({ songs: { groupCode, ...song }, song_details: details }) => ({
+      ...song,
+      group: groupCode,
+      details: details && withoutCode(details),
+    })),
   };
   return {
     catalog,

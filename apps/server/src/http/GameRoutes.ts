@@ -1,6 +1,7 @@
 import { uploadName } from "@sslo/content/pictures";
+import { songFileName } from "@sslo/content/songFiles";
 import { Database } from "@sslo/database/Database";
-import { pictures } from "@sslo/database/schema";
+import { pictures, songFiles } from "@sslo/database/schema";
 import { eq } from "drizzle-orm";
 import { Effect, Layer, Option, Schema } from "effect";
 import { Cipher } from "effect/crypto";
@@ -119,13 +120,31 @@ const EMPTY_PICTURE = Buffer.from(
   "base64",
 );
 
-/** Pictures uploaded in the admin panel. */
+/** Audio and charts uploaded in the admin panel. */
+const findSongFile = Effect.fn("findSongFile")(function* (name: string) {
+  const { db } = yield* Database;
+  const [file] = yield* db
+    .select()
+    .from(songFiles)
+    .where(eq(songFiles.name, name))
+    .pipe(Effect.orDie);
+  return file === undefined
+    ? HttpServerResponse.empty({ status: 404 })
+    : HttpServerResponse.uint8Array(file.content, {
+        contentType: name.endsWith(".ogg") ? "audio/ogg" : "application/octet-stream",
+        headers: { "cache-control": FOREVER },
+      });
+});
+
+/** What was uploaded in the admin panel. */
 const UploadRoute = HttpRouter.add(
   "GET",
   "/cdn/custom/:file",
   Effect.gen(function* () {
     const { db } = yield* Database;
     const { file = "" } = yield* HttpRouter.params;
+    const songFile = songFileName(`/custom/${file}`);
+    if (songFile !== undefined) return yield* findSongFile(songFile);
     const name = uploadName(`/custom/${file}`);
     const [picture] =
       name === undefined

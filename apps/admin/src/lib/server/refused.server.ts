@@ -8,8 +8,11 @@ export const REASONS = [
   "is_live",
   "is_scheduled",
   "no_cards",
+  "other_song",
   "owned_cards",
   "solo_group",
+  "unusable_audio",
+  "unusable_chart",
   "unusable_picture",
 ] as const;
 export type Reason = (typeof REASONS)[number];

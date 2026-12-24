@@ -7,6 +7,7 @@ import { Gifts } from "@/lib/server/gifts.server";
 import { GroupLibrary } from "@/lib/server/groupLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
+import { SongLibrary } from "@/lib/server/songLibrary.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
@@ -41,6 +42,28 @@ export const LIMITED = [2002, 1002, 3003, 4002];
 const GameTablesTest = Layer.succeed(GameTables, {
   products: [],
   songNames: new Map([[1001, "Hi High"]]),
+  originalSongs: new Map([
+    [
+      1,
+      {
+        details: {
+          trackNumber: 2,
+          releasedOn: "2018-08-20",
+          genre: 0,
+          audio: "/hi_high.ogg",
+          preview: "/hi_high_preview.ogg",
+          easy: "/hi_high_4.seq",
+          normal: "/hi_high_7.seq",
+          hard: "/hi_high_13.seq",
+          seconds: 88,
+          easyNotes: 378,
+          normalNotes: 537,
+          hardNotes: 777,
+        },
+        look: { picture: "/album.png", colour: "#1c3f43", textColour: "#FFFFFF" },
+      },
+    ],
+  ]),
   gameFile: () => undefined,
 });
 
@@ -139,6 +162,7 @@ export const TestPanel = Layer.mergeAll(
   Gifts.layer,
   GroupLibrary.layer,
   PlayerDirectory.layer,
+  SongLibrary.layer,
   ThemeLibrary.layer,
 ).pipe(
   Layer.provideMerge(Pictures.layer),

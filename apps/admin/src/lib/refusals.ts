@@ -10,9 +10,12 @@ const REASONS = {
   is_live: "Players already have this, so it has to stay.",
   is_scheduled: "Take the theme off the schedule first.",
   no_cards: "Add at least one card first.",
+  other_song: "These files are not from the same song. Their lengths do not match.",
   owned_cards:
     "Players own cards here of someone who is not in that group and has no other regular card. Give them one first.",
   solo_group: "Themes cannot move to or from a solo artist.",
+  unusable_audio: "The game cannot play this audio. It needs the .ogg files that make.ts wrote.",
+  unusable_chart: "The game cannot play one of these beatmaps. Each level needs its own file.",
   unusable_picture: "The game cannot show this picture. Try another one.",
 } satisfies Record<Reason, string>;
 

@@ -45,3 +45,7 @@ export const formatTime = (time: number): string => {
 
 export const plural = (count: number, one: string, many = `${one}s`): string =>
   `${formatNumber(count)} ${count === 1 ? one : many}`;
+
+/** Minutes and seconds, such as 1:27. */
+export const formatLength = (seconds: number): string =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

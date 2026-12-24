@@ -3,6 +3,7 @@ import { missionProgress } from "@sslo/database/schema";
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog, type Mission } from "../catalog/Catalog.ts";
+import { LiveContent } from "../content/LiveContent.ts";
 import { prizeByItem } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -42,7 +43,8 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
-  const { missions: all, songs } = yield* Catalog;
+  const { missions: all } = yield* Catalog;
+  const live = yield* LiveContent;
   const missions = new Map([...all].filter(([code]) => !AD_MISSIONS.has(code)));
   const rewards = yield* Rewards;
 
@@ -54,19 +56,25 @@ const make = Effect.gen(function* () {
     ]),
   );
 
-  const songList = [...songs.values()].sort((a, b) => a.code - b.code);
-  const groups = [...new Set(songList.map((song) => song.groupData))].sort((a, b) => a - b);
-
-  /** The group and song of a day, the same for everyone. Steps without a common factor go through all of them. */
-  const picks = (day: string) => {
-    const index = Date.parse(day) / MS_PER_DAY;
-    const song = songList[(index * 37) % songList.length];
+  /**
+   * The group and song of today, the same for everyone. Steps without a common factor go through all of them. Songs that
+   * come out during the day wait until tomorrow, because the choice depends on how many there are.
+   */
+  const picks = Effect.gen(function* () {
+    const now = yield* KoreanTime.now;
+    const songs = Array.from((yield* live.songsAt(KoreanTime.missionDayStart(now))).values())
+      .filter(({ isHidden }) => !isHidden)
+      .sort((a, b) => a.code - b.code);
+    const groups = [...new Set(songs.map((song) => song.groupData))].sort((a, b) => a - b);
+    const index = Date.parse(KoreanTime.missionDay(now)) / MS_PER_DAY;
+    const song = songs[(index * 37) % songs.length];
     return {
       group: groups[(index * 5) % groups.length],
       song: song?.code,
       songGroup: song?.groupData,
     };
-  };
+  });
+  type Picks = Effect.Success<typeof picks>;
 
   const periods = Effect.map(KoreanTime.now, (now) => ({
     day: KoreanTime.missionDay(now),
@@ -111,8 +119,10 @@ const make = Effect.gen(function* () {
     });
   }, Effect.orDie);
 
-  const view = ({ row, mission }: { readonly row: Progress; readonly mission: Mission }) => {
-    const { group, song } = picks(row.period);
+  const view = (
+    { row, mission }: { readonly row: Progress; readonly mission: Mission },
+    { group, song }: Picks,
+  ) => {
     const isComplete = row.progress >= mission.value;
     return {
       code: mission.code,
@@ -133,12 +143,12 @@ const make = Effect.gen(function* () {
   };
 
   /** How far one deed moves a mission. */
-  const steps = (code: number, period: string, deed: Deed): number => {
+  const steps = (code: number, today: Picks, deed: Deed): number => {
     switch (code) {
       case MissionCode.SongOfGroup:
-        return deed.kind === "song_cleared" && deed.groupCode === picks(period).group ? 1 : 0;
+        return deed.kind === "song_cleared" && deed.groupCode === today.group ? 1 : 0;
       case MissionCode.SongOfSongGroup:
-        return deed.kind === "song_cleared" && deed.groupCode === picks(period).songGroup ? 1 : 0;
+        return deed.kind === "song_cleared" && deed.groupCode === today.songGroup ? 1 : 0;
       case MissionCode.WeeklySongs:
         return deed.kind === "song_cleared" ? 1 : 0;
       case MissionCode.DailyUpgrades:
@@ -155,13 +165,14 @@ const make = Effect.gen(function* () {
   /** Counts a deed and tells the client, which never works out progress by itself. */
   const record = Effect.fn("Missions.record")(function* (playerId: number, deed: Deed) {
     const all = yield* current(playerId);
+    const today = yield* picks;
     const progress = new Map(all.map(({ row }) => [row.missionCode, row.progress]));
     const isDone = (mission: Mission) => (progress.get(mission.code) ?? 0) >= mission.value;
     const set = (mission: Mission, value: number) =>
       progress.set(mission.code, Math.min(value, mission.value));
 
     for (const { row, mission } of all)
-      set(mission, row.progress + steps(mission.code, row.period, deed));
+      set(mission, row.progress + steps(mission.code, today, deed));
 
     const wasDailyDone = all.some(
       ({ row, mission }) => mission.code === MissionCode.AllDaily && row.progress >= mission.value,
@@ -192,17 +203,24 @@ const make = Effect.gen(function* () {
         .where(eq(missionProgress.id, row.id))
         .pipe(Effect.orDie),
     );
-    if (changed.length > 0) yield* push("updateMissionProgress", ...changed.map(view));
+    if (changed.length > 0)
+      yield* push("updateMissionProgress", ...changed.map((row) => view(row, today)));
   });
 
-  const list = Effect.fn("Missions.list")((playerId: number) =>
-    Effect.map(current(playerId), (all) => all.map(view)),
-  );
+  const list = Effect.fn("Missions.list")(function* (playerId: number) {
+    const today = yield* picks;
+    return (yield* current(playerId)).map((row) => view(row, today));
+  });
 
   const claim = Effect.fn("Missions.claim")(function* (player: Player, progressId: number) {
     const found = (yield* current(player.id)).find(({ row }) => row.id === progressId);
     const prize = found && prizes.get(found.mission.code);
-    if (found === undefined || prize === undefined || view(found).status !== Status.Complete) {
+    const today = yield* picks;
+    if (
+      found === undefined ||
+      prize === undefined ||
+      view(found, today).status !== Status.Complete
+    ) {
       return yield* new GameError({
         code: GameCode.MissionUnavailable,
         reason: `mission ${progressId} cannot be claimed`,
@@ -214,7 +232,10 @@ const make = Effect.gen(function* () {
       .set({ claimedAt })
       .where(eq(missionProgress.id, progressId))
       .pipe(Effect.orDie);
-    yield* push("updateMissionProgress", view({ ...found, row: { ...found.row, claimedAt } }));
+    yield* push(
+      "updateMissionProgress",
+      view({ ...found, row: { ...found.row, claimedAt } }, today),
+    );
     return yield* rewards.give(player, "missionReward", [prize], `mission:${progressId}`);
   });
 

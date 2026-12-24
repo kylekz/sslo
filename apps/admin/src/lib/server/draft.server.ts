@@ -1,10 +1,11 @@
+import { GameCatalog } from "@sslo/content/catalog";
 import { FIRST_DRAFT } from "@sslo/content/GameContent";
 import { nextCatalog } from "@sslo/content/nextCatalog";
 import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
 import { contentDraft, contentRevisions } from "@sslo/database/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { Context, DateTime, Effect, Layer } from "effect";
+import { Context, DateTime, Effect, Layer, Schema } from "effect";
 
 type Publication = typeof contentRevisions.$inferSelect;
 
@@ -29,8 +30,11 @@ const make = Effect.gen(function* () {
       .select()
       .from(contentRevisions)
       .where(eq(contentRevisions.id, newest.id));
-    last = found;
-    return found ?? (yield* Effect.die("the publication disappeared"));
+    if (found === undefined) return yield* Effect.die("the publication disappeared");
+    // Older publications lack what was added to the catalog since
+    const catalog = yield* Schema.decodeUnknownEffect(GameCatalog)(found.catalog);
+    last = { ...found, catalog };
+    return last;
   }).pipe(Effect.orDie);
 
   /** What players can collect: now, in the draft, and after publishing it. */

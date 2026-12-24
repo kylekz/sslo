@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chart preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f6f6f6;
+        --surface: #ffffff;
+        --text: #191919;
+        --muted: #666666;
+        --line: #e2e2e2;
+        --strong-line: #bdbdbd;
+        --wave: #cfcfcf;
+        --tap: #257de0;
+        --hold: #f47230;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --page: #101010;
+          --surface: #191919;
+          --text: #efefef;
+          --muted: #9c9c9c;
+          --line: #2c2c2c;
+          --strong-line: #555555;
+          --wave: #444444;
+          --tap: #338ced;
+          --hold: #e76624;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--page);
+        color: var(--text);
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        display: grid;
+        gap: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--strong-line);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      #play {
+        min-width: 104px;
+        background: var(--text);
+        color: var(--page);
+        font-weight: 600;
+      }
+      .levels {
+        display: flex;
+      }
+      .levels button {
+        border-radius: 0;
+        margin-left: -1px;
+      }
+      .levels button:first-child {
+        border-radius: 8px 0 0 8px;
+      }
+      .levels button:last-child {
+        border-radius: 0 8px 8px 0;
+      }
+      .levels button[aria-pressed="true"] {
+        background: var(--text);
+        color: var(--page);
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+      }
+      section {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+      }
+      #board {
+        height: 340px;
+      }
+      #detail {
+        height: 210px;
+      }
+      #overview {
+        height: 74px;
+        cursor: pointer;
+        touch-action: none;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 6px;
+        border-radius: 3px;
+        vertical-align: -1px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title"></h1>
+      <p id="facts"></p>
+      <div class="controls">
+        <button id="play" disabled>Loading</button>
+        <div class="levels" id="levels" role="group" aria-label="Difficulty"></div>
+        <label><input type="checkbox" id="clicks" checked /> Click on every note</label>
+      </div>
+      <section>
+        <h2>As in the game</h2>
+        <canvas id="board"></canvas>
+      </section>
+      <section>
+        <h2>Notes over the music, thick lines are bars</h2>
+        <canvas id="detail"></canvas>
+      </section>
+      <section>
+        <h2>The whole song, tap to jump</h2>
+        <canvas id="overview"></canvas>
+      </section>
+      <div class="legend">
+        <span><i style="background: var(--tap)"></i>Tap</span>
+        <span><i style="background: var(--hold)"></i>Hold or slide</span>
+      </div>
+    </main>
+    <script type="application/json" id="data">
+      /*DATA*/
+    </script>
+    <script>
+      const { name, bpm, audio, charts } = JSON.parse(document.getElementById("data").textContent);
+      const find = (id) => document.getElementById(id);
+      const secondsPerTick = 60 / bpm / 256;
+      const timed = charts.map((chart) => ({
+        ...chart,
+        notes: chart.notes.map(([tick, lane, ...joints]) => ({
+          at: tick * secondsPerTick,
+          lane,
+          points: [[tick, lane], ...joints].map(([t, l]) => ({ at: t * secondsPerTick, lane: l })),
+        })),
+      }));
+
+      let chart = timed[0];
+      let samples;
+      let peaks = [];
+      let context;
+      let source;
+      let clicks = [];
+      let startedAt = 0;
+      let position = 0;
+      let isPlaying = false;
+
+      const duration = () => (samples ? samples.duration : 1);
+      const now = () =>
+        isPlaying ? Math.min(duration(), Math.max(0, context.currentTime - startedAt)) : position;
+
+      find("title").textContent = name;
+      const showFacts = () => {
+        const minutes = Math.floor(duration() / 60);
+        const rest = String(Math.round(duration() % 60)).padStart(2, "0");
+        find("facts").textContent =
+          `${bpm} BPM, ${minutes}:${rest}, ${chart.count} notes on ${chart.lanes.length} lanes`;
+      };
+
+      const stopSounds = () => {
+        source?.stop();
+        source = undefined;
+        for (const click of clicks) click.stop();
+        clicks = [];
+      };
+
+      const playFrom = (at) => {
+        stopSounds();
+        context ??= new AudioContext();
+        context.resume();
+        const begin = context.currentTime + 0.05;
+        startedAt = begin - at;
+        source = context.createBufferSource();
+        source.buffer = samples;
+        source.connect(context.destination);
+        source.start(begin, at);
+        if (find("clicks").checked)
+          for (const time of new Set(chart.notes.map((note) => note.at)))
+            if (time >= at) {
+              const click = context.createOscillator();
+              const volume = context.createGain();
+              click.frequency.value = 1800;
+              volume.gain.setValueAtTime(0.35, startedAt + time);
+              volume.gain.exponentialRampToValueAtTime(0.001, startedAt + time + 0.04);
+              click.connect(volume).connect(context.destination);
+              click.start(startedAt + time);
+              click.stop(startedAt + time + 0.05);
+              clicks.push(click);
+            }
+        isPlaying = true;
+        find("play").textContent = "Pause";
+      };
+
+      const pause = () => {
+        position = now() >= duration() ? 0 : now();
+        isPlaying = false;
+        stopSounds();
+        find("play").textContent = "Play";
+      };
+
+      const jump = (at) => {
+        position = Math.max(0, Math.min(duration(), at));
+        if (isPlaying) playFrom(position);
+      };
+
+      find("play").onclick = () => (isPlaying ? pause() : playFrom(position));
+      find("clicks").onchange = () => isPlaying && playFrom(now());
+      for (const option of timed) {
+        const button = document.createElement("button");
+        button.textContent = option.level[0].toUpperCase() + option.level.slice(1);
+        button.setAttribute("aria-pressed", String(option === chart));
+        button.onclick = () => {
+          chart = option;
+          for (const other of find("levels").children)
+            other.setAttribute("aria-pressed", String(other === button));
+          showFacts();
+          if (isPlaying) playFrom(now());
+        };
+        find("levels").append(button);
+      }
+      const seek = (event) => {
+        const box = find("overview").getBoundingClientRect();
+        jump(((event.clientX - box.left) / box.width) * duration());
+      };
+      find("overview").onpointerdown = seek;
+      find("overview").onpointermove = (event) => event.buttons && seek(event);
+
+      const prepare = (canvas) => {
+        const scale = window.devicePixelRatio || 1;
+        const { clientWidth: width, clientHeight: height } = canvas;
+        if (canvas.width !== Math.round(width * scale)) {
+          canvas.width = Math.round(width * scale);
+          canvas.height = Math.round(height * scale);
+        }
+        const pen = canvas.getContext("2d");
+        pen.setTransform(scale, 0, 0, scale, 0, 0);
+        pen.clearRect(0, 0, width, height);
+        return { pen, width, height };
+      };
+      const colors = getComputedStyle(document.documentElement);
+      const color = (token) => colors.getPropertyValue(`--${token}`).trim();
+      const isHold = (note) => note.points.length > 1;
+
+      const drawBoard = (time) => {
+        const { pen, width: full, height } = prepare(find("board"));
+        const width = Math.min(full, 460);
+        const left = (full - width) / 2;
+        const { lanes } = chart;
+        const laneWidth = width / lanes.length;
+        const line = height - 36;
+        const ahead = 1.6;
+        const x = (lane) => left + (lanes.indexOf(lane) + 0.5) * laneWidth;
+        const y = (at) => line - ((at - time) / ahead) * line;
+        pen.lineWidth = 1;
+        pen.strokeStyle = color("line");
+        for (let index = 0; index <= lanes.length; index++) {
+          pen.beginPath();
+          pen.moveTo(left + index * laneWidth, 0);
+          pen.lineTo(left + index * laneWidth, height);
+          pen.stroke();
+        }
+        const beat = 60 / bpm;
+        for (let index = Math.ceil(time / beat); index * beat < time + ahead; index++) {
+          pen.strokeStyle = color(index % 4 === 0 ? "strong-line" : "line");
+          pen.beginPath();
+          pen.moveTo(left, y(index * beat));
+          pen.lineTo(left + width, y(index * beat));
+          pen.stroke();
+        }
+        pen.fillStyle = color("text");
+        pen.fillRect(left, line - 1, width, 2);
+        const noteWidth = Math.min(64, laneWidth * 0.8);
+        for (const note of chart.notes) {
+          const end = note.points.at(-1).at;
+          if (end < time - 0.15 || note.at > time + ahead) continue;
+          pen.fillStyle = pen.strokeStyle = color(isHold(note) ? "hold" : "tap");
+          if (isHold(note)) {
+            pen.globalAlpha = 0.45;
+            pen.lineWidth = noteWidth * 0.5;
+            pen.lineCap = "round";
+            pen.beginPath();
+            for (const point of note.points) pen.lineTo(x(point.lane), Math.min(line, y(point.at)));
+            pen.stroke();
+            pen.globalAlpha = 1;
+          }
+          const isHit = note.at <= time;
+          if (isHit && time - note.at > 0.12) continue;
+          pen.globalAlpha = isHit ? 1 - (time - note.at) / 0.15 : 1;
+          const size = isHit ? 1.25 : 1;
+          pen.beginPath();
+          pen.roundRect(
+            x(note.lane) - (noteWidth * size) / 2,
+            Math.min(line, y(note.at)) - 7 * size,
+            noteWidth * size,
+            14 * size,
+            5,
+          );
+          pen.fill();
+          pen.globalAlpha = 1;
+        }
+      };
+
+      const drawDetail = (time) => {
+        const { pen, width, height } = prepare(find("detail"));
+        const seconds = Math.min(10, Math.max(4, width / 90));
+        const from = time - seconds / 4;
+        const x = (at) => ((at - from) / seconds) * width;
+        const { lanes } = chart;
+        const row = height / lanes.length;
+        const y = (lane) => (lanes.indexOf(lane) + 0.5) * row;
+        pen.fillStyle = color("wave");
+        const step = duration() / peaks.length;
+        for (
+          let index = Math.max(0, Math.floor(from / step));
+          index * step < from + seconds;
+          index++
+        ) {
+          const size = (peaks[index] ?? 0) * height * 0.9;
+          pen.fillRect(
+            x(index * step),
+            (height - size) / 2,
+            Math.max(1, (step / seconds) * width),
+            size,
+          );
+        }
+        const beat = 60 / bpm;
+        for (
+          let index = Math.max(0, Math.ceil(from / beat));
+          index * beat < from + seconds;
+          index++
+        ) {
+          const isBar = index % 4 === 0;
+          pen.fillStyle = color("strong-line");
+          pen.fillRect(x(index * beat), 0, isBar ? 2 : 0.5, height);
+        }
+        for (const note of chart.notes) {
+          if (note.points.at(-1).at < from - 1 || note.at > from + seconds) continue;
+          pen.fillStyle = pen.strokeStyle = color(isHold(note) ? "hold" : "tap");
+          if (isHold(note)) {
+            pen.lineWidth = Math.min(8, row * 0.4);
+            pen.lineCap = "round";
+            pen.beginPath();
+            for (const point of note.points) pen.lineTo(x(point.at), y(point.lane));
+            pen.stroke();
+          }
+          const size = Math.min(8, row * 0.42);
+          pen.beginPath();
+          pen.arc(x(note.at), y(note.lane), size, 0, 2 * Math.PI);
+          pen.fill();
+        }
+        pen.fillStyle = color("text");
+        pen.fillRect(x(time) - 1, 0, 2, height);
+      };
+
+      const drawOverview = (time) => {
+        const { pen, width, height } = prepare(find("overview"));
+        const wave = height * 0.55;
+        pen.fillStyle = color("wave");
+        for (let column = 0; column < width; column++) {
+          const size = (peaks[Math.floor((column / width) * peaks.length)] ?? 0) * wave;
+          pen.fillRect(column, (wave - size) / 2, 1, size);
+        }
+        const { lanes } = chart;
+        for (const note of chart.notes) {
+          pen.fillStyle = color(isHold(note) ? "hold" : "tap");
+          const y = wave + 4 + (lanes.indexOf(note.lane) / lanes.length) * (height - wave - 6);
+          pen.fillRect((note.at / duration()) * width, y, 1.5, 3);
+        }
+        pen.fillStyle = color("text");
+        pen.fillRect((time / duration()) * width - 1, 0, 2, height);
+      };
+
+      const draw = () => {
+        const time = now();
+        if (isPlaying && time >= duration()) pause();
+        drawBoard(time);
+        drawDetail(time);
+        drawOverview(time);
+        requestAnimationFrame(draw);
+      };
+
+      const bytes = Uint8Array.from(atob(audio), (letter) => letter.charCodeAt(0));
+      new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes.buffer).then((decoded) => {
+        samples = decoded;
+        const values = decoded.getChannelData(0);
+        const size = Math.round(decoded.sampleRate / 100);
+        peaks = Array.from({ length: Math.floor(values.length / size) }, (_, index) => {
+          let peak = 0;
+          for (let at = index * size; at < (index + 1) * size; at++)
+            peak = Math.max(peak, Math.abs(values[at]));
+          return peak;
+        });
+        // The first notes, so that there is something to see before playing
+        position = Math.max(0, (chart.notes[0]?.at ?? 0) - 0.4);
+        showFacts();
+        find("play").disabled = false;
+        find("play").textContent = "Play";
+        requestAnimationFrame(draw);
+      });
+    </script>
+  </body>
+</html>

@@ -3,6 +3,7 @@ import {
   firstRegularCards,
   type GameCatalog,
   memberNames,
+  SONG_CODES,
   themesIn,
 } from "./catalog.ts";
 
@@ -18,6 +19,11 @@ export type Waiting =
       readonly kind: "theme";
       readonly name: string;
       readonly reason: "no_cards" | "group_waits" | "owned_cards";
+    }
+  | {
+      readonly kind: "song";
+      readonly name: string;
+      readonly reason: "group_waits" | "no_album_picture";
     };
 
 /** A member who joins a group that players already have decks of. */
@@ -129,9 +135,21 @@ export const nextCatalog = (
   });
 
   const liveSongs = new Map(live.songs.map((song) => [song.code, song]));
+  const looks = new Set(groups.flatMap(({ code, album }) => (album === null ? [] : [code])));
+  // The songs of the game's files have a picture of the album, which new ones in their group can use
+  const originals = draft.songs.filter(({ code }) => code < SONG_CODES.first);
+  const withLook = new Set([...looks, ...originals.map(({ group }) => group)]);
   const songs = draft.songs.flatMap((song) => {
-    const known = groupCodes.has(song.group) ? song : liveSongs.get(song.code);
-    return known === undefined ? [] : [known];
+    const before = liveSongs.get(song.code);
+    const reason = !groupCodes.has(song.group)
+      ? "group_waits"
+      : !withLook.has(song.group)
+        ? "no_album_picture"
+        : undefined;
+    if (reason === undefined) return [song];
+    if (before !== undefined) return [before];
+    waiting.push({ kind: "song", name: song.name, reason });
+    return [];
   });
 
   const usedArtists = new Set(groups.flatMap(({ members }) => members.map(({ artist }) => artist)));

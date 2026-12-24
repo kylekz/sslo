@@ -24,6 +24,14 @@ const RESET_HOUR = 2;
 export const missionDay = (time: DateTime.Zoned): string =>
   day(DateTime.subtract(time, { hours: RESET_HOUR }));
 
+/** When that day began. */
+export const missionDayStart = (time: DateTime.Zoned): Date =>
+  DateTime.toDateUtc(
+    DateTime.add(DateTime.startOf(DateTime.subtract(time, { hours: RESET_HOUR }), "day"), {
+      hours: RESET_HOUR,
+    }),
+  );
+
 /** The Monday that the current mission and league week started on. */
 export const week = (time: DateTime.Zoned): string =>
   day(

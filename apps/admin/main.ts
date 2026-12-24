@@ -44,7 +44,8 @@ const server = Bun.serve({
   hostname: process.env.HOST ?? "127.0.0.1",
   port: process.env.PORT ?? 3100,
   idleTimeout: 60,
-  maxRequestBodySize: 1024 * 1024,
+  // A song with its preview and beatmaps
+  maxRequestBodySize: 8 * 1024 * 1024,
   routes: files,
   fetch: async (request, server) => {
     const nonce = crypto.randomUUID();

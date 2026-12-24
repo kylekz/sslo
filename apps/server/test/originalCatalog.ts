@@ -1,8 +1,14 @@
-import type { CardDesign, GameCatalog, Member } from "@sslo/content/catalog";
-import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import {
+  type CardDesign,
+  type GameCatalog,
+  type Member,
+  type Song,
+  SONG_CODES,
+} from "@sslo/content/catalog";
+import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
-import { Effect } from "effect";
+import { DateTime, Effect } from "effect";
 
 const NAMES = [
   "HeeJin",
@@ -68,6 +74,7 @@ export const ORIGINAL_CATALOG: GameCatalog = {
       emblem: "/emblem.png",
       cover: "/cover.png",
       background: "/background.png",
+      album: null,
       members: NAMES.map((_, index) => member(index + 1, index + 1)),
     },
   ],
@@ -126,7 +133,7 @@ export const ORIGINAL_CATALOG: GameCatalog = {
       })),
     },
   ],
-  songs: [{ code: 1, name: "Hi High", group: 1001 }],
+  songs: [{ code: 1, name: "Hi High", group: 1001, isHidden: false, details: null }],
 };
 
 /** Publishes the original game, as the server does when it starts for the first time. */
@@ -136,3 +143,39 @@ export const publishOriginal = Effect.gen(function* () {
     .insert(contentRevisions)
     .values({ content: ORIGINAL_CONTENT, catalog: ORIGINAL_CATALOG, publishedAt: new Date(0) });
 });
+
+/** Publishes something now. Returns the number of the publication. */
+export const publish = Effect.fnUntraced(function* (
+  content: GameContent,
+  catalog: GameCatalog = ORIGINAL_CATALOG,
+) {
+  const { db } = yield* Database;
+  const publishedAt = DateTime.toDateUtc(yield* DateTime.now);
+  const [revision] = yield* db
+    .insert(contentRevisions)
+    .values({ content, catalog, publishedAt })
+    .returning({ id: contentRevisions.id });
+  return revision?.id ?? (yield* Effect.die("insert returned nothing"));
+});
+
+/** A song from the panel, with ten notes on easy. */
+export const GODDESS = {
+  code: SONG_CODES.first,
+  name: "Goddess",
+  group: 1001,
+  isHidden: false,
+  details: {
+    trackNumber: 4,
+    releasedOn: "2025-06-13",
+    genre: 0,
+    audio: "/custom/audio.ogg",
+    preview: "/custom/preview.ogg",
+    easy: "/custom/easy.seq",
+    normal: "/custom/normal.seq",
+    hard: "/custom/hard.seq",
+    seconds: 60,
+    easyNotes: 10,
+    normalNotes: 349,
+    hardNotes: 616,
+  },
+} satisfies Song;

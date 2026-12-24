@@ -10,7 +10,7 @@ import type { Difficulty } from "@sslo/database/types";
 import { and, asc, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
-import { Catalog, type Song } from "../catalog/Catalog.ts";
+import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
 import { SONG_COST } from "../economy/headphones.ts";
 import { Wallet } from "../economy/Wallet.ts";
@@ -18,6 +18,7 @@ import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import { Mailbox } from "../mail/Mailbox.ts";
 import type { Player } from "../players/Players.ts";
+import type { LiveSong } from "./liveSongs.ts";
 import {
   countNotes,
   highestScore,
@@ -53,7 +54,7 @@ const make = Effect.gen(function* () {
     difficulty: Difficulty,
     isRehearsal: boolean,
   ) {
-    const song = catalog.songs.get(songCode);
+    const song = (yield* live.knownSongs).get(songCode);
     if (song === undefined) return yield* refuse(`song ${songCode} does not exist`);
     const refilled = yield* wallet.refillHeadphones(player.id);
     const now = DateTime.toDateUtc(yield* DateTime.now);
@@ -88,9 +89,9 @@ const make = Effect.gen(function* () {
   });
 
   /** The game does not sign results, so this is all that stops a made-up one. */
-  const findFault = (play: Play, song: Song, result: PlayResult, now: Date): string | null => {
+  const findFault = (play: Play, song: LiveSong, result: PlayResult, now: Date): string | null => {
     const seconds = (now.getTime() - play.startedAt.getTime()) / 1000;
-    const needed = (catalog.songLengths.get(play.songCode)?.seconds ?? 0) * LENGTH_TOLERANCE;
+    const needed = song.seconds * LENGTH_TOLERANCE;
     if (seconds < needed) return `finished ${needed}s of song in ${seconds}s`;
     if (countNotes(result) > noteCount(song, play.difficulty))
       return "more notes than the song has";
@@ -133,7 +134,7 @@ const make = Effect.gen(function* () {
       .from(plays)
       .where(and(eq(plays.id, playId), eq(plays.playerId, player.id)))
       .pipe(Effect.orDie);
-    const song = play && catalog.songs.get(play.songCode);
+    const song = play && (yield* live.knownSongs).get(play.songCode);
     if (play === undefined || song === undefined) return yield* refuse("unknown play");
     // The client repeats the request if the first reply got lost. It needs the same answer, but earns nothing new
     if (play.completedAt !== null) return { play, isNew: false };

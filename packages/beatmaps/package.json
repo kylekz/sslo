@@ -1,0 +1,24 @@
+{
+  "name": "@sslo/beatmaps",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./model.json": "./src/model.json",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun lint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "bun run lint --fix",
+    "format": "bun fmt",
+    "typecheck": "bun check",
+    "test": "bun --bun vitest run"
+  },
+  "devDependencies": {
+    "@sslo/lint": "workspace:*",
+    "@sslo/typescript": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

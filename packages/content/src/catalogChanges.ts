@@ -6,6 +6,8 @@ import {
   GRADE_LETTERS,
   type Group,
   memberNames,
+  type Song,
+  type SongDetails,
   type Theme,
   themesIn,
 } from "./catalog.ts";
@@ -38,6 +40,11 @@ export type CatalogChange =
       readonly theme: string;
       readonly members: ReadonlyArray<string>;
     }
+  | { readonly kind: "song_added"; readonly name: string; readonly group: string }
+  | {
+      readonly kind: "song_changed" | "song_recorded" | "song_hidden" | "song_shown";
+      readonly name: string;
+    }
   | { readonly kind: "artist_changed" | "edges_changed"; readonly name: string };
 
 const byCode = <A extends { readonly code: number }>(rows: ReadonlyArray<A>) =>
@@ -64,6 +71,9 @@ const isSameGroup = (before: Group, after: Group) => {
     before.emblem === after.emblem &&
     before.cover === after.cover &&
     before.background === after.background &&
+    before.album?.picture === after.album?.picture &&
+    before.album?.colour === after.album?.colour &&
+    before.album?.textColour === after.album?.textColour &&
     kept.every((member, index) => {
       const old = before.members[index];
       return (
@@ -147,15 +157,41 @@ const themeChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<Catalog
   );
 };
 
+/** Every file has a hash of its content in its path, so the numbers cannot differ without them. */
+const isSameRecording = (one: SongDetails | null, other: SongDetails | null) =>
+  (["audio", "preview", "easy", "normal", "hard"] as const).every(
+    (file) => one?.[file] === other?.[file],
+  );
+
+const hasSameFacts = (one: Song, other: Song) =>
+  one.name === other.name &&
+  // A song of the original game gets facts together with its first recording, which counts already
+  (one.details === null ||
+    (one.details.trackNumber === other.details?.trackNumber &&
+      one.details.releasedOn === other.details.releasedOn &&
+      one.details.genre === other.details.genre));
+
 const songChanges = (from: GameCatalog, to: GameCatalog): ReadonlyArray<CatalogChange> => {
   const before = byCode(from.songs);
   const nameOf = ({ groups }: GameCatalog, code: number) =>
     groups.find((group) => group.code === code)?.name ?? "Unknown";
-  return to.songs.flatMap(({ code, name, group }) => {
+  return to.songs.flatMap((song): ReadonlyArray<CatalogChange> => {
+    const { code, name, group, isHidden, details } = song;
     const old = before.get(code);
-    return old === undefined || old.group === group
-      ? []
-      : [{ kind: "song_moved", name, from: nameOf(from, old.group), to: nameOf(to, group) }];
+    if (old === undefined) return [{ kind: "song_added", name, group: nameOf(to, group) }];
+    const changes: Array<CatalogChange> = [];
+    if (old.group !== group)
+      changes.push({
+        kind: "song_moved",
+        name,
+        from: nameOf(from, old.group),
+        to: nameOf(to, group),
+      });
+    if (!isSameRecording(old.details, details)) changes.push({ kind: "song_recorded", name });
+    if (!hasSameFacts(old, song)) changes.push({ kind: "song_changed", name });
+    if (old.isHidden !== isHidden)
+      changes.push({ kind: isHidden ? "song_hidden" : "song_shown", name });
+    return changes;
   });
 };
 

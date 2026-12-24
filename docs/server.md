@@ -51,10 +51,11 @@ The original server's values are lost, so these are ours:
 - `content/LiveTables.ts` adds the revision to the tables that `assets` built. The version of a changed table changes too, so the game downloads it at its next start. Its address holds the number of the revision, which keeps it available to players who are still downloading an older one.
 - **What players collect** is in the tables from `artists` to `pictures`, which the panel edits. `catalog/seedCatalog.ts` fills them from the game's files at the first start, and publishes the original game as the first revision. Each publication keeps a copy of everything (`packages/content/src/catalog.ts`), so the server never reads the tables that are being edited.
 - `packages/content/src/nextCatalog.ts` decides what of the draft can be published, and what has to wait.
-- `content/catalogTables.ts` puts the copy into the game's tables. It compares it with the first revision, and leaves every row alone that is still the same. New things have numbers from 50,001 on, and card edges from 1,001 on, because the game stores those in 16 bits.
+- `content/catalogTables.ts` puts the copy into the game's tables. It compares it with the first revision, and leaves every row alone that is still the same. New things have numbers from 50,001 on. The game stores the numbers of songs and card edges in 16 bits, so those start at 30,001 and 1,001.
 - **Nobody gets a card their game does not know**, because the game stops at one. It only downloads new tables when it starts. So packs draw from the cards that were published when the player logged in, and mail with new cards (`mail.revision_id`) stays hidden until the next login.
+- **The same goes for songs.** Results, the league and the song of the day use the songs of the publication that the player logged in with, or of an earlier one.
 - **Limited packs** are copies of the original offers in `rcs`, with new dates and prices. `catalog/originalReleases.ts` lists which offer sold which theme. Pale Blue Dot and new themes never had one, so the panel draws pictures for them.
-- **Uploaded pictures** are in the table `pictures` and served below `/cdn/custom/`. None are deleted, because earlier publications still show them.
+- **Uploads** are in the tables `pictures` and `song_files`, and served below `/cdn/custom/`. None are deleted, because earlier publications still show them.
 - Offers get codes from 10,000 on. They are never used twice, because the game keeps pictures under the code.
 
 ## Not included

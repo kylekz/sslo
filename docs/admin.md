@@ -9,6 +9,7 @@
 | Themes       | Sets of cards: makes new ones, and changes the names, pictures and edges of any        |
 | Groups       | The albums that cards and songs belong to, and the artists on them                     |
 | Artists      | People, with the dates the game shows on their profile                                 |
+| Songs        | Adds songs, changes their facts and beatmaps, and hides them                           |
 | Card edges   | Borders of cards, made from two colours or a picture                                   |
 | Schedule     | Puts limited themes on sale for some days                                              |
 | Shop         | Prices, what is on sale, and the terms of limited packs                                |
@@ -29,12 +30,14 @@ The panel does not tell the original game from anything newer. The game server c
 - **A theme** is a set of cards for the members of a group. Regular ones are in every card pack. Limited ones are only sold while they are on the schedule. That cannot be changed later.
 - **Cards** come from any photo, because the browser crops it to the size the game needs. The browser also draws the prism card, by laying `src/assets/prism-layer.png` over the photo. An admin can choose another picture for it. Members can be missing from a theme.
 - **Card edges** only need a border. The browser adds the letters, the stars and the dark parts for all five grades. It takes the letters, their glow and the stars from original edges, as the part they all have in common (`src/lib/edges.ts`). Finished pictures for single grades also work. [card-borders.md](card-borders.md) explains how to make a border.
+- **Songs** come from a script that cuts the audio and makes the first beatmaps. The panel has an editor for the beatmaps. [new-content.md](new-content.md#adding-a-song-in-the-panel) explains all of it.
 
 ## When something new comes out
 
 - **A theme** comes with the next publication after someone clicks "Release", or puts it on the schedule.
 - **A new group** comes once each member has a card in a released regular theme.
 - **A new member of a group** also needs a card in a regular theme. Until then, players could not fill the new place, and their decks would be weaker. With the publication, every player gets that card in the mailbox.
+- **A new song** comes once its group is in the game and has a picture for the list of songs.
 - **Everything that has to wait** is listed on the publish page, and does not keep the rest from being published.
 
 Published cards stay in the game, because players can own them. There is one exception: when a theme moves to a group without some of its artists, their cards leave. Owners get another regular card of the same artist, at the same grade and level.

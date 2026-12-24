@@ -9,10 +9,10 @@ import {
 } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
 import { Database } from "@sslo/database/Database";
-import { cards, contentRevisions, mail } from "@sslo/database/schema";
+import { cards, mail } from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
 import { eq } from "drizzle-orm";
-import { DateTime, Effect, FileSystem, Layer, Schema } from "effect";
+import { Effect, FileSystem, Layer, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { createCipheriv, createDecipheriv } from "node:crypto";
 import { AppConfig } from "../src/AppConfig.ts";
@@ -24,7 +24,7 @@ import type { Columns, Table } from "../src/content/tables.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Content } from "../src/http/Content.ts";
 import { CatalogTest } from "./CatalogTest.ts";
-import { member, ORIGINAL_CATALOG, publishOriginal } from "./originalCatalog.ts";
+import { GODDESS, member, ORIGINAL_CATALOG, publish, publishOriginal } from "./originalCatalog.ts";
 import {
   codeOf,
   ConfigTest,
@@ -52,19 +52,6 @@ const WITH_THEME: GameContent = {
   lastThemeId: 3,
 };
 const [TEN, ONE] = packOffers(WITH_THEME).map(({ code }) => code);
-
-const publish = Effect.fnUntraced(function* (
-  content: GameContent,
-  catalog: GameCatalog = ORIGINAL_CATALOG,
-) {
-  const { db } = yield* Database;
-  const publishedAt = DateTime.toDateUtc(yield* DateTime.now);
-  const [revision] = yield* db
-    .insert(contentRevisions)
-    .values({ content, catalog, publishedAt })
-    .returning({ id: contentRevisions.id });
-  return revision?.id ?? (yield* Effect.die("insert returned nothing"));
-});
 
 const LimitedPack = Schema.Tuple([
   Schema.Struct({
@@ -396,7 +383,19 @@ const TABLES = {
       cardImageLarge: `${CDN}${large.slice(1)}?v=1`,
     })),
   ),
-  msd: [{ code: 1, groupData: 1001, artistCode: "[1]", localeDisplayGroupName: 1 }],
+  msd: [
+    {
+      code: 1,
+      groupData: 1001,
+      artistCode: "[1]",
+      localeDisplayGroupName: 1,
+      album: `${CDN}album.png?v=1`,
+      albumBgColor: "0x1c3f43FF",
+      albumFontColor: "0xFFFFFFFF",
+      hardPatternCount: 300,
+      secondOrderIndex: 40,
+    },
+  ],
   lcd: [{ code: 1, enUS: "[+ +]", koKR: "[+ +]" }],
 } satisfies Partial<Record<Table, ReadonlyArray<Columns>>>;
 
@@ -588,6 +587,7 @@ layer(TablesTest)("Published tables", (it) => {
               emblem: "/emblem.png",
               cover: "/cover.png",
               background: "/hyper-ego.png",
+              album: null,
               members: moved,
             },
           ],
@@ -702,6 +702,7 @@ layer(TablesTest)("Published tables", (it) => {
               emblem: "/custom/e.png",
               cover: "/custom/f.png",
               background: "/custom/g.png",
+              album: null,
               members,
             },
           ],
@@ -780,6 +781,61 @@ layer(TablesTest)("Published tables", (it) => {
         descriptionImage: null,
       });
       assert.deepInclude(one, { productImage: urlOf("/custom/one.png") });
+    }),
+  );
+
+  it.effect("get a row for a new song, which looks like the others of its album", () =>
+    Effect.gen(function* () {
+      const revision = yield* publish(ORIGINAL_CONTENT, {
+        ...ORIGINAL_CATALOG,
+        songs: [...ORIGINAL_CATALOG.songs, GODDESS],
+      });
+      const [row, ...others] = yield* changedRows(revision, "msd");
+      assert.deepStrictEqual(others, []);
+      assert.deepInclude(row, {
+        code: GODDESS.code,
+        groupData: 1001,
+        artistCode: "[1,2,3,4,5,6,7,8,9,10,11]",
+        localeDisplayGroupName: 1,
+        albumName: 1,
+        album: `${CDN}album.png?v=1`,
+        albumBgColor: "0x1c3f43FF",
+        image: urlOf("/background.png"),
+        sound: urlOf("/custom/audio.ogg"),
+        seqHard: urlOf("/custom/hard.seq"),
+        trackNumber: 4,
+        musicType: "0",
+        releaseDate: Date.UTC(2025, 5, 12, 15),
+        easyPatternCount: 10,
+        hardPatternCount: 616,
+        isHidden: false,
+        cardRotation: 2,
+        // Before all original songs, and as hard as the hardest one with fewer notes
+        orderIndex: -1,
+        secondOrderIndex: 40,
+        priorMusic: null,
+      });
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((text) => [text.code, text]));
+      assert.strictEqual(texts.get(row?.localeName ?? 0)?.enUS, "Goddess");
+    }),
+  );
+
+  it.effect("take the look of a new album, and keep hidden songs", () =>
+    Effect.gen(function* () {
+      const album = { picture: "/custom/icarus.png", colour: "#102030", textColour: "#ffffff" };
+      const revision = yield* publish(ORIGINAL_CONTENT, {
+        ...ORIGINAL_CATALOG,
+        groups: ORIGINAL_CATALOG.groups.map((group) => ({ ...group, album })),
+        songs: ORIGINAL_CATALOG.songs.map((song) => ({ ...song, isHidden: true })),
+      });
+      const [row] = yield* changedRows(revision, "msd");
+      assert.deepInclude(row, {
+        code: 1,
+        isHidden: true,
+        album: urlOf("/custom/icarus.png"),
+        albumBgColor: "0x102030FF",
+        albumFontColor: "0xffffffFF",
+      });
     }),
   );
 });

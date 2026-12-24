@@ -9,6 +9,9 @@ import {
   isSolo,
   type Member,
   type Release,
+  type Song,
+  SONG_CODES,
+  type SongDetails,
   type Theme,
   themesIn,
 } from "@sslo/content/catalog";
@@ -61,6 +64,22 @@ const DEFAULTS = {
     prism: null,
     selectStartAt: null,
   },
+  song: {
+    linkedMusic: null,
+    priorMusic: null,
+    composer: null,
+    displayStartAt: null,
+    isLocked: false,
+    challengable: true,
+    myrecordQualifyingScore: 3_000_000,
+    worldrecordQualifyingScore: 3_500_000,
+    threeStarMaxMiss: 0,
+    twoStarMaxMiss: 5,
+    oneStarMaxMiss: 100,
+    isMusicBattle: false,
+    musicBattlePatternCount: 0,
+    seqMusicBattle: null,
+  },
 } satisfies Record<string, Columns>;
 
 /** New groups and themes come after the original ones. The game stores the place in 16 bits. */
@@ -104,6 +123,12 @@ const PROFILE_COLUMNS = new Set([
   "bonusBirthdayUse",
 ]);
 
+/** What all songs of an album have in common. */
+const LOOK_COLUMNS = new Set(["album", "albumBgColor", "albumFontColor"]);
+
+/** The game wants the opacity at the end. */
+const gameColour = (colour: string): string => `0x${colour.slice(1)}FF`;
+
 /** The game needs a text for every line of a profile. */
 const UNKNOWN = "-";
 
@@ -135,6 +160,7 @@ export const catalogEdits = (
   const newThemeNames = themesIn(now).filter(
     ({ code, name }) => originalThemes.get(code)?.name !== name,
   );
+  const newSongNames = now.songs.filter(({ code, name }) => originalSongs.get(code)?.name !== name);
   const texts = new Map([
     ...newProfiles.flatMap(({ code, name, birthday, debutedOn, debutAlbum }) =>
       [name, birthday, debutedOn, debutAlbum].map(
@@ -143,6 +169,7 @@ export const catalogEdits = (
     ),
     ...newGroupNames.map(({ code, name }) => [textCode("group", code), name] as const),
     ...newThemeNames.map(({ code, name }) => [textCode("theme", code), name] as const),
+    ...newSongNames.map(({ code, name }) => [textCode("song", code), name] as const),
     ...now.releases
       .filter(({ isLimited, tenOffer }) => isLimited && tenOffer === null)
       .flatMap(offerTexts),
@@ -296,25 +323,80 @@ export const catalogEdits = (
 
   const groups = byCode(now.groups);
   const songs = byCode(now.songs);
-  /** Songs know the name, the members and the background of their group. */
-  const editSong = (row: Row): Row => {
-    const before = originalSongs.get(row.code);
-    const group = groups.get(songs.get(row.code)?.group ?? 0);
-    if (group === undefined || before === undefined) return row;
-    const originalGroup = group.code === before.group ? originalGroups.get(group.code) : undefined;
-    const look = {
-      ...nameIn(["localeDisplayGroupName"], textCode("group", group.code)),
-      ...picture("image", group.background, originalGroup?.background),
-    };
-    if (group.members.length === originalGroup?.members.length) return change(row, look);
-    const groupRow = groupRows.find(({ code }) => code === group.code);
-    return change(row, {
-      groupData: group.code,
-      artistCode: JSON.stringify(group.members.map(({ code }) => code)),
-      localeDisplayGroupName: groupRow?.localeName ?? null,
-      ...look,
-    });
+  const recordingOf = (details: SongDetails): Columns => ({
+    trackNumber: details.trackNumber,
+    releaseDate: startOfDay(details.releasedOn),
+    musicType: `${details.genre}`,
+    sound: addressOf(details.audio),
+    previewSound: addressOf(details.preview),
+    seqEasy: addressOf(details.easy),
+    seqNormal: addressOf(details.normal),
+    seqHard: addressOf(details.hard),
+    easyPatternCount: details.easyNotes,
+    normalPatternCount: details.normalNotes,
+    hardPatternCount: details.hardNotes,
+    isMultiTempo: false,
+  });
+
+  /** How the songs of an album look in the list. `rows` are the songs in the game's files. */
+  const lookOf = (group: Group, rows: Rows): Columns => {
+    if (group.album !== null)
+      return {
+        album: addressOf(group.album.picture),
+        albumBgColor: gameColour(group.album.colour),
+        albumFontColor: gameColour(group.album.textColour),
+      };
+    const sibling = rows.find(({ code }) => songs.get(code)?.group === group.code);
+    return Object.fromEntries(
+      Object.entries(sibling ?? {}).filter(([column]) => LOOK_COLUMNS.has(column)),
+    );
   };
+
+  /** Songs know the name, the members and the pictures of their group. */
+  const putSong =
+    (song: Song, group: Group, rows: Rows): Put =>
+    (row) => {
+      const { code, name, details, isHidden } = song;
+      const originalGroup =
+        originalSongs.get(code)?.group === group.code ? originalGroups.get(group.code) : undefined;
+      const groupName = {
+        localeDisplayGroupName:
+          groupRows.find((groupRow) => groupRow.code === group.code)?.localeName ?? null,
+        ...nameIn(["localeDisplayGroupName"], textCode("group", group.code)),
+      };
+      const columns = {
+        ...(group.members.length === originalGroup?.members.length
+          ? nameIn(["localeDisplayGroupName"], textCode("group", group.code))
+          : {
+              ...groupName,
+              groupData: group.code,
+              artistCode: JSON.stringify(group.members.map((member) => member.code)),
+            }),
+        ...nameIn(["localeName"], textCode("song", code)),
+        ...picture("image", group.background, originalGroup?.background),
+        ...(group.album && lookOf(group, rows)),
+        ...(details && recordingOf(details)),
+        ...(isHidden && { isHidden }),
+      };
+      if (row !== undefined) return change(row, columns);
+      const easier = rows.filter(
+        ({ hardPatternCount }) => Number(hardPatternCount) <= (details?.hardNotes ?? 0),
+      );
+      return {
+        ...DEFAULTS.song,
+        ...lookOf(group, rows),
+        albumName: groupName.localeDisplayGroupName,
+        ...columns,
+        code,
+        isHidden,
+        // How many bars the cards at the top stay. Groups have more of them to show
+        cardRotation: isSolo(group) ? 4 : 2,
+        // The newest song is the first in the list, and the original ones have numbers from 0 on
+        orderIndex: SONG_CODES.first - code - 1,
+        secondOrderIndex: Math.max(0, ...easier.map((other) => Number(other.secondOrderIndex))),
+        analyticsData: name,
+      };
+    };
 
   const cardsNow = new Set(themesIn(now).flatMap(({ cards }) => cards.map(({ code }) => code)));
   const releasedThemes = now.releases.flatMap((release) =>
@@ -346,7 +428,16 @@ export const catalogEdits = (
         new Set(originalCards.keys()).difference(cardsNow),
       ),
     },
-    { table: "msd", edit: (rows) => rows.map(editSong) },
+    {
+      table: "msd",
+      edit: (rows) =>
+        putRows(
+          now.songs.flatMap((song) => {
+            const group = groups.get(song.group);
+            return group === undefined ? [] : [[song.code, putSong(song, group, rows)] as const];
+          }),
+        )(rows),
+    },
     {
       table: "lcd",
       edit: (rows) => {

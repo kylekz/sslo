@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, gte, inArray, isNull, lt, max, sql } from "d
 import { Cache, Context, DateTime, Effect, Exit, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
+import { LiveContent } from "../content/LiveContent.ts";
 import { prizeByItem } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -28,6 +29,7 @@ const make = Effect.gen(function* () {
   const { db } = yield* Database;
   const { leagueClasses, leagueRewards } = yield* Catalog;
   const { leaderView } = yield* Cards;
+  const live = yield* LiveContent;
   const rewards = yield* Rewards;
 
   /** The client shows the first row for a class and place, whatever its dates say. */
@@ -134,7 +136,11 @@ const make = Effect.gen(function* () {
 
   type Standing = Effect.Success<ReturnType<typeof standings>>[number];
 
-  const rowView = ({ player, leaderCard, songs, updatedAt }: Standing) => ({
+  /** `known` are the songs in the game of the player who gets to see the row. */
+  const rowView = (
+    { player, leaderCard, songs, updatedAt }: Standing,
+    known: ReadonlyMap<number, unknown>,
+  ) => ({
     objectID: player.id,
     specialUserCode: 0,
     nickname: player.nickname,
@@ -144,7 +150,10 @@ const make = Effect.gen(function* () {
     updatedAt,
     ...Object.fromEntries(
       Array.from({ length: COUNTED_SONGS }, (_, index) => [
-        [`music${index + 1}ID`, songs[index]?.songCode ?? NO_SONG],
+        [
+          `music${index + 1}ID`,
+          known.has(songs[index]?.songCode ?? 0) ? songs[index]?.songCode : NO_SONG,
+        ],
         [`score${index + 1}`, songs[index]?.score ?? 0],
       ]).flat(),
     ),
@@ -211,11 +220,12 @@ const make = Effect.gen(function* () {
   const current = Effect.fn("League.current")(function* (player: Player) {
     const now = yield* KoreanTime.now;
     const membership = (yield* findOpen(player.id)) ?? (yield* join(player, KoreanTime.week(now)));
+    const known = yield* live.knownSongs;
     return {
       leagueClass: membership.leagueClass,
       lastWeekAverage: yield* averagesOf(KoreanTime.week(DateTime.subtract(now, { days: 7 }))),
       endAt: KoreanTime.weekBounds(membership.week).end.getTime(),
-      ranking: (yield* standings(membership)).map(rowView),
+      ranking: (yield* standings(membership)).map((row) => rowView(row, known)),
     };
   });
 
@@ -277,7 +287,9 @@ const make = Effect.gen(function* () {
     const membership = yield* findOpen(player.id);
     if (membership === undefined) return null;
     const own = (yield* standings(membership)).find((row) => row.player.id === player.id);
-    return own ? { leagueClass: membership.leagueClass, ...rowView(own) } : null;
+    return own
+      ? { leagueClass: membership.leagueClass, ...rowView(own, yield* live.knownSongs) }
+      : null;
   });
 
   return { current, claim, find };

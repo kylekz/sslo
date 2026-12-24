@@ -13,12 +13,14 @@ import { Context, DateTime, Effect, Layer, Schedule, Schema } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
 import { CurrentPlayer } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
+import { type LiveSong, liveSongs } from "../songs/liveSongs.ts";
 
 export type Revision = {
   readonly id: number;
   readonly publishedAt: number;
   readonly content: GameContent;
   readonly catalog: GameCatalog;
+  readonly songs: ReadonlyMap<number, LiveSong>;
 };
 
 /** What the game's own tables say about regular and limited cards. */
@@ -32,7 +34,9 @@ const unavailable = (reason: string) =>
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
-  const { cards, themes, songs } = yield* Catalog;
+  const { cards, themes, songs, songLengths } = yield* Catalog;
+  /** The songs in the game's files, before any publication. */
+  const originalSongs = new Map(songs);
 
   /** Revisions never change, so each one is only read once. */
   const known = new Map<number, Revision>();
@@ -41,7 +45,7 @@ const make = Effect.gen(function* () {
   let applied = 0;
 
   /** Players can own every card of the newest publication. Only power-up cards are not in it. */
-  const apply = ({ id, catalog }: Revision) => {
+  const apply = ({ id, catalog, songs: published }: Revision) => {
     if (id <= applied) return;
     applied = id;
     for (const { code, intensifyPercentage } of cards.values())
@@ -63,10 +67,7 @@ const make = Effect.gen(function* () {
         }
       }
     }
-    for (const { code, group } of catalog.songs) {
-      const song = songs.get(code);
-      if (song !== undefined) songs.set(code, { ...song, groupData: group });
-    }
+    for (const [code, song] of published) songs.set(code, song);
   };
 
   const find = Effect.fn("LiveContent.find")(function* (id: number) {
@@ -74,11 +75,13 @@ const make = Effect.gen(function* () {
     if (found !== undefined) return found;
     const [row] = yield* db.select().from(contentRevisions).where(eq(contentRevisions.id, id));
     if (row === undefined) return undefined;
+    const catalog = yield* Schema.decodeUnknownEffect(GameCatalog)(row.catalog);
     const revision = {
       id,
       publishedAt: row.publishedAt.getTime(),
       content: yield* Schema.decodeUnknownEffect(GameContent)(row.content),
-      catalog: yield* Schema.decodeUnknownEffect(GameCatalog)(row.catalog),
+      catalog,
+      songs: liveSongs(catalog, originalSongs, songLengths),
     };
     known.set(id, revision);
     apply(revision);
@@ -126,6 +129,23 @@ const make = Effect.gen(function* () {
     return new Set(themesIn(catalog).flatMap((theme) => theme.cards.map(({ code }) => code)));
   });
 
+  /**
+   * The songs that the player's game knows, with the notes it counts. A chart that was corrected since has other
+   * numbers, and the league screen never opens if it gets a song that is not there.
+   */
+  const knownSongs = Effect.gen(function* () {
+    const { loggedInAt } = yield* CurrentPlayer;
+    return (yield* at(loggedInAt)).songs;
+  });
+
+  /** The songs there were at some moment, but never one that the player's game does not know. */
+  const songsAt = Effect.fn("LiveContent.songsAt")(function* (moment: Date) {
+    const { loggedInAt } = yield* CurrentPlayer;
+    const { publishedAt } = yield* original;
+    const time = Math.min(loggedInAt.getTime(), moment.getTime());
+    return (yield* at(new Date(Math.max(publishedAt, time)))).songs;
+  });
+
   /** The price of a product. Fails if it is not on sale, or if the player still sees another price. */
   const priceOf = Effect.fn("LiveContent.priceOf")(function* (
     key: ProductKey,
@@ -152,7 +172,7 @@ const make = Effect.gen(function* () {
 
   // Players can own cards of every publication, so the server has to know them before it takes calls
   yield* current;
-  return { current, original, find, knownCards, priceOf, findOffer };
+  return { current, original, find, knownCards, knownSongs, songsAt, priceOf, findOffer };
 });
 
 /** What the admin panel published. Several servers can run at once, because it is read from the database. */

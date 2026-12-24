@@ -11,6 +11,7 @@ export const PICTURE_SIZES = {
   emblem: { width: 86, height: 86 },
   cover: { width: 480, height: 264 },
   background: { width: 1024, height: 1024 },
+  album: { width: 256, height: 256 },
   shopPack: { width: 230, height: 200 },
   shopBackdrop: { width: 236, height: 478 },
 } as const;

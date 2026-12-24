@@ -15,6 +15,7 @@ import { Gifts } from "./gifts.server";
 import { GroupLibrary } from "./groupLibrary.server";
 import { Pictures } from "./pictures.server";
 import { PlayerDirectory } from "./playerDirectory.server";
+import { SongLibrary } from "./songLibrary.server";
 import { ThemeLibrary } from "./themeLibrary.server";
 
 const AppLayer = Layer.mergeAll(
@@ -24,6 +25,7 @@ const AppLayer = Layer.mergeAll(
   Gifts.layer,
   GroupLibrary.layer,
   PlayerDirectory.layer,
+  SongLibrary.layer,
   ThemeLibrary.layer,
 ).pipe(
   Layer.provideMerge(Pictures.layer),

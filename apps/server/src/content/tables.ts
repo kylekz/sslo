@@ -49,10 +49,15 @@ export const change = (row: Row, columns: Columns): Row =>
     : row;
 
 /** Texts from the admin panel start here, far above the game's own. */
-const FIRST_TEXTS = { theme: 400_000_000, group: 410_000_000, artist: 420_000_000 };
+const FIRST_TEXTS = {
+  theme: 400_000_000,
+  group: 410_000_000,
+  artist: 420_000_000,
+  song: 430_000_000,
+};
 
 const TEXTS_EACH = 10;
 
-/** The number of a text. Each theme, group and artist has room for ten. */
+/** The number of a text. Each theme, group, artist and song has room for ten. */
 export const textCode = (kind: keyof typeof FIRST_TEXTS, code: number, index = 0): number =>
   FIRST_TEXTS[kind] + code * TEXTS_EACH + index;

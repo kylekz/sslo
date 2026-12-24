@@ -1,7 +1,10 @@
 import { $fetchContent, $fetchGame, $fetchPublications } from "@/lib/functions/content";
 import { $fetchEdges } from "@/lib/functions/edges";
 import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups";
+import { $fetchSong, $fetchSongs } from "@/lib/functions/songs";
 import { $fetchTheme, $fetchThemes } from "@/lib/functions/themes";
+import { loadRecording } from "@/lib/song-files";
+import type { SongDetails } from "@sslo/content/catalog";
 import { queryOptions } from "@tanstack/react-query";
 
 export const gameQuery = queryOptions({
@@ -56,3 +59,23 @@ export const edgesQuery = queryOptions({
   queryKey: ["catalog", "edges"],
   queryFn: ({ signal }) => $fetchEdges({ signal }),
 });
+
+export const songsQuery = queryOptions({
+  queryKey: ["catalog", "songs"],
+  queryFn: ({ signal }) => $fetchSongs({ signal }),
+});
+
+export const songQuery = (code: number) =>
+  queryOptions({
+    queryKey: ["catalog", "songs", code],
+    queryFn: ({ signal }) => $fetchSong({ data: { code }, signal }),
+    retry: false,
+  });
+
+/** The files of a song never change. A new recording has other names. */
+export const recordingQuery = (details: SongDetails) =>
+  queryOptions({
+    queryKey: ["recording", details],
+    queryFn: () => loadRecording(details),
+    staleTime: Number.POSITIVE_INFINITY,
+  });

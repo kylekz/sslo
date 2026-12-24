@@ -95,8 +95,20 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
     case "theme_changed":
       return { title: change.name, to: "New name or card edges" };
     case "theme_moved":
-    case "song_moved":
       return { title: change.name, from: change.from, to: change.to };
+    // A song often has the name of a theme
+    case "song_moved":
+      return { title: `Song ${change.name}`, from: change.from, to: change.to };
+    case "song_added":
+      return { title: `Song ${change.name}`, to: `New song of ${change.group}` };
+    case "song_recorded":
+      return { title: `Song ${change.name}`, to: "New audio or beatmaps" };
+    case "song_changed":
+      return { title: `Song ${change.name}`, to: "New title, track number, date or genre" };
+    case "song_hidden":
+      return { title: `Song ${change.name}`, to: "Hidden from the list of songs" };
+    case "song_shown":
+      return { title: `Song ${change.name}`, to: "Back in the list of songs" };
     case "cards_replaced":
       return {
         title: change.theme,
@@ -122,6 +134,11 @@ const THEME_REASONS = {
     "Players own cards of someone who is not in its new group and has no other regular card",
 } satisfies Record<Extract<Waiting, { kind: "theme" }>["reason"], string>;
 
+const SONG_REASONS = {
+  group_waits: "Its group is not ready yet",
+  no_album_picture: "Its group has no picture of the album for the list of songs yet",
+} satisfies Record<Extract<Waiting, { kind: "song" }>["reason"], string>;
+
 /** Why something in the draft cannot be published yet. */
 export const describeWaiting = (item: Waiting): WaitingText => {
   switch (item.kind) {
@@ -141,6 +158,8 @@ export const describeWaiting = (item: Waiting): WaitingText => {
         title: item.name,
         reason: THEME_REASONS[item.reason],
       };
+    case "song":
+      return { title: item.name, reason: SONG_REASONS[item.reason] };
   }
 };
 
@@ -167,6 +186,7 @@ const SUBJECTS = {
   group: "group",
   artist: "artist",
   card_edges: "card edges",
+  song: "song",
 } satisfies Record<CatalogAction["subject"], string>;
 
 export const describeAction = (action: AdminAction, nickname: string | null): string => {

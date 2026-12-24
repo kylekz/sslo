@@ -218,7 +218,7 @@ const make = Effect.gen(function* () {
 
 /**
  * The game's own rules and prices, from the same tables the client downloads. Nothing in here changes while the server
- * runs, except for cards, themes and the groups of songs, which LiveContent takes from the newest publication.
+ * runs, except for cards, themes and songs, which LiveContent takes from the newest publication.
  */
 export class Catalog extends Context.Service<Catalog, Effect.Success<typeof make>>()(
   "@sslo/server/catalog/Catalog",

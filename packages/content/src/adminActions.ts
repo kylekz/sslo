@@ -25,7 +25,7 @@ export type AdminAction =
       /** Something players can collect, or a part of it. */
       readonly kind: "catalog_changed";
       readonly change: "created" | "changed" | "deleted" | "released" | "held_back";
-      readonly subject: "theme" | "group" | "artist" | "card_edges";
+      readonly subject: "theme" | "group" | "artist" | "card_edges" | "song";
       readonly name: string;
     }
   | {

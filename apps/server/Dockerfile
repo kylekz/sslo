@@ -4,6 +4,7 @@ WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
 COPY apps/server/package.json apps/server/
 COPY packages/auth/package.json packages/auth/
+COPY packages/beatmaps/package.json packages/beatmaps/
 COPY packages/content/package.json packages/content/
 COPY packages/database/package.json packages/database/
 COPY packages/lint/package.json packages/lint/

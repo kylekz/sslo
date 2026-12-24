@@ -20,6 +20,7 @@
         "@hugeicons/core-free-icons": "^4.5.1",
         "@hugeicons/react": "^1.1.11",
         "@sslo/auth": "workspace:*",
+        "@sslo/beatmaps": "workspace:*",
         "@sslo/content": "workspace:*",
         "@sslo/database": "workspace:*",
         "@tanstack/react-query": "^5.108.7",
@@ -96,6 +97,17 @@
         "vitest": "catalog:",
       },
     },
+    "packages/beatmaps": {
+      "name": "@sslo/beatmaps",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@sslo/lint": "workspace:*",
+        "@sslo/typescript": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
     "packages/content": {
       "name": "@sslo/content",
       "version": "0.0.0",
@@ -138,6 +150,15 @@
     },
     "packages/toolkit": {
       "name": "@sslo/toolkit",
+      "dependencies": {
+        "@sslo/beatmaps": "workspace:*",
+      },
+      "devDependencies": {
+        "@sslo/lint": "workspace:*",
+        "@sslo/typescript": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
     },
     "packages/typescript": {
       "name": "@sslo/typescript",
@@ -478,6 +499,8 @@
     "@sslo/admin": ["@sslo/admin@workspace:apps/admin"],
 
     "@sslo/auth": ["@sslo/auth@workspace:packages/auth"],
+
+    "@sslo/beatmaps": ["@sslo/beatmaps@workspace:packages/beatmaps"],
 
     "@sslo/content": ["@sslo/content@workspace:packages/content"],
 
