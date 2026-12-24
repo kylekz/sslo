@@ -817,10 +817,17 @@ Called at login, when an event is opened that the game has no missions for yet, 
 
 Some notes of every song carry an item, such as a candle. Hitting them collects it, and players open boxes with what they have.
 
-- **Items in a song:** the game puts them on random notes while the song loads, on 10 for easy, 20 for normal and 30 for hard (`gcd` 3001 to 3003). A note gives its item unless it is missed. Rehearsals have none.
+Songs on each difficulty, all boxes, a full inventory, the daily limit, midnight, the end of an event and one that starts while the player is in the game were **seen live** on December 25, 2026, with Christmas Candle Collecting and a new event from the panel.
+
+- **Where players find it:** in the mission window, on the tab "Event". While an event is on, the button for missions says "EVENT". The count in the list of songs opens the boxes too (**seen live**).
+- **What a note with an item looks like:** pink, above a hexagon, and it bursts into a star. The picture of the item is only shown beside the count, during the song and after it (**seen live**).
+- **Items in a song:** the game puts them on random notes while the song loads, on 10 for easy, 20 for normal and 30 for hard (`gcd` 3001 to 3003). A note gives its item unless it is missed, so a song without a miss brought exactly these numbers (**seen live**). Rehearsals have none.
 - **What the server counts:** never more than these numbers, and nothing from results it [does not believe](song-loop.md#what-the-server-checks). The song has to begin and end during the event. `plays.event_items` keeps how many each song brought.
 - **Only one can be on.** The game takes the first one it finds (`EventManagementControl.GetOpenCollect`), so the panel refuses two at the same time.
 - **`eventItemEndAt`** in `emt` looks like an earlier end for collecting, but the game goes on with everything until the later of the two dates. We always send the same one.
+- **An event that starts while the player is in the game** appears when they next enter the lobby, if they logged in after its publication. One that was published after their login needs a new start of the game (**seen live**).
+- **When an event ends,** an open window closes by itself. If another one starts right then, the game shows the count and the wait of the old one, because it only asks once per start. The count is right after the next song or box, and the wait after a new start (**seen live**).
+- **Pictures:** the list shows only about the middle 1,010 of the 1,136 pixels of a banner, and the end without its minutes. The game draws the blue cross on the background itself (**seen live**).
 
 **The boxes.** The numbers are those of all original events, and the panel can change them for each event:
 
@@ -831,11 +838,12 @@ Some notes of every song carry an item, such as a candle. Hitting them collects 
 | Premium for items    | 7                | 300 items   | During the wait                                     |
 | Premium for diamonds | 8                | 50 diamonds | During the wait                                     |
 
-- **Every premium box counts,** also the free one: 5 a day, and each one starts the wait again. At midnight in Korea, both the count and the wait begin anew (`CollectEventControl.GetPremiumBoxOpenAvailable`, and the text `lcd` 21700305).
+- **Every premium box counts,** also the free one: 5 a day, and each one starts the wait again. At midnight in Korea, both the count and the wait begin anew (`CollectEventControl.GetPremiumBoxOpenAvailable`, and the text `lcd` 21700305). A window that is open at that time shows it within seconds (**seen live**).
 - **The columns of `cet`:** `openItemValue1` to `3` are the three prices, `openItemCooltime2` the wait in hours, and `openItemMaxcount` the number a day. `openItemCooltime1` is a wait for normal boxes that the game never reads.
 - **One original event waits only 6 hours,** Birthday Card Collecting, although its text says 8. Ours says 6 in both places.
 - **The server follows the same rule** (`events/Collecting.ts`), and allows five seconds for a clock that is ahead. It also accepts a paid box while a free one is ready.
-- **If the inventory is full,** the game says so before it asks, and the server refuses as well. Cards that do not all fit go to the [mailbox](cards.md#when-it-is-full).
+- **If the inventory is full,** the game says so before it asks, and the server refuses as well. Cards that do not all fit go to the [mailbox](cards.md#when-it-is-full). The game does not check that before it opens a box (**seen live**).
+- **A box gives one reward.** Several cards are shown one after the other, and a pack is opened like any other (**seen live**).
 
 **The odds** are in the game's own texts, `lcd` 21700304 and 21700305, which all events share. `packages/content/src/boxes.ts` has them, and `originalEvents.test.ts` compares the two. `/odds` shows them while an event is on. Where the text names a range, we chose the amounts, which are all as likely:
 
@@ -891,10 +899,10 @@ Called at login while an event is on, and when the window is open at midnight. `
 
 - `receiveItem` is a list of [rewards](cards.md#9-the-reward-object). The tag is not checked, and the original one is unknown.
 - The game takes the diamonds from its own balance, and sets the items to `ticketCount`. It counts premium boxes and starts the wait by itself.
-- What the game does with an empty list, when all cards went to the mailbox, is **unconfirmed**.
+- If all cards went to the mailbox, the list is empty. The game then says that the inventory is full and the cards are in the mailbox, and goes back to the boxes (**seen live**).
 
-| Code                     | Effect                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| -9008                    | "Coming Soon" in English, "the period has ended" in Korean, and the window closes. For an event that is over |
-| Others from the list     | Nothing visible, no hang                                                                                     |
-| Any other, such as -1000 | Restart. For everything the game should not have asked, and if the boxes changed since the login             |
+| Code                     | Effect                                                                                                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -9008                    | "Coming Soon" in English, "the period has ended" in Korean, and the window closes (**seen live**). For an event that is over                                                                          |
+| Others from the list     | Nothing visible, no hang                                                                                                                                                                              |
+| Any other, such as -1000 | "Please relaunch the application" (**seen live**, also for [what follows](boot-flow.md#codes-worth-knowing)). For everything the game should not have asked, and if the boxes changed since the login |

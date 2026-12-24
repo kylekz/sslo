@@ -109,7 +109,7 @@ The player gets every card of a published theme at the next login. The grades ta
 ## When something is wrong
 
 - **Endless loading** is usually an exception in the game, because a reply has the wrong shape. `sslo emulator log` shows it, and `work/sandbox/<name>.server.log` the last call before it.
-- **Back to the title screen** means that the server refused a call with -1000. The log of the server names the call.
+- **Back to the title screen** means that the server refused a call with -1000. The log of the server names the call. The game [hangs there](boot-flow.md#codes-worth-knowing), so stop it and start it again.
 - **An old picture:** the game keeps files until their address changes. `reset` removes them all, and the player too. Guests cannot come back after that.
 - **Sound:** the emulator plays it late, by up to 200 ms. Judge timing on a real phone.
 

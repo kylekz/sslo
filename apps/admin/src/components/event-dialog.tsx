@@ -154,7 +154,8 @@ export function EventDialog({
               </Field>
             ))}
             <FieldDescription>
-              In Korean time. The game shows these dates in its texts.
+              In Korean time. The game shows these dates in its texts, but leaves out the minutes in
+              its list of events.
             </FieldDescription>
             {missing.length > 0 && (
               <FieldDescription>

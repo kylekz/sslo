@@ -135,7 +135,7 @@ export function EventForm({
         <CardContent className="grid items-start gap-4 sm:grid-cols-[8rem_1fr]">
           <EventPicture
             label="Item"
-            hint="On the notes of a song. Use one with a transparent background"
+            hint="Beside the count, in songs and with the boxes. Use one with a transparent background"
             // Most of the picture is empty, so this shows the middle of it
             className="aspect-square bg-neutral-800 [&_img]:scale-350"
             {...picture("itemPicture")}
@@ -143,13 +143,13 @@ export function EventForm({
           <div className="flex flex-col gap-4">
             <EventPicture
               label="Banner"
-              hint="In the list of events, 1136 × 260"
+              hint="In the list of events, 1136 × 260. The game cuts off about 60 on the left and on the right"
               className="aspect-[1136/260]"
               {...picture("banner")}
             />
             <EventPicture
               label="Background"
-              hint="Behind the boxes, 1100 × 590. Most original ones show a cross at the upper right, for closing the window"
+              hint="Behind the boxes, 1100 × 590. The game puts a blue cross at the upper right"
               className="aspect-[1100/590]"
               {...picture("background")}
             />

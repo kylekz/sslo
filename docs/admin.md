@@ -71,7 +71,7 @@ A gift can hold diamonds, rhythm points, headphones and theme exchangers. "Add s
 There are two kinds. While a collecting event is on, some notes in every song carry an item, and players open boxes with the ones they collect. An event with missions has a page with tabs full of things to do. [missions.md](missions.md#8-events) has the rules of the game.
 
 - **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 collecting events and 99 with missions are there. They have no dates of their own, and the game's texts show the ones you pick.
-- **Only one collecting event can be on at a time,** because the game only finds one. The next one can start the minute the last one ends. Any number of events with missions can be on together, but not the same one twice.
+- **Only one collecting event can be on at a time,** because the game only finds one. The next one can start the minute the last one ends. Players who have the game open at that moment see the old count until they play or start it again. Any number of events with missions can be on together, but not the same one twice.
 - **Players start each run with nothing.** What they did not spend or claim is lost when it ends.
 - **To end an event early,** change its end, or remove it from the schedule. Either way, it closes for everyone with the publication.
 - **Texts** can have a Korean version. `{period}` stands for the dates.
@@ -80,9 +80,10 @@ There are two kinds. While a collecting event is on, some notes in every song ca
 ### Collecting events
 
 - **A new event** needs a name, what players collect, three pictures and the contents of both boxes. It starts with the prices and boxes that all original events had. The browser crops the pictures. It makes the item as small as the original ones, in the middle of an empty picture.
+- **Where the pictures go:** the item is beside the count, not on the notes. The game cuts off about 60 pixels on the left and right of the banner, and puts a blue cross on the background.
 - **Weights** say how likely each thing in a box is. They do not have to add up to 100, and the panel shows the percentages. The game shows them to players too, and so does `/odds`.
 - **Boxes only offer what is published,** as gifts do. They cannot hold wallpapers, profile pictures or a choice between cards.
-- **Changing prices or boxes while it is on** restarts the game of players who then open a box, so that they see the new ones.
+- **Changing prices or boxes while it is on** makes the game ask players who then open a box to start it again, so that they see the new ones.
 
 ### Events with missions
 

@@ -37,6 +37,8 @@ Changes to the game itself, such as its server addresses, are in [patches.md](pa
 
 Most other negative codes show a generic error popup that restarts the game. [cards.md](cards.md) lists the ones that do not. The server never sends -1008, -2002 or -2003.
 
+**This restart hangs in the emulator** (**seen live**). The popup says "Please relaunch the application", with the button "Retry". The game then goes to the title and logs in, but stops after `CardBook.getList`, at the setup of in-app purchases ([step 5](#login-steps)). Why the setup does not answer a second time is **unconfirmed**. Closing the game and opening it again helps. Whether phones hang as well is **unconfirmed**.
+
 ## 1. Manifest
 
 `GET <manifestHead><serverCode>/manifest/3.12.4.txt?t=<ms>`. The server answers for any version, and calls it the current one:

@@ -440,7 +440,7 @@ After 1,700 bought slots there is no row, and the server answers -6006. That is 
 }
 ```
 
-`exceedMaxCardInventory` shows "The new cards are moved to your message inbox" when the reward popups close. `sendCardPackInPostBox` marks the message box as new. Whether the first also shows with an empty reward list is **unconfirmed**.
+`exceedMaxCardInventory` shows "The new cards are moved to your message inbox" when the reward popups close. It also does so with an empty reward list (**seen live** with a box of an event). `sendCardPackInPostBox` marks the message box as new.
 
 The message has the subject and description `Locale@1`, which is text 1 of `lcd`: "This card has been moved to message box, because there's no slot left in your card inventory." The client treats that exact subject as an overflow message. [shop.md](shop.md#6-mailbox) has the mailbox.
 
