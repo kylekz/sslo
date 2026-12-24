@@ -213,7 +213,7 @@ sslo song fit artms_goddess
 | Nokia                            | K                      | 5     | 2023-10-31 | 86  | 1:20   | 99   | 218    | 332  | The first chorus already comes after 20 seconds                                                              |
 | Addiction                        | K                      | 6     | 2023-10-31 | 105 | 1:15   | 126  | 241    | 379  |                                                                                                              |
 
-Titles, tracks and dates come from the bought files. All of them stay on the beat from start to end. Pixel Memory fits least, because after 20 seconds something starts on every sixteenth, and all are about as loud. The beatmaps are as generated, and nobody has corrected them yet. Nobody has listened to the songs from Icarus (Artronic Waves Remix) on: their tempo, bars and choruses were only measured.
+Titles, tracks and dates come from the bought files. All of them stay on the beat from start to end. Pixel Memory fits least, because after 20 seconds something starts on every sixteenth, and all are about as loud. The beatmaps are as generated, and nobody has corrected them yet. Of the songs from Icarus (Artronic Waves Remix) on, the owner has listened to Sparkle and Sad Girls Club with a click on every note, and both are fine. The tempo, bars and choruses of the others were only measured.
 
 **Left out:** Light It Up from BURN, because it only has 42 seconds, and the shortest original song has 69.
 
