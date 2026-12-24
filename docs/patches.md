@@ -138,7 +138,7 @@ Only with `sslo build … --skip-tutorial`, or `SKIP_TUTORIAL=true` in the setti
 
 At its first start, before anybody accepts the terms, the original looks up about 25 addresses of advertising and tracking services. Firebase reports to Dalcomsoft's own project. We switch all of it off, in `game/code.ts`, which both patchers use.
 
-**Seen live** on Android on December 24, 2026: from a first start through signing up, a song and the settings, the game sent about 335,000 packets to our server and none to any other address. The rest is only as sure as the code we read. **The iPhone version has not been tried yet.**
+**Seen live** on Android on December 24, 2026: from a first start through signing up, a song and the settings, the game sent about 335,000 packets to our server and none to any other address. The rest is only as sure as the code we read. **On the iPhone,** the game starts and works with these changes, and the question about tracking no longer appears (**seen live**). Its network traffic has not been watched.
 
 **Changes in the compiled C# code** (`ANDROID_CODE` and `IPHONE_CODE`). Most make a method return at once:
 

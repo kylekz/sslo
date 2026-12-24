@@ -14,7 +14,7 @@ An overview of how the original game works. [patches.md](patches.md) describes w
 - Same game version, Unity metadata version and encryption key. About 99% of the class, method and field names match, so the other documents should apply to it too.
 - The original needs iOS 12 or later. The patched build needs iOS 13, which introduced scenes, and has only been tried on iOS 27. Both allow plain HTTP.
 - It has the same server addresses, but in different files: `Data/resources.assets` instead of separate files, `global-metadata.dat`, and the list of emblems below `Data/Raw`.
-- Seen working on an iPhone with iOS 27: the tutorial, guest sign-up, login, the lobby, and playing songs with their results saved. Username accounts have not been tried there.
+- Seen working on an iPhone with iOS 27: the tutorial, guest sign-up, signing up with a username and the code from the email, login, the lobby, and playing songs with their results saved.
 
 ## Startup
 

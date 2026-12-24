@@ -2,7 +2,7 @@
 
 A replacement server for SuperStar LOONA 3.12.4, plus the tools to point the original game at it.
 
-It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, and play any of the 97 songs. Scores, currency, cards, card packs, upgrades, the shop, missions, attendance rewards and the weekly league all work and are saved. The admin panel adds new songs, cards and albums, and puts limited cards on sale.
+It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, and play the 97 songs of the original and the ones we added. Scores, currency, cards, card packs, upgrades, the shop, missions, attendance rewards and the weekly league all work and are saved. The admin panel adds new songs, cards and albums, and puts limited cards on sale.
 
 ## Layout
 
@@ -135,9 +135,8 @@ How the original game works:
 
 - Anything that cost real money. The server refuses to start such a purchase.
 - Events, passes, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
-- The new server has not been tried with an iPhone yet.
 
-The patched game has no ads or trackers any more, and talks to nothing but our server and the store's billing service. [patches.md](docs/patches.md#ads-and-trackers) has the details. The iPhone version of that has not been tried yet.
+The patched game has no ads or trackers any more, and talks to nothing but our server and the store's billing service. [patches.md](docs/patches.md#ads-and-trackers) has the details. On Android, its network traffic was watched to be sure. On the iPhone, only the question about tracking was seen to be gone.
 
 Before opening the server to other people, read [deployment.md](docs/deployment.md) and the [known limits](docs/server.md#known-limits). Running the game for the public also needs permission from the owners of its music and artwork.
 

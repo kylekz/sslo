@@ -2,7 +2,7 @@
 
 How to put the server and the admin panel on a computer of your own, such as a rented VPS. `docker-compose.yml` starts the same containers as in development. Only the values in `.env` differ.
 
-All of this was tried on December 24, 2026 on a Mac, with a made-up domain and a certificate of its own, and the Android game went through HTTPS. **Not tried yet:** a real VPS, a real domain, and the iPhone.
+All of this was tried on December 24, 2026 on a Mac, with a made-up domain and a certificate of its own, and the Android game went through HTTPS. The iPhone works with [a server on the same computer](#next-to-development-on-the-same-computer), over Tailscale. **Not tried yet:** a real VPS, a real domain, and the iPhone over HTTPS.
 
 **Running the game for the public needs permission from the owners of its music and artwork.** A host can take the server down without it.
 
