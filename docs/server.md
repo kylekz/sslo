@@ -81,6 +81,15 @@ A new SES account can only send to addresses it has verified, until Amazon lifts
 
 `packages/database/src/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `packages/database` and commit the new migration. The server applies migrations when it starts, one server at a time. `bun run db:migrate` does the same without starting it.
 
+## Tests
+
+`bun run test` in `apps/server` needs the database from `docker compose up`. Each test file makes a database of its own there and deletes it afterwards, so locks and constraints behave as in production.
+
+- **Replaced in tests:** the clock, emails (`Outbox`), password hashing, the settings and the game's files, for which `CatalogTest.ts` has a small set with round numbers.
+- **Chance** decides as usual, unless a test loads the dice: `LoadedDice.next(0.5)` sets the next random numbers, and `LoadedDice.always(0)` all of them. The real odds still apply.
+- **`replies.test.ts`** makes every call there is and compares the whole reply with the saved one, because the client can stop at a missing field. After a change on purpose, try it in the game first, then save the new replies with `bun run test -u`. A new call has to be added there.
+- **`firstStart.test.ts`** fills a database from made-up game files.
+
 ## Running it for real
 
 ```bash

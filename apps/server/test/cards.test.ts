@@ -1,8 +1,8 @@
 import { assert, layer } from "@effect/vitest";
 import { Database } from "@sslo/database/Database";
-import { ledger } from "@sslo/database/schema";
+import { cards, ledger } from "@sslo/database/schema";
 import type { NewCard } from "@sslo/database/types";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { Cards } from "../src/cards/Cards.ts";
 import { GRADE } from "../src/cards/grades.ts";
@@ -366,6 +366,53 @@ layer(TestApp)("Cards", (it) => {
         [total("diamond"), total("rhythm_point"), total("headphone")],
         [diamonds, rhythmPoints, headphones],
       );
+    }),
+  );
+
+  it.effect("takes off and locks several cards at once, or none of them", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("HyeJoo");
+      const other = yield* newPlayer("Stranger");
+      const [foreign = 0] = yield* give(other, C1(1001));
+      const deck = (yield* owned(player)).map((card) => card.objectID);
+      const [first = 0, second = 0, third = 0] = deck;
+      const change = (name: string, ids: ReadonlyArray<number>, ...rest: ReadonlyArray<unknown>) =>
+        codeOf(player.call(`CardInventory.${name}`, JSON.stringify(ids), ...rest));
+
+      assert.strictEqual(yield* codeOf(player.call("CardInventory.unequip", first)), GameCode.Ok);
+      assert.strictEqual(yield* change("multiUnequip", [second, third]), GameCode.Ok);
+      assert.strictEqual(yield* change("multiUnequip", [...deck, foreign]), GameCode.Generic);
+      assert.strictEqual(yield* change("multiUnequip", [first, first]), GameCode.Generic);
+      assert.strictEqual((yield* owned(player)).filter((card) => card.isEquip).length, 8);
+
+      const locked = Effect.gen(function* () {
+        const { db } = yield* Database;
+        const rows = yield* db
+          .select()
+          .from(cards)
+          .where(and(eq(cards.playerId, player.id), eq(cards.isLocked, true)));
+        return rows.map(({ id }) => id).toSorted((a, b) => a - b);
+      });
+      assert.strictEqual(yield* change("multiLock", [first, second], true), GameCode.Ok);
+      assert.strictEqual(yield* change("multiLock", [third, foreign], true), GameCode.Generic);
+      assert.deepStrictEqual(yield* locked, [first, second]);
+      assert.strictEqual(yield* change("multiLock", [first], false), GameCode.Ok);
+      assert.deepStrictEqual(yield* locked, [second]);
+    }),
+  );
+
+  it.effect("remembers the favourite groups of the card book", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("Bookworm");
+      const set = (codes: ReadonlyArray<number>) =>
+        codeOf(player.call("CardBook.setFavoriteGroup", JSON.stringify(codes)));
+      const groups = Effect.map(player.call("CardBook.getFavoriteGroup"), ({ result }) => result);
+      assert.strictEqual(yield* set([1001, 77]), GameCode.Ok);
+      assert.deepStrictEqual(yield* groups, [1001]);
+      assert.strictEqual(yield* set([1, 2, 3, 4, 5, 6]), GameCode.Generic);
+      assert.deepStrictEqual(yield* groups, [1001]);
+      assert.strictEqual(yield* set([]), GameCode.Ok);
+      assert.deepStrictEqual(yield* groups, []);
     }),
   );
 });

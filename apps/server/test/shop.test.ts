@@ -176,4 +176,45 @@ layer(TestApp)("Profile", (it) => {
       });
     }),
   );
+
+  it.effect("shows the best card of each member in the theme a player chose", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("JinSoul");
+      const other = yield* newPlayer("Visitor");
+      const [best] = yield* (yield* Cards).create(player.id, [
+        { cardCode: 1002, grade: GRADE.A, level: 1 },
+        { cardCode: 1002, grade: GRADE.B, level: 5 },
+      ]);
+      yield* player.call("Account.changeMyInfo", 3, 1001, null);
+      const { repThemeCardList } = yield* resultOf(
+        other.call("Account.getMyInfo", player.id),
+        Schema.Struct({
+          repThemeCardList: Schema.Array(
+            Schema.Struct({ cardObejctID: Schema.Int, cardID: Schema.Int }),
+          ),
+        }),
+      );
+      assert.strictEqual(repThemeCardList.length, 11);
+      assert.deepInclude(repThemeCardList, { cardObejctID: best?.id ?? 0, cardID: 1002 });
+    }),
+  );
+
+  it.effect("remembers the lobby backgrounds and the language", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("Choerry");
+      const change = (name: string, ...params: ReadonlyArray<unknown>) =>
+        codeOf(player.call(`Account.${name}`, ...params));
+      const backgrounds = Effect.map(getPlayer(player.id), (row) => row.equippedBackgrounds);
+      assert.strictEqual(yield* change("changeMyLobbyBg", 1003), GameCode.Ok);
+      assert.strictEqual(yield* change("changeLobbyBgList", 1004, true), GameCode.Ok);
+      assert.strictEqual(yield* change("changeLobbyBgList", 1004, true), GameCode.Ok);
+      assert.deepStrictEqual(yield* backgrounds, [1003, 1004]);
+      assert.strictEqual(yield* change("changeLobbyBgList", 9999, true), GameCode.Generic);
+      assert.strictEqual(yield* change("changeLobbyBgList", 1003, false), GameCode.Ok);
+      assert.deepStrictEqual(yield* backgrounds, [1004]);
+
+      assert.strictEqual(yield* change("changeLanguage", 2), GameCode.Ok);
+      assert.strictEqual((yield* getPlayer(player.id)).language, 2);
+    }),
+  );
 });

@@ -24,6 +24,7 @@ import type { Columns, Table } from "../src/content/tables.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { Content } from "../src/http/Content.ts";
 import { CatalogTest } from "./CatalogTest.ts";
+import { LoadedDice } from "./LoadedDice.ts";
 import { GODDESS, member, ORIGINAL_CATALOG, publish, publishOriginal } from "./originalCatalog.ts";
 import {
   codeOf,
@@ -124,6 +125,27 @@ layer(TestApp)("Limited packs", (it) => {
       const owned = yield* db.select().from(cards).where(eq(cards.playerId, player.id));
       assert.strictEqual(owned.filter(({ cardCode }) => cardCode > 7000).length, 10);
     }),
+  );
+
+  it.effect("hold one limited card in ten without any luck, and only limited ones with a lot", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(MONDAY);
+      yield* publish(WITH_THEME);
+      const player = yield* newPlayer("ViVi");
+      const limitedCards = Effect.fnUntraced(function* (share: number) {
+        yield* LoadedDice.always(share);
+        const [{ context }] = yield* resultOf(
+          player.call("Store.buyRecommendItem", TEN, 0),
+          Schema.Tuple([
+            Schema.Struct({ context: Schema.Array(Schema.Struct({ cardID: Schema.Int })) }),
+          ]),
+        );
+        return context.map(({ cardID }) => cardID).filter((code) => code > 7000);
+      });
+      assert.deepStrictEqual(yield* limitedCards(0.9999), [7301]);
+      yield* LoadedDice.next();
+      assert.strictEqual((yield* limitedCards(0)).length, 10);
+    }).pipe(Effect.ensuring(LoadedDice.next())),
   );
 });
 

@@ -12,7 +12,7 @@ import { TestClock } from "effect/testing";
 import { App } from "../src/http/App.ts";
 import { IdentityCode } from "../src/identity/IdentityError.ts";
 import type { JsonObject } from "../src/json.ts";
-import { GAME_KEY, getPlayer, newPlayer, playSong, TestApp } from "./TestApp.ts";
+import { GAME_KEY, getPlayer, newPlayer, Outbox, playSong, TestApp } from "./TestApp.ts";
 
 /** Everything the server writes to its log. */
 class ServerLog extends Context.Service<ServerLog, Ref.Ref<string>>()(
@@ -226,6 +226,147 @@ layer(HttpTest)("HTTP", (it) => {
         yield* isLimited(path, guess);
       yield* isLimited("/member/delete", guess);
       yield* isLimited("/reset", { token: "made-up", password: "Correct-horse1" });
+    }),
+  );
+
+  it.effect("signs someone up step by step, and helps them when they forgot their ID", () =>
+    Effect.gen(function* () {
+      const Answer = Schema.Struct({
+        code: Schema.Int,
+        message: Schema.String,
+        data: Schema.Record(Schema.String, Schema.Json),
+      });
+      type Answer = typeof Answer.Type;
+      const read = HttpClientResponse.schemaBodyJson(Answer);
+      const send = (path: string, body: JsonObject) =>
+        Effect.flatMap(post(`/id${path}`, body), read);
+      const get = (path: string) => Effect.flatMap(HttpClient.get(`/id${path}`), read);
+      const ok = (data: Answer["data"] = {}): Answer => ({
+        code: IdentityCode.Ok,
+        message: "",
+        data,
+      });
+      const refused = (name: keyof typeof IdentityCode): Answer => ({
+        code: IdentityCode[name],
+        message: "",
+        data: {},
+      });
+      const account = { id: "GoWon001", pass: "Correct-horse1" };
+      const email = "gowon@example.com";
+      const fields = {
+        id: "",
+        user_id: account.id,
+        email: "",
+        birth_year: "",
+        gender: 0,
+        mailing: false,
+        is_linked: false,
+        enable_reward: 0,
+      };
+      /** The number of a member depends on the tests before. */
+      const withoutNumber = ({ data, ...answer }: Answer): Answer => ({
+        ...answer,
+        data: { ...data, id: "" },
+      });
+      const state = Effect.map(send("/account/state", account), withoutNumber);
+
+      assert.deepStrictEqual(
+        yield* send("/account", { ...account, id: "go" }),
+        refused("InvalidUsername"),
+      );
+      assert.deepStrictEqual(
+        yield* send("/account", { ...account, pass: "short" }),
+        refused("InvalidPassword"),
+      );
+      assert.deepStrictEqual(yield* send("/account", account), ok());
+      assert.deepStrictEqual(yield* send("/account", account), refused("UsernameTaken"));
+      assert.deepStrictEqual(yield* state, ok({ ...fields, step: 0 }));
+
+      assert.deepStrictEqual(yield* send("/account/info", { ...account, email }), ok());
+      assert.deepStrictEqual(yield* state, ok({ ...fields, email, step: 1 }));
+      assert.deepStrictEqual(yield* send("/token", account), refused("EmailNotVerified"));
+      assert.deepStrictEqual(yield* send("/account/verify/refresh", account), ok());
+      const code = /\d{6}/.exec((yield* Outbox.last).text)?.[0] ?? "";
+      assert.deepStrictEqual(yield* send("/account/verify", { email, code }), ok());
+      assert.deepStrictEqual(yield* state, ok({ ...fields, email, step: 2 }));
+
+      const Tokens = Schema.Struct({
+        access_token: Schema.String,
+        token_type: Schema.Literal("bearer"),
+        expires_in: Schema.Int,
+        refresh_token: Schema.String,
+      });
+      const tokens = (body: JsonObject) =>
+        Effect.flatMap(send("/token", body), ({ data }) =>
+          Schema.decodeUnknownEffect(Tokens)(data),
+        );
+      const first = yield* tokens(account);
+      const { access_token } = yield* tokens({ refresh_token: first.refresh_token });
+      assert.notStrictEqual(access_token, first.access_token);
+      assert.deepStrictEqual(
+        withoutNumber(yield* get(`/user?access_token=${access_token}`)),
+        ok({ ...fields, email }),
+      );
+      // The newsletter switch, which has to look as if it worked
+      assert.deepStrictEqual(yield* send("/account/info", { access_token, isMailing: true }), ok());
+
+      assert.deepStrictEqual(yield* get(`/find/id?email=${email}`), ok());
+      assert.include((yield* Outbox.last).text, account.id);
+      assert.deepStrictEqual(yield* get(`/find/pwd?email=${email}`), ok());
+      const token = /reset#(\S+)/.exec((yield* Outbox.last).text)?.[1] ?? "";
+      const reset = (password: string) =>
+        Effect.map(post("/reset", { token, password }), ({ status }) => status);
+      assert.strictEqual(yield* reset("short"), 400);
+      assert.strictEqual(yield* reset("New-password9"), 204);
+      assert.strictEqual(yield* reset("New-password9"), 410);
+      assert.deepStrictEqual(yield* send("/token", account), refused("WrongCredentials"));
+
+      const remove = (pass: string) =>
+        Effect.map(post("/member/delete", { id: account.id, pass }), ({ status }) => status);
+      assert.strictEqual(yield* remove("wrong"), 403);
+      assert.strictEqual(yield* remove("New-password9"), 204);
+      assert.strictEqual(yield* remove("New-password9"), 403);
+    }),
+  );
+
+  it.effect("answers what the game and its browser windows open", () =>
+    Effect.gen(function* () {
+      const get = (path: string) =>
+        Effect.gen(function* () {
+          const response = yield* HttpClient.get(path);
+          return { status: response.status, text: yield* response.text };
+        });
+      const manifest = yield* get("/version/live/manifest/3.12.4.txt");
+      assert.deepInclude(JSON.parse(manifest.text), {
+        ActiveVersion_Android: "3.12.4",
+        ServerUrl: "http://game.test/api",
+        ProbabilityUrl: "http://game.test/odds",
+        MaintenanceUrl: "",
+      });
+      assert.deepStrictEqual(JSON.parse((yield* get("/queue/anything")).text), {
+        id: 1,
+        wait_milliseconds: 0,
+        count: 0,
+      });
+      assert.deepStrictEqual(yield* get("/health"), { status: 200, text: "ok" });
+
+      const odds = yield* get("/odds");
+      for (const part of ["Grade S</th><td>4.5%", "Prism</th><td>5%", "at least one R", ">20%<"])
+        assert.include(odds.text, part);
+      assert.include((yield* get("/id____/page/games?access_token=x")).text, "Delete your ID");
+      assert.include((yield* get("/reset")).text, "Choose a new password");
+
+      // The largest size of card edges may be missing, other pictures may not
+      const name = "a".repeat(64);
+      assert.strictEqual((yield* get(`/cdn/custom/${name}_Zoom.png`)).status, 200);
+      for (const path of [
+        `/cdn/custom/${name}.png`,
+        "/cdn/nothing.png",
+        "/cdn/%zz",
+        "/cdn/tables/r9/cdd.json.gz",
+        "/nope",
+      ])
+        assert.strictEqual((yield* get(path)).status, 404, path);
     }),
   );
 

@@ -1,0 +1,2419 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Replies > have everything the client expects, for every call there is > Account.applyAccessToken 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.buyProfileImage 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeADID 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeLanguage 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeLobbyBgList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeMyInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeMyInfo 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeMyLobbyBg 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeNickname 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.changeProfileImage 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.checkDalcomSSOReward 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "enable_reward": 0,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.checkQRCodeCouponUseAndProvide 1`] = `
+{
+  "code": -3120,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.checkSNS 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "isSigned": false,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.conversion 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "sendCardPackInPostBox",
+      "params": [],
+    },
+  ],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.createAccount 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.createAuthentication 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "localPassword": "<secret>",
+    "provider": 0,
+    "userID": "<secret>",
+    "userObjectID": 3,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.createSNSAccount 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "sendCardPackInPostBox",
+      "params": [],
+    },
+  ],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.disconnectDalcomSSO 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "localPassword": "<secret>",
+    "provider": 0,
+    "userID": "<secret>",
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.getBuyProfileImage 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.getMyInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "repCardInfo": {
+      "cardGrade": 1,
+      "cardID": 1001,
+      "cardLevel": 1,
+      "cardObejctID": 40,
+    },
+    "repLobbyBgCode": null,
+    "repThemeCardList": [
+      {
+        "cardGrade": 1,
+        "cardID": 1001,
+        "cardLevel": 1,
+        "cardObejctID": 40,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1002,
+        "cardLevel": 1,
+        "cardObejctID": 13,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1003,
+        "cardLevel": 1,
+        "cardObejctID": 14,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1004,
+        "cardLevel": 1,
+        "cardObejctID": 15,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1005,
+        "cardLevel": 1,
+        "cardObejctID": 16,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1006,
+        "cardLevel": 1,
+        "cardObejctID": 17,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1007,
+        "cardLevel": 1,
+        "cardObejctID": 18,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1008,
+        "cardLevel": 1,
+        "cardObejctID": 19,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1009,
+        "cardLevel": 1,
+        "cardObejctID": 20,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1010,
+        "cardLevel": 1,
+        "cardObejctID": 21,
+      },
+      {
+        "cardGrade": 0,
+        "cardID": 1011,
+        "cardLevel": 1,
+        "cardObejctID": 22,
+      },
+    ],
+    "repThemeCode": 1001,
+    "stateMsg": null,
+    "uiColorBottom": null,
+    "uiColorTop": null,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.getMyLobbyBgList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "bgCode": 1001,
+    },
+    {
+      "bgCode": 1002,
+    },
+    {
+      "bgCode": 1003,
+    },
+    {
+      "bgCode": 1004,
+    },
+    {
+      "bgCode": 1005,
+    },
+    {
+      "bgCode": 1006,
+    },
+    {
+      "bgCode": 1007,
+    },
+    {
+      "bgCode": 1008,
+    },
+    {
+      "bgCode": 1009,
+    },
+    {
+      "bgCode": 1010,
+    },
+    {
+      "bgCode": 1011,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.getStatistics 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.getUserMusicContentsStatus 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.isValidNickname 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.leave 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.login 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "refreshAccessToken",
+      "params": [
+        "<secret>",
+      ],
+    },
+  ],
+  "result": {
+    "authObjectID": 2,
+    "createdAt": 0,
+    "nickname": "HeeJin",
+    "playTimeStatus": 0,
+    "playTimeTakeable": 0,
+    "specialUserCode": 0,
+    "user": {
+      "artistPack": null,
+      "cardInvenExpandCount": 0,
+      "dalcomCoin": 0,
+      "device": 2,
+      "diamond": 0,
+      "equipedLobbyBgList": [],
+      "freeDalcomCoin": 0,
+      "freeDiamond": 10000,
+      "freeHeadphone": 20,
+      "freeRhythmPoint": 100000,
+      "headphone": 0,
+      "language": 1,
+      "lastHeadphoneCharge": 0,
+      "lastLogin": 0,
+      "leaderCard": null,
+      "maxCardInvenCount": 200,
+      "myLobbyBg": null,
+      "nicknameChanger": 0,
+      "objectID": 2,
+      "profileImage": null,
+      "rhythmPoint": 0,
+      "themeChanger": 1,
+      "tutorialStep": 1,
+    },
+    "userType": 1,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.loginSNS 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "refreshAccessToken",
+      "params": [
+        "<secret>",
+      ],
+    },
+  ],
+  "result": {
+    "authObjectID": 2,
+    "createdAt": 0,
+    "nickname": "HyunJin",
+    "playTimeStatus": 0,
+    "playTimeTakeable": 0,
+    "specialUserCode": 0,
+    "user": {
+      "artistPack": 7,
+      "cardInvenExpandCount": 20,
+      "dalcomCoin": 0,
+      "device": 2,
+      "diamond": 0,
+      "equipedLobbyBgList": [
+        1002,
+        1003,
+      ],
+      "freeDalcomCoin": 0,
+      "freeDiamond": 9500,
+      "freeHeadphone": 91,
+      "freeRhythmPoint": 100761,
+      "headphone": 0,
+      "language": 1,
+      "lastHeadphoneCharge": 605220000,
+      "lastLogin": 605220000,
+      "leaderCard": {
+        "c": 1001,
+        "g": 0,
+        "l": 1,
+      },
+      "maxCardInvenCount": 220,
+      "myLobbyBg": null,
+      "nicknameChanger": 0,
+      "objectID": 2,
+      "profileImage": 1001,
+      "rhythmPoint": 0,
+      "themeChanger": 1,
+      "tutorialStep": 1,
+    },
+    "userType": 1,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.requestReward 1`] = `
+{
+  "code": -3120,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.savePlayTime 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.searchUser 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "leagueWeeklyID": null,
+      "nickname": "Friend",
+      "objectID": 1,
+      "profileImage": null,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Account.setStatistics 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.checkAttendance 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 10,
+      "tag": "attendanceReward",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.checkEventAttendanceInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.getAttendanceInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "consecutiveCount": 1,
+    "day1": true,
+    "day10": false,
+    "day11": false,
+    "day12": false,
+    "day13": false,
+    "day14": false,
+    "day15": false,
+    "day16": false,
+    "day17": false,
+    "day18": false,
+    "day19": false,
+    "day2": false,
+    "day20": false,
+    "day21": false,
+    "day22": false,
+    "day23": false,
+    "day24": false,
+    "day25": false,
+    "day26": false,
+    "day27": false,
+    "day28": false,
+    "day29": false,
+    "day3": false,
+    "day30": false,
+    "day31": false,
+    "day4": false,
+    "day5": false,
+    "day6": false,
+    "day7": false,
+    "day8": false,
+    "day9": false,
+    "replenishmentCount": 0,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.getNewAndComebackAttendanceInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.getPlayTimeAttendanceInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "createdAt": 300000,
+    "isTakeReward1": true,
+    "isTakeReward2": false,
+    "isTakeReward3": false,
+    "isTakeReward4": false,
+    "isTakeReward5": false,
+    "isTakeReward6": false,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Attendance.playtimeAttendance 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 1101,
+          "energy": 11,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 23,
+          "score": 11,
+        },
+      ],
+      "item": 2,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "playtimeReward",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardBook.getFavoriteGroup 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    1001,
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardBook.getList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "card": [
+      {
+        "cardID": 1001,
+        "createdAt": "<now>",
+        "grade": 1,
+      },
+      {
+        "cardID": 1002,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1003,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1004,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1005,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1006,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1007,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1008,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1009,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1010,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1011,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 1101,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+      {
+        "cardID": 7202,
+        "createdAt": "<now>",
+        "grade": 3,
+      },
+      {
+        "cardID": 1201,
+        "createdAt": "<now>",
+        "grade": 0,
+      },
+    ],
+    "cardRewardCode": 0,
+    "themePointList": [
+      {
+        "groupID": 1001,
+        "themeID": 1001,
+        "themePoint": 3,
+      },
+      {
+        "groupID": 1001,
+        "themeID": 7002,
+        "themePoint": 25,
+      },
+      {
+        "groupID": 1001,
+        "themeID": 1002,
+        "themePoint": 0,
+      },
+    ],
+    "themeRewardCode": 1000,
+    "totalBuff": 0,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardBook.getReward 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 10,
+      "tag": "cardBook",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardBook.regist 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "groupID": 1001,
+      "themeID": 1001,
+      "themePoint": 3,
+    },
+    {
+      "groupID": 1001,
+      "themeID": 7002,
+      "themePoint": 25,
+    },
+    {
+      "groupID": 1001,
+      "themeID": 1002,
+      "themePoint": 0,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardBook.setFavoriteGroup 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.changeTheme 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "card": {
+      "cardID": 1201,
+      "energy": 11,
+      "grade": 0,
+      "isEquip": false,
+      "isLock": false,
+      "isPrism": false,
+      "level": 2,
+      "objectID": 42,
+      "score": 11,
+    },
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.equip 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.getCardList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "cardID": 1001,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 12,
+      "score": 10,
+    },
+    {
+      "cardID": 1002,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 13,
+      "score": 10,
+    },
+    {
+      "cardID": 1003,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 14,
+      "score": 10,
+    },
+    {
+      "cardID": 1004,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 15,
+      "score": 10,
+    },
+    {
+      "cardID": 1005,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 16,
+      "score": 10,
+    },
+    {
+      "cardID": 1006,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 17,
+      "score": 10,
+    },
+    {
+      "cardID": 1007,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 18,
+      "score": 10,
+    },
+    {
+      "cardID": 1008,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 19,
+      "score": 10,
+    },
+    {
+      "cardID": 1009,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 20,
+      "score": 10,
+    },
+    {
+      "cardID": 1010,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 21,
+      "score": 10,
+    },
+    {
+      "cardID": 1011,
+      "energy": 10,
+      "grade": 0,
+      "isEquip": true,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 22,
+      "score": 10,
+    },
+    {
+      "cardID": 1101,
+      "energy": 11,
+      "grade": 0,
+      "isEquip": false,
+      "isLock": false,
+      "isPrism": true,
+      "level": 1,
+      "objectID": 23,
+      "score": 11,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.intensify 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "card": {
+      "cardID": 1001,
+      "energy": 11,
+      "grade": 0,
+      "isEquip": false,
+      "isLock": false,
+      "isPrism": false,
+      "level": 2,
+      "objectID": 42,
+      "score": 11,
+    },
+    "intensifyResult": [
+      0,
+    ],
+    "provide": null,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.lock 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.multiEquip 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.multiLock 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.multiUnequip 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.sell 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.sells 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.unequip 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > CardInventory.upgrade 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "updateMissionProgress",
+      "params": [
+        {
+          "category": 1,
+          "code": 14,
+          "conditionScript": null,
+          "createdAt": 360000,
+          "progress": 1,
+          "progressId": 7,
+          "status": 0,
+        },
+        {
+          "category": 0,
+          "code": 3,
+          "conditionScript": null,
+          "createdAt": 360000,
+          "progress": 1,
+          "progressId": 3,
+          "status": 1,
+        },
+        {
+          "category": 0,
+          "code": 5,
+          "conditionScript": null,
+          "createdAt": 360000,
+          "progress": 4,
+          "progressId": 5,
+          "status": 1,
+        },
+      ],
+    },
+  ],
+  "result": {
+    "card": {
+      "cardID": 1001,
+      "energy": 15,
+      "grade": 1,
+      "isEquip": false,
+      "isLock": false,
+      "isPrism": false,
+      "level": 1,
+      "objectID": 40,
+      "score": 15,
+    },
+    "intensifyResult": [
+      0,
+    ],
+    "provide": null,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.getFavorites 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "code": 0,
+    "groups": [
+      1001,
+    ],
+    "linkeds": [
+      1,
+    ],
+    "plays": [
+      {
+        "count": 2,
+        "musicID": 1,
+      },
+    ],
+    "prevLinkedAlls": [],
+    "prevPlayAlls": [],
+    "prevPlayGroups": [],
+    "prevPlays": [
+      {
+        "count": 2,
+        "musicID": 1,
+      },
+    ],
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.getMyRecords 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "myRecordList": [
+      {
+        "cards": [
+          {
+            "c": 1001,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1002,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1003,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1004,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1005,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1006,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1007,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1008,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1009,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1010,
+            "g": 0,
+            "l": 1,
+          },
+          {
+            "c": 1011,
+            "g": 0,
+            "l": 1,
+          },
+        ],
+        "easyScoreGrade": 2,
+        "hardScoreGrade": null,
+        "highscore": 900000,
+        "musicID": 1,
+        "normalScoreGrade": null,
+        "updatedAt": 360000,
+        "yearMonth": "197001",
+      },
+    ],
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.getStageStatus 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "challenge": null,
+    "musicList": [],
+    "yearMonth": 197001,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.getStageStatus 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "challenge": null,
+    "musicList": [
+      {
+        "easyAllPerfect": true,
+        "easyScoreGrade": 2,
+        "hardAllPerfect": null,
+        "hardScoreGrade": null,
+        "highscore": 900000,
+        "isForceUnlock": false,
+        "musicID": 1,
+        "normalAllPerfect": null,
+        "normalScoreGrade": null,
+        "seasonCode": -1,
+        "updatedAt": 360000,
+        "worldRecordHighscore": 900000,
+        "worldrecordUpdatedAt": 360000,
+      },
+    ],
+    "yearMonth": 197001,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.getUserInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "arenaInfo": null,
+    "leagueInfo": {
+      "isArenaMember": false,
+      "leaderCard": {
+        "c": 1001,
+        "g": 0,
+        "l": 1,
+      },
+      "leagueClass": 0,
+      "level": 0,
+      "music1ID": 1,
+      "music2ID": -1,
+      "music3ID": -1,
+      "music4ID": -1,
+      "music5ID": -1,
+      "nickname": "HyunJin",
+      "objectID": 2,
+      "profileImage": 1001,
+      "score1": 900000,
+      "score2": 0,
+      "score3": 0,
+      "score4": 0,
+      "score5": 0,
+      "specialUserCode": 0,
+      "updatedAt": 360000,
+    },
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.provideRewardAgain 1`] = `
+{
+  "code": -9007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.rehearsalStageComplete 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "challenge": null,
+    "firstClearReward": null,
+    "gotchaCardObjectID": 0,
+    "reward": [],
+    "ticketCount": 0,
+    "transactionID": 2,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.rehearsalStageStart 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "challenge": null,
+    "musicID": 2,
+    "simpleNotice": [],
+    "startedAt": 360000,
+    "version": 0,
+    "yearMonth": 197001,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.setFavorites 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.stageComplete 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "updateMissionProgress",
+      "params": [
+        {
+          "category": 1,
+          "code": 11,
+          "conditionScript": null,
+          "createdAt": 360000,
+          "progress": 1,
+          "progressId": 6,
+          "status": 0,
+        },
+        {
+          "category": 0,
+          "code": 1,
+          "conditionScript": {
+            "group": 1001,
+          },
+          "createdAt": 360000,
+          "progress": 1,
+          "progressId": 1,
+          "status": 1,
+        },
+        {
+          "category": 0,
+          "code": 2,
+          "conditionScript": {
+            "music": 1,
+          },
+          "createdAt": 360000,
+          "progress": 1,
+          "progressId": 2,
+          "status": 1,
+        },
+        {
+          "category": 0,
+          "code": 5,
+          "conditionScript": null,
+          "createdAt": 360000,
+          "progress": 2,
+          "progressId": 5,
+          "status": 0,
+        },
+      ],
+    },
+  ],
+  "result": {
+    "challenge": null,
+    "firstClearReward": null,
+    "gotchaCardObjectID": 0,
+    "reward": [
+      {
+        "context": [],
+        "item": 10,
+        "providableItemCode": 0,
+        "quantity": 261,
+        "tag": "clearReward",
+      },
+    ],
+    "ticketCount": 0,
+    "transactionID": 1,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.stageStart 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "challenge": null,
+    "musicID": 1,
+    "simpleNotice": [],
+    "startedAt": 300000,
+    "version": 0,
+    "yearMonth": 197001,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > LeagueWeekly.getRank 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "endAt": 320400000,
+    "lastWeekAverage": [
+      0,
+      0,
+      0,
+    ],
+    "leagueClass": 0,
+    "ranking": [
+      {
+        "isArenaMember": false,
+        "leaderCard": {
+          "c": 1001,
+          "g": 0,
+          "l": 1,
+        },
+        "level": 0,
+        "music1ID": 1,
+        "music2ID": -1,
+        "music3ID": -1,
+        "music4ID": -1,
+        "music5ID": -1,
+        "nickname": "HyunJin",
+        "objectID": 2,
+        "profileImage": 1001,
+        "score1": 900000,
+        "score2": 0,
+        "score3": 0,
+        "score4": 0,
+        "score5": 0,
+        "specialUserCode": 0,
+        "updatedAt": 360000,
+      },
+    ],
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > LeagueWeekly.getReward 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "jumpedClass": 1,
+    "leagueClass": 0,
+    "rankInfo": [
+      {
+        "leaderCard": {
+          "c": 1001,
+          "g": 0,
+          "l": 1,
+        },
+        "nickname": "HyunJin",
+        "objectID": 2,
+        "profileImage": 1001,
+        "specialUserCode": 0,
+        "totalScore": 900000,
+        "updateAt": 360000,
+        "userType": 0,
+      },
+    ],
+    "reward": [
+      {
+        "context": [],
+        "item": 9,
+        "providableItemCode": 0,
+        "quantity": 10,
+        "tag": "leagueReward",
+      },
+    ],
+    "updateClass": 1,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > LeagueWeekly.takeLeagueGiftAll 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > LiveThemeBook.getList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "liveThemeCards": [],
+    "liveThemeGifs": [],
+    "liveThemeLeader": null,
+    "liveThemeSounds": [],
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Mission.getContentMissionList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Mission.getEventMissionList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Mission.getMissionList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "category": 1,
+      "code": 11,
+      "conditionScript": null,
+      "createdAt": 360000,
+      "progress": 1,
+      "progressId": 6,
+      "status": 0,
+    },
+    {
+      "category": 1,
+      "code": 14,
+      "conditionScript": null,
+      "createdAt": 360000,
+      "progress": 0,
+      "progressId": 7,
+      "status": 0,
+    },
+    {
+      "category": 1,
+      "code": 15,
+      "conditionScript": null,
+      "createdAt": 360000,
+      "progress": 0,
+      "progressId": 8,
+      "status": 0,
+    },
+    {
+      "category": 0,
+      "code": 1,
+      "conditionScript": {
+        "group": 1001,
+      },
+      "createdAt": 360000,
+      "progress": 1,
+      "progressId": 1,
+      "status": 1,
+    },
+    {
+      "category": 0,
+      "code": 2,
+      "conditionScript": {
+        "music": 1,
+      },
+      "createdAt": 360000,
+      "progress": 1,
+      "progressId": 2,
+      "status": 1,
+    },
+    {
+      "category": 0,
+      "code": 3,
+      "conditionScript": null,
+      "createdAt": 360000,
+      "progress": 0,
+      "progressId": 3,
+      "status": 0,
+    },
+    {
+      "category": 0,
+      "code": 4,
+      "conditionScript": null,
+      "createdAt": 360000,
+      "progress": 0,
+      "progressId": 4,
+      "status": 0,
+    },
+    {
+      "category": 0,
+      "code": 5,
+      "conditionScript": null,
+      "createdAt": 360000,
+      "progress": 2,
+      "progressId": 5,
+      "status": 0,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Mission.getMissionReward 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "updateMissionProgress",
+      "params": [
+        {
+          "category": 0,
+          "code": 1,
+          "conditionScript": {
+            "group": 1001,
+          },
+          "createdAt": 360000,
+          "progress": 1,
+          "progressId": 1,
+          "status": 2,
+        },
+      ],
+    },
+  ],
+  "result": {
+    "reward": [
+      {
+        "context": [],
+        "item": 11,
+        "providableItemCode": 0,
+        "quantity": 3,
+        "tag": "missionReward",
+      },
+    ],
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Platform.checkAssetBundle 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "context": {},
+    "version": 1,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Platform.getRegion 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "isStreaming": false,
+    "region": "KR",
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Platform.getTimestamp 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": 0,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.delete 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.getMessageList 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.getMessageList 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 2,
+      "provideItem": 9,
+      "provideItemSub": null,
+      "quantity": 20,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 1,
+      "provideItem": 9,
+      "provideItemSub": null,
+      "quantity": 10,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.pullNoticeMessage 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "simpleNotice": [],
+    "version": 0,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachment 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 20,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachmentAll 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 10,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.getAdminInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "code": 1,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 2,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 3,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 4,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 5,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 6,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 7,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 8,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+    {
+      "code": 9,
+      "coolTimeHour": 0,
+      "dateTime": 0,
+      "isEnable": false,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.getCollectEventInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "normalCreatedAt": null,
+    "premiumCreatedAt": null,
+    "premiumTodayCount": 0,
+    "ticketCount": 0,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.getGMEventInfo 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "gmEventList": [],
+    "version": 0,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.getNewsData 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.getNoticePopupData 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Promotion.provideAdminReward 1`] = `
+{
+  "code": -9007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarLeague.getRank 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "curDay": 4,
+    "isReceived": false,
+    "rank": -1,
+    "rankList": [],
+    "rate": 0,
+    "totalScore": 0,
+    "yearWeek": 197001,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.buyPremiumPassBegin 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.buyPremiumPassCheck 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > StarPass.getPassStatus 1`] = `
+{
+  "code": -15001,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyArtistPack 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "artistPackCode": 7,
+          "createdAt": "<now>",
+          "owner": 2,
+        },
+      ],
+      "item": 83,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "buyArtistPack",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyArtistPackBegin 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyArtistPackCheck 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyCardPack 1`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "updateMissionProgress",
+      "params": [
+        {
+          "category": 0,
+          "code": 4,
+          "conditionScript": null,
+          "createdAt": 360000,
+          "progress": 1,
+          "progressId": 4,
+          "status": 1,
+        },
+        {
+          "category": 0,
+          "code": 5,
+          "conditionScript": null,
+          "createdAt": 360000,
+          "progress": 3,
+          "progressId": 5,
+          "status": 0,
+        },
+      ],
+    },
+  ],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 1101,
+          "energy": 11,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 24,
+          "score": 11,
+        },
+        {
+          "cardID": 1101,
+          "energy": 11,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 25,
+          "score": 11,
+        },
+        {
+          "cardID": 1101,
+          "energy": 11,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 26,
+          "score": 11,
+        },
+        {
+          "cardID": 1101,
+          "energy": 11,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 27,
+          "score": 11,
+        },
+        {
+          "cardID": 1101,
+          "energy": 11,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 28,
+          "score": 11,
+        },
+      ],
+      "item": 0,
+      "providableItemCode": 0,
+      "quantity": 5,
+      "tag": "cardPack",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyDiamondBegin 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyDiamondCheck 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyHeadphone 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 11,
+      "providableItemCode": 0,
+      "quantity": 70,
+      "tag": "buyHeadphone",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyInvenExpand 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyLobbyBgItem 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyLobbyBgItemBegin 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyLobbyBgItemCheck 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyMyStore 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyPopupStoreBegin 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyPopupStoreCheck 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItem 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 29,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 30,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 31,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 32,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 33,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 34,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 35,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 36,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 37,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 27,
+          "grade": 3,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 38,
+          "score": 27,
+        },
+      ],
+      "item": 1,
+      "providableItemCode": 0,
+      "quantity": 10,
+      "tag": "cardPack",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItem 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 39,
+          "score": 16,
+        },
+      ],
+      "item": 1,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "cardPack",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItemBegin 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyRecommendItemCheck 1`] = `
+{
+  "code": -6007,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buyRhythmPoint 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 10,
+      "providableItemCode": 0,
+      "quantity": 5000,
+      "tag": "buyRhythmPoint",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.buySpecialItem 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [],
+      "item": 14,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "buySpecialItem",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.checkDuplicateItem 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "isAvailableToPurchase": true,
+    "items": [],
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.equipArtistPack 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getBuyCount 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "buyCnt": 1,
+      "cardpackStoreCode": -1,
+      "diamondStoreCode": -1,
+      "hpStoreCode": -1,
+      "recommendStoreCode": 10003,
+      "rpStoreCode": -1,
+      "specialStoreCode": -1,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getConsumableItemCount 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getLimitedBuyCount 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getMembership 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getMyArtistPack 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "artistPackCode": 7,
+      "createdAt": "<now>",
+      "owner": 2,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getMyStoreInfo 1`] = `
+{
+  "code": -6050,
+  "invoke": [],
+  "result": null,
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getPurchaseEvent 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.getStoreCardPackPoint 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Store.isAvailablePopupStore 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [],
+}
+`;

@@ -17,6 +17,7 @@ import { GameServicesLive } from "../src/GameServices.ts";
 import { Content } from "../src/http/Content.ts";
 import { type Email, EmailSender } from "../src/identity/EmailSender.ts";
 import { CatalogTest } from "./CatalogTest.ts";
+import { LoadedDice } from "./LoadedDice.ts";
 import { publishOriginal } from "./originalCatalog.ts";
 
 export const GAME_KEY = "0".repeat(32);
@@ -74,6 +75,7 @@ export const TestApp = GameServer.layer(gameCalls).pipe(
       Layer.effectDiscard(Effect.andThen(Database.migrate, publishOriginal)),
     ),
   ),
+  Layer.provideMerge(LoadedDice.layer),
   Layer.provideMerge(Layer.mergeAll(DatabaseTest, BunCrypto.layer, BunServices.layer, ConfigTest)),
 );
 

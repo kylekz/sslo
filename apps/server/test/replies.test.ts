@@ -1,0 +1,289 @@
+import { assert, layer } from "@effect/vitest";
+import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import { packOffers } from "@sslo/content/offers";
+import { Effect, Ref, Schema } from "effect";
+import { TestClock } from "effect/testing";
+import { expect } from "vitest";
+import { Cards } from "../src/cards/Cards.ts";
+import { GRADE } from "../src/cards/grades.ts";
+import type { Invoke } from "../src/game/GameCall.ts";
+import { GameCode } from "../src/game/GameError.ts";
+import type { GameResponse } from "../src/game/GameServer.ts";
+import { Pushes } from "../src/game/Pushes.ts";
+import { gameCalls } from "../src/gameCalls.ts";
+import { Memberships } from "../src/identity/Memberships.ts";
+import { Mailbox } from "../src/mail/Mailbox.ts";
+import { SURE_POWER_UP } from "./CatalogTest.ts";
+import { LoadedDice } from "./LoadedDice.ts";
+import { publish } from "./originalCatalog.ts";
+import {
+  call,
+  createGuest,
+  login,
+  newPlayer,
+  Outbox,
+  playerFrom,
+  resultOf,
+  setPlayer,
+  TestApp,
+} from "./TestApp.ts";
+
+const DALCOM_ID = 3;
+const PASSWORD = "Correct-horse1";
+
+/** Limited packs are on sale from the first day. */
+const CONTENT = {
+  ...ORIGINAL_CONTENT,
+  themes: [{ id: 1, release: 7002, startsOn: "1970-01-01", endsOn: "1970-02-01" }],
+  lastThemeId: 1,
+};
+const [TEN = 0, ONE = 0] = packOffers(CONTENT).map(({ code }) => code);
+
+/** Calls for things that have ended or cost real money. The client has to be able to live with the refusal. */
+const ALWAYS_REFUSED = [
+  "Account.buyProfileImage",
+  "Account.checkQRCodeCouponUseAndProvide",
+  "Account.requestReward",
+  "Game.provideRewardAgain",
+  "Promotion.provideAdminReward",
+  "StarPass.getPassStatus",
+  "Store.buyLobbyBgItem",
+  "Store.buyMyStore",
+  "Store.getMyStoreInfo",
+];
+
+/** Secrets are different every time, and so are the few times that come from the database. */
+const withoutSecrets = (reply: GameResponse) =>
+  Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Json))(
+    JSON.stringify(reply)
+      .replaceAll(/"(?:[\w-]{43}|[0-9a-f]{8}-[0-9a-f-]{27})"/g, '"<secret>"')
+      .replaceAll(/\b1[6-9]\d{11}\b/g, '"<now>"'),
+  );
+
+const Objects = Schema.Array(Schema.Struct({ objectID: Schema.Int }));
+const Play = Schema.Struct({ musicID: Schema.Int });
+
+layer(TestApp)("Replies", (it) => {
+  /**
+   * The client stops or waits forever if a field is missing or has another type, so this keeps every reply as it was when
+   * the game was last tried with it. After a change on purpose, try the game, then run the tests with -u.
+   */
+  it.effect("have everything the client expects, for every call there is", () =>
+    Effect.gen(function* () {
+      const replies = new Map<string, Array<GameResponse>>();
+      const listen = <E, R>(name: string, response: Effect.Effect<GameResponse, E, R>) =>
+        Effect.map(response, (reply) => {
+          replies.set(name, [...(replies.get(name) ?? []), reply]);
+          return reply;
+        });
+      const ask = (name: string, ...params: ReadonlyArray<unknown>) =>
+        listen(name, call(name, ...params));
+
+      // Later publications would need the game's files
+      yield* ask("Platform.checkAssetBundle", 0);
+      yield* publish(CONTENT);
+      yield* LoadedDice.always(0);
+      yield* newPlayer("Friend");
+
+      yield* ask("Platform.getTimestamp");
+      yield* ask("Platform.getRegion");
+      yield* ask("Promotion.getNoticePopupData");
+      yield* ask("Promotion.getGMEventInfo");
+      yield* ask("Account.changeADID");
+      yield* ask("Account.applyAccessToken");
+      yield* ask("Store.getLimitedBuyCount");
+      for (const { name } of gameCalls) if (/(Begin|Check)$/.test(name)) yield* ask(name);
+
+      const guest = yield* createGuest;
+      yield* listen("Account.createAuthentication", call("Account.createAuthentication"));
+      const { userObjectID: id, userID, localPassword } = guest;
+      yield* ask("Account.createAccount", 0, userID, localPassword, "HeeJin", 1, 2);
+      yield* setPlayer(id, { diamonds: 10_000, rhythmPoints: 100_000, themeChangers: 1 });
+      const session = yield* playerFrom(listen("Account.login", login(guest)), id);
+      const say = (name: string, ...params: ReadonlyArray<unknown>) =>
+        listen(name, session.call(name, ...params));
+
+      // Everything the client asks for on its way to the lobby, and what it can open there
+      for (const name of [
+        ...ALWAYS_REFUSED,
+        "Account.checkDalcomSSOReward",
+        "Account.getBuyProfileImage",
+        "Account.getMyLobbyBgList",
+        "Account.getStatistics",
+        "Account.getUserMusicContentsStatus",
+        "Account.setStatistics",
+        "Attendance.checkEventAttendanceInfo",
+        "Attendance.getNewAndComebackAttendanceInfo",
+        "Game.getStageStatus",
+        "LeagueWeekly.takeLeagueGiftAll",
+        "LiveThemeBook.getList",
+        "Mission.getContentMissionList",
+        "Mission.getEventMissionList",
+        "PostBox.getMessageList",
+        "PostBox.pullNoticeMessage",
+        "Promotion.getAdminInfo",
+        "Promotion.getCollectEventInfo",
+        "Promotion.getNewsData",
+        "StarLeague.getRank",
+        "Store.getConsumableItemCount",
+        "Store.getMembership",
+        "Store.getPurchaseEvent",
+        "Store.getStoreCardPackPoint",
+        "Store.isAvailablePopupStore",
+      ]) {
+        yield* say(name);
+      }
+
+      yield* say("Attendance.checkAttendance");
+      yield* say("Attendance.getAttendanceInfo");
+      yield* TestClock.adjust("5 minutes");
+      yield* say("Account.savePlayTime", 1);
+      yield* say("Attendance.playtimeAttendance", 1, 1);
+      yield* say("Attendance.getPlayTimeAttendanceInfo");
+
+      const [leader] = yield* resultOf(say("CardInventory.getCardList"), Objects);
+      for (const kind of ["stage", "rehearsalStage"]) {
+        const { musicID } = yield* resultOf(say(`Game.${kind}Start`, 1, 0, 0, false), Play);
+        yield* TestClock.adjust("60 seconds");
+        yield* say(`Game.${kind}Complete`, musicID, 900_000, 0, 0, 0, 100, 100, leader?.objectID);
+      }
+      yield* say("Game.getStageStatus");
+      yield* say("Game.getMyRecords", 1, "1970");
+      yield* say("Game.setFavorites", "[1]", "[1001]", "[]", "[]");
+      yield* say("Game.getFavorites");
+
+      const missions = yield* resultOf(
+        say("Mission.getMissionList"),
+        Schema.Array(Schema.Struct({ progressId: Schema.Int, status: Schema.Int })),
+      );
+      yield* say(
+        "Mission.getMissionReward",
+        missions.find(({ status }) => status === 1)?.progressId,
+      );
+
+      yield* say("Store.buyHeadphone", 3);
+      yield* say("Store.buyRhythmPoint", 0);
+      yield* say("Store.buySpecialItem", 0);
+      yield* say("Store.buyArtistPack", 0);
+      yield* say("Store.getMyArtistPack");
+      yield* say("Store.equipArtistPack", 7, true);
+      yield* say("Store.buyInvenExpand");
+      yield* say("Store.buyCardPack", 5);
+      yield* say("Store.checkDuplicateItem", 1, 1);
+      yield* say("Store.buyRecommendItem", TEN, 0);
+      yield* say("Store.buyRecommendItem", ONE, 0);
+      yield* say("Store.getBuyCount");
+
+      const cards = yield* Cards;
+      const added = yield* cards.create(id, [
+        { cardCode: 1001, grade: GRADE.C, level: 5 },
+        { cardCode: 1001, grade: GRADE.C, level: 5 },
+        { cardCode: 1001, grade: GRADE.C, level: 1 },
+        { cardCode: SURE_POWER_UP, grade: GRADE.C, level: 1 },
+        ...Array.from({ length: 3 }, () => ({ cardCode: 1002, grade: GRADE.C, level: 1 }) as const),
+      ]);
+      const [target, match, low, powerUp, ...spare] = added.map((card) => card.id);
+      yield* say("CardInventory.upgrade", target, match, 1);
+      yield* say("CardInventory.intensify", low, `[${powerUp}]`, 1, 1);
+      yield* say("CardInventory.changeTheme", low);
+      yield* say("CardInventory.equip", target);
+      yield* say("CardInventory.unequip", target);
+      yield* say("CardInventory.multiEquip", `[${target}]`);
+      yield* say("CardInventory.multiUnequip", `[${target}]`);
+      yield* say("CardInventory.lock", target, true);
+      yield* say("CardInventory.multiLock", `[${target}]`, false);
+      yield* say("CardInventory.sell", spare[0]);
+      yield* say("CardInventory.sells", JSON.stringify(spare.slice(1)));
+
+      yield* say("CardBook.getList", id);
+      yield* say("CardBook.regist");
+      yield* say("CardBook.getReward", 0, 0);
+      yield* say("CardBook.setFavoriteGroup", "[1001]");
+      yield* say("CardBook.getFavoriteGroup");
+
+      yield* say("Account.isValidNickname", "Free");
+      yield* say("Account.changeNickname", "HyunJin");
+      yield* say("Account.changeProfileImage", 1001);
+      yield* say("Account.changeMyLobbyBg", 1002);
+      yield* say("Account.changeLobbyBgList", 1003, true);
+      yield* say("Account.changeMyInfo", 2, target, null);
+      yield* say("Account.changeMyInfo", 3, 1001, null);
+      yield* say("Account.getMyInfo", id);
+      yield* say("Account.searchUser", "Fri");
+      yield* say("Account.changeLanguage", 1);
+
+      yield* say("LeagueWeekly.getRank");
+      yield* say("Game.getUserInfo", id);
+      yield* TestClock.adjust("7 days");
+      yield* say("LeagueWeekly.getReward");
+
+      const mailbox = yield* Mailbox;
+      for (const quantity of [10, 20]) {
+        yield* mailbox
+          .send(id, {
+            gift: { kind: "currency", currency: "diamond", quantity },
+            subject: "A gift",
+            description: "For you",
+          })
+          .pipe(Effect.provideServiceEffect(Pushes, Ref.make<ReadonlyArray<Invoke>>([])));
+      }
+      const [message] = yield* resultOf(say("PostBox.getMessageList"), Objects);
+      yield* say("PostBox.takeAttachment", message?.objectID);
+      yield* say("PostBox.takeAttachmentAll");
+      yield* say("PostBox.delete", 1);
+
+      // From guest to member and back, and then away
+      const members = yield* Memberships;
+      const newMember = Effect.fnUntraced(function* (username: string) {
+        const email = `${username}@example.com`;
+        yield* members.register(username, PASSWORD);
+        yield* members.setEmail(yield* members.signIn(username, PASSWORD), email);
+        yield* members.verifyEmail(email, /\d{6}/.exec((yield* Outbox.last).text)?.[0] ?? "");
+        return (yield* members.issueTokens((yield* members.signIn(username, PASSWORD)).id)).access;
+      });
+      const token = yield* newMember("HeeJin01");
+      yield* ask("Account.checkSNS", DALCOM_ID, token);
+      yield* say("Account.conversion", DALCOM_ID, token);
+      const member = yield* playerFrom(ask("Account.loginSNS", DALCOM_ID, token, 2, "3.12.4"), id);
+      const GuestLogin = Schema.Struct({ userID: Schema.String, localPassword: Schema.String });
+      const again = yield* resultOf(
+        listen("Account.disconnectDalcomSSO", member.call("Account.disconnectDalcomSSO", token)),
+        GuestLogin,
+      );
+      yield* listen(
+        "Account.leave",
+        member.call("Account.leave", 0, again.userID, again.localPassword),
+      );
+      const fresh = yield* createGuest;
+      yield* ask(
+        "Account.createSNSAccount",
+        0,
+        fresh.userID,
+        fresh.localPassword,
+        DALCOM_ID,
+        yield* newMember("Yves0001"),
+        "Yves",
+        1,
+        2,
+      );
+
+      assert.deepStrictEqual(
+        gameCalls.map(({ name }) => name).filter((name) => !replies.has(name)),
+        [],
+        "calls that this test never makes",
+      );
+      const refused = Array.from(replies)
+        .filter(([, answers]) => !answers.some(({ code }) => code === GameCode.Ok))
+        .map(([name]) => name)
+        .filter((name) => !/(Begin|Check)$/.test(name));
+      assert.deepStrictEqual(refused.toSorted(), ALWAYS_REFUSED);
+
+      for (const [name, answers] of replies) {
+        for (const reply of answers) {
+          // oxlint-disable-next-line jest/no-standalone-expect -- the rule does not know it.effect
+          expect(withoutSecrets(reply)).toMatchSnapshot(name);
+        }
+      }
+    }).pipe(Effect.ensuring(LoadedDice.next())),
+  );
+});

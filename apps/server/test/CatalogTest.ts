@@ -23,8 +23,9 @@ const card = (
 const MEMBERS = Array.from({ length: 11 }, (_, index) => index + 1);
 const range = (length: number) => Array.from({ length }, (_, index) => index);
 
-/** Power-up cards that always work and never do. */
+/** Power-up cards that always work, work every other time and never do. */
 export const SURE_POWER_UP = 30001;
+export const EVEN_POWER_UP = 30003;
 export const HOPELESS_POWER_UP = 30005;
 
 export const UPGRADE_PRICE = 100;
@@ -68,6 +69,7 @@ export const CatalogTest = Layer.succeed(Catalog, {
     card(7301, 1, 7003, { percentage: 0 }),
     card(7302, 1, 7003, { percentage: 0, type: 1 }),
     card(SURE_POWER_UP, SURE_POWER_UP, SURE_POWER_UP, { percentage: 0, intensifyPercentage: 100 }),
+    card(EVEN_POWER_UP, EVEN_POWER_UP, EVEN_POWER_UP, { percentage: 0, intensifyPercentage: 50 }),
     card(HOPELESS_POWER_UP, HOPELESS_POWER_UP, HOPELESS_POWER_UP, {
       percentage: 0,
       intensifyPercentage: 0.0001,
