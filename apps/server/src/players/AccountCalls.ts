@@ -176,9 +176,11 @@ export const accountCalls = [
   playerCall("Account.checkDalcomSSOReward", [], () => Effect.succeed(reply({ enable_reward: 0 }))),
   playerTransaction(
     "Account.disconnectDalcomSSO",
-    [],
-    Effect.fnUntraced(function* () {
-      return reply(guestView(yield* (yield* AccountLinks).disconnect(yield* LockedPlayer)));
+    [Schema.String],
+    Effect.fnUntraced(function* ([token]) {
+      const member = yield* (yield* Memberships).findByAccessToken(token);
+      const links = yield* AccountLinks;
+      return reply(guestView(yield* links.disconnect(yield* LockedPlayer, member)));
     }),
   ),
   playerTransaction(

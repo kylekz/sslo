@@ -1,4 +1,5 @@
 import { assert, layer } from "@effect/vitest";
+import { CallerNetwork } from "@sslo/auth/CallerNetwork";
 import { Database } from "@sslo/database/Database";
 import { mail, memberships } from "@sslo/database/schema";
 import { eq } from "drizzle-orm";
@@ -23,16 +24,20 @@ import {
 const PASSWORD = "Correct-horse1";
 const DALCOM_ID = 3;
 
-/** A member with a confirmed address, and an access token for the game. */
-const newMember = Effect.fnUntraced(function* (username: string) {
-  const members = yield* Memberships;
-  const email = `${username}@example.com`;
-  yield* members.register(username, PASSWORD);
-  yield* members.setEmail(yield* members.signIn(username, PASSWORD), email);
-  yield* members.verifyEmail(email, /\d{6}/.exec((yield* Outbox.last).text)?.[0] ?? "");
-  const { id } = yield* members.signIn(username, PASSWORD);
-  return { id, token: (yield* members.issueTokens(id)).access };
-});
+/**
+ * A member with a confirmed address, and an access token for the game. Everyone signs up at home, because one network
+ * can only send a few emails.
+ */
+const newMember = (username: string) =>
+  Effect.gen(function* () {
+    const members = yield* Memberships;
+    const email = `${username}@example.com`;
+    yield* members.register(username, PASSWORD);
+    yield* members.setEmail(yield* members.signIn(username, PASSWORD), email);
+    yield* members.verifyEmail(email, /\d{6}/.exec((yield* Outbox.last).text)?.[0] ?? "");
+    const { id } = yield* members.signIn(username, PASSWORD);
+    return { id, token: (yield* members.issueTokens(id)).access };
+  }).pipe(Effect.provideService(CallerNetwork, `home of ${username}`));
 
 const linkedPlayer = Effect.fnUntraced(function* (id: number) {
   const { db } = yield* Database;
@@ -112,6 +117,22 @@ layer(TestApp)("Account linking", (it) => {
       assert.isNull(yield* linkedPlayer(member.id));
       assert.strictEqual(yield* codeOf(memberLogin(member.token)), GameCode.PlayerNotNamed);
       assert.strictEqual((yield* getPlayer(player.id)).nickname, "YeoJin");
+    }),
+  );
+
+  it.effect("gives out a guest login only to a device that is signed in as the member", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("Chuu");
+      const [member, stranger] = [yield* newMember("Chuu0001"), yield* newMember("Thief001")];
+      yield* link(player, member.token);
+      const session = yield* playerFrom(memberLogin(member.token), player.id);
+      const disconnect = (...params: ReadonlyArray<unknown>) =>
+        codeOf(session.call("Account.disconnectDalcomSSO", ...params));
+      assert.notStrictEqual(yield* disconnect(), GameCode.Ok);
+      assert.strictEqual(yield* disconnect("made-up"), GameCode.NotDisconnected);
+      assert.strictEqual(yield* disconnect(stranger.token), GameCode.NotDisconnected);
+      assert.strictEqual(yield* linkedPlayer(member.id), player.id);
+      assert.strictEqual(yield* codeOf(memberLogin(member.token)), GameCode.Ok);
     }),
   );
 

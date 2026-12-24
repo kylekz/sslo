@@ -1,7 +1,7 @@
 # Linking and deleting accounts
 
 How the client turns a guest into a Dalcom ID player, undoes it, and deletes an account, and what the server must answer.
-Everything here is read from `libil2cpp.so`, the text tables and the layout file of the settings screen. Nothing in this document has been seen live yet.
+Everything here is read from `libil2cpp.so`, the text tables and the layout file of the settings screen. Only creating a new ID as a guest and disconnecting it, with and without a valid Dalcom token, have been seen live, on Android.
 
 - **Unconfirmed** marks what is inferred rather than read.
 - **Default** marks our own proposal, with the reasoning. It is safe to change.
@@ -151,7 +151,7 @@ The blank button shows two warnings ("Disconnecting makes your account a guest a
 
 | Code                     | Effect                                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| -3125, -3126, -3127      | "Unknown error" with the code. The player stays connected                                               |
+| -3125, -3126, -3127      | "Unknown error" with the code. The player stays connected. We send -3125                                |
 | -3002                    | "Your account was signed in from another device", then the saved login is cleared and the game restarts |
 | Other pass-through codes | Nothing is shown                                                                                        |
 
@@ -159,7 +159,8 @@ The blank button shows two warnings ("Disconnecting makes your account a guest a
 
 - **Default:** create the guest login, but keep the link until that guest login is used for the first time. A `loginSNS` before that cancels the disconnect.
 - A repeated call returns a login that works. Create a new secret if only a hash is stored, and replace the unused one.
-- Do not require a valid Dalcom token here. It may have expired during a long session, and `uid` and `token` already identify the player.
+- Require a Dalcom token of the linked ID. The reply is a login that works for good, so without this a stolen session token would be enough to take over the account.
+- The token can expire during a long session. The player then sees the error, and has to sign in with their password at the next launch, because the client has already deleted its refresh token.
 
 ## 4. Deleting an account
 
@@ -322,7 +323,8 @@ If coupons are ever wanted: 1000 shows "QR code reward has been obtained. Please
 ## 9. What a production server must enforce
 
 1. One player has at most one Dalcom ID, and one Dalcom ID at most one player. Enforce it in the database, so that two calls at once cannot both succeed.
-2. `conversion`, `disconnectDalcomSSO` and `leave` need a valid session of that player. The Dalcom token in `conversion` must be valid, and its email verified.
+2. `conversion`, `disconnectDalcomSSO` and `leave` need a valid session of that player. The Dalcom token in `conversion` must be valid, and its email verified. The one in `disconnectDalcomSSO` must belong to the linked ID.
+   - `conversion` only sends the session token, and nothing else about the guest login.
 3. Each of them is one transaction, and safe to repeat.
 4. `leave` checks the guest login again, not only the session.
 5. After `leave`, all sessions and logins of the player stop working, and the nickname is free.

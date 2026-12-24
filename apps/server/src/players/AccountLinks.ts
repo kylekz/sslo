@@ -1,7 +1,7 @@
 import { Database, isUniqueViolation } from "@sslo/database/Database";
 import { guestLogins, memberships, players } from "@sslo/database/schema";
 import { and, eq, isNull } from "drizzle-orm";
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import { GameCode, GameError } from "../game/GameError.ts";
 import type { Membership } from "../identity/Memberships.ts";
 import { Mailbox, type Message } from "../mail/Mailbox.ts";
@@ -75,10 +75,22 @@ const make = Effect.gen(function* () {
     yield* mailbox.send(player.id, MEMBER_GIFT);
   });
 
-  /** Gives the player a new guest login. The link itself only ends when that login is used. */
-  const disconnect = Effect.fn("AccountLinks.disconnect")((player: Player) =>
-    accounts.replaceGuestLogin(player.id, true),
-  );
+  /**
+   * Gives the player a new guest login. The link itself only ends when that login is used. A guest login works for
+   * good, so the session is not enough to get one: the device also has to be signed in as the linked member.
+   */
+  const disconnect = Effect.fn("AccountLinks.disconnect")(function* (
+    player: Player,
+    member: Option.Option<Membership>,
+  ) {
+    if (!Option.exists(member, ({ playerId }) => playerId === player.id)) {
+      return yield* new GameError({
+        code: GameCode.NotDisconnected,
+        reason: "the account service token does not belong to the player's member",
+      });
+    }
+    return yield* accounts.replaceGuestLogin(player.id, true);
+  });
 
   /**
    * A member logs in, so the device has saved that login and any guest login is out of date. The link is checked again

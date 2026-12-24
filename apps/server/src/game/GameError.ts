@@ -19,6 +19,8 @@ export const GameCode = {
   MemberTokenExpired: -3119,
   /** No reward for signing up through a link or a printed code. */
   NoSignUpReward: -3120,
+  /** The client says that something went wrong, and stays signed in with the ID. */
+  NotDisconnected: -3125,
   NotEnoughDiamonds: -6001,
   NotEnoughRhythmPoints: -6004,
   /** The shop has nothing more to offer, such as inventory slots past the maximum. */
