@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`The real seeds > give the original game > retail 1`] = `
+{
+  "artists": "12 9c351c02e67747b6",
+  "card_designs": "1504 d49dfbe0e960648a",
+  "card_edges": "69 f5a6158e9bd9a28a",
+  "group_members": "123 344e12905a5e6c78",
+  "groups": "24 aa91c7910e8c9be7",
+  "revisions": [
+    "1 c54c2d7be098716f",
+  ],
+  "song_details": "0 4f53cda18c2baa0c",
+  "songs": "97 6958e748c12101dd",
+  "theme_releases": "93 55a44433f239930b",
+  "themes": "104 d14500ecbfdc2b99",
+}
+`;
+
+exports[`The real seeds > give the original game and everything we made > custom 1`] = `
+{
+  "artists": "12 1e4070f4a570107d",
+  "card_designs": "1580 ac3a1f2b3db89668",
+  "card_edges": "80 f503b3077afd7998",
+  "group_members": "166 dede5688c7be5f6d",
+  "groups": "34 87e2a153e08b8c66",
+  "revisions": [
+    "1 c54c2d7be098716f",
+    "2 14cfc1b09ffe6ddc",
+  ],
+  "song_details": "14 96e735ecbd56b9ab",
+  "songs": "109 dc1140c4d3713a95",
+  "theme_releases": "102 87fe9b1a9bb42694",
+  "themes": "113 c138288c54dd28e5",
+}
+`;

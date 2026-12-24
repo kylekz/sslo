@@ -1,0 +1,117 @@
+{
+  "added": [
+    {
+      "code": 50001,
+      "release_id": 50001,
+      "name": "Birth",
+      "group_code": 50002,
+      "edges_code": 1003,
+      "small_name": "/custom/1bc4afe6b7aa11d033c0b9cf4978543c2ed497ceffa43ec4ea7f07c86c3f79b3.png",
+      "large_name": "/custom/c86274dbbfe0e13240cdc3624d9cd4f7c45b9c7fd968cc0fafaa90afcf1b4e52.png"
+    },
+    {
+      "code": 50002,
+      "release_id": 50002,
+      "name": "BURN",
+      "group_code": 50003,
+      "edges_code": 1004,
+      "small_name": "/custom/9be4a0fba4b2168d0c79e6ff9bc0ead626d3f3da666be32e20749c5302143663.png",
+      "large_name": "/custom/e9717902b71870ecdcd6e5fd6533f70731ef6da26655da811b79d25a652d9dc9.png"
+    },
+    {
+      "code": 50003,
+      "release_id": 50003,
+      "name": "Icarus",
+      "group_code": 50004,
+      "edges_code": 1005,
+      "small_name": "/custom/32426b73dc07605b423376ea126bafa107429419e86d77a7d7844bff9b68d469.png",
+      "large_name": "/custom/394be194fbce4687751a7fa90a82ba8f0bd83eac1a4c5637707380c25062a005.png"
+    },
+    {
+      "code": 50004,
+      "release_id": 50004,
+      "name": "Version Up",
+      "group_code": 50005,
+      "edges_code": 1006,
+      "small_name": "/custom/453a23b4b0a7967911b2932b57571a3c863004cae51d5d5b5358120c08595aaf.png",
+      "large_name": "/custom/9ca31a6f40c357f6e7272f01d922601184cba873d3c2d116b9cd1502d6174404.png"
+    },
+    {
+      "code": 50005,
+      "release_id": 50005,
+      "name": "K",
+      "group_code": 50006,
+      "edges_code": 1007,
+      "small_name": "/custom/d731a7ca1918e168e887e6b36cde6a4d90e1805fa1814bd0be3875c6fc639ee3.png",
+      "large_name": "/custom/6987a58816d295beb44efa226360a3e025bc4b2542d00407d3b22823105a8fe3.png"
+    },
+    {
+      "code": 50006,
+      "release_id": 50006,
+      "name": "Savior",
+      "group_code": 50007,
+      "edges_code": 1008,
+      "small_name": "/custom/82358cb6ea085defca14e1c01816465132743be5f38c169d365d2faa0d73029a.png",
+      "large_name": "/custom/e78602dbd231a8a4d255e38b9603555c52a5e03b29f6fed5a599ac88abeea8d4.png"
+    },
+    {
+      "code": 50007,
+      "release_id": 50007,
+      "name": "Can You Entertain?",
+      "group_code": 50008,
+      "edges_code": 1009,
+      "small_name": "/custom/b219047d2208317143696eaba24aef177e2334b96e4cda5d3ae01cc33d5139bc.png",
+      "large_name": "/custom/d53133260590a31932347746c69f7dde9e69d76737b156deab690ebaf3693b57.png"
+    },
+    {
+      "code": 50008,
+      "release_id": 50008,
+      "name": "Ring of Chaos",
+      "group_code": 50009,
+      "edges_code": 1010,
+      "small_name": "/custom/5037cc36b3dd7937f52f599dfc63c4e80b14271eb52c3ef7c8e74ae2ab159faf.png",
+      "large_name": "/custom/317e14e4062035d9cd404239eeac71dbf8a6bce98d987ecf9a2af32fab542d99.png"
+    },
+    {
+      "code": 50009,
+      "release_id": 50009,
+      "name": "Pressure",
+      "group_code": 50010,
+      "edges_code": 1011,
+      "small_name": "/custom/270b21d9a66ed725fa8640099844790384405f1afd8ab1ec5a88979ed6b2f6d7.png",
+      "large_name": "/custom/fa19bff79744c4d9260c696e4bde93ba2bea772bb78c9cbaa5cd540719c775ed.png"
+    }
+  ],
+  "changed": [
+    {
+      "//": "Heart Attack",
+      "code": 22001,
+      "small_name": "/custom/bd500bc846782991db48374fc530fc419ef806cc1f3728a98b26e8d4bf3daac4.png",
+      "large_name": "/custom/a5aad7a34ad27efd0d8f3a08d66e8ff501fe7d55e922401f3d9e7bcd483d3faa.png"
+    },
+    {
+      "//": "love4eva",
+      "code": 23001,
+      "small_name": "/custom/c9bee238616891a3ee91be4110278d6e0be0876a437831d021394ce15a98e38a.png",
+      "large_name": "/custom/c4ec29c88f0fe618e294ef3be49f10d5859eb9666807671b691ea77aab1f0ebd.png"
+    },
+    {
+      "//": "One Way",
+      "code": 23002,
+      "small_name": "/custom/f8f81fa109faccd8757076e7a9974b8ab8e49c40b0e6ac525c77bef272ebaf97.png",
+      "large_name": "/custom/e29713dd33c5b1b1a0b0b10ec35b598e304270c29ec4a8df8e3dbba2957ba504.png"
+    },
+    {
+      "//": "Blue Blood",
+      "code": 24001,
+      "group_code": 50001,
+      "edges_code": 1002
+    },
+    {
+      "//": "Virtual Angel",
+      "code": 24002,
+      "edges_code": 1001
+    }
+  ],
+  "removed": []
+}

@@ -1,0 +1,128 @@
+{
+  "added": [
+    {
+      "code": 50001,
+      "name": "Hyper-Ego",
+      "emblem": "/custom/8f130fc3fb0b2a1c43c898ed05d3d266494a3f95dc3383942fd88349e7f928c4.png",
+      "cover": "/custom/ede55bdd751e6fb3be135f4e833425c539f4be33a24176e6eede613a28166d59.png",
+      "background": "/custom/fe5055cde3a33994786025c3f91501883789a165ff120f2a11c0edba79eea24f.png",
+      "album_picture": "/custom/2c99ee93e4bf05cdc76755a01a978d18229f0ea84ba4e6dd7429871d07ffcf37.png",
+      "album_colour": "#c7a196",
+      "album_text_colour": "#222222"
+    },
+    {
+      "code": 50002,
+      "name": "Birth",
+      "emblem": "/custom/1a5333a4ea9dfec06767ed17eb3be38ddbd647893238805e752577cbf357aa22.png",
+      "cover": "/custom/7e8d0f4e6afe7be140f1228417308846dca9d53f184852c9cfc8b342044d11b7.png",
+      "background": "/custom/34219fa75feae3af8bf4c57b9757b0ec1771b323c739e33b0c728e96c46d0bb1.png",
+      "album_picture": "/custom/8be187ca91d6dd5127e9960d11bfb96f75392baff30736880f9fa1f84c5c35a3.png",
+      "album_colour": "#2c363b",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50003,
+      "name": "BURN",
+      "emblem": "/custom/4906a9697ec69fd0d2be43caa591e066a048bc0e04a28f95cb75974050034ce2.png",
+      "cover": "/custom/658db19a6760c3a91027ab912a6dcb991ccc66b160410b9d748b1eee5544fbd9.png",
+      "background": "/custom/ab57ae178103cab46e24ab1b36539e1d5bd21461dfbf5d395e29283429ab64f1.png",
+      "album_picture": "/custom/d7efd4601961c9c2df39f883ebcf543fc9615ce2ba14e7cfdb5ed1a599d74db5.png",
+      "album_colour": "#224583",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50004,
+      "name": "Club Icarus",
+      "emblem": "/custom/f766c9e4435fbb10d68a5be6030d90d5a7a4f9121c19cbe50dac148c1d86085a.png",
+      "cover": "/custom/b5e7889a39b2e11e3246d3c1da666b163a845f9dcda934ffff2ada91af25774e.png",
+      "background": "/custom/2c2e4b1cf2be95fc3770a08378871e5fe38f2abce770fdce886657b2c209fe55.png",
+      "album_picture": "/custom/c88bf2a6bf8844d0900d3f22eea6965a10ba15f7518accd6dd1ed72a9867d431.png",
+      "album_colour": "#70a68b",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50005,
+      "name": "Version Up",
+      "emblem": "/custom/4d93cd48f210442f8a32a998244fb36e92014adb10b12a664d3a07cb3a829e68.png",
+      "cover": "/custom/8d21ef1870d0f6f93e1d35a5af5c1903e203c033410704de3af1c3c15dd72780.png",
+      "background": "/custom/d989241f98daac875065621304e121d0faf7a3755f7c5a3b3ec3eef1de6d0e26.png",
+      "album_picture": "/custom/e1600751013fb8e1f66c49c4000a3891da79437ed6add0d4b47dbe7fc26845d0.png",
+      "album_colour": "#403a39",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50006,
+      "name": "K",
+      "emblem": "/custom/69789279aa152e589b225430f0ade763dbed83e112da7ef153b4b18ffb2006f0.png",
+      "cover": "/custom/bf1eb801a21d4f8ece95ffd10031733f82b19760ab15c2ed471453e9a188bb54.png",
+      "background": "/custom/9efbeb3a12fb050e5f8930994023d8e044451184cffc3072cb5d199a133231a1.png",
+      "album_picture": "/custom/bc67c16bb8488c47a5bd38c3e7c526608e2e160a863e09d2167f153802a58550.png",
+      "album_colour": "#4d5e72",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50007,
+      "name": "Savior",
+      "emblem": "/custom/87e8e934bb010f858ba925ff68326f90f86ccb2b205f6f7ddbc6b8cd9920591e.png",
+      "cover": "/custom/f7574148b693f0d47c70dd6556708f8d7fffd9f5c3de780a15c95c5dd2015aeb.png",
+      "background": "/custom/df2226c845d76a98730278417a1220fa94364ed5b2c1672642094eaf68df0f27.png",
+      "album_picture": "/custom/9957497a0c3ef9ec6b267dd803dc084bf64ed42e2ca2c9a396b54c1b418c253e.png",
+      "album_colour": "#d9478a",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50008,
+      "name": "Can You Entertain?",
+      "emblem": "/custom/d03218b370333c6d456b2f8a1b703dbf823b205f75901ecaea50753e87f19418.png",
+      "cover": "/custom/7a33ef9cdf40be3c4ecf59385553b84ce4eca512ca4cd18a0bad5137a2373395.png",
+      "background": "/custom/e5ee4caaa1f4f1756cd94cbd4dd7328db1ab7c87c07b32ceb82c28eb64552b04.png",
+      "album_picture": "/custom/5a1decae88918d0d6af5951c354ceb8368721f10768f69eb92f33f1958fdf97b.png",
+      "album_colour": "#b8202f",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50009,
+      "name": "Ring of Chaos",
+      "emblem": "/custom/c1619b89304b54233a58af2a921bb70cd0d92c5a638c16112f1f43007fdc24c8.png",
+      "cover": "/custom/d61a2bf1f84685c4ecdd148c09d5b3e31467240ee44de6ec8a341cad9b197831.png",
+      "background": "/custom/5ca3d4f9013c7d3a640d7042cb9bb69e325af0088fe4ce155518f253b9c4d34c.png",
+      "album_picture": "/custom/92590b11f3578540f0fa9db74645821c4d4572a78b459952691052e84cfda35a.png",
+      "album_colour": "#1f4fae",
+      "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50010,
+      "name": "Pressure",
+      "emblem": "/custom/1aaccda73b4b04f4a295ce76e4bec1c6f4aea624a490d40413ef24686a0a7710.png",
+      "cover": "/custom/069534d38cc565ee49b68e6183977daaa93188201ed5f1098aea00e776dbe70c.png",
+      "background": "/custom/d2a27ffaaccc9ebb387194dae40907fdc083c91e6ff29e65dc9a1feacd1722c0.png",
+      "album_picture": "/custom/2073ad63611a93364a8ceb777059c96ec684609592a3642a8a782a57bd064bfb.png",
+      "album_colour": "#6f3f9c",
+      "album_text_colour": "#ffffff"
+    }
+  ],
+  "changed": [
+    {
+      "//": "Chuu",
+      "code": 22001,
+      "cover": "/custom/d5c81d3c5b8465bd5b6c093443d4971d7b3221ae46afbcec698f313778588ae2.png"
+    },
+    {
+      "code": 23001,
+      "name": "beauty&thebeat",
+      "emblem": "/custom/dce99afd0cb8f9345e44065e4ee9d5010fac23d50b8e6c5ce53f4523711f75f1.png",
+      "cover": "/custom/c8a4c66d516439d9efa8e466a228e4cb40d375b3d52f4aedb16d55f9b7611b1b.png"
+    },
+    {
+      "code": 24001,
+      "name": "DALL",
+      "emblem": "/custom/80b18481e501a8c8e70a67d8ce9b268fa670ccc02e92d521b5577a0d1c4dcedb.png",
+      "cover": "/custom/cba81024edb21b85b1050647fad1fec58bb40200a1bd600ee1b16530d15c1799.png",
+      "background": "/custom/6007607e2139a71c5bcbec9edf79024b1db5c3441be11f4709baed54d6819c57.png",
+      "album_picture": "/custom/1da987311bc1fcc9cc2907db29b90dcb6198325377e5e3ec4d6ad482b95676b1.png",
+      "album_colour": "#e099a5",
+      "album_text_colour": "#222222"
+    }
+  ],
+  "removed": []
+}

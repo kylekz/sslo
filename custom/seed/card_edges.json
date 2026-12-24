@@ -1,0 +1,105 @@
+{
+  "added": [
+    {
+      "code": 1001,
+      "name": "Virtual Angel",
+      "grade_c": "/custom/22e2b712cbcd045d55007a927573846d46d442a767e5c771e23ef074ae1bd383.png",
+      "grade_b": "/custom/7b61aaf91f23f017a5328c37910167c1a6a1894b48f6dbe716a10998147d9187.png",
+      "grade_a": "/custom/923dc043862e4c4fce1a76f239da1c8a415accf0fa9e93086a40c052ba9df4b4.png",
+      "grade_s": "/custom/7fb1d8c4a936dd15e2630521ab19293759ec395dbc41d376aa13703e3a892a29.png",
+      "grade_r": "/custom/409e77634f832c159abcae072d7ec527594c989122884a8c242b4b8b51f09455.png"
+    },
+    {
+      "code": 1002,
+      "name": "Blue Blood",
+      "grade_c": "/custom/99c4fcda76bacae1bf3f33daa26fd8f26f01a3c9f886409693f784d6983acbc0.png",
+      "grade_b": "/custom/3984b14cfb771550922afc72379e806640317448536faab14681eedfbb675eac.png",
+      "grade_a": "/custom/2f2227d1a03c6ab94fc00f5289befa286079a4368262e73e47ad0b31a159f9ba.png",
+      "grade_s": "/custom/f90fd53a8f438dfe77292d619b78bc7cf681a287a7935f8f9b09ceb16078b52b.png",
+      "grade_r": "/custom/b95cdd669501260356fd4e8961e831acd34426c1cf7b1cb29fd356ba5334497c.png"
+    },
+    {
+      "code": 1003,
+      "name": "Birth",
+      "grade_c": "/custom/f101d3287a61a2d3d1249de812890e49cf0722f9e52c134107f58c336a3494d4.png",
+      "grade_b": "/custom/21f9622123d30be493e03554652fd33bc83fc1b978086b7aa8f4f0843352d898.png",
+      "grade_a": "/custom/e0a39127d78cd770beaa39d5bd73062024e53a00ae92acc97e8ca78f7524438b.png",
+      "grade_s": "/custom/6ed23c62debe24a42a91333a841f98c1855d32f2f53a200081c3a368d6720d69.png",
+      "grade_r": "/custom/d143ef901edaa23abd03d89e84a5f905b11fa46f49c5c845441e0e1917bfc0ba.png"
+    },
+    {
+      "code": 1004,
+      "name": "BURN",
+      "grade_c": "/custom/869d008b9ff2a67c4fbf2cfbe76b2de469938bcaf87f4a81a812877222587689.png",
+      "grade_b": "/custom/1fde002eccb77cec490d465a400813f6c54dc248d7efdb9dbee90344aaaeca1e.png",
+      "grade_a": "/custom/2277ff6214bd23d8d9d85669d362fe99cab6aa5a46db6bf7f03d1abe6a76bfcc.png",
+      "grade_s": "/custom/5f9d1be1b3347bcb125f21607f1885ae2d1206e3a9916ee3911b35e08120f0fd.png",
+      "grade_r": "/custom/6e129ab787986b1421421890ae5962bf5ad90b2e37f4e6d1e318bd8f4418358a.png"
+    },
+    {
+      "code": 1005,
+      "name": "Icarus",
+      "grade_c": "/custom/2b7340ffdd6c32fa530fd35ace7a8530a812b30e35f6dde3cf10585404bc26a4.png",
+      "grade_b": "/custom/e0d14a6eef1efbeecc327a2e072d209aaea6cb60ac08ec84910eb9a58167318c.png",
+      "grade_a": "/custom/f6f3e8395c693906808a7403ec1aad652a1d2df7c56bcdd36c53b8f84d60863a.png",
+      "grade_s": "/custom/b14663b3bd09a4469b93054d9c316a899afaf2d3d9e8b640a3d1396b10ad50de.png",
+      "grade_r": "/custom/2e2116bb399bf17fdaa5fd73010f86bfffd5c64c18f6abfac06d9408b053b6f4.png"
+    },
+    {
+      "code": 1006,
+      "name": "Version Up",
+      "grade_c": "/custom/3d2dc49495ac5f340e0a818022f9a1f6a2ea47abab407ee8b0b96263f36598cc.png",
+      "grade_b": "/custom/85c5f69a7c035c4144c803559b2777c30c44b0f51e99a6eac451b10389a39610.png",
+      "grade_a": "/custom/b00ff99d1f35c3235c50c986180787369db1f16f88761a02c11fa44665a29f5a.png",
+      "grade_s": "/custom/3fbd70abdb314e3fd760cf087fd7bd484f78ea935812cb310a0fd5c9419f6d67.png",
+      "grade_r": "/custom/86a3dae7fd8bda195d3e073f9f77351e2722281a9963d6ac8c2ad1c47db81734.png"
+    },
+    {
+      "code": 1007,
+      "name": "K",
+      "grade_c": "/custom/47c30085692bccb75fb99a7012cca9728d2e8b41e480d59fd94ceea2646a8480.png",
+      "grade_b": "/custom/bad97e70b05504e609003b53ad37b3720a231a16c2b6d6840e0111bb5fb3e759.png",
+      "grade_a": "/custom/6fa623e0151b7e97e563704a0e4e5a1a6eaff44cb97b9efc802fa1bce2d038f3.png",
+      "grade_s": "/custom/1eb253e692e747c1e1d8893d6c849513c23e6624a45ec7477ccbbaf45103035b.png",
+      "grade_r": "/custom/2244610ca97dfa2306ed7c64a8fdd7e79b7c215893ea43b4b96915c71a12fcfd.png"
+    },
+    {
+      "code": 1008,
+      "name": "Savior",
+      "grade_c": "/custom/ad1b725cc8f1c051d8d07fda4d50943e39649030e233546e3d593c83e3812a67.png",
+      "grade_b": "/custom/ec7564784107e26f8bfe59894040a75873f936841956dbb3671cbcab94139b83.png",
+      "grade_a": "/custom/f8cfe55cc3bbfe2b2d6a1a055e7d4a701924156dceecdf3ad748af287637fe9a.png",
+      "grade_s": "/custom/20562f14805da85ac50d713a3f6566aec86e18585df9b15b5755dbf03b3c786a.png",
+      "grade_r": "/custom/25f8d8f1f0e8e96cf5e74c64c40d5533d1b648f7a040d9e2ff8fa19dff7ee2ac.png"
+    },
+    {
+      "code": 1009,
+      "name": "Can You Entertain?",
+      "grade_c": "/custom/57a919952461948378c80794b1ef43e79fbbf1cf14737ab1c7c1a23b88781b87.png",
+      "grade_b": "/custom/0ed671fd2775db1bc3fd475d262c82b9c84255f862dd6080c62758bd634b6a71.png",
+      "grade_a": "/custom/12953d1068a32cd74b6b3604ca953e9b400c3c68934dd0d12f6860d87d56bf00.png",
+      "grade_s": "/custom/7f8c55a839406026253173c7e48765cd0ebf43a9f29c3f93dd0ef7ea845a7d9a.png",
+      "grade_r": "/custom/28aa7bf191e377814148c387839343dd544befd5ed79575858c848b5304113c3.png"
+    },
+    {
+      "code": 1010,
+      "name": "Ring of Chaos",
+      "grade_c": "/custom/88a4c668d998afbb0cd4cfc9810e3a6184a07edd21e9f45f2eb4ef0726ef6211.png",
+      "grade_b": "/custom/ea11e9c7f497a64f567c7045ba86c46a521895372e8d1ed7a4a9d70a984b6270.png",
+      "grade_a": "/custom/bc99bad65c8c2b8a4510785491e5bfaf93c6a292a1638c11c72fc4f3314fda3a.png",
+      "grade_s": "/custom/669d7c65e276331918f5889e1f380bb2af1c9a5ffa6c37052b0be0da072119bb.png",
+      "grade_r": "/custom/e81246535917ab593c0968ed7970140941256b2805bfcfc5048091bc66d62703.png"
+    },
+    {
+      "code": 1011,
+      "name": "Pressure",
+      "grade_c": "/custom/666ceada564b99283894fdac57bf2c3f5fa60346ae9e20f69c2dd4f814a7cf67.png",
+      "grade_b": "/custom/40b749eb7370fd111a4f9c6c20a8ff2b71a834aa91ca47e0c0190f9a5407cb6b.png",
+      "grade_a": "/custom/80c59efb45f331d5f110b81b3a2550055a731f8e3af9e860d61ff204a61ab961.png",
+      "grade_s": "/custom/0a886c8f1b5b6e57a101b55a0281f5d17344e3eec613a1471eefb51a88619966.png",
+      "grade_r": "/custom/7df54dd49ed80dc32b69e0fd0cd186bdde283ba90ccc5450cc19454a43cc2212.png"
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

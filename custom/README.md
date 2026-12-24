@@ -1,6 +1,11 @@
-# Custom pictures
+# Custom content
 
 Pictures for cards the original game never had, one folder for each album or theme. A folder with an `album.json` is a whole album: `sslo album add <folder>` brings it into the admin panel. [new-content.md](../docs/new-content.md) explains how to make one.
+
+Two folders are not albums:
+
+- **`seed`** describes everything we changed and added, with its fixed numbers. Every new database starts with it. `sslo seed save` writes it, so do not edit it by hand. [server.md](../docs/server.md#the-seeds) explains it.
+- **`songs`** has the beatmaps that `sslo song make` wrote, with a folder for each song.
 
 The album covers in `group/album.jpg` came with the bought songs, made smaller. The one of Birth is the photo its `cover.jpg` was cut from.
 

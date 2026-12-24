@@ -1,0 +1,639 @@
+{
+  "added": [
+    {
+      "//": "Hyper-Ego, HeeJin",
+      "code": 50001,
+      "group_code": 50001,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/b3b2b5390619145865602c490ade2cca2df230873af3aa840de363d4034b7fd3.png",
+      "small_placeholder": "/custom/6fdba4a551ede1991d178c0766dcf47d247d1655f8dbe028245f1569c6ecbdbf.png",
+      "large_placeholder": "/custom/3cfc89242d363e38accb394a494dcdbf5574d477408876b1b465780a6848a638.png"
+    },
+    {
+      "//": "Hyper-Ego, Kim Lip",
+      "code": 50002,
+      "group_code": 50001,
+      "artist_code": 6,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/1b249555e19d39c4c96a9d5184a2c28071872e0f04aea4421efae39ea8c28cc3.png",
+      "small_placeholder": "/custom/5b63729dcf854d7e74477a940e27d638ae6ebec6ee3083047aee359949797ea5.png",
+      "large_placeholder": "/custom/478287540e0abe3faf04fc46812ddde5575444991d7978c2013830578efa86bf.png"
+    },
+    {
+      "//": "Hyper-Ego, JinSoul",
+      "code": 50003,
+      "group_code": 50001,
+      "artist_code": 7,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/b91c690f7ca927ab3123e98433ee15b4865f40e77b5daecbb2d4c976b859ceac.png",
+      "small_placeholder": "/custom/3571665f579a481027c5c97e2b7f15812faa5c776215b8f072b8e038fe2a8bb8.png",
+      "large_placeholder": "/custom/c5942f450549e26b48361290da538be5b3d9bbc521e1443c0f6e2f87c5f79845.png"
+    },
+    {
+      "//": "Hyper-Ego, Choerry",
+      "code": 50004,
+      "group_code": 50001,
+      "artist_code": 8,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/5921aa1dae9f3c42d54f16d9f4d40b4d53d55b326a2018df2e47ff4c107f8766.png",
+      "small_placeholder": "/custom/14aaf034729c52c7eb1ad874f45c5de61b8a72e8b44943ef3e52e2f4f457f6cc.png",
+      "large_placeholder": "/custom/af56f361ce2e71f7269fc66abb2a5639180e28de4c20218916756238a985a00f.png"
+    },
+    {
+      "//": "[+ +], Chuu",
+      "code": 50005,
+      "group_code": 1001,
+      "artist_code": 12,
+      "position": 9,
+      "lettering": "/resources/images/artist_name/artistname_chuu.png",
+      "portrait": "/custom/646bea3bcde1175942643db6193e587983fac3df8d824a01d6b5fae221baa91e.png",
+      "small_placeholder": "/custom/8b126c7399e334b3c214ed713b26c9b5544ae0f6125a8e7b1a252f3b307d8044.png",
+      "large_placeholder": "/custom/f763120fa22978c9f17d69f92950d81027cf1a03193d72556bb195e5eee2050b.png"
+    },
+    {
+      "//": "[x x], Chuu",
+      "code": 50006,
+      "group_code": 2001,
+      "artist_code": 12,
+      "position": 9,
+      "lettering": "/resources/images/artist_name/artistname_chuu.png",
+      "portrait": "/custom/bf181d2fe41b52a496ed149a2db93cae646f734d79ef94d2036c696bac21efc5.png",
+      "small_placeholder": "/custom/c9fe35e75ff5448dab9b023cd0c823d28a9d52a7c0cafd30436063fd26424617.png",
+      "large_placeholder": "/custom/f569e89c9cb10db7f7a0809d0023f97d414215270a6e8f7221e92b621bab188f.png"
+    },
+    {
+      "//": "[#], Chuu",
+      "code": 50007,
+      "group_code": 3001,
+      "artist_code": 12,
+      "position": 8,
+      "lettering": "/resources/images/artist_name/artistname_chuu.png",
+      "portrait": "/custom/b2312cfc334cdd000d7a2a0b1c353f13be867f833faebef58cc78e767a7071f4.png",
+      "small_placeholder": "/custom/4710e7d08047e0185f10636a4e006998f1066cd240d567c86e8b21fcbe74d67f.png",
+      "large_placeholder": "/custom/7f8421583b83b736af9b452c2a9b81c343b9f5756fe642f013d09f6a378b72a4.png"
+    },
+    {
+      "//": "[12:00], Chuu",
+      "code": 50008,
+      "group_code": 4001,
+      "artist_code": 12,
+      "position": 8,
+      "lettering": "/resources/images/artist_name/artistname_chuu.png",
+      "portrait": "/custom/eb02fdb068e98a0c15963523543d4810d4f7d487ff12fed9f0ace03aa8f7ce46.png",
+      "small_placeholder": "/custom/783c556cb066a6987f38fc0e79eef1b73c5b375a0a883c854f99a2fad61f8999.png",
+      "large_placeholder": "/custom/ff95d9955e26456fe03ba6ae85f2b13a76ace45e68e2e87c5dc4844dbfbc890b.png"
+    },
+    {
+      "//": "[&], Chuu",
+      "code": 50009,
+      "group_code": 5001,
+      "artist_code": 12,
+      "position": 9,
+      "lettering": "/resources/images/artist_name/artistname_chuu.png",
+      "portrait": "/custom/bcd50287395b8beafc362279988ba9f57c264321f8f8771c3fb82a6119a0cd76.png",
+      "small_placeholder": "/custom/31e96db9510aaf9c60861f4a2ad56becc6a3b84c2a019742c2e4e172a1468a0d.png",
+      "large_placeholder": "/custom/2bb71ba9165fa06f2f6e7d07d7e81810778ed26c24656b6838751dc233650779.png"
+    },
+    {
+      "//": "[Flip That], Chuu",
+      "code": 50010,
+      "group_code": 6001,
+      "artist_code": 12,
+      "position": 9,
+      "lettering": "/resources/images/artist_name/artistname_chuu.png",
+      "portrait": "/custom/069d8ab9dcca37ebc57bf26410f081d0dd0f1585b3d4928fe604edbc905dff1a.png",
+      "small_placeholder": "/custom/ae7f3927b23853dfbcece0dbb15937141dca108e376da79b54f2cade19591a6e.png",
+      "large_placeholder": "/custom/9bf7c528280453709e34bc471b61f34fb701eb5af19324d01e07c7ac8d531207.png"
+    },
+    {
+      "//": "Birth, HeeJin",
+      "code": 50011,
+      "group_code": 50002,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/86f3517a7ca252f1f3d28616b04d9f1496856bdadf74f6e82c938c11d6c2e0eb.png",
+      "small_placeholder": "/custom/eb4822ccca1da3dace7f5599a3e808a5c77969a6c6fd46642da4896a0876e942.png",
+      "large_placeholder": "/custom/5504220b500cc3ae62c9a00d4695ded6322c4dc09e1fe4bad5ff7ab2598caca4.png"
+    },
+    {
+      "//": "Birth, HaSeul",
+      "code": 50012,
+      "group_code": 50002,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul.png",
+      "portrait": "/custom/1caf82b84ce4369b60812149a35f893d938011efd9a43672021616379429d04b.png",
+      "small_placeholder": "/custom/3b2fae895a70a122d57d67da34e1518b10ee5042f602761f87819291be592ed3.png",
+      "large_placeholder": "/custom/310b59570bae59a4dbcfef988414d1fe1d5b811b7a19852380f95d33811d57da.png"
+    },
+    {
+      "//": "Birth, Kim Lip",
+      "code": 50013,
+      "group_code": 50002,
+      "artist_code": 6,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/adc568a88e65e65ca0e58a9887a2d0f3ffbc77d81e475130e2b4e2aed25f44ea.png",
+      "small_placeholder": "/custom/68bc1023435d19d7ce97ad8fd81b8b619936cdfb8921dffe76348dd04d7f24f3.png",
+      "large_placeholder": "/custom/c50f1979f0e44dc77b18ab848473c1ffa38e2a840772132a2b84426f5c9b0e5f.png"
+    },
+    {
+      "//": "Birth, JinSoul",
+      "code": 50014,
+      "group_code": 50002,
+      "artist_code": 7,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/32ed30fe7127b023330b091576520d4173579a5927a728e31090b117f1f8ec08.png",
+      "small_placeholder": "/custom/18e79487e6202de0151a154987708863ee997c673eb2e821e5f7de60496d5a77.png",
+      "large_placeholder": "/custom/a6a0f6492dae248feea70a32012e74b844db3c86ed8090f8ba3110eb4c95d91b.png"
+    },
+    {
+      "//": "Birth, Choerry",
+      "code": 50015,
+      "group_code": 50002,
+      "artist_code": 8,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/9f5206dbf2592b6310553a904e96f40cf79b6ddd9bd5f7b11f90c089e880dd92.png",
+      "small_placeholder": "/custom/aeda9fbdcf8491e2dedda6d71ebdfc9d94b5c97bd93a65b19a52922b552749ee.png",
+      "large_placeholder": "/custom/376c9b8070d83b6cfe7b451abd847c1f464013bdd0b6b2c4df665517c6906a19.png"
+    },
+    {
+      "//": "BURN, HeeJin",
+      "code": 50016,
+      "group_code": 50003,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/b46b550f806e879c51965b5d23e9b46ff257f322c27b0522698a16d7c0d4c68a.png",
+      "small_placeholder": "/custom/03d22d55e352871b0c960b27ab7f51b404a04ed873b04d9f17b49c457057aa7c.png",
+      "large_placeholder": "/custom/3480ad52ec8e4709b3d6d013b8b20b22e1f86d1c02cf3a9dd2da986614eed3e4.png"
+    },
+    {
+      "//": "BURN, HaSeul",
+      "code": 50017,
+      "group_code": 50003,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul.png",
+      "portrait": "/custom/a889e5e15fdd08470d1381a0162e556b455bd2f235b71281f1ca41d4fe67fcb2.png",
+      "small_placeholder": "/custom/7a8ac3d52ae2aee24bbbce719ce8321f00a8e5671adca3ce409caebdf45f013c.png",
+      "large_placeholder": "/custom/ffc394fe31d3fd7da6913d8e438a236095d0f489a4e0804eff145a937f2cabd7.png"
+    },
+    {
+      "//": "BURN, Kim Lip",
+      "code": 50018,
+      "group_code": 50003,
+      "artist_code": 6,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/34497c52f531a6fa69e25384fbe8542ddf2bbff17c3f6ef5e784d690761fe491.png",
+      "small_placeholder": "/custom/04c9c2b9c6d940f03eb163d0a00822446567c986ae24f2ff88136519f1606ddd.png",
+      "large_placeholder": "/custom/3093839540c78d0b15cef0416b19be2eb1140839f7764c04c42dc988c8b7cf74.png"
+    },
+    {
+      "//": "BURN, JinSoul",
+      "code": 50019,
+      "group_code": 50003,
+      "artist_code": 7,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/9651531a07bf3cf855b7b8267eb9b8ec05635d0d7ef918bac7ab01fd5e49af23.png",
+      "small_placeholder": "/custom/04b38910b184d2db7bc569bf035143be595fcdf9b22dbe3fc4318b10e2d24d78.png",
+      "large_placeholder": "/custom/e9c92d3e9f3f6fbfc5fabed2547715db50a3c3a3f938b1d57765aa2934c22658.png"
+    },
+    {
+      "//": "BURN, Choerry",
+      "code": 50020,
+      "group_code": 50003,
+      "artist_code": 8,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/a056cd87bfd12bcf2a48d86bdacfa371456b7362f2f2f3f627ec90cad6c25023.png",
+      "small_placeholder": "/custom/b9d18b279cb356819b1942534527fc893c268aad2493eb8498f811498965d6b0.png",
+      "large_placeholder": "/custom/e98cc29946f25ef188a44ca2ecaca6dd532aa160cde68fd90b77341de62954d0.png"
+    },
+    {
+      "//": "Club Icarus, HeeJin",
+      "code": 50021,
+      "group_code": 50004,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/c22cd3e59904b7623ff564af7f7e21ff6a0c91230f5d7766394ee16bcf148bb2.png",
+      "small_placeholder": "/custom/11b6c806bfbea1d424236ca6a544d9b751896642333452f7e19edddf28d453e0.png",
+      "large_placeholder": "/custom/d52222ff7dfd4e3c6f0147dc38389f85be8f1aec8ddef22fd917d907a39f2ca7.png"
+    },
+    {
+      "//": "Club Icarus, HaSeul",
+      "code": 50022,
+      "group_code": 50004,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul.png",
+      "portrait": "/custom/3e5f9e07637a082ef43ab71318a70e8632c42842d5eb98e676752782f49068a9.png",
+      "small_placeholder": "/custom/741180c59b7d543200364c0e310f84697fbd89dca152d21d023a81e971d9f0ae.png",
+      "large_placeholder": "/custom/70869268a932b0fe0a2dcd07b745ce2ca7f955da6da107d0d8e301917a09a5ee.png"
+    },
+    {
+      "//": "Club Icarus, Kim Lip",
+      "code": 50023,
+      "group_code": 50004,
+      "artist_code": 6,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/4792112067be1807ba28482f4a105bcbdb0f345c488a7aba571deaed78bdf68a.png",
+      "small_placeholder": "/custom/4ce6e3c53064f3f335b70173570ffc584ed7c61df458dc1c01c39338829830ff.png",
+      "large_placeholder": "/custom/81d1130084904fefa0fe98951267ff609abef265a8a47e8f70f92d9a78847ccf.png"
+    },
+    {
+      "//": "Club Icarus, JinSoul",
+      "code": 50024,
+      "group_code": 50004,
+      "artist_code": 7,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/f56a5f48a21571f6205c149ce3b41d92540e02cff69867a83c92455c43fd7586.png",
+      "small_placeholder": "/custom/fa884e0000d1fd4dc3b6abd990afce62f50ad9959c0a71f615d5d09ef5d253db.png",
+      "large_placeholder": "/custom/49fd30b15d0a6fd7823c34d79ce2ea9601bdd9eac232f3e5c7cad75810be2467.png"
+    },
+    {
+      "//": "Club Icarus, Choerry",
+      "code": 50025,
+      "group_code": 50004,
+      "artist_code": 8,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/ae22195783c91814a06c810ddd753a18a6e4c7f29449feb2952ce89671e293a2.png",
+      "small_placeholder": "/custom/9ba63910af00eff86a84e4d5490d9e192e863c2ac32e4c4132dcc1d9d69e6e1d.png",
+      "large_placeholder": "/custom/98ba4dd69f13cd4488659c0bf0454ac92b3cf53e8def03977a8f1bcfbe5a38aa.png"
+    },
+    {
+      "//": "Version Up, Kim Lip",
+      "code": 50026,
+      "group_code": 50005,
+      "artist_code": 6,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/2f11301a043188eb43bb4888c003ec6621e3c61ae7c07e629f675ec93476e8ec.png",
+      "small_placeholder": "/custom/6457b8825d728812f25d1b35ec13127f57d2d8667122ad565b373fe837e951af.png",
+      "large_placeholder": "/custom/f5a118d46f015e296be40124c507430fdad4fd252475f2780907a1b0fc698255.png"
+    },
+    {
+      "//": "Version Up, JinSoul",
+      "code": 50027,
+      "group_code": 50005,
+      "artist_code": 7,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/2cdaeeb76968050eb400d3d04db90e73747697f5fc6ee623389984b69b70edd5.png",
+      "small_placeholder": "/custom/522b1c83420d047690189b0ab93489bb49033e4f3051da1676e1bddcd93513a3.png",
+      "large_placeholder": "/custom/b687f81586d7549a168db7ae4e044efa907ece5aed6545b6d8f9692078db6432.png"
+    },
+    {
+      "//": "Version Up, Choerry",
+      "code": 50028,
+      "group_code": 50005,
+      "artist_code": 8,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/fc648bb0fb5ed56a55fffb51c43a7d736f8cf3b59b68e37e55c407e725890fb8.png",
+      "small_placeholder": "/custom/d8a1b7f7d7f8280c4dd9c8841517757ff32a7a040ec6c6a441653bec20b250f3.png",
+      "large_placeholder": "/custom/41887988b1d9234fbef7ab639f8096d9479d1289b4c5145c1e9a77d7961e2a4a.png"
+    },
+    {
+      "//": "K, HeeJin",
+      "code": 50029,
+      "group_code": 50006,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin_v.png",
+      "portrait": "/custom/f25d5e1d6efec97b72a24a39043c9c84d3f4f0262fd1503381d5c8b311b961f2.png",
+      "small_placeholder": "/custom/79a6f12103ddd7388b93a29428a405987750fdac7e230155a07c93058e8d5afc.png",
+      "large_placeholder": "/custom/4a5a62ceebdaa38bd34483c7be6c6625612b456db87dda7efad450aacc482bc1.png"
+    },
+    {
+      "//": "K, HeeJin",
+      "code": 50030,
+      "group_code": 50006,
+      "artist_code": 1,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_heejin_d.png",
+      "portrait": "/custom/1e1f30fa73f1a5eb9ed3b7851ad34cf7d69d2295bc0bd3825793c1c4957e4973.png",
+      "small_placeholder": "/custom/deff7eab38b10a03ce2df3554b23182a7168546b19fe02e860b80e2c74d2513e.png",
+      "large_placeholder": "/custom/0b93952f192b4671e73d8bd436d2652b1f0cf27905fff662c5f20f12b9488f4b.png"
+    },
+    {
+      "//": "K, HeeJin",
+      "code": 50031,
+      "group_code": 50006,
+      "artist_code": 1,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_heejin_r.png",
+      "portrait": "/custom/6c891d8952c9743f40fc0818448461a63edbfc8b77e55a444bd3525708ebc413.png",
+      "small_placeholder": "/custom/de04c6de67f56c9105a28746a8311bf777cb059f0896dd6a0117e6c88ef14925.png",
+      "large_placeholder": "/custom/64b8c7486f61f9ca7d20dcbf9685e4f02f79611e95de32e145af84c965fe460c.png"
+    },
+    {
+      "//": "Savior, HeeJin",
+      "code": 50032,
+      "group_code": 50007,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin_v.png",
+      "portrait": "/custom/8324d9f988a9f2c5a27410a88027adfe81a319eb53ec048d680d244d1925f113.png",
+      "small_placeholder": "/custom/61d185058989d3d091a68a4b7e09cb7dac49b0d04d7a5fc99410eb8dc3f3e3b3.png",
+      "large_placeholder": "/custom/cb9d4ba3badcdd0f8d616c89e8b974f4d4798de2d68d35458af35ea1eb5745c3.png"
+    },
+    {
+      "//": "Savior, HeeJin",
+      "code": 50033,
+      "group_code": 50007,
+      "artist_code": 1,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_heejin_d.png",
+      "portrait": "/custom/aa5b4d5c76a2494cf6d742c1a072933d23b6df11a32cc1564092ecb0fd1a4572.png",
+      "small_placeholder": "/custom/8e5a47ce3c50aafa630cfbac7693e6096f0c050c406a0e07be853d7f670aa7dc.png",
+      "large_placeholder": "/custom/e4a319ce86fe96073b96d4088c05e35f7a180b730bb917dd55cbbc86eb34718b.png"
+    },
+    {
+      "//": "Savior, HeeJin",
+      "code": 50034,
+      "group_code": 50007,
+      "artist_code": 1,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_heejin_r.png",
+      "portrait": "/custom/d56ff82e6a0247dd4ee368e119c71b56c4e5f807d36232d2e0102266d2889d54.png",
+      "small_placeholder": "/custom/dc160b1b8c24dcdb5142865148e525eeb1fe6bb9718e196d023f9210d97f0dab.png",
+      "large_placeholder": "/custom/1fba0d93a14326f8760e2690dfd55581080e0ca26f4fb144b39bcbc3495ac079.png"
+    },
+    {
+      "//": "Can You Entertain?, Kim Lip",
+      "code": 50035,
+      "group_code": 50008,
+      "artist_code": 6,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip_v.png",
+      "portrait": "/custom/a49b790796714b1c1f6979c784b95054660976c0b2de58afe1db7f2bfbb1b36a.png",
+      "small_placeholder": "/custom/5979764348ee2b65a6b3e691068675c0f86b09fe248b7e604f0041a821634122.png",
+      "large_placeholder": "/custom/2e1319c8323e760f70ab797f7b812e5a107fbeeda4a47282ec1e86859cbf6515.png"
+    },
+    {
+      "//": "Can You Entertain?, Kim Lip",
+      "code": 50036,
+      "group_code": 50008,
+      "artist_code": 6,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip_d.png",
+      "portrait": "/custom/4d9a15e9692cd38a9632fd98db979a57591cb8f5e06caf9adfea8ac593903f96.png",
+      "small_placeholder": "/custom/133abfc383f863b5c4a085b01b1a43a22aff4cc6c317bc3ca2e776cc342e221b.png",
+      "large_placeholder": "/custom/0a389b100e35ac0fc8fa2342e2b7d78511a743e6eb3302032d5ec272455838b4.png"
+    },
+    {
+      "//": "Can You Entertain?, Kim Lip",
+      "code": 50037,
+      "group_code": 50008,
+      "artist_code": 6,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip_r.png",
+      "portrait": "/custom/3f770b4ff4075158628a6409b2036dbdce0c4a70b19b6bfec7f1273b35563350.png",
+      "small_placeholder": "/custom/ce3e1199f24960831419f288aeee1a80a505891d3d811787b3c307e79379c1c7.png",
+      "large_placeholder": "/custom/9b8f2a169e0002ed858438a4e4dfd044de2ff55a5f8b4d56c71c7c6b0c3e0766.png"
+    },
+    {
+      "//": "Ring of Chaos, JinSoul",
+      "code": 50038,
+      "group_code": 50009,
+      "artist_code": 7,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul_v.png",
+      "portrait": "/custom/ca592a8131fc01c1bb2c53160a4325792b9c94f3bf578633f9c418bdd1282d80.png",
+      "small_placeholder": "/custom/c5923f8bae569aae9202915b02fbdee711cc885b73692041fc447988efd13259.png",
+      "large_placeholder": "/custom/61597775003e59b7a695e36d1efe62f2cac0616f3c3c304848651c48800a2def.png"
+    },
+    {
+      "//": "Ring of Chaos, JinSoul",
+      "code": 50039,
+      "group_code": 50009,
+      "artist_code": 7,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul_d.png",
+      "portrait": "/custom/7fcae4e44029824896e24369ead0c2238ce9ff68d9d7dbb07d2e59daaa761d69.png",
+      "small_placeholder": "/custom/af056325ee9656057d999a47124618aedb25163d83c2a6f3a38e937e634afeeb.png",
+      "large_placeholder": "/custom/2103c32a96bce087d54b06ee9eca4698b17d54fd2de7153bf16a3410171a64f7.png"
+    },
+    {
+      "//": "Ring of Chaos, JinSoul",
+      "code": 50040,
+      "group_code": 50009,
+      "artist_code": 7,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul_r.png",
+      "portrait": "/custom/348c5260148863749eb887b5907dc7c7c8507ad290630876030b4913af344fa2.png",
+      "small_placeholder": "/custom/bf821ea0a4558a0449abd57d72e1aea1434009ab625e19d94f90d09967044d79.png",
+      "large_placeholder": "/custom/91d8f34aa267efc160756a9613c94652a09b36953dba137f7b6c8e41550b29cf.png"
+    },
+    {
+      "//": "Pressure, Choerry",
+      "code": 50041,
+      "group_code": 50010,
+      "artist_code": 8,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_choerry_v.png",
+      "portrait": "/custom/e1514bf492304cbd10fc899d1375f3d3b3f335a325ec8f604d2dd09d6f0ef84d.png",
+      "small_placeholder": "/custom/4a65cd4c4099b608754a6056d71ae03685e797f65eaa910acca0d15fea0efa3f.png",
+      "large_placeholder": "/custom/ff6d05cb1745384887bcead57fbfe7a9eb7c0081ff2c66687b8fd5f4e689ea42.png"
+    },
+    {
+      "//": "Pressure, Choerry",
+      "code": 50042,
+      "group_code": 50010,
+      "artist_code": 8,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_choerry_d.png",
+      "portrait": "/custom/ca914e301cfc3c2f5e261a2b4785a1b9c43f3542ca73dcee080790a8a63bd560.png",
+      "small_placeholder": "/custom/4b2eecf30d80c4849c030534a1f4ff9f2287b96faf49e88e7292a0b348310bfc.png",
+      "large_placeholder": "/custom/0550cdf9316e4c7d12bda0527361267fde94d5627c2e206d9b58cace1ed4ccac.png"
+    },
+    {
+      "//": "Pressure, Choerry",
+      "code": 50043,
+      "group_code": 50010,
+      "artist_code": 8,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_choerry_r.png",
+      "portrait": "/custom/04cff15a779d29cf08456efc7cb523b408568e0aa8512aaa573ed1c5c4e582d7.png",
+      "small_placeholder": "/custom/111befad3430f174df7aff2806cb739a3d99c3e2ba5c6b436449a7d8d7cc9320.png",
+      "large_placeholder": "/custom/7d194b173fcc08356db98fbda4ccaa1aed6b9ca1e82d37384cc38bb102d1492d.png"
+    }
+  ],
+  "changed": [
+    {
+      "//": "[+ +], Go Won",
+      "code": 1010,
+      "position": 10
+    },
+    {
+      "//": "[+ +], Olivia Hye",
+      "code": 1011,
+      "position": 11
+    },
+    {
+      "//": "[x x], Go Won",
+      "code": 2010,
+      "position": 10
+    },
+    {
+      "//": "[x x], Olivia Hye",
+      "code": 2011,
+      "position": 11
+    },
+    {
+      "//": "[#], Go Won",
+      "code": 3009,
+      "position": 9
+    },
+    {
+      "//": "[#], Olivia Hye",
+      "code": 3010,
+      "position": 10
+    },
+    {
+      "//": "[12:00], Go Won",
+      "code": 4009,
+      "position": 9
+    },
+    {
+      "//": "[12:00], Olivia Hye",
+      "code": 4010,
+      "position": 10
+    },
+    {
+      "//": "[&], Go Won",
+      "code": 5010,
+      "position": 10
+    },
+    {
+      "//": "[&], Olivia Hye",
+      "code": 5011,
+      "position": 11
+    },
+    {
+      "//": "[Flip That], Go Won",
+      "code": 6010,
+      "position": 10
+    },
+    {
+      "//": "[Flip That], Olivia Hye",
+      "code": 6011,
+      "position": 11
+    },
+    {
+      "//": "Chuu",
+      "code": 22001,
+      "lettering": "/custom/2a18ef21672d13ea0c8c3303da7fba0d35bc7191fb3d1b42a2c099e7b1c8ef71.png",
+      "portrait": "/custom/e8e529cc906150c5376bdd48e2d3318f5cdb20418f782666e32947561a1dbe27.png",
+      "small_placeholder": "/custom/e399ab72579b97ebcbe0edc04a57189112bf74fe6be0719a8ee52139f8f93264.png",
+      "large_placeholder": "/custom/74a4b9b66cb5caf911c99a8c195de0b191bf4bd529651eae3e5a68b1ed767b67.png"
+    },
+    {
+      "//": "Chuu",
+      "code": 22002,
+      "lettering": "/custom/84e58c51c85a57792deadd1177ad3b29602d0c2f95245c4c6e961720c114afeb.png",
+      "portrait": "/custom/e9fc0c4994c63bbc40da34a1d25508dc032ac7c56c21c8ee422e77926edc2ebe.png",
+      "small_placeholder": "/custom/38fe5c5af6035e5d61fa87c1482f67e912529b7288f8213ecd456a05b043f1f1.png",
+      "large_placeholder": "/custom/f3f31136d89276b065dda808d8b766e3f8984e484e0d24dfb45aff90de53fc35.png"
+    },
+    {
+      "//": "Chuu",
+      "code": 22003,
+      "lettering": "/custom/433844b493dda5ff7dccbae080b0bf96e794c424392db9c9f49d67042ae68e2b.png",
+      "portrait": "/custom/25f8f82df5091dc7eec5d4bf4d516f07405ce30753b4fcc1777a0767bd23e900.png",
+      "small_placeholder": "/custom/0b252cdd630bc992d838febbaddce0f9daaa30be91ae3c9558525909f3e61225.png",
+      "large_placeholder": "/custom/e0301089f60d512e28906942c38320dafc3ae4a42591c76ba3003cdb52f88ee6.png"
+    },
+    {
+      "//": "beauty&thebeat, Yves",
+      "code": 23001,
+      "lettering": "/resources/images/artist_name/artistname_yves.png",
+      "portrait": "/custom/fc3b67a1957784cd419d9b0b9b829c9c2ce1b47a70bf80864e79c910a50a6afa.png",
+      "small_placeholder": "/custom/fc529b29d49e8b5c57867799bae25c04345cd974a2aede4727cda3b65c47f865.png",
+      "large_placeholder": "/custom/3ec65d24dadc1ac312ef1b88b615a061c80d5abc71a31a55f26e7f3a7fd1d2df.png"
+    },
+    {
+      "//": "beauty&thebeat, Chuu",
+      "code": 23002,
+      "portrait": "/custom/e3023184bf4f2caa9bf844e2f55c6254cc930f9eb906f6a1ef4e794d65d7a9dc.png",
+      "small_placeholder": "/custom/5624abd6d775914a9a923a6ec38e91f210e355ecdcfecb6ace6953c42b8c815b.png",
+      "large_placeholder": "/custom/33ec04aed21c18e68b93b4f0e2f1bf16d7a4e2611780627285f60ccbd4ecd48c.png"
+    },
+    {
+      "//": "beauty&thebeat, Go Won",
+      "code": 23003,
+      "lettering": "/resources/images/artist_name/artistname_go_won.png",
+      "portrait": "/custom/5542263f57395e03cb1739fee8e0e8c96e1e6a77e3ee3a8097547e3983c555bd.png",
+      "small_placeholder": "/custom/40fd98eeba4de7aa9e3d25384f3893f8357d1bc42cbed9c8a775dca1f421541c.png",
+      "large_placeholder": "/custom/115b3678d1dd2586dcab8a499035d18c309905ab50dd08ca6c79be06c31652ce.png"
+    },
+    {
+      "//": "beauty&thebeat, Olivia Hye",
+      "code": 23004,
+      "lettering": "/resources/images/artist_name/artistname_olivia_hye.png",
+      "portrait": "/custom/a3aba159572a3f9278e22a1b297de7d4970be259fb0d61c35134e7610f35cba8.png",
+      "small_placeholder": "/custom/9ba726da1bdc6283bd1a8aac7f03aa0eceb9250b823f6ff507b5c1688e5c0c80.png",
+      "large_placeholder": "/custom/97f58006dc3dd615b4b7392eb29b0901f9198f353288afab74245f18b09c00a0.png"
+    },
+    {
+      "//": "DALL, HeeJin",
+      "code": 24001,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/967dd0bfd03649ab0d842ad7a5f4248078489665a9c678512ef98a62b35cee83.png",
+      "small_placeholder": "/custom/61b7d07cd77f726ca15c110341ee0df01629d9f444c44819b6fc12f9cee64d91.png",
+      "large_placeholder": "/custom/52cc2486c0e2d386e3ad78c7bc1a3351ce6908f52bd6a5607b783622f24041ff.png"
+    },
+    {
+      "//": "DALL, HaSeul",
+      "code": 24002,
+      "artist_code": 3,
+      "lettering": "/resources/images/artist_name/artistname_haseul.png",
+      "portrait": "/custom/b24344f5bd9ce30bbe8bd8bd6b0d5caeb5028f570095693a649a9767fc292917.png",
+      "small_placeholder": "/custom/ef7d6ceb4c1151634b9a6f790e147b6e4fa26a69c6ecaaf24bd51a7c7490d2a2.png",
+      "large_placeholder": "/custom/2a7c477859e647f55b5838f60ce17d3230fec679a61b2504ca03810bd607aa4a.png"
+    },
+    {
+      "//": "DALL, Kim Lip",
+      "code": 24003,
+      "artist_code": 6,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/648231b3e35cc7f3d2b72d5534e64a6ec8c1950dd748ace2e0f5f333f1ee582d.png",
+      "small_placeholder": "/custom/a14cd0e33f95ead635f5a54b6c76594fa1c37e00c52dd196de7c6daff927063e.png",
+      "large_placeholder": "/custom/e3ce4baf53c6f01e37f6a212ef0f3a0415d424da5c45c69ff24f6829ca2189ab.png"
+    },
+    {
+      "//": "DALL, JinSoul",
+      "code": 24004,
+      "artist_code": 7,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/dbfaf5f1ce36f3bc46ea6f7a4c9c28745e9c885ee6df6333135d5e5f959e1959.png",
+      "small_placeholder": "/custom/a74a11fd182c502959783263d5a202e18344934ed7066340cc22ac92b6110867.png",
+      "large_placeholder": "/custom/eb342ee33e01ba0c66bed7c4536bb495fa74c5b834ef57b3dcb1e98229ccb468.png"
+    },
+    {
+      "//": "DALL, Choerry",
+      "code": 24005,
+      "artist_code": 8,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/a2328710e11ad5e46f9a6b5ed28553eb26a7123c3d787b6d3b6756e4c9e5ce2b.png",
+      "small_placeholder": "/custom/b6b8d9baafec088e9231e808342fbecfaff3128e501939057fd91f00f905dac2.png",
+      "large_placeholder": "/custom/f9900667bc9db7bb43233fc403769f48e30e8a9bc01273afb861b59bf048cf4f.png"
+    }
+  ],
+  "removed": []
+}

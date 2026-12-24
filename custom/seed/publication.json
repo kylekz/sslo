@@ -1,0 +1,19 @@
+{
+  "publishedAt": "2026-12-24T09:44:21.933Z",
+  "content": {
+    "themes": [],
+    "lastThemeId": 0,
+    "featuredPacks": {
+      "priceOfTen": 150,
+      "priceOfOne": 15,
+      "singlesPerDay": 10,
+      "themePercent": 20
+    },
+    "songRewards": {
+      "diamonds": 5,
+      "songsPerDay": 10,
+      "threeStarBonus": 10
+    },
+    "products": []
+  }
+}

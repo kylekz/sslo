@@ -1,0 +1,114 @@
+{
+  "added": [
+    {
+      "id": 50001,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:08.054+00:00"
+    },
+    {
+      "id": 50002,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:09.879+00:00"
+    },
+    {
+      "id": 50003,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:11.809+00:00"
+    },
+    {
+      "id": 50004,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:13.679+00:00"
+    },
+    {
+      "id": 50005,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:15.066+00:00"
+    },
+    {
+      "id": 50006,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:16.514+00:00"
+    },
+    {
+      "id": 50007,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:18.02+00:00"
+    },
+    {
+      "id": 50008,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:19.469+00:00"
+    },
+    {
+      "id": 50009,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-24T09:44:21.933+00:00",
+      "created_at": "2026-12-24T09:42:21+00:00"
+    }
+  ],
+  "changed": [],
+  "removed": []
+}
