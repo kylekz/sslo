@@ -1460,6 +1460,53 @@ layer(TablesTest)("Published tables", (it) => {
     }),
   );
 
+  it.effect("show a present for a set of pictures, and never somebody else's face", () =>
+    Effect.gen(function* () {
+      const [tab] = PLAY_MISSIONS.tabs;
+      const [mission] = tab?.missions ?? [];
+      if (tab === undefined || mission === undefined)
+        return yield* Effect.die("the example has missions");
+      const reward = { kind: "profile_set", code: 25_005 } as const;
+      const run = { kind: "missions", event: PLAY_MISSIONS.code } as const;
+      const revision = yield* publish(
+        {
+          ...ORIGINAL_CONTENT,
+          events: [{ ...run, id: 9, startsAt: "2026-12-25T00:00", endsAt: "2027-01-05T14:00" }],
+          lastEventId: 9,
+        },
+        {
+          ...ORIGINAL_CATALOG,
+          events: [{ ...PLAY_MISSIONS, tabs: [{ ...tab, missions: [{ ...mission, reward }] }] }],
+        },
+      );
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const [row] = yield* changedRows(revision, "emd");
+      assert.deepInclude(row, { itemIcon: 1841, rewardQuantity: 1 });
+      assert.strictEqual(texts.get(row?.itemName ?? 0)?.enUS, "'HEAT' Profile Pictures");
+    }),
+  );
+
+  it.effect("call an original wallpaper by our name once players get it in another way", () =>
+    Effect.gen(function* () {
+      const price = { currency: "diamond", amount: 400 } as const;
+      const sale = { kind: "sale", price, startsAt: null, endsAt: null } as const;
+      const revision = yield* publish(ORIGINAL_CONTENT, {
+        ...ORIGINAL_CATALOG,
+        wallpapers: ORIGINAL_CATALOG.wallpapers.map((one) =>
+          one.code === 1012 ? { ...one, access: sale } : one,
+        ),
+      });
+      // The name in the game's files says that it is from an event
+      const [row, ...others] = yield* changedRows(revision, "lbg");
+      assert.deepStrictEqual(others, []);
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((text) => [text.code, text]));
+      assert.strictEqual(row?.code, 1012);
+      assert.strictEqual(texts.get(row?.bgName ?? 0)?.enUS, "Wallpaper 1012");
+      const [store] = yield* changedRows(revision, "lbs");
+      assert.deepInclude(store, { code: 1012, storeMenuID: 7002, sellType: 0, bgSku: null });
+    }),
+  );
+
   it.effect("name the pictures of new sets, and of all sets in an offer", () =>
     Effect.gen(function* () {
       const set = {

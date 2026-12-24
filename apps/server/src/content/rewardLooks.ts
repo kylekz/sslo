@@ -48,8 +48,7 @@ const LIMITED_PACKS = {
 const PACK_NAMES = { normal: "Card Pack", premium: "Premium Pack", prism: "Prism Pack" };
 const POWER_UPS = { 10: 235, 30: 236, 50: 237, 70: 238, 100: 239 };
 const THEME_EXCHANGER = 254;
-const PROFILE = 1719;
-/** A box with a bow, for everything without a picture of its own. */
+/** A box with a bow, for everything without a picture of its own. The game only has faces of some sets of pictures. */
 const PRESENT = 1841;
 
 const quantityOf = (prize: Prize): number => {
@@ -139,7 +138,7 @@ const newLook = (prize: Prize, names: PrizeNames): NewLook => {
     case "background":
       return { icon: PRESENT, name: `'${names.background(prize.code)}' Wallpaper` };
     case "profile_set":
-      return { icon: PROFILE, name: `'${names.profileSet(prize.code)}' Profile Pictures` };
+      return { icon: PRESENT, name: `'${names.profileSet(prize.code)}' Profile Pictures` };
     case "card_choice": {
       const grade = SELECTORS.get(prize.selector)?.grade ?? 0;
       return {

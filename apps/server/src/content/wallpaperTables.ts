@@ -136,7 +136,11 @@ export const wallpaperEdits = (
   const { wallpapers } = publication.catalog;
   const originals = byCode(original.wallpapers);
   const rewards = rewardsIn(publication);
-  const isRenamed = ({ code, name }: Wallpaper) => originals.get(code)?.name !== name;
+  /** The game's own names begin with "[Event]" or "[Free]", so they only fit as long as players get it the same way. */
+  const isRenamed = ({ code, name, access }: Wallpaper) => {
+    const before = originals.get(code);
+    return before?.name !== name || before.access.kind !== access.kind;
+  };
   const rewardOf = ({ code, access }: Wallpaper) =>
     access.kind === "reward" ? rewards.get(code) : undefined;
 
