@@ -193,15 +193,14 @@ Each week has 1,250 points. The missions of a week stay until the pass ends.
 
 K is the album of HeeJin, Afterglow is by HaSeul, Can You Entertain? by Kim Lip, Ring of Chaos by JinSoul, and Pressure by Choerry.
 
-## Still to decide
+## Decided
 
-- **Is the theme limited or regular?** This draft expects a limited one that is on the schedule from May 31 to June 21. Then it is only in the shop on these days, and its cards are something special. A regular one would be in every card pack from then on. This cannot be changed later.
-- **Is 14:00 on June 21 a good end?** Rewards that nobody took by then are lost.
-- **Should the texts have a Korean version?** Without one, the game shows the English one.
+- **The theme is limited.** It is on the schedule from May 31 to June 21, and players can only get its cards on these days.
+- **The pass ends on June 21 at 14:00,** and the texts are only in English. The owner has seen both and may still change them.
 
 ## Before it can start
 
 1. The theme, as the second one of DALL, with the pictures in this folder. It uses the album's emblem and cover.
 2. The wallpaper and the set of profile pictures, both called "Magic the ARTMS". Neither has a price, so they are only rewards.
-3. The theme on the schedule, if it is limited. The mission of week 3 and the premium rewards need it.
+3. The theme on the schedule. The mission of week 3 and the premium rewards need it.
 4. The pass itself.
