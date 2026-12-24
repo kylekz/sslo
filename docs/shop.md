@@ -278,7 +278,7 @@ The tables only decide what players see. `sslo build tables` changes them, and [
 - **Product names in `spi` have to be different and never null.** The game stops at login otherwise.
 - Never lock 3001 or 3002. They are opened by kind as well.
 - The rows of `dis` have to stay. Their product names are also sent to the billing library at login, and login waits for its answer. What it does with no products at all is **unconfirmed**.
-- If the panel takes the theme exchanger off sale, tab 4000 is empty and disappears. The "+" for coins does not hang then, because the lookup only needs `unLock`. What it opens is **unconfirmed**, and so is what the empty diamond tab looks like.
+- If the panel takes the theme exchanger off sale, tab 4000 is empty and disappears. The "+" for coins does not hang then, because the lookup only needs `unLock`. What it opens is **unconfirmed**. The "+" for diamonds opens Home, with three lines of text over each other which say that there are no offers (**seen live**).
 
 ## 5. Purchases with game currency
 

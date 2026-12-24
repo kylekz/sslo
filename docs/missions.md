@@ -109,6 +109,8 @@ What a mission can ask for is in `packages/content/src/missions.ts`:
 
 Daily and weekly missions are always there, or in the pool. The panel says how many the server picks from it for each day or week. All of them take turns, by the date, so everyone has the same ones. A change of the pool starts with the next day or week.
 
+A changed mission, a new one, one from the pool and the change at two in the morning were **seen live** on December 25, 2026. A game that is open in the lobby then loads the new missions by itself.
+
 ### Today's group and song
 
 - Missions 1 and 2 have a `{0}` in their text or link that the client fills from the server's `conditionScript`.
@@ -792,7 +794,7 @@ An original event, one with a mission of each kind from the panel, all tabs, "Go
 - The names of two events went on with the text of their banner. They only have the first line.
 - Three events in a row listed the dates of all three weeks. Each one only names its own now.
 
-**Where "Go" leads:** links to the tabs 102, 103, 105 and 108 of the shop lead to the limited packs, 101. The last two do not exist in the tables, and the game stops at a tab that it does not find (`UriExecuteControl.OpenStorePopup`). If no limited theme is on sale during the event, 101 would only show an empty Home tab, so the link leads to the card packs, 2000. So do links to Home.
+**Where "Go" leads:** links to the tabs 102, 103, 105 and 108 of the shop lead to the limited packs, 101. The last two do not exist in the tables, and the game stops at a tab that it does not find (`UriExecuteControl.OpenStorePopup`). If no limited theme is on sale during the event, 101 would only show an empty Home tab, so the link leads to the card packs, 2000. So do links to Home. All four kinds of links were **seen live**.
 
 **Chuu** is in 48 of these events and in the last one, but only in the custom seed. See [admin.md](admin.md#what-we-changed-about-the-original-game).
 
