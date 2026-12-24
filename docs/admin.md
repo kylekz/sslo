@@ -87,11 +87,11 @@ There are three kinds. While a collecting event is on, some notes in every song 
 
 ### Events with missions
 
-- **A new event** can start empty, or as a copy of any other one. It needs a banner, a picture for its last page, one behind everything, and a background for each tab.
+- **A new event** can start empty, or as a copy of any other one. It needs a banner, a picture for its last page, one behind everything, and a background for each tab. The list of events cuts off about 60 pixels on the left and right of the banner.
 - **A mission** asks for songs, cards, power ups, bought cards or attendance, about anything that players have after the next publication. The panel suggests the title, the text and where "Go" leads. They follow the goal until you write others.
 - **A bonus** is a mission that asks for others: for all of a tab, all of the event, or a number of them. `{count}` in its text is the number, which follows when you add a mission.
 - **Limited themes** are only in packs while they are on the schedule. The panel says so if you run an event whose missions ask for one that is not.
-- **Changes while it is on** keep what players have done. They see new and changed missions after they open the game again. Until then, claiming one whose goal or reward changed restarts their game.
+- **Changes while it is on** keep what players have done. They see new and changed missions after they open the game again. Until then, one whose goal or reward changed disappears from their list when they claim it.
 - **An event waits** if it names something that players do not have, such as a theme that is not released or a hidden song. The publish page lists its missions.
 
 ### Star passes

@@ -101,7 +101,9 @@ What a mission can ask for is in `packages/content/src/missions.ts`:
 - Purchases count cards, as the Korean text does, so a pack of 10 counts as 10. Limited packs count as well.
 - Cards from a theme exchanger, the first deck and power-up cards do not count as cards that a player got.
 
-**What the game knows decides.** It loads the missions with its tables when it starts, so the server uses those of the publication that the player logged in with. What was published since only takes missions away. If the goal or the reward of a mission is different now, claiming it restarts the game, which brings the new one.
+**What the game knows decides.** It loads the missions with its tables when it starts, so the server uses those of the publication that the player logged in with. What was published since only takes missions away. If the goal or the reward of a mission is different now, claiming it gets -13002. The game says "This mission has ended. The list will be updated.", and the list comes without it (**seen live**). The next start brings the mission as it is now, with what the player has done.
+
+**When staff change the missions of a day that has begun,** a mission that was claimed stays done, and the weekly mission about daily sets counts each day only once. `mission_progress.counted` has the days.
 
 ### The pool
 
@@ -763,13 +765,19 @@ All of them have ended. In our dump, each one even ends a minute before it start
 
 ### Missions of an event
 
-A page with tabs of missions, each with a reward, a bonus for finishing a tab, and one for everything. Read from `EventMissionControl`, `EventMissionAssist` and `MissionEventDetailPopup`:
+A page with tabs of missions, each with a reward, a bonus for finishing a tab, and one for everything. Read from `EventMissionControl`, `EventMissionAssist` and `MissionEventDetailPopup`.
+
+An original event, one with a mission of each kind from the panel, all tabs, "Go", the bonuses, the end of an event and an update of the server in the middle of a day were **seen live** on December 25, 2026.
+
+- **Where players find it:** in the mission window, on the tab "Event", in the order in which the runs were added to the schedule. The help is behind the magnifying glass. A red dot shows on the event, on the tab and on the button in the lobby while a reward waits there (**seen live**).
+- **The banner** shows whole on the page. The list cuts off about 60 pixels on the left and right, and leaves out the minutes of the end (**seen live**).
 
 - **The tabs:** the first one shows all missions. Then comes one for each `groupCode`, which has to count from 1 without gaps. The last one only shows the picture at the end, `eventImageTail`.
 - **A row with `value` 0** gives the last tab its title. Its `groupCode` is one more than the last tab. Without it, the page cannot open. The original has one for each event, and we add one.
 - **The first row of a tab** has its title, the line above its missions and its background: `tabTitleLocale`, `missionDescLocale` and `backgroundImage`. The others have null.
 - **The order** is `groupCode`, then `orderIndex`.
 - **The game finds the event by `emt.eventCode`,** and takes the first row that has it. So each run needs a number of its own there.
+- **A mission without a link** has the same arrow as the others, and tapping it does nothing (**seen live**).
 - `priorMission` is never read. Status 3, locked, only matters for new and returning players.
 - `eventImageMain`, `eventImageHead` and `eventImageTail` are 1136 × 260, and `eventImageTailbg`, behind everything, is 1136 × 640. The game adds its language to these four. The background of a tab is 1136 × 1134, and is used as it is.
 
@@ -809,9 +817,10 @@ Called at login, when an event is opened that the game has no missions for yet, 
 ```
 
 - `eventCode` is the number of the run, and `groupCode` the tab.
-- An event starts by itself in the game. The server sends its missions five seconds early, in case the clock of the phone is ahead.
+- An event starts by itself in the game: it is in the list when the player opens it again, and its missions are loaded then (**seen live**). The server sends them five seconds early, in case the clock of the phone is ahead.
+- **When an event ends,** its page closes by itself and it leaves the list (**seen live**).
 - The reward is claimed with [`getMissionReward`](#missiongetmissionreward-params-uid-token-progressid), like all others. After the end, the answer is -13002.
-- An empty `reward`, when all cards went to the mailbox, is **unconfirmed** in the game.
+- An empty `reward`, when all cards went to the mailbox, works: the game says that the inventory is full and where the cards are (**seen live**).
 
 ### Collecting events
 
