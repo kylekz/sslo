@@ -1731,6 +1731,34 @@ layer(TablesTest)("Published tables", (it) => {
     }),
   );
 
+  it.effect("keep original songs in their place, unless their album got a new one too", () =>
+    Effect.gen(function* () {
+      const placesIn = Effect.fnUntraced(function* (songs: GameCatalog["songs"]) {
+        const revision = yield* publish(ORIGINAL_CONTENT, { ...ORIGINAL_CATALOG, songs });
+        const rows = yield* changedRows(revision, "msd");
+        return rows.map(({ code, orderIndex }) => [code, orderIndex]);
+      });
+      const newer = { ...GODDESS, code: GODDESS.code + 1 };
+      const recorded = ORIGINAL_CATALOG.songs.map((song) => ({
+        ...song,
+        details: GODDESS.details,
+      }));
+
+      assert.deepStrictEqual(yield* placesIn([...ORIGINAL_CATALOG.songs, GODDESS, newer]), [
+        [GODDESS.code, -1],
+        [newer.code, -2],
+      ]);
+      // A new recording alone does not move a song
+      assert.deepStrictEqual(yield* placesIn(recorded), [[1, undefined]]);
+      // Right after the first new song of its album
+      assert.deepStrictEqual(yield* placesIn([...recorded, GODDESS, newer]), [
+        [1, -1],
+        [GODDESS.code, -2],
+        [newer.code, -3],
+      ]);
+    }),
+  );
+
   it.effect("take the look of a new album, and keep hidden songs", () =>
     Effect.gen(function* () {
       const album = { picture: "/custom/icarus.png", colour: "#102030", textColour: "#ffffff" };

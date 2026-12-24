@@ -88,6 +88,27 @@ const DEFAULTS = {
 /** New groups and themes come after the original ones. The game stores the place in 16 bits. */
 const newPlace = (code: number): number => 1_000 + code - FIRST_NEW_CODE;
 
+/**
+ * Where our songs are in the list, by their numbers. The newest one is the first, and all are before the original songs,
+ * which have places from 0 on. An original song with a recording of ours is right after the first new song of its album.
+ */
+const placesOf = (songs: ReadonlyArray<Song>): ReadonlyMap<number, number> => {
+  const isNew = ({ code }: Song) => code >= SONG_CODES.first;
+  const firstOfAlbum = new Map<number, number>();
+  for (const { code, group } of songs.filter(isNew))
+    firstOfAlbum.set(group, Math.min(code, firstOfAlbum.get(group) ?? code));
+
+  const ours = songs
+    .flatMap((song) => {
+      const { code, group, details } = song;
+      const neighbour = details === null ? undefined : firstOfAlbum.get(group);
+      if (isNew(song)) return [{ code, neighbour: code }];
+      return neighbour === undefined ? [] : [{ code, neighbour }];
+    })
+    .sort((one, other) => other.neighbour - one.neighbour || other.code - one.code);
+  return new Map(ours.map(({ code }, index) => [code, index - ours.length]));
+};
+
 const isSameArtist = (one: Artist, other: Artist | undefined): boolean =>
   one.name === other?.name &&
   one.birthday === other.birthday &&
@@ -306,6 +327,7 @@ export const catalogEdits = (
 
   const groups = byCode(now.groups);
   const songs = byCode(now.songs);
+  const places = placesOf(now.songs);
   const recordingOf = (details: SongDetails): Columns => ({
     trackNumber: details.trackNumber,
     releaseDate: startOfDay(details.releasedOn),
@@ -340,6 +362,7 @@ export const catalogEdits = (
     (song: Song, group: Group, rows: Rows): Put =>
     (row) => {
       const { code, name, details, isHidden } = song;
+      const place = places.get(code);
       const originalGroup =
         originalSongs.get(code)?.group === group.code ? originalGroups.get(group.code) : undefined;
       const groupName = {
@@ -360,6 +383,7 @@ export const catalogEdits = (
         ...(group.album && lookOf(group, rows)),
         ...(details && recordingOf(details)),
         ...(isHidden && { isHidden }),
+        ...(place !== undefined && { orderIndex: place }),
       };
       if (row !== undefined) return change(row, columns);
       const easier = rows.filter(
@@ -374,8 +398,6 @@ export const catalogEdits = (
         isHidden,
         // How many bars the cards at the top stay. Groups have more of them to show
         cardRotation: isSolo(group) ? 4 : 2,
-        // The newest song is the first in the list, and the original ones have numbers from 0 on
-        orderIndex: SONG_CODES.first - code - 1,
         secondOrderIndex: Math.max(0, ...easier.map((other) => Number(other.secondOrderIndex))),
         analyticsData: name,
       };
