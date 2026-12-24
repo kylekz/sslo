@@ -895,8 +895,6 @@ layer(TablesTest)("Published tables", (it) => {
         openItemValue3: 50,
         openItemCooltime2: 1,
         openItemMaxcount: 5,
-        // The game's own text fits only the normal box
-        DescLocale1: 21_700_304,
         eventItemImage: urlOf("/candle.png"),
       });
 
@@ -914,9 +912,55 @@ layer(TablesTest)("Published tables", (it) => {
         enUS: "Collect candles!\nDec 15 (Mon) ~ Dec 31 (Wed) 9:30 AM KST",
         koKR: "Collect candles!\nDec 15 (Mon) ~ Dec 31 (Wed) 9:30 AM KST",
       });
-      const odds = JSON.stringify(textOf(event?.DescLocale2));
+      // The game shows the same two texts for all events, and its own one fits the normal box
+      assert.isUndefined(textOf(21_700_304));
+      const odds = JSON.stringify(textOf(21_700_305));
       for (const line of ["100 to 300 diamonds (2%)", "One is free every hour.", "up to 5 a day"])
         assert.include(odds, line);
+      assert.notInclude(odds, "Candle Collecting");
+    }),
+  );
+
+  it.effect("describe the boxes of each event that is still to come, if they differ", () =>
+    Effect.gen(function* () {
+      const candle = {
+        ...CANDLES,
+        normalBox: ORIGINAL_BOXES.normal,
+        premiumBox: ORIGINAL_BOXES.premium,
+      };
+      const moon = {
+        ...candle,
+        code: 10_001,
+        name: { english: "Moon Collecting", korean: null },
+        normalBox: {
+          price: 20,
+          contents: [{ weight: 1, prize: { kind: "theme_changer" as const, quantity: 1 } }],
+        },
+      };
+      const collecting = { kind: "collecting", startsAt: "2026-12-25T00:00" } as const;
+      const events = [
+        { ...collecting, id: 1, event: candle.code, endsAt: "2027-01-05T14:00" },
+        {
+          ...collecting,
+          id: 2,
+          event: moon.code,
+          startsAt: "2027-01-06T00:00",
+          endsAt: "2027-01-12T14:00",
+        },
+      ];
+      const revision = yield* publish(
+        { ...ORIGINAL_CONTENT, events, lastEventId: 2 },
+        { ...ORIGINAL_CATALOG, events: [candle, moon] },
+      );
+      const texts = new Map((yield* changedRows(revision, "lcd")).map((row) => [row.code, row]));
+      const odds = JSON.stringify(texts.get(21_700_304)?.enUS);
+      const candles = odds.indexOf("Candle Collecting\\nDec 25 (Fri) ~ Jan 5 (Tue) 2 PM KST");
+      const moons = odds.indexOf("Moon Collecting\\nJan 6 (Wed) ~ Jan 12 (Tue) 2 PM KST");
+      assert.isAtLeast(candles, 0);
+      assert.isAbove(moons, candles);
+      assert.include(odds.slice(candles, moons), "50 to 100 diamonds (2%)");
+      assert.include(odds.slice(moons), "1 theme exchanger (100%)");
+      assert.isUndefined(texts.get(21_700_305));
     }),
   );
 

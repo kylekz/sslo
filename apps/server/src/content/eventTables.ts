@@ -23,13 +23,13 @@ import { fillPeriod } from "./textBook.ts";
 export const COLLECTING = 1;
 
 /** The texts of one run, by their place among the ten that it has room for. */
-const TEXTS = { name: 0, title: 1, item: 2, description: 3, help: 4, normalBox: 5, premiumBox: 6 };
+const TEXTS = { name: 0, title: 1, item: 2, description: 3, help: 4 };
 
 const textOf = (run: EventRun, text: keyof typeof TEXTS): number =>
   textCode("event", gameCodeOf(run), TEXTS[text]);
 
-/** The game's own texts about what is in the boxes, with the odds. */
-const ORIGINAL_BOX_TEXTS = { normal: 21_700_304, premium: 21_700_305 };
+/** The game's own texts about what is in the boxes, with the odds. It shows these two for every event. */
+const BOX_TEXTS = { normal: 21_700_304, premium: 21_700_305 };
 
 const hasOriginalText = ({ contents }: NormalBox): boolean =>
   Equal.equals(contents, ORIGINAL_BOXES.normal.contents);
@@ -62,18 +62,57 @@ const boxText = (
     ...rules.map((rule) => `※ ${rule}`),
   ].join("\n");
 
-const textsOf = (
-  run: EventRun,
-  event: CollectingEvent,
-  names: PrizeNames,
-): ReadonlyArray<NewText> => {
+const normalBoxText = ({ normalBox }: CollectingEvent, names: PrizeNames): string =>
+  boxText(normalBox.contents, names, ["You can open as many as you want until the event ends."]);
+
+const premiumBoxText = ({ premiumBox }: CollectingEvent, names: PrizeNames): string =>
+  boxText(premiumBox.contents, names, [
+    `One is free every ${premiumBox.hours === 1 ? "hour" : `${premiumBox.hours} hours`}. Opening any premium box starts the wait again.`,
+    `You can open up to ${premiumBox.perDay} a day.`,
+    "Both start again at midnight KST.",
+  ]);
+
+/**
+ * Replaces the game's texts about the boxes if they are wrong for an event that is not over. There is only one text for
+ * all events and nothing is loaded again when the next one starts, so it describes each of them if their boxes differ.
+ */
+const boxTexts = (publication: Publication): ReadonlyArray<NewText> => {
+  const names = boxNames(publication.catalog);
+  const events = runsIn(publication).flatMap(({ run, event }) =>
+    event.kind === "collecting" && momentOf(run.endsAt) > publication.publishedAt
+      ? [{ run, event }]
+      : [],
+  );
+  const describe = (textOfBox: typeof normalBoxText): string => {
+    const texts = events.map(({ run, event }) => {
+      const period = describePeriod(run);
+      return {
+        title: `${fillPeriod(event.name, period).english}\n${period.english}`,
+        text: textOfBox(event, names),
+      };
+    });
+    const different = new Set(texts.map(({ text }) => text));
+    return different.size === 1
+      ? [...different].join("")
+      : texts.map(({ title, text }) => `${title}\n\n${text}`).join("\n\n\n");
+  };
+  return [
+    ...(events.every(({ event }) => hasOriginalText(event.normalBox))
+      ? []
+      : [{ code: BOX_TEXTS.normal, text: describe(normalBoxText) }]),
+    ...(events.every(({ event }) => hasOriginalPremiumText(event.premiumBox))
+      ? []
+      : [{ code: BOX_TEXTS.premium, text: describe(premiumBoxText) }]),
+  ];
+};
+
+const textsOf = (run: EventRun, event: CollectingEvent): ReadonlyArray<NewText> => {
   const period = describePeriod(run);
   /** With the dates of this run. Texts that nobody has translated are in English everywhere. */
   const withPeriod = (original: EventText) => {
     const { english, korean } = fillPeriod(original, period);
     return { text: english, korean: korean ?? english };
   };
-  const { normalBox, premiumBox } = event;
   const name = withPeriod(event.name);
   const white = (text: string) => `<color=#FFFFFFFF>${text}</color>`;
   return [
@@ -83,28 +122,6 @@ const textsOf = (
     { code: textOf(run, "item"), ...withPeriod(event.item) },
     { code: textOf(run, "description"), ...withPeriod(event.description) },
     { code: textOf(run, "help"), ...withPeriod(event.help) },
-    ...(hasOriginalText(normalBox)
-      ? []
-      : [
-          {
-            code: textOf(run, "normalBox"),
-            text: boxText(normalBox.contents, names, [
-              "You can open as many as you want until the event ends.",
-            ]),
-          },
-        ]),
-    ...(hasOriginalPremiumText(premiumBox)
-      ? []
-      : [
-          {
-            code: textOf(run, "premiumBox"),
-            text: boxText(premiumBox.contents, names, [
-              `One is free every ${premiumBox.hours === 1 ? "hour" : `${premiumBox.hours} hours`}. Opening any premium box starts the wait again.`,
-              `You can open up to ${premiumBox.perDay} a day.`,
-              "Both start again at midnight KST.",
-            ]),
-          },
-        ]),
   ];
 };
 
@@ -113,19 +130,19 @@ const textsOf = (
  * Events with missions make theirs together with their rows.
  */
 export const eventTexts = (publication: Publication): ReadonlyArray<NewText> => {
-  const names = boxNames(publication.catalog);
   const runs = runsIn(publication);
   return [
     ...runs.flatMap(({ run, event }) => {
       switch (event.kind) {
         case "collecting":
-          return textsOf(run, event, names);
+          return textsOf(run, event);
         case "star_pass":
           return passTexts(run, event);
         case "missions":
           return [];
       }
     }),
+    ...boxTexts(publication),
     ...(runs.some(({ event }) => event.kind === "star_pass") ? PASS_CORRECTIONS : []),
   ];
 };
@@ -158,10 +175,9 @@ const collectingRow = (
   TitleLocale: textOf(run, "title"),
   itemLocale: textOf(run, "item"),
   eventDescLocale: textOf(run, "description"),
-  DescLocale1: hasOriginalText(normalBox) ? ORIGINAL_BOX_TEXTS.normal : textOf(run, "normalBox"),
-  DescLocale2: hasOriginalPremiumText(premiumBox)
-    ? ORIGINAL_BOX_TEXTS.premium
-    : textOf(run, "premiumBox"),
+  // The game never reads these two, and always shows the same texts
+  DescLocale1: BOX_TEXTS.normal,
+  DescLocale2: BOX_TEXTS.premium,
   openItemValue1: normalBox.price,
   openItemCooltime1: 0,
   openItemValue2: premiumBox.price,

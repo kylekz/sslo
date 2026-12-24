@@ -845,7 +845,7 @@ Songs on each difficulty, all boxes, a full inventory, the daily limit, midnight
 - **If the inventory is full,** the game says so before it asks, and the server refuses as well. Cards that do not all fit go to the [mailbox](cards.md#when-it-is-full). The game does not check that before it opens a box (**seen live**).
 - **A box gives one reward.** Several cards are shown one after the other, and a pack is opened like any other (**seen live**).
 
-**The odds** are in the game's own texts, `lcd` 21700304 and 21700305, which all events share. `packages/content/src/boxes.ts` has them, and `originalEvents.test.ts` compares the two. `/odds` shows them while an event is on. Where the text names a range, we chose the amounts, which are all as likely:
+**The odds** are in the game's own texts, `lcd` 21700304 and 21700305. The magnifiers show these two for every event (rows 23 and 24 of `lpd`), and nothing reads `DescLocale1` and `DescLocale2` in `cet`. `packages/content/src/boxes.ts` has them, and `originalEvents.test.ts` compares the two. `/odds` shows them while an event is on. Where the text names a range, we chose the amounts, which are all as likely:
 
 | Text                    | Amounts                                     |
 | ----------------------- | ------------------------------------------- |
@@ -855,7 +855,9 @@ Songs on each difficulty, all boxes, a full inventory, the daily limit, midnight
 | 100,000 ~ 500,000 RP    | 100,000, 200,000, 300,000, 400,000, 500,000 |
 | Cards, such as `*3 ~ 4` | Each number                                 |
 
-"Limited Theme Prism Pack" is a prism pack from all limited themes, which the game calls Prism LE Pack. An event with other boxes gets a text made from its own contents.
+"Limited Theme Prism Pack" is a prism pack from all limited themes, which the game calls Prism LE Pack.
+
+**If an event has other boxes,** the server replaces the two texts with one made from its contents. If several events are still to come and their boxes differ, the text goes through all of them, because the game does not load it again when the next one starts. Both were **seen live**.
 
 **The first event, Amusement Park Firework,** is older than the list in `emt`. It has no banner, so it needs one from the panel before it can run.
 

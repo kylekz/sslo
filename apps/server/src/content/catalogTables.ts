@@ -445,26 +445,21 @@ export const catalogEdits = (
       table: "lcd",
       edit: (rows) => {
         const languages = Object.keys(rows[0] ?? {}).filter((column) => column !== "code");
-        const added = [
+        const written = [
           ...Array.from(texts, ([code, text]): NewText => ({ code, text })),
           ...moreTexts,
         ];
-        const changed = new Map(
-          added.map(({ code, text, korean = text }) => [
+        return putRows(
+          written.map(({ code, text, korean = text }) => [
             code,
-            {
+            () => ({
               ...Object.fromEntries(
                 languages.map((language) => [language, language === "koKR" ? korean : text]),
               ),
               code,
-            },
+            }),
           ]),
-        );
-        const known = new Set(rows.map(({ code }) => code));
-        return [
-          ...rows.map((row) => changed.get(row.code) ?? row),
-          ...[...changed.values()].filter(({ code }) => !known.has(code)),
-        ];
+        )(rows);
       },
     },
   ];

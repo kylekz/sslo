@@ -275,19 +275,18 @@ layer(RetailApp)("The retail seed", (it) => {
               else assert.strictEqual(typeOf(value), typeOf(example?.[column]), column);
             }
           }
-          if (name !== "cet") continue;
-          // The original texts about the boxes fit all events but the one with another wait
-          const own = rows.filter(
-            ({ DescLocale1, DescLocale2 }) =>
-              added.has(Number(DescLocale1)) || added.has(Number(DescLocale2)),
-          );
-          assert.deepStrictEqual(
-            own.map(
-              ({ code }) => events.find((_, index) => gameCodeOf({ id: index + 1 }) === code)?.code,
-            ),
-            [BIRTHDAY_CARDS],
-          );
         }
+        // The original texts about the boxes fit all events but the one with another wait
+        const withOwnText = runs.filter((run) =>
+          eventTexts({
+            ...revision,
+            content: { ...revision.content, events: [run] },
+          }).some(({ code }) => texts.has(code)),
+        );
+        assert.deepStrictEqual(
+          withOwnText.map(({ event }) => event),
+          [BIRTHDAY_CARDS],
+        );
       }),
   );
 });
