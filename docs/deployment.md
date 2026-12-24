@@ -110,9 +110,11 @@ To go back to one:
 
 ```bash
 docker compose stop server admin
-docker compose exec backup pg_restore --clean --if-exists --exit-on-error --dbname=sslo /backups/<file>
+docker compose exec backup sh -c 'pg_restore --list $0 > /dev/null && dropdb --force sslo && createdb sslo && pg_restore --exit-on-error --dbname=sslo $0' /backups/<file>
 docker compose start server admin
 ```
+
+This deletes the database first, but only if the file can be read. Over an existing one, a backup from before an update would leave tables behind that the server then fails to create.
 
 Players who played after the backup lose that progress.
 
