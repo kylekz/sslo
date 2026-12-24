@@ -289,7 +289,7 @@ The generator learned from 88 original songs. To test it fairly, it made charts 
 | Pixel Memory                     | Hyper-Ego          | 6     | 2026       | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well |
 | Air Force One                    | Version Up         | 2     | 2023-07-12 | 138 | 1:27   | 173  | 327    | 565  |                                                             |
 | Algorithm                        | K                  | 2     | 2023-10-31 | 115 | 1:18   | 139  | 267    | 436  |                                                             |
-| sAvioR                           | sAvioR             | 1     | 2025-11-13 | 100 | 1:38   | 158  | 310    | 466  | Without the first 8 bars                                    |
+| sAvioR                           | sAvioR             | 1     | 2025-11-13 | 100 | 1:57   | 183  | 355    | 594  | With its whole intro, so it is longer than most             |
 | Can You Entertain?               | Can You Entertain? | 1     | 2025-10-16 | 118 | 1:16   | 132  | 249    | 399  |                                                             |
 | Ring of Chaos                    | Ring of Chaos      | 1     | 2025-10-23 | 109 | 1:39   | 173  | 321    | 518  |                                                             |
 | Pressure                         | Pressure           | 1     | 2025-10-30 | 144 | 1:44   | 215  | 422    | 689  |                                                             |
@@ -314,7 +314,7 @@ This writes the audio, the preview, three charts and a page to `content/songs/ar
 | `--bars 32`    | The song should be shorter or longer. Otherwise it ends where a new section begins |
 | `--amount 1.2` | It needs more notes, or fewer with `0.8`                                           |
 
-**Check that the first chorus is in it.** The script does not know what a chorus is. sAvioR ended before it, so it now starts later and ends later. Nine of ten original songs are between 70 and 106 seconds long.
+**Check that the first chorus is in it.** The script does not know what a chorus is. sAvioR ended before it, so it needed `--bars 44`. If you skip a part of the intro, begin where a new part of the music does, not in the middle of one. Nine of ten original songs are between 70 and 106 seconds long.
 
 `learn.ts` learns from the original songs again and writes `packages/beatmaps/src/model.json`. It holds weights and statistics, and no charts.
 
