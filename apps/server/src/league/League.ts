@@ -289,12 +289,15 @@ const make = Effect.gen(function* () {
 
   /** Another player's own row, for their profile. */
   const find = Effect.fn("League.find")(function* (player: Player) {
+    const known = yield* live.knownSongs;
     const membership = yield* findOpen(player.id);
-    if (membership === undefined) return null;
-    const [own] = yield* standings(membership, player.id);
-    return own
-      ? { leagueClass: membership.leagueClass, ...rowView(own, yield* live.knownSongs) }
-      : null;
+    const [own] = membership === undefined ? [] : yield* standings(membership, player.id);
+    // The profile does not open without a row, but someone who has never seen the lobby is in no league yet
+    const nothing = { player, leaderCard: null, songs: [], total: 0, updatedAt: 0 };
+    return {
+      leagueClass: membership?.leagueClass ?? player.leagueClass,
+      ...rowView(own ?? nothing, known),
+    };
   });
 
   return { current, claim, find };

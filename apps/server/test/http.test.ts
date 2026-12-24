@@ -107,6 +107,8 @@ layer(HttpTest)("HTTP", (it) => {
         ],
       );
       for (const path of [
+        // Any row would make the window "World Record" load forever
+        "/ranking/-1/1/latest.json",
         "/ranking/-1/999/latest_first.json",
         "/ranking/6/1/latest_first.json",
         "/ranking/-1/x/latest_first.json",

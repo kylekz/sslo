@@ -11,7 +11,11 @@ const Path = Schema.Struct({
   song: Schema.FiniteFromString.check(Schema.isInt()),
 });
 
-/** The client fetches the ranking twice for every song it starts, so players share an answer for a moment. */
+/**
+ * The client fetches the ranking twice for every song it starts, so players share an answer for a moment.
+ * The window "World Record" asks for latest.json instead, which has to stay a 404: without a running season, the client
+ * fails on the first row and loads forever.
+ */
 export const RankingRoute = HttpRouter.use(
   Effect.fnUntraced(function* (router) {
     const songs = yield* Songs;

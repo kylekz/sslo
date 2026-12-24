@@ -141,4 +141,28 @@ layer(TestApp)("Weekly league", (it) => {
       );
     }),
   );
+
+  it.effect("shows a player who is in no league yet", () =>
+    Effect.gen(function* () {
+      const visitor = yield* newPlayer("Visitor");
+      const shy = yield* newPlayer("Shy");
+      const { leagueInfo } = yield* resultOf(
+        visitor.call("Game.getUserInfo", shy.id),
+        Schema.Struct({
+          leagueInfo: Schema.Struct({
+            nickname: Schema.String,
+            leagueClass: Schema.Int,
+            music1ID: Schema.Int,
+            score1: Schema.Int,
+          }),
+        }),
+      );
+      assert.deepStrictEqual(leagueInfo, {
+        nickname: "Shy",
+        leagueClass: 0,
+        music1ID: -1,
+        score1: 0,
+      });
+    }),
+  );
 });
