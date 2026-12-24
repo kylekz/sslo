@@ -817,6 +817,7 @@ Called at login, when an event is opened that the game has no missions for yet, 
 ```
 
 - `eventCode` is the number of the run, and `groupCode` the tab.
+- **The game never stops loading an event without missions** (**seen live**). It shows an event for as long as its own tables say, and makes the tabs from the missions it gets. So the server sends some for each tab, also if staff end the event early or take a tab out. They do not count any more, and claiming one gets -13002.
 - An event starts by itself in the game: it is in the list when the player opens it again, and its missions are loaded then (**seen live**). The server sends them five seconds early, in case the clock of the phone is ahead.
 - **When an event ends,** its page closes by itself and it leaves the list (**seen live**).
 - The reward is claimed with [`getMissionReward`](#missiongetmissionreward-params-uid-token-progressid), like all others. After the end, the answer is -13002.

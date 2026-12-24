@@ -18,7 +18,7 @@ import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent, type Revision } from "../content/LiveContent.ts";
 import { numberedPasses, numberedRuns } from "../content/missionNumbers.ts";
 import { Rewards } from "../economy/Rewards.ts";
-import { CLOCK_TOLERANCE, isStillOn } from "../events/runs.ts";
+import { CLOCK_TOLERANCE, isOn, isStillOn } from "../events/runs.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 import * as KoreanTime from "../KoreanTime.ts";
@@ -47,6 +47,8 @@ type OfEvent = {
   /** What the player's game calls it. */
   readonly number: number;
   readonly needed: number;
+  /** Whether staff took it out of the event since the login, or the event off the schedule. It does not count then. */
+  readonly isGone: boolean;
 };
 
 type OfPass = {
@@ -239,16 +241,14 @@ const make = Effect.gen(function* () {
   const missionsOfEvents = Effect.fnUntraced(function* (shown: Revision, newest: Revision) {
     const { epochMilliseconds: time } = yield* DateTime.now;
     return numberedRuns(shown).flatMap(({ run, event, first }): ReadonlyArray<OfEvent> => {
-      if (!isStillOn(run, newest, time)) return [];
+      if (!isOn(run, time)) return [];
+      const published = isStillOn(run, newest, time) ? newest.catalog.events : [];
       const kept = new Set(
-        newest.catalog.events.flatMap((other) =>
+        published.flatMap((other) =>
           other.kind === "missions" && isRunOf(run, other)
             ? missionsIn(other).map(({ mission }) => mission.code)
             : [],
         ),
-      );
-      const numbers = new Map(
-        missionsIn(event).map(({ mission }, index) => [mission.code, first + index]),
       );
       const left = {
         ...event,
@@ -257,14 +257,16 @@ const make = Effect.gen(function* () {
           missions: tab.missions.filter(({ code }) => kept.has(code)),
         })),
       };
-      return missionsIn(left).map(({ mission, tab, count }) => ({
+      const counts = new Map(missionsIn(left).map(({ mission, count }) => [mission.code, count]));
+      return missionsIn(event).map(({ mission, tab, count }, index) => ({
         kind: "event",
         mission,
         run,
         event: left,
         tab,
-        number: numbers.get(mission.code) ?? first,
-        needed: count,
+        number: first + index,
+        needed: counts.get(mission.code) ?? count,
+        isGone: !counts.has(mission.code),
       }));
     });
   });
@@ -448,7 +450,10 @@ const make = Effect.gen(function* () {
       today: yield* today,
     };
     const before = new Map([...periods, ...events, ...passes].map(({ row }) => [row.id, row]));
-    const byRun = Map.groupBy(events, ({ run }) => run.id);
+    const byRun = Map.groupBy(
+      events.filter(({ isGone }) => !isGone),
+      ({ run }) => run.id,
+    );
     const changed = [
       ...settlePeriods(periods, deeds, facts),
       ...[...byRun.values()].flatMap((missions) => settleEvent(missions, deeds, facts)),
@@ -488,28 +493,35 @@ const make = Effect.gen(function* () {
 
   /** Whether a mission still asks for and promises what the player's game says. */
   const isUpToDate = (newest: Revision, tracked: Tracked): boolean => {
+    if (tracked.kind === "event" && tracked.isGone) return false;
     const published = newestLike(newest, tracked).find(({ code }) => code === tracked.mission.code);
     return published !== undefined && Equal.equals(termsOf(tracked.mission), termsOf(published));
   };
 
-  /** Without those that changed since the login. The game would offer their old reward again and again. */
-  const listOf = Effect.fnUntraced(function* (missions: ReadonlyArray<Tracked>, newest: Revision) {
-    const picked = yield* today;
-    return missions
-      .filter((tracked) => tracked.row.claimedAt !== null || isUpToDate(newest, tracked))
-      .map((tracked) => view(tracked, picked));
-  });
+  /** Whether the game gets a mission. It would offer the old reward of one that changed again and again. */
+  const isShown = (newest: Revision) => (tracked: Tracked) =>
+    tracked.row.claimedAt !== null || isUpToDate(newest, tracked);
 
   /** The daily and weekly missions. */
   const list = Effect.fn("Missions.list")(function* (playerId: number) {
     const { periods, newest } = yield* current(playerId);
-    return yield* listOf(periods, newest);
+    const picked = yield* today;
+    return periods.filter(isShown(newest)).map((tracked) => view(tracked, picked));
   });
 
-  /** The missions of all events that are on. */
+  /**
+   * The missions of all events that the player's game shows. It makes the tabs from them, and an event without any
+   * never stops loading. So a tab that would be empty keeps the missions that are gone, which cannot be claimed.
+   */
   const listEvents = Effect.fn("Missions.listEvents")(function* (playerId: number) {
     const { events, newest } = yield* current(playerId);
-    return yield* listOf(events, newest);
+    const picked = yield* today;
+    const tabOf = ({ run, tab }: OfEvent) => `${run.id}:${tab}`;
+    const shown = events.filter(isShown(newest));
+    const tabs = new Set(shown.map(tabOf));
+    return events
+      .filter((tracked) => shown.includes(tracked) || !tabs.has(tabOf(tracked)))
+      .map((tracked) => view(tracked, picked));
   });
 
   /** Marks a mission as claimed, which has to be finished and still ask for the same as when the player logged in. */

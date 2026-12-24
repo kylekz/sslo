@@ -4,7 +4,8 @@ import type { Revision } from "../content/LiveContent.ts";
 /** The clock of the game can be ahead of ours. It opens an event by itself, and needs what is in it then. */
 export const CLOCK_TOLERANCE = 5_000;
 
-const isOn = (run: EventRun, time: number): boolean =>
+/** Whether the game shows a run by the dates that it knows. */
+export const isOn = (run: EventRun, time: number): boolean =>
   isRunning(run, time) || isRunning(run, time + CLOCK_TOLERANCE);
 
 /**

@@ -73,7 +73,7 @@ There are three kinds. While a collecting event is on, some notes in every song 
 - **To bring an original event back,** click "Run" next to it, pick when it starts and ends, and publish. All 15 collecting events, 99 with missions and 11 star passes are there. They have no dates of their own, and the game's texts show the ones you pick.
 - **Only one collecting event can be on at a time,** because the game only finds one. The next one can start the minute the last one ends. Players who have the game open at that moment see the old count until they play or start it again. Any number of events with missions and star passes can be on together, but not the same one twice.
 - **Players start each run with nothing.** What they did not spend or claim is lost when it ends.
-- **To end an event early,** change its end, or remove it from the schedule. Either way, it closes for everyone with the publication.
+- **To end an event early,** change its end, or remove it from the schedule. Either way, it is over for everyone with the publication. Missions stay on the screen of players who are in the game, but cannot be claimed any more.
 - **Texts** can have a Korean version. `{period}` stands for the dates.
 - **An event can be deleted** if it is new and not on the schedule.
 

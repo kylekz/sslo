@@ -401,11 +401,35 @@ layer(TestApp)("Event missions", (it) => {
 
         const again = yield* player.relogin;
         assert.deepStrictEqual(yield* progressOf(again), [0, 0, 0, 0, 0]);
+      }),
+    ),
+  );
 
-        // One that is taken off the schedule is gone at once
+  it.effect("stay in every tab that the player's game shows, but no longer count or pay", () =>
+    fromTheStart(
+      Effect.gen(function* () {
+        yield* run([RUN]);
+        const player = yield* newPlayer("Chuu");
+        yield* receive(player, 5);
+        const collected = (yield* eventMissions(player)).find(({ code }) => code === 10_004);
+        assert.strictEqual(collected?.status, 1);
+
+        // Staff remove the second tab, and then the event
+        yield* TestClock.adjust("1 minute");
+        yield* run([RUN], {
+          events: [{ ...PLAY_MISSIONS, tabs: PLAY_MISSIONS.tabs.slice(0, 1) }],
+        });
+        assert.deepStrictEqual(yield* progressOf(player), [0, 0, 0, 5, 1]);
         yield* TestClock.adjust("1 minute");
         yield* run([]);
-        assert.deepStrictEqual(yield* eventMissions(again), []);
+        yield* playSong(player);
+        assert.deepStrictEqual(yield* progressOf(player), [0, 0, 0, 5, 1]);
+        assert.strictEqual(
+          yield* codeOf(claim(player, collected?.progressId)),
+          GameCode.MissionUnavailable,
+        );
+
+        assert.deepStrictEqual(yield* eventMissions(yield* player.relogin), []);
       }),
     ),
   );
