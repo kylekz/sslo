@@ -42,8 +42,19 @@ const make = Effect.gen(function* () {
   const attempts = yield* Attempts;
   const credentials = yield* Credentials;
 
-  const limit = (rule: Rule, subject: string) =>
-    Effect.mapError(attempts.count(rule, subject), () => IdentityError.of("TooManyRequests"));
+  const limit = (rule: Rule, subject: string, owner?: string) =>
+    Effect.mapError(attempts.count(rule, subject, owner), () =>
+      IdentityError.of("TooManyRequests"),
+    );
+
+  /** Many providers deliver name+anything@ to name@, so those count as one address. */
+  const limitEmail = Effect.fnUntraced(function* (email: string, owner?: string) {
+    yield* limit("anyEmail", "", owner);
+    yield* limit("email", email.replace(/\+[^@]*@/, "@"), owner);
+  });
+
+  /** A code only fits the address it was sent to, so it cannot confirm one that the member switches to later. */
+  const hashCode = (email: string, code: string) => tokens.hash(`${email} ${code}`);
 
   const findOne = (condition: ReturnType<typeof eq>) =>
     db.select().from(memberships).where(condition).pipe(Effect.orDie, Effect.map(Array.head));
@@ -92,10 +103,10 @@ const make = Effect.gen(function* () {
   /** Sends a new code to the address the member is confirming. Older codes stop working. */
   const sendEmailCode = Effect.fn("Memberships.sendEmailCode")(function* (member: Membership) {
     if (member.email === null) return yield* IdentityError.of("InvalidEmail");
-    yield* limit("email", member.email);
+    yield* limitEmail(member.email);
     const code = `${yield* random.intBetween(0, 1_000_000, { halfOpen: true })}`.padStart(6, "0");
     const values = {
-      codeHash: yield* tokens.hash(code),
+      codeHash: yield* hashCode(member.email, code),
       expiresAt: yield* expiry(EMAIL_CODE_LIFETIME),
     };
     yield* db
@@ -132,8 +143,12 @@ const make = Effect.gen(function* () {
   /** The client only sends the address and the code, and several people may be trying to confirm the same address. */
   const verifyEmail = Effect.fn("Memberships.verifyEmail")(function* (email: string, code: string) {
     const now = DateTime.toDateUtc(yield* DateTime.now);
-    const pending = yield* db
-      .select({ membershipId: emailCodes.membershipId, codeHash: emailCodes.codeHash })
+    const rows = yield* db
+      .select({
+        membershipId: emailCodes.membershipId,
+        address: memberships.email,
+        codeHash: emailCodes.codeHash,
+      })
       .from(emailCodes)
       .innerJoin(memberships, eq(memberships.id, emailCodes.membershipId))
       .where(
@@ -144,6 +159,9 @@ const make = Effect.gen(function* () {
         ),
       )
       .pipe(Effect.orDie);
+    const pending = rows.flatMap(({ address, ...row }) =>
+      address === null ? [] : [{ ...row, address }],
+    );
     // Counted for each code, so asking for a new one gives new guesses
     const open = yield* Effect.filter(pending, ({ codeHash }) =>
       limit("emailCode", codeHash).pipe(
@@ -153,20 +171,30 @@ const make = Effect.gen(function* () {
     );
     if (open.length === 0) return yield* IdentityError.of("EmailCodeExpired");
 
-    const codeHash = yield* tokens.hash(code);
-    const match = open.find((candidate) => candidate.codeHash === codeHash);
-    if (match === undefined) return yield* IdentityError.of("WrongEmailCode");
+    const match = yield* Effect.findFirst(open, ({ address, codeHash }) =>
+      Effect.map(hashCode(address, code), (hash) => hash === codeHash),
+    ).pipe(
+      Effect.flatMap(Effect.fromOption),
+      Effect.mapError(() => IdentityError.of("WrongEmailCode")),
+    );
     yield* transaction(
       Effect.gen(function* () {
-        yield* db
+        // The member can switch to another address at the same moment, which this must not confirm
+        const confirmed = yield* db
           .update(memberships)
           .set({ emailVerifiedAt: now })
-          .where(eq(memberships.id, match.membershipId));
-        yield* db.delete(emailCodes).where(eq(emailCodes.membershipId, match.membershipId));
+          .where(and(eq(memberships.id, match.membershipId), eq(memberships.email, match.address)))
+          .returning({ id: memberships.id })
+          .pipe(
+            Effect.catchIf(isUniqueViolation, () => Effect.fail(IdentityError.of("EmailTaken"))),
+            Effect.catchTag("EffectDrizzleQueryError", Effect.die),
+          );
+        if (confirmed.length === 0) return yield* IdentityError.of("EmailCodeExpired");
+        yield* db
+          .delete(emailCodes)
+          .where(eq(emailCodes.membershipId, match.membershipId))
+          .pipe(Effect.orDie);
       }),
-    ).pipe(
-      Effect.catchIf(isUniqueViolation, () => Effect.fail(IdentityError.of("EmailTaken"))),
-      Effect.catchTag("EffectDrizzleQueryError", Effect.die),
     );
   });
 
@@ -221,8 +249,8 @@ const make = Effect.gen(function* () {
    * address, because one that only looks the same to the database could belong to someone else.
    */
   const sendUsername = Effect.fn("Memberships.sendUsername")(function* (email: string) {
-    yield* limit("email", email);
     const member = Option.getOrUndefined(yield* findByVerifiedEmail(email));
+    yield* limitEmail(email, member?.username);
     if (member?.email == null) return;
     yield* emails
       .send({
@@ -235,8 +263,8 @@ const make = Effect.gen(function* () {
 
   /** Succeeds for unknown addresses too, for the same reason. */
   const sendPasswordReset = Effect.fn("Memberships.sendPasswordReset")(function* (email: string) {
-    yield* limit("email", email);
     const member = Option.getOrUndefined(yield* findByVerifiedEmail(email));
+    yield* limitEmail(email, member?.username);
     if (member?.email == null) return;
     const token = yield* issue(member.id, "password_reset");
     yield* emails

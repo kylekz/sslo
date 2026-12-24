@@ -1,6 +1,6 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { AdminSessions } from "@sslo/auth/AdminSessions";
-import { CallerNetwork, networkOf } from "@sslo/auth/CallerNetwork";
+import { CallerNetwork, clientAddress, networkOf, TrustedProxies } from "@sslo/auth/CallerNetwork";
 import { AuthLayer, PasswordHashing } from "@sslo/auth/layer";
 import { Database } from "@sslo/database/Database";
 import { getRequestHeader } from "@tanstack/react-start/server";
@@ -46,13 +46,16 @@ import.meta.hot?.dispose(() => runtime.dispose());
 
 export type PanelServices = ManagedRuntime.ManagedRuntime.Services<typeof runtime>;
 
-/** The header main.ts writes the browser's address into. */
+/** The header main.ts writes the address of the other side into, which is the browser or a proxy. */
 const ADDRESS_HEADER = "x-client-address";
+
+const trustedProxies = Effect.runSync(TrustedProxies);
 
 /** Runs an effect with the services of the app, for the request that is being answered. */
 export const run = <A, E>(effect: Effect.Effect<A, E, PanelServices>): Promise<A> => {
-  const address = getRequestHeader(ADDRESS_HEADER);
-  return runtime.runPromise(
-    Effect.provideService(effect, CallerNetwork, address ? networkOf(address) : "local"),
-  );
+  const peer = getRequestHeader(ADDRESS_HEADER);
+  const network = peer
+    ? networkOf(clientAddress(peer, getRequestHeader("x-forwarded-for"), trustedProxies))
+    : "local";
+  return runtime.runPromise(Effect.provideService(effect, CallerNetwork, network));
 };

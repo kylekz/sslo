@@ -229,6 +229,20 @@ layer(HttpTest)("HTTP", (it) => {
     }),
   );
 
+  it.effect("refuses email addresses that could reach someone else", () =>
+    Effect.gen(function* () {
+      const account = { id: "Choerry1", pass: "Correct-horse1" };
+      yield* post("/id/account", account);
+      for (const email of ["a<b@example.com", "a@example.com,b@example.com", '"a"@example.com']) {
+        const { code } = yield* Effect.flatMap(
+          post("/id/account/info", { ...account, email }),
+          HttpClientResponse.schemaBodyJson(Schema.Struct({ code: Schema.Int })),
+        );
+        assert.strictEqual(code, IdentityCode.InvalidEmail, email);
+      }
+    }),
+  );
+
   it("counts a whole IPv6 network as one caller", () => {
     assert.strictEqual(networkOf("2001:db8:1:2:aaaa::1"), networkOf("2001:db8:1:2:bbbb::2"));
     assert.notStrictEqual(networkOf("2001:db8:1:2::1"), networkOf("2001:db8:1:3::1"));

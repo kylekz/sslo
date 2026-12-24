@@ -58,12 +58,14 @@ The client can also link a guest to an ID, disconnect it again and delete the ac
 
 ## What our server does
 
-- **Emails** go through Amazon SES. A sign-up needs the six-digit code, which works for 15 minutes and five guesses. Only confirmed addresses are exclusive, so nobody can block an address they do not own.
+- **Emails** go through Amazon SES. A sign-up needs the six-digit code, which works for 15 minutes and five guesses, and only for the address it was sent to. Only confirmed addresses are exclusive, so nobody can block an address they do not own.
 - **Passwords** are stored as Argon2id hashes. Tokens, codes and guest secrets are stored as SHA-256 hashes, so a copy of the database cannot be used to log in.
 - **Lifetimes**: access tokens 31 days, refresh tokens 90 days or a minute after they were used, sessions 30 days. A new login replaces the previous session.
 - **Password reset** sends a link to a page at `/reset`. Using it ends every session and token of the player.
 - **Linking** keeps the old login working until the new one is used for the first time, so a lost reply cannot lose an account.
 - **Deleting** a guest happens in the game. Members delete their ID and game on the "My game" page.
-- **Limits**, counted for each network the requests come from: 60 account requests a minute, 20 sign-ins in 15 minutes for one ID, 5 emails an hour to one address, and 5 guesses of an email code. All networks together have higher limits, so a stranger cannot lock out the owner. They are counted in memory, so several servers would each count for themselves.
+- **Limits**, counted for each network the requests come from: 60 account requests a minute, 20 sign-ins in 15 minutes for one ID, 10 emails an hour, 5 of them to one address, and 5 guesses of an email code.
+- **All networks together** have higher limits: 300 sign-ins in 15 minutes for one ID, 20 emails an hour to one address, and 100 emails an hour to anyone. A large group of strangers can use those up. Members can still sign in and reset their password from networks where they signed in during the last 30 days, but nobody can sign up while the limit for all emails is reached.
+- Both are counted in memory. Several servers would each count for themselves, and a restart forgets the networks.
 
 The screens still say "Dalcom ID", and the privacy links open Dalcomsoft's website.

@@ -79,7 +79,7 @@ bun run admin <ID> off
 - Only this script changes the flag. The panel itself cannot make anyone an admin.
 - Taking the flag away locks an admin out at once, because every request looks at it.
 - A login lasts 12 hours. It is separate from logins to the game, and ends when the password is reset.
-- Wrong passwords count together with the ones entered in the game: 20 in 15 minutes from one network for one ID.
+- One network can try 20 passwords in 15 minutes for one ID. The panel and the game server each count for themselves.
 
 ## Running it
 
@@ -91,7 +91,7 @@ This starts the game server and the admin panel, at <http://localhost:3100>. The
 
 `bun run build` and `bun run start` in `apps/admin` run it for real. Set `DATABASE_URL`, and `CONTENT_ROOT`, `HOST` and `PORT` if the defaults do not fit. It has to be reached through HTTPS, because browsers only store its cookie then.
 
-Every request behind a proxy seems to come from the proxy, so wrong passwords of all admins count together there.
+Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` for one on the same computer. Otherwise every request seems to come from the proxy, and a stranger who enters wrong passwords locks out the admins as well.
 
 ## How it is built
 

@@ -17,15 +17,18 @@ const failsWith = <A, R>(
 
 const emailedCode = Effect.map(Outbox.last, ({ text }) => /\d{6}/.exec(text)?.[0] ?? "");
 
-/** Signs up and confirms the address. */
-const register = Effect.fnUntraced(function* (username: string) {
-  const members = yield* Memberships;
-  const email = `${username}@example.com`;
-  yield* members.register(username, PASSWORD);
-  yield* members.setEmail(yield* members.signIn(username, PASSWORD), email);
-  yield* members.verifyEmail(email, yield* emailedCode);
-  return { email, member: yield* members.signIn(username, PASSWORD) };
-});
+const from = (network: string) => Effect.provideService(CallerNetwork, network);
+
+/** Signs up and confirms the address. Everyone does so at home, because one network can only send a few emails. */
+const register = (username: string) =>
+  Effect.gen(function* () {
+    const members = yield* Memberships;
+    const email = `${username}@example.com`;
+    yield* members.register(username, PASSWORD);
+    yield* members.setEmail(yield* members.signIn(username, PASSWORD), email);
+    yield* members.verifyEmail(email, yield* emailedCode);
+    return { email, member: yield* members.signIn(username, PASSWORD) };
+  }).pipe(from(`home of ${username}`));
 
 layer(TestApp)("Memberships", (it) => {
   it.effect("signs in regardless of the username's case, and only with the right password", () =>
@@ -124,12 +127,51 @@ layer(TestApp)("Memberships", (it) => {
     }),
   );
 
-  it.effect("limits how many emails one address can receive", () =>
+  it.effect("limits how many emails one address can receive, however it is written", () =>
     Effect.gen(function* () {
       const members = yield* Memberships;
-      for (let sent = 0; sent < 5; sent++) yield* members.sendPasswordReset("choerry@example.com");
-      yield* failsWith(members.sendPasswordReset("choerry@example.com"), "TooManyRequests");
+      for (let sent = 0; sent < 5; sent++)
+        yield* members.sendPasswordReset(`choerry+${sent}@example.com`);
+      yield* failsWith(members.sendPasswordReset("Choerry@example.com"), "TooManyRequests");
+    }).pipe(from("192.0.2.1")),
+  );
+
+  it.effect("limits how many emails one network can send, and all of them together", () =>
+    Effect.gen(function* () {
+      const members = yield* Memberships;
+      const { email } = yield* register("Chuu0001");
+      const send = (network: number, count: number) =>
+        Effect.forEach(
+          Array.from({ length: count }, (_, index) => index),
+          (index) => members.sendUsername(`${network}-${index}@example.com`),
+        ).pipe(from(`network ${network}`));
+      yield* send(0, 10);
+      yield* failsWith(send(0, 1), "TooManyRequests");
+      for (let network = 1; network <= 10; network++) yield* Effect.ignore(send(network, 10));
+      yield* failsWith(send(11, 1), "TooManyRequests");
+      // Members still get theirs where they have signed in before
+      yield* members.sendPasswordReset(email).pipe(from("home of Chuu0001"));
+
+      yield* TestClock.adjust("1 hour");
+      yield* send(0, 1);
     }),
+  );
+
+  it.effect("does not confirm an address with the code for another one", () =>
+    Effect.gen(function* () {
+      const members = yield* Memberships;
+      yield* members.register("Thief001", PASSWORD);
+      const thief = yield* members.signIn("Thief001", PASSWORD);
+      yield* members.setEmail(thief, "thief@example.com");
+      const code = yield* emailedCode;
+
+      // Using up the limit first means that no new code replaces the one the thief has
+      const victim = "victim@example.com";
+      for (let sent = 0; sent < 5; sent++) yield* members.sendUsername(victim);
+      yield* failsWith(members.setEmail(thief, victim), "TooManyRequests");
+      yield* failsWith(members.verifyEmail(victim, code), "WrongEmailCode");
+      assert.isNull((yield* members.signIn("Thief001", PASSWORD)).emailVerifiedAt);
+    }).pipe(from("192.0.2.2")),
   );
 
   it.effect("does not let strangers lock a member out", () =>
@@ -145,6 +187,30 @@ layer(TestApp)("Memberships", (it) => {
       for (let sent = 0; sent < 5; sent++) yield* stranger(members.sendPasswordReset(email));
       yield* failsWith(stranger(members.sendPasswordReset(email)), "TooManyRequests");
       yield* members.sendPasswordReset(email);
+    }),
+  );
+
+  it.effect("lets members in where they signed in before, even when many strangers try", () =>
+    Effect.gen(function* () {
+      const members = yield* Memberships;
+      const { email } = yield* register("HyeJoo01");
+      const signIn = members.signIn("HyeJoo01", PASSWORD);
+      const strangers = (
+        count: number,
+        attempt: Effect.Effect<unknown, { readonly code: number }>,
+      ) =>
+        Effect.forEach(
+          Array.from({ length: count }, (_, index) => index),
+          (index) => Effect.ignore(attempt).pipe(from(`stranger ${index}`)),
+        );
+      yield* strangers(300, members.signIn("HyeJoo01", "wrong"));
+      yield* failsWith(signIn.pipe(from("somewhere new")), "TooManyRequests");
+      yield* signIn.pipe(from("home of HyeJoo01"));
+
+      yield* strangers(20, members.sendPasswordReset(email));
+      const reset = members.sendPasswordReset(email);
+      yield* failsWith(reset.pipe(from("somewhere new")), "TooManyRequests");
+      yield* reset.pipe(from("home of HyeJoo01"));
     }),
   );
 

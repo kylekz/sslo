@@ -1,6 +1,6 @@
 /**
  * The production server: `bun run build`, then `bun run start`. It serves the built files, adds security headers and
- * hands everything else to TanStack Start. Settings: PORT (3100), HOST (127.0.0.1) and DATABASE_URL.
+ * hands everything else to TanStack Start. Settings: PORT (3100), HOST (127.0.0.1), DATABASE_URL and TRUSTED_PROXIES.
  */
 import { join } from "node:path";
 

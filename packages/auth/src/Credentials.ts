@@ -20,7 +20,7 @@ const make = Effect.gen(function* () {
 
   /** Finds the member with this username and password. The username's case does not matter. */
   const check = Effect.fn("Credentials.check")(function* (username: string, password: string) {
-    yield* attempts.count("signIn", username);
+    yield* attempts.count("signIn", username, username);
     const [member] = yield* db
       .select()
       .from(memberships)
@@ -29,7 +29,9 @@ const make = Effect.gen(function* () {
     const matches = yield* Effect.orDie(
       passwords.verify(password, member?.passwordHash ?? decoyHash),
     );
-    return matches && member !== undefined ? member : yield* new WrongCredentials();
+    if (!matches || member === undefined) return yield* new WrongCredentials();
+    yield* attempts.remember(username);
+    return member;
   });
 
   return { check };

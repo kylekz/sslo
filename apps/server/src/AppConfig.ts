@@ -1,5 +1,5 @@
-import { Config, Context, Effect, Layer, Schema } from "effect";
-import { IpNetwork } from "effect/net";
+import { TrustedProxies } from "@sslo/auth/CallerNetwork";
+import { Config, Context, Effect, Layer } from "effect";
 import { fileURLToPath } from "node:url";
 
 const REPOSITORY = fileURLToPath(new URL("../../..", import.meta.url));
@@ -14,11 +14,7 @@ const settings = Config.unwrap({
   contentRoot: Config.NonEmptyString("CONTENT_ROOT").pipe(Config.withDefault(REPOSITORY)),
   /** The key the game encrypts its requests with. Everyone with a copy of the game has it, so it protects nothing. */
   gameKey: Config.NonEmptyString("SSLO_AES_KEY"),
-  /** Networks of the proxies in front of the server, such as 10.0.0.0/8. Only their X-Forwarded headers are believed. */
-  trustedProxies: Config.Array(Schema.String, "TRUSTED_PROXIES").pipe(
-    Config.map((networks) => networks.map(IpNetwork.fromStringUnsafe)),
-    Config.withDefault([]),
-  ),
+  trustedProxies: TrustedProxies,
   /** Set both to serve HTTPS directly instead of through a proxy. */
   tls: Config.option(
     Config.all({

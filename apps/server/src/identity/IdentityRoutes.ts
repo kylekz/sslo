@@ -17,8 +17,9 @@ const Username = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9]{6,20}$/));
 export const NewPassword = Schema.String.check(
   Schema.isPattern(/^[a-zA-Z0-9~`!@#$%^&*()_+=[{\]};:<>|./?,-]{8,20}$/),
 );
+/** Without the characters that would let one address stand for several, or for one with a name in front. */
 const EmailAddress = Schema.String.check(
-  Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/),
+  Schema.isPattern(/^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]+$/),
   Schema.isMaxLength(254),
 );
 
