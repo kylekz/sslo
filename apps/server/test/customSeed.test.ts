@@ -1,6 +1,7 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
 import { FIRST_NEW_CODE, FIRST_NEW_EDGES, SONG_CODES } from "@sslo/content/catalog";
+import { FIRST_NEW_MISSION } from "@sslo/content/missions";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
 import { anotherDatabase } from "@sslo/database/testing";
@@ -106,6 +107,7 @@ layer(Repository)("The custom seed in git", (it) => {
         ["group_members", FIRST_NEW_CODE, 50_043],
         ["card_designs", FIRST_NEW_CODE, 50_078],
         ["card_edges", FIRST_NEW_EDGES, 1_011],
+        ["event_missions", FIRST_NEW_MISSION, 10_048],
       ] as const) {
         const numbers = addedIn(seed, table).map(({ code }) => Number(code));
         const expected = Array.from({ length: last - first + 1 }, (_, index) => first + index);

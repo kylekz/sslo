@@ -15,6 +15,7 @@ import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
 import {
   type AnyMission,
   isUsableGoal,
+  kindOf,
   type MissionOptions,
   type MissionPlace,
   rewardKinds,
@@ -49,6 +50,8 @@ type OwnWords = {
   /** Null means that there is no button. */
   readonly link: MissionLink | null | undefined;
 };
+
+const NOTHING_OWN: OwnWords = { title: undefined, text: undefined, link: undefined };
 
 /** Everything about one mission: what to do, the reward, the texts and where "Go" leads. */
 export function MissionDialog({
@@ -113,7 +116,16 @@ export function MissionDialog({
           <FieldGroup>
             <FieldSet>
               <FieldLegend>Goal</FieldLegend>
-              <GoalFields goal={goal} place={place} options={options} onChange={setGoal} />
+              <GoalFields
+                goal={goal}
+                place={place}
+                options={options}
+                onChange={(changed) => {
+                  setGoal(changed);
+                  // Nothing written for another kind of goal still fits
+                  if (kindOf(changed) !== kindOf(goal)) setOwn(NOTHING_OWN);
+                }}
+              />
             </FieldSet>
             <FieldSet>
               <FieldLegend>Reward</FieldLegend>
@@ -142,7 +154,7 @@ export function MissionDialog({
                 onChange={(changed) => setOwn((current) => ({ ...current, title: changed }))}
               />
               <TextFields
-                label="What to do"
+                label="Text"
                 maxLength={300}
                 text={own.text ?? suggested.text}
                 onChange={(changed) => setOwn((current) => ({ ...current, text: changed }))}

@@ -5,6 +5,10 @@
     "lastThemeId": 0,
     "events": [],
     "lastEventId": 0,
+    "missionPool": {
+      "daily": 0,
+      "weekly": 0
+    },
     "featuredPacks": {
       "priceOfTen": 150,
       "priceOfOne": 15,

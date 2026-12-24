@@ -449,4 +449,44 @@ layer(CustomApp)("The custom seed", (it) => {
       assert.deepStrictEqual(impossible, []);
     }),
   );
+
+  it.effect.skipIf(!hasCustomSeed)(
+    "asks for Chuu wherever it asks for all others of an album",
+    () =>
+      Effect.gen(function* () {
+        const { catalog, events } = yield* readEvents;
+        const chuu = catalog.artists.find(({ name }) => name === "Chuu")?.code;
+        const themes = new Map(themesIn(catalog).map((theme) => [theme.code, theme]));
+        let lists = 0;
+        for (const { tabs, code } of events) {
+          for (const { missions } of tabs) {
+            const goals = missions.flatMap(({ goal }) =>
+              goal.kind === "cards" ? [goal.cards] : [],
+            );
+            const ofTheme = goals.flatMap((cards) =>
+              cards.kind === "theme" && cards.member !== null ? [cards] : [],
+            );
+            const group = catalog.groups.find(
+              (candidate) => candidate.code === themes.get(ofTheme[0]?.theme ?? 0)?.group,
+            );
+            const member = group?.members.find(({ artist }) => artist === chuu);
+            if (group === undefined || member === undefined) continue;
+            lists++;
+            assert.strictEqual(ofTheme.length, group.members.length - 1, `${code}`);
+            assert.deepInclude(goals, { kind: "group", group: group.code, member: member.code });
+          }
+        }
+        assert.strictEqual(lists, 48);
+      }),
+  );
+
+  it.effect.skipIf(!hasCustomSeed)(
+    "has an event with Chuu that can be played to the last bonus",
+    () =>
+      Effect.gen(function* () {
+        // One more than in the original game, which the bonus for everything counts too
+        assert.strictEqual(yield* playThrough(BE_HONEST, "Chuu"), 26);
+      }),
+    60_000,
+  );
 });

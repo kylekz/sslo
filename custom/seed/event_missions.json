@@ -1,0 +1,2707 @@
+{
+  "added": [
+    {
+      "//": "Wanna go Mission Event",
+      "code": 10001,
+      "event_code": 98,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [x x] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([x x] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 2001,
+          "member": 50006
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 2007,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Make you mine Mission Event",
+      "code": 10002,
+      "event_code": 97,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1009,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Only you love Mission Event",
+      "code": 10003,
+      "event_code": 96,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1008,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Starlight  Mission Event",
+      "code": 10004,
+      "event_code": 95,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4012,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "I like it like that Mission Event",
+      "code": 10005,
+      "event_code": 92,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4011,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Four Seasons Mission Event",
+      "code": 10006,
+      "event_code": 83,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [#] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([#] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": 50007
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 3008,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Under the sky Mission Event",
+      "code": 10007,
+      "event_code": 82,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [Flip That] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([Flip That] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": 50010
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 6010,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "You know you know Mission Event",
+      "code": 10008,
+      "event_code": 76,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1007,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Every night Mission Event",
+      "code": 10009,
+      "event_code": 73,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5010,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hury Hury Mission Event",
+      "code": 10010,
+      "event_code": 72,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5009,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Wing Wing Wing Mission Event",
+      "code": 10011,
+      "event_code": 71,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [x x] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([x x] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 2001,
+          "member": 50006
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 2006,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Dam Di Dam Mission Event",
+      "code": 10012,
+      "event_code": 67,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4010,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "favOriTe Mission Event",
+      "code": 10013,
+      "event_code": 66,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1006,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "U R Mission Event",
+      "code": 10014,
+      "event_code": 65,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5008,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Who am I Mission Event",
+      "code": 10015,
+      "event_code": 64,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [#] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([#] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": 50007
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 3007,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "that that Mission Event",
+      "code": 10016,
+      "event_code": 61,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [Flip That] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([Flip That] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": 50010
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 6009,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "don't mind Mission Event",
+      "code": 10017,
+      "event_code": 60,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4009,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Perfect Love Mission Event",
+      "code": 10018,
+      "event_code": 58,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1005,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "go my way Mission Event",
+      "code": 10019,
+      "event_code": 57,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [Flip That] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([Flip That] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": 50010
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 6008,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "I love myself Mission Event",
+      "code": 10020,
+      "event_code": 53,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Paint The Town Mission Event",
+      "code": 10021,
+      "event_code": 52,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5007,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Curiosity Mission Event",
+      "code": 10022,
+      "event_code": 51,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [x x] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([x x] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 2001,
+          "member": 50006
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 2005,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "I'm so bad Mission Event",
+      "code": 10023,
+      "event_code": 50,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [#] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([#] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": 50007
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 3006,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Universe Mission Event",
+      "code": 10024,
+      "event_code": 45,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4007,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Colors Mission Event",
+      "code": 10025,
+      "event_code": 40,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [x x] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([x x] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 2001,
+          "member": 50006
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 2004,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 10026,
+      "event_code": 39,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [#] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([#] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": 50007
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 3005,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 10027,
+      "event_code": 37,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [Flip That] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([Flip That] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": 50010
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 6007,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Take me High Mission Event",
+      "code": 10028,
+      "event_code": 35,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1004,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Your Voice Mission Event",
+      "code": 10029,
+      "event_code": 33,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4006,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "POSE Mission Event",
+      "code": 10030,
+      "event_code": 31,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [Flip That] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([Flip That] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": 50010
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "A Different Night Mission Event",
+      "code": 10031,
+      "event_code": 29,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5006,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "365 Mission Event",
+      "code": 10032,
+      "event_code": 28,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [#] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([#] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": 50007
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 3004,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Where you at Mission Event",
+      "code": 10033,
+      "event_code": 27,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [x x] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([x x] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 2001,
+          "member": 50006
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 2003,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "code": 10034,
+      "event_code": 23,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4005,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "code": 10035,
+      "event_code": 22,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [Flip That] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([Flip That] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": 50010
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 6005,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Time to Shine Mission Event",
+      "code": 10036,
+      "event_code": 20,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5005,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Satellite Mission Event",
+      "code": 10037,
+      "event_code": 17,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [x x] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([x x] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 2001,
+          "member": 50006
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 2002,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Voice Mission Event",
+      "code": 10038,
+      "event_code": 15,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4004,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "So What Mission Event",
+      "code": 10039,
+      "event_code": 14,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [#] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([#] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": 50007
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 3003,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Stylish Mission Event",
+      "code": 10040,
+      "event_code": 12,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1003,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Dance On My Own Mission Event",
+      "code": 10041,
+      "event_code": 11,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5004,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "OOPS! Mission Event",
+      "code": 10042,
+      "event_code": 10,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4003,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "WOW Mission Event",
+      "code": 10043,
+      "event_code": 9,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5003,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Oh (Yes I Am) Mission Event",
+      "code": 10044,
+      "event_code": 7,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [#] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([#] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": 50007
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Flip That Mission Event",
+      "code": 10045,
+      "event_code": 6,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [Flip That] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([Flip That] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": 50010
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 6004,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "HEAT Mission Event",
+      "code": 10046,
+      "event_code": 5,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [+ +] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([+ +] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": 50005
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 1002,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Why Not? Mission Event",
+      "code": 10047,
+      "event_code": 4,
+      "tab": 2,
+      "position": 9,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [12:00] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([12:00] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": 50008
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 4002,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Be Honest Mission Event",
+      "code": 10048,
+      "event_code": 3,
+      "tab": 2,
+      "position": 10,
+      "title": "Obtain Card",
+      "korean_title": "카드 획득",
+      "text": "Obtain Chuu card 1 time (any [&] theme / A Grade or above / upgrade included)",
+      "korean_text": "Chuu 카드 1회 획득 ([&] 앨범 테마 상관없이 / A 등급 이상 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": 50009
+        },
+        "count": 1,
+        "grade": 2,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 5002,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    }
+  ],
+  "changed": [
+    {
+      "//": "Be Honest Mission Event",
+      "code": 120,
+      "position": 11
+    },
+    {
+      "//": "Be Honest Mission Event",
+      "code": 121,
+      "position": 12
+    },
+    {
+      "//": "Be Honest Mission Event",
+      "code": 122,
+      "position": 13
+    },
+    {
+      "//": "Why Not? Mission Event",
+      "code": 145,
+      "position": 10
+    },
+    {
+      "//": "Why Not? Mission Event",
+      "code": 146,
+      "position": 11
+    },
+    {
+      "//": "Why Not? Mission Event",
+      "code": 147,
+      "position": 12
+    },
+    {
+      "//": "HEAT Mission Event",
+      "code": 171,
+      "position": 11
+    },
+    {
+      "//": "HEAT Mission Event",
+      "code": 172,
+      "position": 12
+    },
+    {
+      "//": "HEAT Mission Event",
+      "code": 173,
+      "position": 13
+    },
+    {
+      "//": "Flip That Mission Event",
+      "code": 197,
+      "position": 11
+    },
+    {
+      "//": "Flip That Mission Event",
+      "code": 198,
+      "position": 12
+    },
+    {
+      "//": "Flip That Mission Event",
+      "code": 199,
+      "position": 13
+    },
+    {
+      "//": "Oh (Yes I Am) Mission Event",
+      "code": 222,
+      "position": 10
+    },
+    {
+      "//": "Oh (Yes I Am) Mission Event",
+      "code": 223,
+      "position": 11
+    },
+    {
+      "//": "Oh (Yes I Am) Mission Event",
+      "code": 224,
+      "position": 12
+    },
+    {
+      "//": "WOW Mission Event",
+      "code": 279,
+      "position": 11
+    },
+    {
+      "//": "WOW Mission Event",
+      "code": 280,
+      "position": 12
+    },
+    {
+      "//": "WOW Mission Event",
+      "code": 281,
+      "position": 13
+    },
+    {
+      "//": "OOPS! Mission Event",
+      "code": 304,
+      "position": 10
+    },
+    {
+      "//": "OOPS! Mission Event",
+      "code": 305,
+      "position": 11
+    },
+    {
+      "//": "OOPS! Mission Event",
+      "code": 306,
+      "position": 12
+    },
+    {
+      "//": "Dance On My Own Mission Event",
+      "code": 330,
+      "position": 11
+    },
+    {
+      "//": "Dance On My Own Mission Event",
+      "code": 331,
+      "position": 12
+    },
+    {
+      "//": "Dance On My Own Mission Event",
+      "code": 332,
+      "position": 13
+    },
+    {
+      "//": "Stylish Mission Event",
+      "code": 356,
+      "position": 11
+    },
+    {
+      "//": "Stylish Mission Event",
+      "code": 357,
+      "position": 12
+    },
+    {
+      "//": "Stylish Mission Event",
+      "code": 358,
+      "position": 13
+    },
+    {
+      "//": "So What Mission Event",
+      "code": 412,
+      "position": 10
+    },
+    {
+      "//": "So What Mission Event",
+      "code": 413,
+      "position": 11
+    },
+    {
+      "//": "So What Mission Event",
+      "code": 414,
+      "position": 12
+    },
+    {
+      "//": "Voice Mission Event",
+      "code": 437,
+      "position": 10
+    },
+    {
+      "//": "Voice Mission Event",
+      "code": 438,
+      "position": 11
+    },
+    {
+      "//": "Voice Mission Event",
+      "code": 439,
+      "position": 12
+    },
+    {
+      "//": "Satellite Mission Event",
+      "code": 491,
+      "position": 11
+    },
+    {
+      "//": "Satellite Mission Event",
+      "code": 492,
+      "position": 12
+    },
+    {
+      "//": "Satellite Mission Event",
+      "code": 493,
+      "position": 13
+    },
+    {
+      "//": "Time to Shine Mission Event",
+      "code": 547,
+      "position": 11
+    },
+    {
+      "//": "Time to Shine Mission Event",
+      "code": 548,
+      "position": 12
+    },
+    {
+      "//": "Time to Shine Mission Event",
+      "code": 549,
+      "position": 13
+    },
+    {
+      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "code": 604,
+      "position": 11
+    },
+    {
+      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "code": 605,
+      "position": 12
+    },
+    {
+      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "code": 606,
+      "position": 13
+    },
+    {
+      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "code": 629,
+      "position": 10
+    },
+    {
+      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "code": 630,
+      "position": 11
+    },
+    {
+      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "code": 631,
+      "position": 12
+    },
+    {
+      "//": "Where you at Mission Event",
+      "code": 733,
+      "position": 11
+    },
+    {
+      "//": "Where you at Mission Event",
+      "code": 734,
+      "position": 12
+    },
+    {
+      "//": "Where you at Mission Event",
+      "code": 735,
+      "position": 13
+    },
+    {
+      "//": "365 Mission Event",
+      "code": 758,
+      "position": 10
+    },
+    {
+      "//": "365 Mission Event",
+      "code": 759,
+      "position": 11
+    },
+    {
+      "//": "365 Mission Event",
+      "code": 760,
+      "position": 12
+    },
+    {
+      "//": "A Different Night Mission Event",
+      "code": 784,
+      "position": 11
+    },
+    {
+      "//": "A Different Night Mission Event",
+      "code": 785,
+      "position": 12
+    },
+    {
+      "//": "A Different Night Mission Event",
+      "code": 786,
+      "position": 13
+    },
+    {
+      "//": "POSE Mission Event",
+      "code": 829,
+      "position": 11
+    },
+    {
+      "//": "POSE Mission Event",
+      "code": 830,
+      "position": 12
+    },
+    {
+      "//": "POSE Mission Event",
+      "code": 831,
+      "position": 13
+    },
+    {
+      "//": "Your Voice Mission Event",
+      "code": 887,
+      "position": 10
+    },
+    {
+      "//": "Your Voice Mission Event",
+      "code": 888,
+      "position": 11
+    },
+    {
+      "//": "Your Voice Mission Event",
+      "code": 889,
+      "position": 12
+    },
+    {
+      "//": "Take me High Mission Event",
+      "code": 932,
+      "position": 11
+    },
+    {
+      "//": "Take me High Mission Event",
+      "code": 933,
+      "position": 12
+    },
+    {
+      "//": "Take me High Mission Event",
+      "code": 934,
+      "position": 13
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 977,
+      "position": 11
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 978,
+      "position": 12
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 979,
+      "position": 13
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 1035,
+      "position": 10
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 1036,
+      "position": 11
+    },
+    {
+      "//": "Bring the light Mission Event",
+      "code": 1037,
+      "position": 12
+    },
+    {
+      "//": "Colors Mission Event",
+      "code": 1061,
+      "position": 11
+    },
+    {
+      "//": "Colors Mission Event",
+      "code": 1062,
+      "position": 12
+    },
+    {
+      "//": "Colors Mission Event",
+      "code": 1063,
+      "position": 13
+    },
+    {
+      "//": "Universe Mission Event",
+      "code": 1185,
+      "position": 10
+    },
+    {
+      "//": "Universe Mission Event",
+      "code": 1186,
+      "position": 11
+    },
+    {
+      "//": "Universe Mission Event",
+      "code": 1187,
+      "position": 12
+    },
+    {
+      "//": "I'm so bad Mission Event",
+      "code": 1306,
+      "position": 10
+    },
+    {
+      "//": "I'm so bad Mission Event",
+      "code": 1307,
+      "position": 11
+    },
+    {
+      "//": "I'm so bad Mission Event",
+      "code": 1308,
+      "position": 12
+    },
+    {
+      "//": "Curiosity Mission Event",
+      "code": 1332,
+      "position": 11
+    },
+    {
+      "//": "Curiosity Mission Event",
+      "code": 1333,
+      "position": 12
+    },
+    {
+      "//": "Curiosity Mission Event",
+      "code": 1334,
+      "position": 13
+    },
+    {
+      "//": "Paint The Town Mission Event",
+      "code": 1358,
+      "position": 11
+    },
+    {
+      "//": "Paint The Town Mission Event",
+      "code": 1359,
+      "position": 12
+    },
+    {
+      "//": "Paint The Town Mission Event",
+      "code": 1360,
+      "position": 13
+    },
+    {
+      "//": "I love myself Mission Event",
+      "code": 1383,
+      "position": 10
+    },
+    {
+      "//": "I love myself Mission Event",
+      "code": 1384,
+      "position": 11
+    },
+    {
+      "//": "I love myself Mission Event",
+      "code": 1385,
+      "position": 12
+    },
+    {
+      "//": "go my way Mission Event",
+      "code": 1508,
+      "position": 11
+    },
+    {
+      "//": "go my way Mission Event",
+      "code": 1509,
+      "position": 12
+    },
+    {
+      "//": "go my way Mission Event",
+      "code": 1510,
+      "position": 13
+    },
+    {
+      "//": "Perfect Love Mission Event",
+      "code": 1534,
+      "position": 11
+    },
+    {
+      "//": "Perfect Love Mission Event",
+      "code": 1535,
+      "position": 12
+    },
+    {
+      "//": "Perfect Love Mission Event",
+      "code": 1536,
+      "position": 13
+    },
+    {
+      "//": "don't mind Mission Event",
+      "code": 1578,
+      "position": 10
+    },
+    {
+      "//": "don't mind Mission Event",
+      "code": 1579,
+      "position": 11
+    },
+    {
+      "//": "don't mind Mission Event",
+      "code": 1580,
+      "position": 12
+    },
+    {
+      "//": "that that Mission Event",
+      "code": 1604,
+      "position": 11
+    },
+    {
+      "//": "that that Mission Event",
+      "code": 1605,
+      "position": 12
+    },
+    {
+      "//": "that that Mission Event",
+      "code": 1606,
+      "position": 13
+    },
+    {
+      "//": "Who am I Mission Event",
+      "code": 1677,
+      "position": 10
+    },
+    {
+      "//": "Who am I Mission Event",
+      "code": 1678,
+      "position": 11
+    },
+    {
+      "//": "Who am I Mission Event",
+      "code": 1679,
+      "position": 12
+    },
+    {
+      "//": "U R Mission Event",
+      "code": 1703,
+      "position": 11
+    },
+    {
+      "//": "U R Mission Event",
+      "code": 1704,
+      "position": 12
+    },
+    {
+      "//": "U R Mission Event",
+      "code": 1705,
+      "position": 13
+    },
+    {
+      "//": "favOriTe Mission Event",
+      "code": 1729,
+      "position": 11
+    },
+    {
+      "//": "favOriTe Mission Event",
+      "code": 1730,
+      "position": 12
+    },
+    {
+      "//": "favOriTe Mission Event",
+      "code": 1731,
+      "position": 13
+    },
+    {
+      "//": "Dam Di Dam Mission Event",
+      "code": 1754,
+      "position": 10
+    },
+    {
+      "//": "Dam Di Dam Mission Event",
+      "code": 1755,
+      "position": 11
+    },
+    {
+      "//": "Dam Di Dam Mission Event",
+      "code": 1756,
+      "position": 12
+    },
+    {
+      "//": "Wing Wing Wing Mission Event",
+      "code": 1879,
+      "position": 11
+    },
+    {
+      "//": "Wing Wing Wing Mission Event",
+      "code": 1880,
+      "position": 12
+    },
+    {
+      "//": "Wing Wing Wing Mission Event",
+      "code": 1881,
+      "position": 13
+    },
+    {
+      "//": "Hury Hury Mission Event",
+      "code": 1905,
+      "position": 11
+    },
+    {
+      "//": "Hury Hury Mission Event",
+      "code": 1906,
+      "position": 12
+    },
+    {
+      "//": "Hury Hury Mission Event",
+      "code": 1907,
+      "position": 13
+    },
+    {
+      "//": "Every night Mission Event",
+      "code": 1931,
+      "position": 11
+    },
+    {
+      "//": "Every night Mission Event",
+      "code": 1932,
+      "position": 12
+    },
+    {
+      "//": "Every night Mission Event",
+      "code": 1933,
+      "position": 13
+    },
+    {
+      "//": "You know you know Mission Event",
+      "code": 2005,
+      "position": 11
+    },
+    {
+      "//": "You know you know Mission Event",
+      "code": 2006,
+      "position": 12
+    },
+    {
+      "//": "You know you know Mission Event",
+      "code": 2007,
+      "position": 13
+    },
+    {
+      "//": "Under the sky Mission Event",
+      "code": 2176,
+      "position": 11
+    },
+    {
+      "//": "Under the sky Mission Event",
+      "code": 2177,
+      "position": 12
+    },
+    {
+      "//": "Under the sky Mission Event",
+      "code": 2178,
+      "position": 13
+    },
+    {
+      "//": "Four Seasons Mission Event",
+      "code": 2201,
+      "position": 10
+    },
+    {
+      "//": "Four Seasons Mission Event",
+      "code": 2202,
+      "position": 11
+    },
+    {
+      "//": "Four Seasons Mission Event",
+      "code": 2203,
+      "position": 12
+    },
+    {
+      "//": "I like it like that Mission Event",
+      "code": 2401,
+      "position": 10
+    },
+    {
+      "//": "I like it like that Mission Event",
+      "code": 2402,
+      "position": 11
+    },
+    {
+      "//": "I like it like that Mission Event",
+      "code": 2403,
+      "position": 12
+    },
+    {
+      "//": "Starlight  Mission Event",
+      "code": 2474,
+      "position": 10
+    },
+    {
+      "//": "Starlight  Mission Event",
+      "code": 2475,
+      "position": 11
+    },
+    {
+      "//": "Starlight  Mission Event",
+      "code": 2476,
+      "position": 12
+    },
+    {
+      "//": "Only you love Mission Event",
+      "code": 2500,
+      "position": 11
+    },
+    {
+      "//": "Only you love Mission Event",
+      "code": 2501,
+      "position": 12
+    },
+    {
+      "//": "Only you love Mission Event",
+      "code": 2502,
+      "position": 13
+    },
+    {
+      "//": "Make you mine Mission Event",
+      "code": 2526,
+      "position": 11
+    },
+    {
+      "//": "Make you mine Mission Event",
+      "code": 2527,
+      "position": 12
+    },
+    {
+      "//": "Make you mine Mission Event",
+      "code": 2528,
+      "position": 13
+    },
+    {
+      "//": "Wanna go Mission Event",
+      "code": 2552,
+      "position": 11
+    },
+    {
+      "//": "Wanna go Mission Event",
+      "code": 2553,
+      "position": 12
+    },
+    {
+      "//": "Wanna go Mission Event",
+      "code": 2554,
+      "position": 13
+    },
+    {
+      "//": "SUPERSTAR LOONA LAST EVENT",
+      "code": 2618,
+      "text": "Obtain 12 '[+ +]' Group Cards (R Grade / Upgrade included)",
+      "korean_text": "'[+ +]' 그룹 카드 12장 획득 (R 등급 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 1001,
+          "member": null
+        },
+        "count": 12,
+        "grade": 4,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      }
+    },
+    {
+      "//": "SUPERSTAR LOONA LAST EVENT",
+      "code": 2619,
+      "text": "Obtain 12 '[x x]' Group Cards (R Grade / Upgrade included)",
+      "korean_text": "'[x x]' 그룹 카드 12장 획득 (R 등급 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 2001,
+          "member": null
+        },
+        "count": 12,
+        "grade": 4,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      }
+    },
+    {
+      "//": "SUPERSTAR LOONA LAST EVENT",
+      "code": 2620,
+      "text": "Obtain 11 '[#]' Group Cards (R Grade / Upgrade included)",
+      "korean_text": "'[#]' 그룹 카드 11장 획득 (R 등급 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 3001,
+          "member": null
+        },
+        "count": 11,
+        "grade": 4,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      }
+    },
+    {
+      "//": "SUPERSTAR LOONA LAST EVENT",
+      "code": 2621,
+      "text": "Obtain 11 '[12:00]' Group Cards (R Grade / Upgrade included)",
+      "korean_text": "'[12:00]' 그룹 카드 11장 획득 (R 등급 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 4001,
+          "member": null
+        },
+        "count": 11,
+        "grade": 4,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      }
+    },
+    {
+      "//": "SUPERSTAR LOONA LAST EVENT",
+      "code": 2622,
+      "text": "Obtain 12 '[&]' Group Cards (R Grade / Upgrade included)",
+      "korean_text": "'[&]' 그룹 카드 12장 획득 (R 등급 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 5001,
+          "member": null
+        },
+        "count": 12,
+        "grade": 4,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      }
+    },
+    {
+      "//": "SUPERSTAR LOONA LAST EVENT",
+      "code": 2623,
+      "text": "Obtain 12 '[Flip That]' Group Cards (R Grade / Upgrade included)",
+      "korean_text": "'[Flip That]' 그룹 카드 12장 획득 (R 등급 / 업그레이드 포함)",
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "group",
+          "group": 6001,
+          "member": null
+        },
+        "count": 12,
+        "grade": 4,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      }
+    }
+  ],
+  "removed": []
+}
