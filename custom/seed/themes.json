@@ -134,6 +134,15 @@
       "edges_code": 1017,
       "small_name": "/custom/da43f6197a65e1c1f4e2e8b4cc324ea63dc01a44c99e260320193b93d0f11330.png",
       "large_name": "/custom/ae1df8a5286e5e604c032c791ec2dacff32369ca7756c1eb2e48691e5a0def78.png"
+    },
+    {
+      "code": 50016,
+      "release_id": 50016,
+      "name": "Algorithm (Eng Ver.)",
+      "group_code": 50017,
+      "edges_code": 1018,
+      "small_name": "/custom/71de7c6e65b71558920f06d56ee54fd8b84426d2db323c0f31a3afa0f6d4857e.png",
+      "large_name": "/custom/7d4a2fec49a19ba30690fad547401d058ad5bd3161a3efcfa0d13805259b3ae9.png"
     }
   ],
   "changed": [

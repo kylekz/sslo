@@ -152,6 +152,15 @@
       "grade_a": "/custom/dd82f22b11229081f6ea16cc9daccc3fc8eca58f4cd749f8456977acf4e1e3b8.png",
       "grade_s": "/custom/07b086d20e0013bd93c6053859476ad6da6fece9b647dc1b02e4e3d4428d3357.png",
       "grade_r": "/custom/de62db8e0f8b55f7d4570e2c828b44c1847f96b611963760f715c905230c2222.png"
+    },
+    {
+      "code": 1018,
+      "name": "Algorithm (Eng Ver.)",
+      "grade_c": "/custom/6c4a7462d03e081c8a292ef2bebb835359d96cf4e01dfa748506cfa368278935.png",
+      "grade_b": "/custom/ff2bd580382fee341bc74dafe2b2d8d7a1003188a289fc0daf59ab97a3bbf226.png",
+      "grade_a": "/custom/0f7c1bdbfefac48f036252d2e1ff51b099b7a9e7ad043d87f113f2b1d67fa591.png",
+      "grade_s": "/custom/adb8246a5abd95a728aa74c10a0db15590aceb5a12af1b5e427f0bdd1f44e7fe.png",
+      "grade_r": "/custom/38e16c5fdd81fd159beafaea20c37f5ed8585315e9b718b980223be1522e89b0.png"
     }
   ],
   "changed": [],

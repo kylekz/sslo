@@ -20,17 +20,17 @@ exports[`The real seeds > give the original game > retail 1`] = `
 exports[`The real seeds > give the original game and everything we made > custom 1`] = `
 {
   "artists": "12 1e4070f4a570107d",
-  "card_designs": "1622 5c4479d72534cdf4",
-  "card_edges": "86 a3f8aeb70cadacff",
-  "group_members": "187 daa44aafbb62f070",
-  "groups": "40 a7338c0f0fa5969a",
+  "card_designs": "1628 990d8aeed3a65e2e",
+  "card_edges": "87 e56f2855994c474a",
+  "group_members": "190 19ee609744d3c515",
+  "groups": "41 c2e81bcebc69c98e",
   "revisions": [
     "1 c54c2d7be098716f",
-    "2 d60619f8dc3137dc",
+    "2 4ac582c0214f3275",
   ],
-  "song_details": "22 4930519dcea06a92",
-  "songs": "117 29d8459017cecf28",
-  "theme_releases": "108 123d0ceb60898b54",
-  "themes": "119 8b0329d188f67c3e",
+  "song_details": "23 15a9618ac8139023",
+  "songs": "118 e5fdc2e66a029f00",
+  "theme_releases": "109 28d34a7994cabe5c",
+  "themes": "120 3e622587cd692428",
 }
 `;

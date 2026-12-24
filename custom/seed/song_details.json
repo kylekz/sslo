@@ -351,6 +351,22 @@
       "easy_notes": 171,
       "normal_notes": 367,
       "hard_notes": 606
+    },
+    {
+      "//": "Algorithm (Eng Rock Ver.)",
+      "song_code": 30021,
+      "track_number": 2,
+      "released_on": "2024-09-23",
+      "genre": 9,
+      "audio": "/custom/f2bff0d8e40f6800cc1e1f5d05a16e0147619c0db58c64e5c2b83c724abe60f2.ogg",
+      "preview": "/custom/9f134f1314b9d475de1bfa50d567632d1767b9de7bb8caa188e3d89e3b633fb0.ogg",
+      "easy": "/custom/95a6e7c3c19c3e7fb1200103b0647192d640308415016a8ff933ec5a42685827.seq",
+      "normal": "/custom/a1c9e22a682b4085a90964108fe3a29010058fa5523b0d3a96abe737f283eb3d.seq",
+      "hard": "/custom/4bb7c0eb0c75a28d07c7da34e804ea4b483e91ec89b884c16724b9cbc931daed.seq",
+      "seconds": 97.04551630434783,
+      "easy_notes": 174,
+      "normal_notes": 319,
+      "hard_notes": 552
     }
   ],
   "changed": [],

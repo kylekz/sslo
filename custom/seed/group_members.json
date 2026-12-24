@@ -703,6 +703,39 @@
       "portrait": "/custom/5cadb15787b99909db90cf8c329283a45279c939e821505556879651c6328ed6.png",
       "small_placeholder": "/custom/d6f3cfd648629f519e3accad0d4cf4007c70834f95dc1038b99134c81a9c83a6.png",
       "large_placeholder": "/custom/d4afbe58dd2a754a86515fa399c0be61942c1c8faaa97dac5b7549ee79de38ef.png"
+    },
+    {
+      "//": "Algorithm (Eng Ver.), HeeJin",
+      "code": 50065,
+      "group_code": 50017,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin_v.png",
+      "portrait": "/custom/1419f4865782de7d5f494d58c3c8e559236e8c70a2c9b800fefeba7fcd7d0ecd.png",
+      "small_placeholder": "/custom/b6f4190f894af43fc7e9824525142544cd4bb7d5a09a1d5b05ab528728be48dd.png",
+      "large_placeholder": "/custom/7d49f7bfcf7dae59649d708098d27b1db5ba3602b59d4e744de90dc65fecd308.png"
+    },
+    {
+      "//": "Algorithm (Eng Ver.), HeeJin",
+      "code": 50066,
+      "group_code": 50017,
+      "artist_code": 1,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_heejin_d.png",
+      "portrait": "/custom/fb0705c85ad1393b7ca87fee8535928a05c72d86aaf717c34550a0f60b7cfd2c.png",
+      "small_placeholder": "/custom/28ddeb86ae4576b8490f2ee0d840e3bc0e488556c08b6b79c042f3cfe8f03311.png",
+      "large_placeholder": "/custom/5748c2913145b65c893b772d547997600dde13fdf9ae8d533383b1082c2c1de6.png"
+    },
+    {
+      "//": "Algorithm (Eng Ver.), HeeJin",
+      "code": 50067,
+      "group_code": 50017,
+      "artist_code": 1,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_heejin_r.png",
+      "portrait": "/custom/24aa513bdc1ad5431f914314469e04b3f4af1be6060dabe0f97e894021faa4a2.png",
+      "small_placeholder": "/custom/b375f02b79eaa44333bb38de9ddefbe895e4db5157f4c85d83acfe346722ed8a.png",
+      "large_placeholder": "/custom/21c22d5349a475cec948f0405a4344dd979ffbf61c94b06ca3b868324c2e2670.png"
     }
   ],
   "changed": [

@@ -119,6 +119,12 @@
       "name": "Plastic Candy",
       "group_code": 50016,
       "is_hidden": false
+    },
+    {
+      "code": 30021,
+      "name": "Algorithm (Eng Rock Ver.)",
+      "group_code": 50017,
+      "is_hidden": false
     }
   ],
   "changed": [

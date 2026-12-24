@@ -159,6 +159,16 @@
       "album_picture": "/custom/2df19e0bc0dea4f374d78da0803f14ff58300159189133bc451373c9b4608392.png",
       "album_colour": "#0a8857",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50017,
+      "name": "Algorithm (Eng Ver.)",
+      "emblem": "/custom/a1b5c4d0363a8ea7f1a973b7926a7441153212875260fb3b81f31c79a2d3745a.png",
+      "cover": "/custom/4cc25859284817679d5f4ea1596803d8c73321c38e8c38e3293ff73c60e236f1.png",
+      "background": "/custom/55f646df759e38ae6db7811d3439c89cceae2aeda56cbe8ac42f1bb1d98d6afb.png",
+      "album_picture": "/custom/d306e1a391ba661092d9d0f6649fcfda05eeb404cac3d3441fa2c947d62fe4fe.png",
+      "album_colour": "#d9478a",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [
