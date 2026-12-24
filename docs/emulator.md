@@ -7,7 +7,8 @@ The [README](../README.md#setup) has the one-time setup: `unpack`, `assets`, `pa
 ## 1. Start a sandbox
 
 ```bash
-docker compose up -d
+docker compose up -d postgres floci mailpit
+docker compose stop caddy                 # it has the ports of the sandbox, if it runs
 bun run sandbox <name>
 ```
 

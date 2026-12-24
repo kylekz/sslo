@@ -90,7 +90,7 @@ Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and op
 
 ## Tests
 
-`bun run test` in `apps/server` needs the database from `docker compose up`. Each test file makes a database of its own there and deletes it afterwards, so locks and constraints behave as in production.
+`bun run test` in `apps/server` needs the database and the email stand-in: `docker compose up -d postgres floci mailpit`. Each test file makes a database of its own there and deletes it afterwards, so locks and constraints behave as in production.
 
 - **Replaced in tests:** the clock, emails (`Outbox`), password hashing, the settings and the game's files, for which `CatalogTest.ts` has a small set with round numbers.
 - **Chance** decides as usual, unless a test loads the dice: `LoadedDice.next(0.5)` sets the next random numbers, and `LoadedDice.always(0)` all of them. The real odds still apply.

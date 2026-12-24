@@ -1,15 +1,14 @@
-# For development and production. COMPOSE_PROFILES in .env decides what starts besides Postgres, see .env.example.
+# The same for development and production. Only the values in .env differ, see .env.example.
 
-x-app: &app
-  profiles: [production]
+x-service: &service
   restart: unless-stopped
   logging:
     options: { max-size: 10m, max-file: "5" }
 
 services:
   postgres:
+    <<: *service
     image: postgres:17.6-alpine
-    restart: unless-stopped
     environment:
       POSTGRES_USER: sslo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sslo}
@@ -25,9 +24,11 @@ services:
       start_period: 30s
       start_interval: 1s
 
-  # Stands in for Amazon SES and passes every email on to Mailpit
+  # Stands in for Amazon SES and passes every email on to Mailpit. Both only run if AWS_ENDPOINT_URL_SESV2 is set: this
+  # gives 01 with it and 0 without
   floci:
-    profiles: [development]
+    <<: *service
+    scale: &if-stand-in "0${AWS_ENDPOINT_URL_SESV2:+1}"
     # This variant includes the AWS command line tool that ready.sh uses
     image: floci/floci:2.4.0-compat
     environment:
@@ -44,13 +45,14 @@ services:
 
   # Shows the emails at http://localhost:8035
   mailpit:
-    profiles: [development]
+    <<: *service
+    scale: *if-stand-in
     image: axllent/mailpit:v1.31.6
     ports:
       - "127.0.0.1:8035:8025"
 
   server:
-    <<: *app
+    <<: *service
     build:
       context: .
       dockerfile: apps/server/Dockerfile
@@ -66,7 +68,8 @@ services:
       AWS_REGION:
       AWS_ACCESS_KEY_ID:
       AWS_SECRET_ACCESS_KEY:
-      AWS_ENDPOINT_URL_SESV2:
+      # The stand-in has another address inside of Docker. Empty means Amazon itself
+      AWS_ENDPOINT_URL_SESV2: ${AWS_ENDPOINT_URL_SESV2:+http://floci:4566}
       OTEL_EXPORTER_OTLP_ENDPOINT:
     volumes: &game-files
       - ${GAME_FILES:-./work}:/content/work:ro
@@ -75,7 +78,7 @@ services:
         condition: service_healthy
 
   admin:
-    <<: *app
+    <<: *service
     build:
       context: .
       dockerfile: apps/admin/Dockerfile
@@ -88,17 +91,20 @@ services:
       server:
         condition: service_healthy
 
-  # Gets the certificates and passes requests on to the apps
+  # Passes requests on to the apps, by the addresses in .env. Gets certificates for those with https://
   caddy:
-    <<: *app
+    <<: *service
     image: caddy:2.11.9-alpine
     environment:
       PUBLIC_URL:
       ADMIN_URL:
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "${HOST:-127.0.0.1}:80:80"
+      - "${HOST:-127.0.0.1}:443:443"
+      - "${HOST:-127.0.0.1}:443:443/udp"
+      # For addresses with a port, in development
+      - "${HOST:-127.0.0.1}:8080:8080"
+      - "${HOST:-127.0.0.1}:3100:3100"
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data
@@ -108,7 +114,7 @@ services:
 
   # Writes a copy of the database to backups/ once a day
   backup:
-    <<: *app
+    <<: *service
     image: postgres:17.6-alpine
     init: true
     command: ["sh", "/backup.sh"]

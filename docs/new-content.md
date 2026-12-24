@@ -34,7 +34,8 @@ Make the folders with `mkdir -p custom/<folder>/{group,border,<member>,<member>}
 ## 1. Sandbox
 
 ```bash
-docker compose up -d
+docker compose up -d postgres floci mailpit
+docker compose stop caddy
 bun run sandbox <name>
 ```
 

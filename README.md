@@ -37,14 +37,15 @@ You need Bun 1.5 or later, Docker, Python 3, a JDK, Xcode's command line tools, 
    bun run patch
    ```
 
-3. Start the database and the email stand-ins, then the server and the admin panel. All of them read `.env`, which `unpack` wrote:
+3. Start everything, the same way as in production. The settings are in `.env`, which `unpack` wrote:
 
    ```bash
-   docker compose up -d
-   bun run dev
+   docker compose up -d --build
    ```
 
-   Emails with sign-up codes arrive at <http://localhost:8035>.
+   The admin panel is at <http://localhost:3100>, and emails with sign-up codes arrive at <http://localhost:8035>.
+
+   To work on the code, use `bun run dev` instead. It stops the containers of the server and the panel, and runs both from the source, so changes take effect at once. `docker compose up -d` brings the containers back.
 
 4. Create an emulator called `sslo` once, then start it, and install and open the game:
 
@@ -55,11 +56,11 @@ You need Bun 1.5 or later, Docker, Python 3, a JDK, Xcode's command line tools, 
    packages/toolkit/phone.sh start
    ```
 
-The game reaches the server at `http://10.0.2.2:8080`, which is the host machine as seen from the Android emulator. To use another address, set `PUBLIC_URL` for `assets`, `patch` and `dev` alike. It must be 27 characters or shorter, because it replaces text of a fixed length inside the game.
+The game reaches the server at `http://10.0.2.2:8080`, which is the host machine as seen from the Android emulator. To use another address, set `PUBLIC_URL` in `.env`, then run `assets` and `patch` again. It must be 27 characters or shorter, because it replaces text of a fixed length inside the game.
 
-The server only accepts connections from this computer. Set `HOST` to listen on another network address.
+Only this computer can connect. Set `HOST` in `.env` to listen on another network address.
 
-Restart the server after running `assets`.
+After running `assets`, restart the server: `docker compose restart server admin`.
 
 [emulator.md](docs/emulator.md) shows how to get around in the game, and how to try something with a database of its own.
 
@@ -71,13 +72,12 @@ This needs a Mac with Apple silicon and Xcode, an Apple account that has owned t
 2. Save it as `content/SuperStarLOONA_3.12.4.decrypted.ipa`.
 3. In Xcode, add your Apple account under **Settings > Accounts**, then create an **Apple Development** certificate under **Manage Certificates**. `security find-identity -v -p codesigning` should list it. If it does not, install the WWDR G3 certificate from [Apple](https://www.apple.com/certificateauthority/).
 4. Connect the iPhone and turn on **Settings > Privacy & Security > Developer Mode** on it.
-5. Build everything with the address the iPhone will use, then start the server on it:
+5. Set `HOST=100.x.y.z` and `PUBLIC_URL=http://100.x.y.z:8080` in `.env`, with the address the iPhone will use. Then build everything and start the server on it:
 
    ```bash
-   export HOST=100.x.y.z PUBLIC_URL=http://100.x.y.z:8080
    bun run assets
    bun run patch:ios
-   bun run dev
+   docker compose up -d --build
    ```
 
 6. Install the game:

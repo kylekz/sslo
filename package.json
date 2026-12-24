@@ -11,7 +11,7 @@
     "assets": "turbo run assets",
     "patch": "turbo run patch",
     "patch:ios": "turbo run patch:ios",
-    "dev": "turbo run dev",
+    "dev": "docker compose stop caddy server admin && docker compose up -d --wait postgres floci mailpit && turbo run dev",
     "sandbox": "bun packages/toolkit/sandbox.ts",
     "build": "turbo run build",
     "lint": "turbo run lint",

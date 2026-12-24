@@ -185,16 +185,17 @@ The packages contain more addresses, but only in the code of services that never
 
 The address of the server is in the app, in every table and in the server's settings. All three have to match:
 
+Set `PUBLIC_URL` in `.env`, and `HOST` too, so that other devices can reach the server. Then:
+
 ```bash
-export PUBLIC_URL=http://100.x.y.z:8080
-bun run assets   # the tables
-bun run patch    # Android. For the iPhone, patch:ios
-bun run dev      # the server. Set HOST too, so that other devices can reach it
+bun run assets               # the tables
+bun run patch                # Android. For the iPhone, patch:ios
+docker compose up -d         # the server
 ```
 
 - **`PUBLIC_URL` can have 27 characters at most**, with `http://` and the port. The shortest limit comes from `https://sslo-login.dalcomsoft.net/`: 34 characters, minus 7 for `/queue/`. The patchers stop if it is too long.
 - HTTP and HTTPS both work.
-- Without `PUBLIC_URL`, everything uses the emulator's `http://10.0.2.2:8080`, except `patch:ios`, which needs it.
+- `.env` starts with the emulator's `http://10.0.2.2:8080`. `patch:ios` refuses that one, because an iPhone cannot reach it.
 - `work/cdn` has the tables for one address at a time. After switching, run `assets` again and restart the server.
 
 ## Adding a patch

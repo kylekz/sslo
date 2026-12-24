@@ -38,6 +38,13 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+// The panel in Docker is finished, and does not hand out its source files like the one for development
+const script = await fetch(`${PANEL}/scripts/add-album/page.ts`).catch(() => undefined);
+if (script?.ok !== true) {
+  console.error(`This needs the panel from "bun run dev" or "bun run sandbox <name>" at ${PANEL}.`);
+  process.exit(1);
+}
+
 const args = {
   repository: REPOSITORY,
   folder,

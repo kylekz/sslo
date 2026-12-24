@@ -36,7 +36,7 @@ Read the relevant doc **before** working in an area. The [README](README.md) has
 
 ## Working here
 
-- Use Bun and the scripts in the root `package.json`, not npm or pnpm. `bun run test` needs `docker compose up -d`.
+- Use Bun and the scripts in the root `package.json`, not npm or pnpm. `bun run test` needs the containers `postgres`, `floci` and `mailpit`: `docker compose up -d postgres floci mailpit`.
 - Commit finished work straight to `main`. There is no remote.
 - Only add things in database migrations. Never edit one that is already committed.
 - Several sessions can work at once. Look before you use port 8080, 3100 or the emulator, and stop only what you started.

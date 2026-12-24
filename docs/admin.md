@@ -83,11 +83,7 @@ bun run admin <ID> off
 
 ## Running it
 
-```bash
-bun run dev
-```
-
-This starts the game server and the admin panel, at <http://localhost:3100>. The panel reads `.env` in the root folder, like the server. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
+`docker compose up -d --build` starts everything, with the panel at <http://localhost:3100>. To work on the code, `bun run dev` runs the game server and the panel from the source instead. The panel reads `.env` in the root folder, like the server. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
 
 For experiments, `bun run sandbox <name>` starts both with a database and game files of their own. `bun run add:album <folder>` in `apps/admin` brings an album from `custom/` into the panel, and `bun run give:cards <nickname> "<theme>"` in `apps/server` gives a player its cards.
 

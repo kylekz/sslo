@@ -40,7 +40,14 @@ for (const url of [GAME, PANEL]) {
     () => false,
   );
   if (isTaken) {
-    console.error(`Something already answers at ${url}. Find out whose it is before you stop it.`);
+    const { stdout } = Bun.spawnSync(["docker", "compose", "ps", "--quiet", "caddy"], {
+      cwd: REPOSITORY,
+    });
+    console.error(
+      stdout.length > 0
+        ? "The containers of docker compose have the port. `docker compose stop caddy` frees it, and `docker compose start caddy` brings them back."
+        : `Something already answers at ${url}. Find out whose it is before you stop it.`,
+    );
     process.exit(1);
   }
 }
@@ -53,6 +60,7 @@ const env = {
   DATABASE_URL: `${POSTGRES}/${database}`,
   CONTENT_ROOT: FILES,
   PUBLIC_URL,
+  HOST: "127.0.0.1",
 };
 
 mkdirSync(join(FILES, "work"), { recursive: true });

@@ -36,6 +36,8 @@ def change(name: str, data: bytes) -> bytes | None:
 
 
 def main(server_url: str) -> None:
+    if "//10.0.2.2" in server_url:
+        sys.exit("Only the Android emulator knows 10.0.2.2. Set PUBLIC_URL in .env to an address the iPhone can reach")
     ipa = next((ROOT / "content").glob("*LOONA*.decrypted.ipa"))
     OUTPUT.mkdir(parents=True, exist_ok=True)
     patched = OUTPUT / "SuperStarLOONA.ipa"
