@@ -9,7 +9,7 @@ import {
 import { and, eq, gte, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog } from "../catalog/Catalog.ts";
-import { prizeByIcon } from "../economy/gifts.ts";
+import { prizeByIcon } from "../economy/originalPrizes.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";

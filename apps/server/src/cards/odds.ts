@@ -1,7 +1,6 @@
+import type { BoxOption, PackKind, PowerUp } from "@sslo/content/prizes";
 import type { Grade, GradeOdds, PackOdds } from "@sslo/database/types";
 import { GRADE } from "./grades.ts";
-
-export type PackKind = "normal" | "premium" | "prism";
 
 /** The largest offer in the shop texts is ten times the usual chance, and the best chance they mention is 50%. */
 export const PRISM_PERCENT = 5;
@@ -44,3 +43,47 @@ export const guaranteedGrade = (kind: PackKind, size: number): Grade | undefined
   if (size >= 10) return GRADE.S;
   return size >= 5 ? GRADE.A : undefined;
 };
+
+const rhythmPoints = (quantity: number, weight: number): BoxOption => ({
+  weight,
+  prize: { kind: "currency", currency: "rhythm_point", quantity },
+});
+const singleCards = (grade: Grade, quantity: number, weight: number): BoxOption => ({
+  weight,
+  prize: { kind: "single_cards", pool: { kind: "regular" }, grade, isPrism: false, quantity },
+});
+const pack = (kind: PackKind, size: 5 | 10, weight: number): BoxOption => ({
+  weight,
+  prize: { kind: "pack", pack: kind, pool: { kind: "regular" }, size },
+});
+const powerUps = (percent: PowerUp, quantity: number, weight: number): BoxOption => ({
+  weight,
+  prize: { kind: "power_ups", percent, quantity },
+});
+
+/**
+ * Boxes from the events for the first anniversary. The game's help says what is in them, but not how likely each thing
+ * is, so these odds are ours. The better something is, the rarer it is.
+ */
+export const CONCERT_BOXES = {
+  ticket: [
+    rhythmPoints(2_500, 40),
+    rhythmPoints(5_000, 30),
+    rhythmPoints(7_500, 20),
+    rhythmPoints(10_000, 10),
+  ],
+  goods: [
+    singleCards(GRADE.A, 2, 40),
+    singleCards(GRADE.S, 1, 25),
+    pack("premium", 5, 25),
+    pack("premium", 10, 10),
+  ],
+  lightStick: [
+    ...[1, 2, 3, 4].map((quantity) => powerUps(30, quantity, 12.5)),
+    ...[1, 2, 3].map((quantity) => powerUps(50, quantity, 10)),
+    ...[1, 2].map((quantity) => powerUps(70, quantity, 7.5)),
+    powerUps(100, 1, 5),
+  ],
+  gift: [pack("normal", 5, 70), pack("normal", 10, 30)],
+  cd: [pack("premium", 5, 70), pack("premium", 10, 30)],
+} satisfies Record<string, ReadonlyArray<BoxOption>>;

@@ -17,34 +17,35 @@ Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards
 
 ## Calls at a glance
 
-| Wire name                                                | Params after `uid, token`               | `result`             |
-| -------------------------------------------------------- | --------------------------------------- | -------------------- |
-| `Store.buyHeadphone`, `buyRhythmPoint`, `buySpecialItem` | `code`                                  | rewards              |
-| `Store.buyRecommendItem`                                 | `code`, stock the client last saw (int) | rewards              |
-| `Store.checkDuplicateItem`                               | shop type (short), `code` (int)         | object               |
-| `Store.buyArtistPack`                                    | `code`                                  | rewards              |
-| `Store.getMyArtistPack`                                  | none                                    | list                 |
-| `Store.equipArtistPack`                                  | `artistPackID`, `isEquip` (bool)        | ignored              |
-| `Store.getBuyCount`                                      | none                                    | list                 |
-| `Store.getLimitedBuyCount`                               | **no params at all: `[]`**              | ignored, uses a push |
-| `Store.getConsumableItemCount`                           | none                                    | list, always `[]`    |
-| `Store.getPurchaseEvent`, `getMembership`                | none                                    | always `[]`          |
-| `Store.isAvailablePopupStore`                            | `"[1,2]"`                               | always `[]`          |
-| `PostBox.pullNoticeMessage`                              | notice version                          | object               |
-| `PostBox.getMessageList`                                 | none                                    | list                 |
-| `PostBox.takeAttachment`                                 | message ID (long), `isLimited` (bool)   | rewards              |
-| `PostBox.takeAttachmentAll`                              | none                                    | rewards              |
-| `PostBox.delete`                                         | message ID                              | ignored              |
-| `Account.isValidNickname`, `changeNickname`              | nickname                                | ignored              |
-| `Account.changeProfileImage`                             | profile code (int)                      | ignored              |
-| `Account.getBuyProfileImage`                             | none                                    | list, always `[]`    |
-| `Account.getMyLobbyBgList`                               | none                                    | list                 |
-| `Account.changeLobbyBgList`                              | background code (int), `equip` (bool)   | ignored              |
-| `Account.changeMyLobbyBg`                                | background code (short)                 | ignored              |
-| `Account.getMyInfo`                                      | target user ID (long)                   | object               |
-| `Account.changeMyInfo`                                   | category (int), number (long), text     | ignored              |
-| `Account.searchUser`                                     | nickname                                | list                 |
-| `Account.changeLanguage`                                 | language                                | ignored              |
+| Wire name                                                | Params after `uid, token`                | `result`             |
+| -------------------------------------------------------- | ---------------------------------------- | -------------------- |
+| `Store.buyHeadphone`, `buyRhythmPoint`, `buySpecialItem` | `code`                                   | rewards              |
+| `Store.buyRecommendItem`                                 | `code`, stock the client last saw (int)  | rewards              |
+| `Store.checkDuplicateItem`                               | shop type (short), `code` (int)          | object               |
+| `Store.buyArtistPack`                                    | `code`                                   | rewards              |
+| `Store.getMyArtistPack`                                  | none                                     | list                 |
+| `Store.equipArtistPack`                                  | `artistPackID`, `isEquip` (bool)         | ignored              |
+| `Store.getBuyCount`                                      | none                                     | list                 |
+| `Store.getLimitedBuyCount`                               | **no params at all: `[]`**               | ignored, uses a push |
+| `Store.getConsumableItemCount`                           | none                                     | list, always `[]`    |
+| `Store.getPurchaseEvent`, `getMembership`                | none                                     | always `[]`          |
+| `Store.isAvailablePopupStore`                            | `"[1,2]"`                                | always `[]`          |
+| `PostBox.pullNoticeMessage`                              | notice version                           | object               |
+| `PostBox.getMessageList`                                 | none                                     | list                 |
+| `PostBox.takeAttachment`                                 | message ID (long), `isLimited` (bool)    | rewards              |
+| `PostBox.takeAttachmentAll`                              | none                                     | rewards              |
+| `PostBox.takeAttachmentSelectItem`                       | message ID, card code (int), `isLimited` | rewards              |
+| `PostBox.delete`                                         | message ID                               | ignored              |
+| `Account.isValidNickname`, `changeNickname`              | nickname                                 | ignored              |
+| `Account.changeProfileImage`                             | profile code (int)                       | ignored              |
+| `Account.getBuyProfileImage`                             | none                                     | list of codes        |
+| `Account.getMyLobbyBgList`                               | none                                     | list                 |
+| `Account.changeLobbyBgList`                              | background code (int), `equip` (bool)    | ignored              |
+| `Account.changeMyLobbyBg`                                | background code (short)                  | ignored              |
+| `Account.getMyInfo`                                      | target user ID (long)                    | object               |
+| `Account.changeMyInfo`                                   | category (int), number (long), text      | ignored              |
+| `Account.searchUser`                                     | nickname                                 | list                 |
+| `Account.changeLanguage`                                 | language                                 | ignored              |
 
 "Rewards" is a list of the reward objects in [cards.md](cards.md#9-the-reward-object). Where the result is ignored, the reply is `{"code":1000,"result":null,"invoke":[]}`.
 
@@ -56,15 +57,14 @@ Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards
 
 **Not built.** The server answers these with -1000, like every call it does not know. Nothing in the game leads to them today:
 
-| Wire name                          | Params after `uid, token`                    | Needs                                         |
-| ---------------------------------- | -------------------------------------------- | --------------------------------------------- |
-| `Store.selectItem`                 | `storeCode` (long), card or group code (int) | A ticket, see [Special items](#special-items) |
-| `Store.resetMyStoreList`           | resets already used (int)                    | [My Store](#my-store)                         |
-| `PostBox.takeAttachmentSelectItem` | message ID, card code (int), `isLimited`     | A message with a choice                       |
-| `Account.getUserData`              | none                                         | The link `ss://userinfo`                      |
-| `Account.getUserDataWithNickname`  | nickname                                     | The gift popup, which cannot be opened        |
-| `Account.unlockUserMusicContents`  | `contentsCode`, `type`                       | Rows in `mc`, which is empty                  |
-| `Account.changeMyMember`           | member code (int), `isProfileSetting` (bool) | Nothing in the client calls it                |
+| Wire name                         | Params after `uid, token`                    | Needs                                         |
+| --------------------------------- | -------------------------------------------- | --------------------------------------------- |
+| `Store.selectItem`                | `storeCode` (long), card or group code (int) | A ticket, see [Special items](#special-items) |
+| `Store.resetMyStoreList`          | resets already used (int)                    | [My Store](#my-store)                         |
+| `Account.getUserData`             | none                                         | The link `ss://userinfo`                      |
+| `Account.getUserDataWithNickname` | nickname                                     | The gift popup, which cannot be opened        |
+| `Account.unlockUserMusicContents` | `contentsCode`, `type`                       | Rows in `mc`, which is empty                  |
+| `Account.changeMyMember`          | member code (int), `isProfileSetting` (bool) | Nothing in the client calls it                |
 
 ## 1. Currencies
 
@@ -431,9 +431,9 @@ A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount
 
 ### Lobby backgrounds
 
-`lbs` lists what is sold and `lbg` holds the pictures. Codes 1001 to 1011 are free, have no dates and are called "available permanently". The other 65 were event gifts and have ended.
+`lbs` lists what is sold and `lbg` holds the pictures. Codes 1001 to 1011 are free, have no dates and are called "available permanently". The other 65 are [prizes](cards.md#prizes) of events that have ended. The game calls them wallpapers on screen.
 
-`Account.getMyLobbyBgList` always returns the 11 free ones, which are also `gcd` 60007 (`DEFAULT_BG_LIST`):
+`Account.getMyLobbyBgList` returns the 11 free ones, which are also `gcd` 60007 (`DEFAULT_BG_LIST`), and then the ones the player got (table `collectibles`):
 
 ```json
 { "code": 1000, "result": [{ "bgCode": 1001 }, { "bgCode": 1002 }], "invoke": [] }
@@ -468,7 +468,7 @@ A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.
 
 ## 6. Mailbox
 
-`mail/Mailbox.ts` keeps the messages and `mail/MailCalls.ts` answers the calls. A message comes from a reward whose cards did not fit, diamonds for songs, the gift for signing up with an ID, a new member's first card, or a gift from the admin panel.
+`mail/Mailbox.ts` keeps the messages and `mail/MailCalls.ts` answers the calls. A message comes from a reward whose cards did not fit, a choice between cards, diamonds for songs, the gift for signing up with an ID, a new member's first card, or a gift from the admin panel.
 
 ### Opening it
 
@@ -523,7 +523,7 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 | ------------------------- | --------------------------------------------------------------------------------------------- |
 | `objectID`                | Unique ID. Newest first by this number                                                        |
 | `provideItem`, `quantity` | The reward, by category. **Both must be set** for the "take" button. Null for a plain message |
-| `provideItemSub`          | Extra text for the item name, such as a grade letter for tickets                              |
+| `provideItemSub`          | Extra text for the item name: the grade letter for single cards and choices                   |
 | `sender`                  | Null shows the operator's name                                                                |
 | `type`                    | Icon: 0 card, 1 notice, 2 event, 3 gift. We send 0 and 3                                      |
 | `subject`, `description`  | **Never null.** Plain text, or `Locale@<lcd code>`. If one uses `Locale@`, the other must too |
@@ -533,6 +533,7 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 - `Locale@1` as the subject means cards that did not fit. The client recognises the message by it.
 - `description` can be JSON with `text`, `image` (a URL) and `href`. The link opens when the image is tapped, and can be an `ss://` link.
 - One message carries one kind of reward, and ours all have one.
+- The client has no name for profile pictures (27) and boxes (28), and shows "<Message>" for them.
 - Every message in the list is shown, so the server leaves out taken and expired ones, and [mail with cards the player's game does not know yet](server.md#what-the-admin-panel-publishes).
 - **Mail is kept for 30 days**, the time the shop texts give for point rewards. The panel can choose another time for its gifts. Taken mail is deleted when it expires, and 30 days after it was taken at the latest (`Cleanup.ts`).
 - To mark new mail, the server pushes `{"method":"sendCardPackInPostBox","params":[]}` with the reply. It works for all rewards, not only packs.
@@ -554,16 +555,52 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 - **The tag must contain `takeAttachment` or `duplicateItemReward`.** Everything else is dropped, and a null tag throws.
 - Afterwards the client loads the list again, so the message must be gone by then.
 - For cards, the client first checks that `quantity` more fit.
-- -7010 shows "inventory full". Every other pass-through code does nothing visible, which suits a message that is already gone or expired. We send -6009 for that.
+- -7010 shows "inventory full". A pack that was not opened yet is opened by then, and stays in the message with the cards it had. Every other pass-through code does nothing visible, which suits a message that is already gone or expired. We send -6009 for that.
 - `isLimited` only repeats the flag of the message. The server ignores it.
 
 `PostBox.takeAttachmentAll` `[uid, token]` returns everything taken, with the same tag and each currency merged into one entry. It takes the oldest first, and leaves behind cards that do not fit. If nothing fits, the answer is -7010. -5106 would be the same for tickets.
 
-**Messages with a choice** (`item` 16, 17, 62, 95) are not built. The client does not count them as claimable in `takeAttachmentAll`. Taking a card selector would return the usual reply plus the push below, whose parameter is a JSON string. Then the client opens the card list and calls `PostBox.takeAttachmentSelectItem` `[uid, token, messageID, cardCode, isLimited]`, whose reply is not filtered by tag. Whether the first call should already remove the message is **unconfirmed**.
+### Messages with a choice
+
+The player picks one of several cards. The game has three systems for this, `item` 16, 62 and 95, each with a push of its own. We only use the newest, **95**, because the server decides the list of cards there. `Rewards.offer` and `Rewards.pick` hold the rules.
+
+1. The message has `provideItem` 95. A [prize](cards.md#prizes) of the kind `card_choice` sends it, with the game's own name and explanation as its text.
+2. `PostBox.takeAttachment` returns the entry below, and pushes `eventSelectCard`. **The message stays.**
+3. The client shows the name of the choice, then the albums that have a card to choose, then the cards of one album.
+4. `PostBox.takeAttachmentSelectItem` `[uid, token, messageID, cardCode, isLimited]` returns the card as a reward. Now the message is gone.
 
 ```json
-{ "method": "selectCardAvailable", "params": ["{\"itemCode\":16,\"code\":0}"] }
+{
+  "code": 1000,
+  "result": [
+    {
+      "tag": "takeAttachment",
+      "item": 95,
+      "quantity": 1,
+      "context": [],
+      "providableItemCode": 30055
+    }
+  ],
+  "invoke": [
+    {
+      "method": "eventSelectCard",
+      "params": [
+        "{\"grade\":4,\"groupList\":null,\"themeList\":null,\"cardList\":[\"1034\"],\"artist\":null,\"groupLimited\":true,\"itemCode\":30055}"
+      ]
+    }
+  ]
+}
 ```
+
+- **The parameter of the push is a JSON string.** `itemCode` and `providableItemCode` are a row of `smesc`, which has the name, the explanation and the picture. The client throws if it is missing. `cardType` of the row filters the cards: 0 all, 1 normal, 2 prism.
+- **`cardList`** has the codes of all cards to choose from, as text. `groupList`, `themeList` and `artist` would narrow it down further, and null means no limit. Without `groupLimited`, the client leaves out limited themes.
+- **Why the message stays:** the popup has a button "Select later", and the texts say "Make sure to use before the message expires". The client also loads the list of messages again before it opens the choice. That the original did the same is **unconfirmed**.
+- `packages/content/src/selectors.ts` lists the choices we give. All of them are between the limited themes that the player's game knows. Some texts say "except the latest" or "Event Theme not included", but ours leave nothing out.
+- A card that was not offered is refused with -1000, and a second pick with -6009. With a full inventory the answer is -7010.
+- `takeAttachmentAll` leaves these messages behind. The client does not count them as claimable either.
+- As a reward in any other reply, 95 only shows the name and "The items you have acquired are available in message box."
+
+The other two are not built: 16 is a card selector (`scd`) with the push `selectCardAvailable`, and 62 belonged to [point rewards](cards.md#points-and-pity), with `limitedSelectCard`.
 
 ### Deleting and coupons
 
@@ -593,8 +630,8 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 
 `Account.changeProfileImage` `[uid, token, code]` sets `user.profileImage`.
 
-- `prd` has 753 pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`. We send `[]`, so nobody can have one, and refuse them with -1000.
-- The locked ones were part of paid theme packages. They could be given as a reward with `item` 27, which is not built.
+- `prd` has 753 pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`. The server sends the ones the player got, and refuses the others with -1000.
+- The locked ones were part of paid theme packages, star passes and birthday events. `eventType` is the number of the set, and players get a whole set as a [prize](cards.md#prizes).
 - `Account.buyProfileImage` is never sent. The client only does it for a picture with `purchase` 1 and `eventType` 0, whatever its price, and all have `purchase` 0.
 - The client also sends `changeProfileImage` by itself at login, if the player's league row shows a picture of a group that is not available. It then takes the first picture.
 - -5101 and -5102 have fitting names, but restart the game like -1000.
@@ -603,7 +640,8 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 
 `Account.changeLobbyBgList` `[uid, token, code, equip]` adds or removes one background from the slideshow, `user.equipedLobbyBgList`. That is a list of numbers, such as `[1001,1002]`. `user.myLobbyBg` is one number or null, and always null from us.
 
-- The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. -5111 shows a message about it. The server does not need to check it, because it only accepts the 11 free backgrounds.
+- The server only accepts backgrounds that the player has. The same goes for the one on the profile.
+- The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. The server answers -5111 for a twelfth, which shows a message about it.
 - The client never removes the last one. If the list is empty, it equips the first default background by itself and makes this call.
 - `Account.changeMyLobbyBg` `[uid, token, code]` is only sent by the profile step of the lobby tutorial, which our login skips (`tutorialStep` 1). It replaces the whole list with that one background.
 
@@ -701,7 +739,7 @@ After a timeout the client offers to send the same call again, with nothing to m
 | `stageComplete`                                                                                         | Gets the same reply, and pays nothing new                            |
 | `changeNickname`                                                                                        | 1000, without a charge                                               |
 | `buyArtistPack`                                                                                         | -6056, already owned                                                 |
-| `takeAttachment`, `takeAttachmentAll`                                                                   | Nothing, the message is gone                                         |
+| `takeAttachment`, `takeAttachmentAll`, `takeAttachmentSelectItem`                                       | Nothing, the message is gone                                         |
 | `intensify`, `upgrade`, `sell`, `sells`                                                                 | -1000, because the cards are gone. The restart shows the real result |
 | `CardBook.getReward`                                                                                    | -1000, because it is no longer the next one                          |
 

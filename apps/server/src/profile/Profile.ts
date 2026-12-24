@@ -2,15 +2,19 @@ import { Context, Effect, Layer } from "effect";
 import { type Card, Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { refuse } from "../game/GameError.ts";
+import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import { type Player, Players } from "../players/Players.ts";
 import { WordFilter } from "../players/WordFilter.ts";
+import { Collectibles } from "./Collectibles.ts";
 
-/** The lobby backgrounds everyone owns, one of each member. All others came with events that have ended. */
-export const BACKGROUNDS: ReadonlyArray<number> = Array.from(
+/** The wallpapers everyone owns, one of each member. All others are rewards. */
+const FREE_BACKGROUNDS: ReadonlyArray<number> = Array.from(
   { length: 11 },
   (_, index) => 1001 + index,
 );
+
+/** The game's own limit for the slideshow in the lobby. */
+const MAX_EQUIPPED_BACKGROUNDS = 11;
 
 const NICKNAME_PRICE = 50;
 
@@ -35,6 +39,20 @@ const make = Effect.gen(function* () {
   const accounts = yield* Players;
   const words = yield* WordFilter;
   const wallet = yield* Wallet;
+  const collectibles = yield* Collectibles;
+
+  /** Every wallpaper the player can use. */
+  const backgrounds = Effect.fn("Profile.backgrounds")(function* (playerId: number) {
+    const owned = yield* collectibles.list(playerId, "background");
+    return new Set([...FREE_BACKGROUNDS, ...owned.map(({ code }) => code)]);
+  });
+
+  /** The pictures the player got as a reward. The game knows by itself which ones are free. */
+  const pictures = Effect.fn("Profile.pictures")((playerId: number) =>
+    Effect.map(collectibles.list(playerId, "profile_picture"), (owned) =>
+      owned.map(({ code }) => code),
+    ),
+  );
 
   /** The spelling of the first key is the client's own. */
   const cardView = (card: Card) => ({
@@ -99,8 +117,8 @@ const make = Effect.gen(function* () {
         if (chosen !== null && !catalog.themes.has(chosen)) return yield* refuse("unknown theme");
         return yield* accounts.update(player.id, { favoriteTheme: chosen });
       case ProfilePart.Background:
-        if (chosen !== null && !BACKGROUNDS.includes(chosen))
-          return yield* refuse("unknown background");
+        if (chosen !== null && !(yield* backgrounds(player.id)).has(chosen))
+          return yield* refuse("the player does not own this wallpaper");
         return yield* accounts.update(player.id, { favoriteBackground: chosen });
       case ProfilePart.Status:
         yield* words.checkStatus(text ?? "");
@@ -119,7 +137,8 @@ const make = Effect.gen(function* () {
   });
 
   const setPicture = Effect.fn("Profile.setPicture")(function* (player: Player, code: number) {
-    if (catalog.profilePictures.get(code)?.eventType !== 0)
+    const isFree = catalog.profilePictures.get(code)?.eventType === 0;
+    if (!isFree && !(yield* pictures(player.id)).includes(code))
       return yield* refuse("the player does not own this picture");
     yield* accounts.update(player.id, { profilePicture: code });
   });
@@ -128,12 +147,19 @@ const make = Effect.gen(function* () {
     player: Player,
     codes: ReadonlyArray<number>,
   ) {
-    if (!codes.every((code) => BACKGROUNDS.includes(code)))
-      return yield* refuse("the player does not own this background");
-    yield* accounts.update(player.id, { equippedBackgrounds: [...new Set(codes)] });
+    const usable = yield* backgrounds(player.id);
+    if (!codes.every((code) => usable.has(code)))
+      return yield* refuse("the player does not own this wallpaper");
+    if (codes.length > MAX_EQUIPPED_BACKGROUNDS) {
+      return yield* new GameError({
+        code: GameCode.TooManyBackgrounds,
+        reason: `${codes.length} wallpapers do not fit into the slideshow`,
+      });
+    }
+    yield* accounts.update(player.id, { equippedBackgrounds: [...codes] });
   });
 
-  return { view, change, rename, setPicture, setBackgrounds };
+  return { view, change, rename, backgrounds, pictures, setPicture, setBackgrounds };
 });
 
 export class Profile extends Context.Service<Profile, Effect.Success<typeof make>>()(

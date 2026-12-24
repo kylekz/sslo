@@ -353,7 +353,14 @@ layer(HttpTest)("HTTP", (it) => {
       assert.deepStrictEqual(yield* get("/health"), { status: 200, text: "ok" });
 
       const odds = yield* get("/odds");
-      for (const part of ["Grade S</th><td>4.5%", "Prism</th><td>5%", "at least one R", ">20%<"])
+      for (const part of [
+        "Grade S</th><td>4.5%",
+        "Prism</th><td>5%",
+        "at least one R",
+        ">20%<",
+        "2 A cards</th><td>40%",
+        "4 power-up cards (30%)</th><td>12.5%",
+      ])
         assert.include(odds.text, part);
       assert.include((yield* get("/id____/page/games?access_token=x")).text, "Delete your ID");
       assert.include((yield* get("/reset")).text, "Choose a new password");

@@ -175,6 +175,16 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Account.getBuyProfileImage 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    1012,
+  ],
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Account.getMyInfo 1`] = `
 {
   "code": 1000,
@@ -305,6 +315,51 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Account.getMyLobbyBgList 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "bgCode": 1001,
+    },
+    {
+      "bgCode": 1002,
+    },
+    {
+      "bgCode": 1003,
+    },
+    {
+      "bgCode": 1004,
+    },
+    {
+      "bgCode": 1005,
+    },
+    {
+      "bgCode": 1006,
+    },
+    {
+      "bgCode": 1007,
+    },
+    {
+      "bgCode": 1008,
+    },
+    {
+      "bgCode": 1009,
+    },
+    {
+      "bgCode": 1010,
+    },
+    {
+      "bgCode": 1011,
+    },
+    {
+      "bgCode": 1012,
+    },
+  ],
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Account.getStatistics 1`] = `
 {
   "code": 1000,
@@ -414,7 +469,7 @@ exports[`Replies > have everything the client expects, for every call there is >
         1003,
       ],
       "freeDalcomCoin": 0,
-      "freeDiamond": 9500,
+      "freeDiamond": 9930,
       "freeHeadphone": 91,
       "freeRhythmPoint": 100761,
       "headphone": 0,
@@ -1692,6 +1747,93 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > PostBox.getMessageList 3`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 8,
+      "provideItem": 95,
+      "provideItemSub": "R",
+      "quantity": 1,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 7,
+      "provideItem": 68,
+      "provideItemSub": "R",
+      "quantity": 1,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 6,
+      "provideItem": 86,
+      "provideItemSub": null,
+      "quantity": 5,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 5,
+      "provideItem": 15,
+      "provideItemSub": null,
+      "quantity": 2,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 4,
+      "provideItem": 27,
+      "provideItemSub": null,
+      "quantity": 1,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+    {
+      "description": "For you",
+      "expiredAt": 3197220000,
+      "isLimited": true,
+      "objectID": 3,
+      "provideItem": 56,
+      "provideItemSub": null,
+      "quantity": 1,
+      "sender": null,
+      "status": 0,
+      "subject": "A gift",
+      "type": 3,
+    },
+  ],
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > PostBox.pullNoticeMessage 1`] = `
 {
   "code": 1000,
@@ -1719,6 +1861,211 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachment 2`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "eventSelectCard",
+      "params": [
+        "{"grade":4,"groupList":null,"themeList":null,"cardList":["7202","7302"],"artist":null,"groupLimited":true,"itemCode":30055}",
+      ],
+    },
+  ],
+  "result": [
+    {
+      "context": [],
+      "item": 95,
+      "providableItemCode": 30055,
+      "quantity": 1,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachment 3`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 7202,
+          "energy": 33,
+          "grade": 4,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 47,
+          "score": 33,
+        },
+      ],
+      "item": 68,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachment 4`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 48,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 49,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 50,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 16,
+          "grade": 1,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 51,
+          "score": 16,
+        },
+        {
+          "cardID": 7202,
+          "energy": 22,
+          "grade": 2,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 52,
+          "score": 22,
+        },
+      ],
+      "item": 86,
+      "providableItemCode": 0,
+      "quantity": 5,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachment 5`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 30001,
+          "energy": 10,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": false,
+          "level": 1,
+          "objectID": 53,
+          "score": 10,
+        },
+        {
+          "cardID": 30001,
+          "energy": 10,
+          "grade": 0,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": false,
+          "level": 1,
+          "objectID": 54,
+          "score": 10,
+        },
+      ],
+      "item": 15,
+      "providableItemCode": 0,
+      "quantity": 2,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachment 6`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "createdAt": "<now>",
+          "objectID": 1012,
+          "owner": 2,
+          "profileCode": 1012,
+        },
+      ],
+      "item": 27,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachment 7`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "bgCode": 1012,
+        },
+      ],
+      "item": 56,
+      "providableItemCode": 0,
+      "quantity": 1,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachmentAll 1`] = `
 {
   "code": 1000,
@@ -1729,6 +2076,63 @@ exports[`Replies > have everything the client expects, for every call there is >
       "item": 9,
       "providableItemCode": 0,
       "quantity": 10,
+      "tag": "takeAttachment",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachmentAll 2`] = `
+{
+  "code": 1000,
+  "invoke": [
+    {
+      "method": "duplidateBg",
+      "params": [
+        1012,
+      ],
+    },
+    {
+      "method": "duplidateProfile",
+      "params": [
+        1012,
+      ],
+    },
+  ],
+  "result": [
+    {
+      "context": [],
+      "item": 9,
+      "providableItemCode": 0,
+      "quantity": 430,
+      "tag": "duplicateItemReward",
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.takeAttachmentSelectItem 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "context": [
+        {
+          "cardID": 7202,
+          "energy": 33,
+          "grade": 4,
+          "isEquip": false,
+          "isLock": false,
+          "isPrism": true,
+          "level": 1,
+          "objectID": 55,
+          "score": 33,
+        },
+      ],
+      "item": 68,
+      "providableItemCode": 0,
+      "quantity": 1,
       "tag": "takeAttachment",
     },
   ],

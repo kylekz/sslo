@@ -1,5 +1,6 @@
 import { GRADE_LETTERS } from "@sslo/content/catalog";
-import type { Grade } from "@sslo/database/types";
+import type { PowerUp } from "@sslo/content/prizes";
+import type { Grade, NewCard } from "@sslo/database/types";
 
 export const GRADE = { C: 0, B: 1, A: 2, S: 3, R: 4 } as const;
 
@@ -27,3 +28,17 @@ export const nextGrade = (grade: Grade): Grade => {
       return GRADE.R;
   }
 };
+
+const powerUpCard = (cardCode: number): NewCard => ({ cardCode, grade: GRADE.C, level: 1 });
+
+/**
+ * The cards that only help to upgrade others, by their chance. What grade and level they had is unknown. We use the
+ * lowest, because neither changes what they do.
+ */
+export const POWER_UP_CARDS = {
+  100: powerUpCard(30_001),
+  70: powerUpCard(30_002),
+  50: powerUpCard(30_003),
+  30: powerUpCard(30_004),
+  10: powerUpCard(30_005),
+} satisfies Record<PowerUp, NewCard>;

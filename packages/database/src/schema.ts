@@ -340,14 +340,14 @@ export const mail = snakeCase.table(
     playerId: integer()
       .notNull()
       .references(() => players.id, { onDelete: "cascade" }),
-    /** Decided when the message is sent, so waiting to open it cannot change which cards are inside. */
+    /** Cards that had no room are decided already, so waiting cannot change which ones they are. */
     gift: jsonb().$type<Gift>().notNull(),
     /** Plain text, or Locale@ and the code of one of the client's own texts. */
     subject: text().notNull(),
     description: text().notNull(),
     /** Holds the diamonds for songs, which are added up in one message until the player takes it. */
     isSongReward: boolean().notNull().default(false),
-    /** The publication that brought the cards inside. The player only sees the message after downloading it. */
+    /** The publication that has what is inside. The player only sees the message after downloading it. */
     revisionId: integer().references(() => contentRevisions.id),
     takenAt: timestamp({ withTimezone: true }),
     createdAt,
@@ -464,7 +464,11 @@ export const leagueMembers = snakeCase.table(
   (table) => [primaryKey({ columns: [table.playerId, table.week] }), index().on(table.groupId)],
 );
 
-export const collectibleKind = pgEnum("collectible_kind", ["artist_pack"]);
+export const collectibleKind = pgEnum("collectible_kind", [
+  "artist_pack",
+  "background",
+  "profile_picture",
+]);
 
 /** Things a player owns at most once. */
 export const collectibles = snakeCase.table(

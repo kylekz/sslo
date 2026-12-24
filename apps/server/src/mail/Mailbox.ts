@@ -108,6 +108,11 @@ const make = Effect.gen(function* () {
     );
   });
 
+  /** Keeps the cards that were just drawn, for a player who has no room for them yet. */
+  const replaceGift = Effect.fn("Mailbox.replaceGift")(function* (id: number, gift: Gift) {
+    yield* db.update(mail).set({ gift }).where(eq(mail.id, id));
+  }, Effect.orDie);
+
   const markTaken = Effect.fn("Mailbox.markTaken")(function* (id: number) {
     yield* db
       .update(mail)
@@ -115,7 +120,7 @@ const make = Effect.gen(function* () {
       .where(eq(mail.id, id));
   }, Effect.orDie);
 
-  return { send, addSongReward, list, find, markTaken };
+  return { send, addSongReward, list, find, replaceGift, markTaken };
 });
 
 export class Mailbox extends Context.Service<Mailbox, Effect.Success<typeof make>>()(

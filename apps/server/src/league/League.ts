@@ -5,7 +5,7 @@ import { Cache, Context, DateTime, Effect, Exit, Layer } from "effect";
 import { leaderView } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
-import { prizeByItem } from "../economy/gifts.ts";
+import { prizeByItem } from "../economy/originalPrizes.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";

@@ -49,7 +49,10 @@ const mailText = (maximum: number) =>
 const GiftRequest = Schema.Struct({
   id: Schema.String.check(Schema.isUUID()),
   items: GiftItems.check(
-    Schema.makeFilter((items) => Object.values(items).some((quantity) => quantity > 0)),
+    Schema.makeFilter(
+      ({ prizes = [], ...amounts }) =>
+        prizes.length > 0 || Object.values(amounts).some((quantity) => quantity > 0),
+    ),
   ),
   subject: mailText(40),
   message: mailText(300),

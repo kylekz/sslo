@@ -1,6 +1,7 @@
 import { assert, layer } from "@effect/vitest";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
+import type { Gift } from "@sslo/database/types";
 import { Effect, Ref, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vitest";
@@ -218,19 +219,39 @@ layer(TestApp)("Replies", (it) => {
       yield* say("LeagueWeekly.getReward");
 
       const mailbox = yield* Mailbox;
-      for (const quantity of [10, 20]) {
-        yield* mailbox
-          .send(id, {
-            gift: { kind: "currency", currency: "diamond", quantity },
-            subject: "A gift",
-            description: "For you",
-          })
+      const sendMail = (gift: Gift) =>
+        mailbox
+          .send(id, { gift, subject: "A gift", description: "For you" })
           .pipe(Effect.provideServiceEffect(Pushes, Ref.make<ReadonlyArray<Invoke>>([])));
-      }
+      for (const quantity of [10, 20])
+        yield* sendMail({ kind: "currency", currency: "diamond", quantity });
       const [message] = yield* resultOf(say("PostBox.getMessageList"), Objects);
       yield* say("PostBox.takeAttachment", message?.objectID);
       yield* say("PostBox.takeAttachmentAll");
       yield* say("PostBox.delete", 1);
+
+      const limited = { kind: "limited" } as const;
+      yield* sendMail({ kind: "background", code: 1012 });
+      yield* sendMail({ kind: "profile_set", code: 25_005 });
+      yield* sendMail({ kind: "power_ups", percent: 100, quantity: 2 });
+      yield* sendMail({ kind: "pack", pack: "premium", pool: limited, size: 5 });
+      yield* sendMail({
+        kind: "single_cards",
+        pool: limited,
+        grade: GRADE.R,
+        isPrism: true,
+        quantity: 1,
+      });
+      yield* sendMail({ kind: "card_choice", selector: 30_055 });
+      const gifts = yield* resultOf(say("PostBox.getMessageList"), Objects);
+      for (const { objectID } of gifts) yield* say("PostBox.takeAttachment", objectID);
+      const [choice] = gifts;
+      yield* say("PostBox.takeAttachmentSelectItem", choice?.objectID, 7202, true);
+      yield* say("Account.getMyLobbyBgList");
+      yield* say("Account.getBuyProfileImage");
+      yield* sendMail({ kind: "background", code: 1012 });
+      yield* sendMail({ kind: "profile_set", code: 25_005 });
+      yield* say("PostBox.takeAttachmentAll");
 
       // From guest to member and back, and then away
       const members = yield* Memberships;

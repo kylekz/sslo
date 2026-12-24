@@ -4,7 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Catalog, type Mission } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
-import { prizeByItem } from "../economy/gifts.ts";
+import { prizeByItem } from "../economy/originalPrizes.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";

@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a8b00b22-ddb4-4c3b-8185-5cf2709ae2c5",
+  "prevIds": [
+    "07d395ff-737d-4c6c-83d5-224ad414b284"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "collectible_kind"
+      ],
+      "writes": [
+        "s|enum|public.collectible_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"collectible_kind\"]",
+      "set": {
+        "values": [
+          "artist_pack",
+          "background",
+          "profile_picture"
+        ]
+      }
+    }
+  ]
+}

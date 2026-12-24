@@ -21,8 +21,9 @@ It is written in TypeScript on Bun, with [Effect](https://effect.website) for ev
 - **Never trust the client.** It is easy to modify, and nothing it sends is signed. Prices, odds, rewards and dates come from the server's tables and clock.
 - **Charge exactly the table price.** No reply carries a balance. The client changes its own copy, and only a new login corrects it.
 - **Change balances through `Wallet`.** It writes each change to the `ledger` table with a reason.
-- **Roll with `Dice`.** It uses a secure generator. Packs, cards from rewards and power ups are stored in the `rolls` table with their odds. Theme changes are not.
+- **Roll with `Dice`.** It uses a secure generator. Packs, cards from rewards, boxes and power ups are stored in the `rolls` table with their odds. Theme changes are not.
 - **Pick error codes carefully.** Many leave a screen waiting forever. Use `refuse`, which sends `GameCode.Generic`, unless [cards.md](cards.md) or [shop.md](shop.md) says what another one does.
+- **Give things with `Rewards`.** It takes [prizes](cards.md#prizes), which cover everything the original game gave, and handles full inventories and things the player already has.
 - **Never let a real purchase begin.** `shop/ShopCalls.ts` refuses all of them, and a test checks each one.
 
 ## Values we chose
@@ -37,6 +38,10 @@ The original server's values are lost, so these are ours:
 | Streak bonuses            | A missed day starts the streak again. Each bonus pays once a month              | `attendance/Attendance.ts` |
 | Group and song of the day | From the date, the same for everyone                                            | `missions/Missions.ts`     |
 | Limited packs             | 20% of the cards are from the theme, and at least one in a pack of 10           | The admin panel            |
+| LE Packs, from events     | All cards are from limited themes, with the odds of a premium or prism pack     | `cards/odds.ts`            |
+| Concert boxes             | [Listed in cards.md](cards.md#prizes)                                           | `cards/odds.ts`            |
+| Power-up cards            | They are C cards of level 1                                                     | `cards/grades.ts`          |
+| A choice between cards    | All limited themes, also the latest                                             | `selectors.ts`, in content |
 | Diamonds for songs        | None in the original game. Ours: 5 for 10 songs a day, 10 for the first 3 stars | The admin panel            |
 | Mail                      | Kept for 30 days, or as long as an admin chose for a gift                       | `mail/Mailbox.ts`          |
 | Play time rewards         | Only once that much time has passed since midnight in Korea                     | `attendance/Attendance.ts` |

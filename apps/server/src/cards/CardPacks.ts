@@ -1,4 +1,5 @@
 import type { PackOffer } from "@sslo/content/offers";
+import type { BoxOption, CardPool, PackKind, SingleCards } from "@sslo/content/prizes";
 import { Database } from "@sslo/database/Database";
 import { ledger, rolls } from "@sslo/database/schema";
 import type { Grade, NewCard, PackOdds, RollDetail } from "@sslo/database/types";
@@ -12,13 +13,7 @@ import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import type { Player } from "../players/Players.ts";
 import { Cards } from "./Cards.ts";
-import {
-  guaranteedGrade,
-  limitedPrismPercent,
-  PACK_ODDS,
-  type PackKind,
-  PRISM_PERCENT,
-} from "./odds.ts";
+import { guaranteedGrade, limitedPrismPercent, PACK_ODDS, PRISM_PERCENT } from "./odds.ts";
 
 /** The client's number for premium packs. The rest are normal ones. */
 const PREMIUM = 1;
@@ -33,34 +28,25 @@ const make = Effect.gen(function* () {
   const dice = yield* Dice;
   const live = yield* LiveContent;
 
-  /** Draws from the cards every pack can have, or from the ones of some limited themes. */
+  /** Regular cards have a weight in the game's tables. Limited ones do not, and are all equally likely. */
   const drawCard = Effect.fnUntraced(function* (
-    all: ReadonlyArray<Card>,
+    pool: ReadonlyArray<Card>,
     grade: Grade,
     prismPercent: number,
-    themes: ReadonlyArray<number> = [],
   ) {
     const isPrism = yield* dice.succeeds(prismPercent);
-    const candidates = all.filter(
-      (card) =>
-        cards.isPrism(card.code) === isPrism &&
-        (themes.length > 0 ? themes.includes(card.theme) : card.percentage > 0),
-    );
-    const { code } = yield* dice.pick(candidates, ({ percentage }) =>
-      themes.length > 0 ? 1 : percentage,
+    const { code } = yield* dice.pick(
+      pool.filter((card) => cards.isPrism(card.code) === isPrism),
+      ({ percentage }) => percentage || 1,
     );
     return { cardCode: code, grade, level: 1 } satisfies NewCard;
   });
 
   /** The same, with a random grade. */
-  const drawAtOdds = (
-    all: ReadonlyArray<Card>,
-    { grades, prismPercent }: PackOdds,
-    themes?: ReadonlyArray<number>,
-  ) =>
+  const drawAtOdds = (pool: ReadonlyArray<Card>, { grades, prismPercent }: PackOdds) =>
     Effect.flatMap(
       dice.pick(grades, ({ weight }) => weight),
-      ({ grade }) => drawCard(all, grade, prismPercent, themes),
+      ({ grade }) => drawCard(pool, grade, prismPercent),
     );
 
   const remember = (playerId: number, subject: string, detail: RollDetail) =>
@@ -79,12 +65,13 @@ const make = Effect.gen(function* () {
     kind: PackKind,
     size: number,
     subject: string,
+    pool: CardPool = { kind: "regular" },
   ) {
     const odds = PACK_ODDS[kind];
-    const drawn = yield* Effect.replicateEffect(drawAtOdds(yield* live.knownCards, odds), size);
+    const drawn = yield* Effect.replicateEffect(drawAtOdds(yield* live.cardsIn(pool), odds), size);
     const promised = guaranteedGrade(kind, size);
     const contents = keepPromise(drawn, promised);
-    yield* remember(playerId, subject, { odds, promised, contents });
+    yield* remember(playerId, subject, { odds, pool, promised, contents });
     return contents;
   });
 
@@ -97,11 +84,12 @@ const make = Effect.gen(function* () {
     subject: string,
   ) {
     const odds = { ...PACK_ODDS.premium, prismPercent: limitedPrismPercent(size) };
-    const all = yield* live.knownCards;
+    const limited = (yield* live.knownCards).filter(({ theme }) => themes.includes(theme));
+    const regular = yield* live.cardsIn({ kind: "regular" });
     const isLimited = yield* Effect.replicateEffect(dice.succeeds(percent), size);
     const isShort = size >= 10 && !isLimited.includes(true);
     const drawn = yield* Effect.forEach(isLimited, (isLucky, index) =>
-      drawAtOdds(all, odds, isLucky || (isShort && index === 0) ? themes : []),
+      drawAtOdds(isLucky || (isShort && index === 0) ? limited : regular, odds),
     );
     const promised = guaranteedGrade("premium", size);
     const contents = keepPromise(drawn, promised);
@@ -110,16 +98,29 @@ const make = Effect.gen(function* () {
   });
 
   /** Random cards of a fixed grade, which some rewards give. */
-  const drawGrade = Effect.fn("CardPacks.drawGrade")(function* (
+  const drawSingles = Effect.fn("CardPacks.drawSingles")(function* (
     playerId: number,
-    grade: Grade,
-    size: number,
+    { pool, grade, isPrism, quantity }: SingleCards,
     subject: string,
   ) {
-    const all = yield* live.knownCards;
-    const contents = yield* Effect.replicateEffect(drawCard(all, grade, PRISM_PERCENT), size);
-    yield* remember(playerId, subject, { prismPercent: PRISM_PERCENT, contents });
+    const prismPercent = isPrism ? 100 : PRISM_PERCENT;
+    const contents = yield* Effect.replicateEffect(
+      drawCard(yield* live.cardsIn(pool), grade, prismPercent),
+      quantity,
+    );
+    yield* remember(playerId, subject, { prismPercent, pool, contents });
     return contents;
+  });
+
+  /** Finds out what is in a box. */
+  const openBox = Effect.fn("CardPacks.openBox")(function* (
+    playerId: number,
+    options: ReadonlyArray<BoxOption>,
+    subject: string,
+  ) {
+    const { prize } = yield* dice.pick(options, ({ weight }) => weight);
+    yield* remember(playerId, subject, { options, prize });
+    return prize;
   });
 
   const requireRoom = Effect.fnUntraced(function* (player: Player, size: number) {
@@ -200,7 +201,7 @@ const make = Effect.gen(function* () {
     return { category: PREMIUM, size, cards: yield* cards.create(player.id, contents) };
   });
 
-  return { open, drawGrade, buy, buyLimited, limitedBoughtToday };
+  return { open, drawSingles, openBox, buy, buyLimited, limitedBoughtToday };
 });
 
 export class CardPacks extends Context.Service<CardPacks, Effect.Success<typeof make>>()(

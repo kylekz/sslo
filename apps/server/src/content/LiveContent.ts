@@ -1,10 +1,12 @@
 import { GameCatalog, themesIn } from "@sslo/content/catalog";
 import { GameContent, type ProductKey, termsOf } from "@sslo/content/GameContent";
 import { packOffers } from "@sslo/content/offers";
+import type { CardPool } from "@sslo/content/prizes";
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
 import { asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
 import { Context, DateTime, Duration, Effect, Layer, Schedule, Schema } from "effect";
+import { poolFilter } from "../cards/pools.ts";
 import { Catalog } from "../catalog/Catalog.ts";
 import { CurrentPlayer } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
@@ -145,6 +147,15 @@ const make = Effect.gen(function* () {
     return [...cards.values()].filter(({ code }) => codes.has(code));
   });
 
+  /** The ones among them that a prize can hold. */
+  const cardsIn = Effect.fn("LiveContent.cardsIn")(function* (pool: CardPool) {
+    const { content } = yield* current;
+    const { catalog } = yield* atLogin;
+    const { epochMilliseconds } = yield* DateTime.now;
+    const isInPool = poolFilter(pool, catalog, content.themes, epochMilliseconds);
+    return (yield* knownCards).filter(isInPool);
+  });
+
   /**
    * The songs that the player's game knows, with the notes it counts. A chart that was corrected since has other
    * numbers, and the league screen never opens if it gets a song that is not there.
@@ -184,7 +195,18 @@ const make = Effect.gen(function* () {
     return yield* unavailable(`limited pack ${code} is not on sale`);
   });
 
-  return { current, original, find, isRecent, knownCards, knownSongs, songsAt, priceOf, findOffer };
+  return {
+    current,
+    original,
+    find,
+    isRecent,
+    knownCards,
+    cardsIn,
+    knownSongs,
+    songsAt,
+    priceOf,
+    findOffer,
+  };
 });
 
 /** What the admin panel published. Several servers can run at once, because it is read from the database. */

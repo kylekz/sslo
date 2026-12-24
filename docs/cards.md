@@ -185,6 +185,7 @@ The shop's own "what is inside" screen (`CardPackPreviewAssist`) lists every car
 - Every listed card has weight 1.0 and no dates.
 - **No limited theme.** Those have `percentage` 0, `tmd.limitedType` 1 and a start date. They are 1,068 of the 1,504 original cards, and only come from [limited packs](#limited-packs).
 - Power-up cards (30001 to 30005) are never in a pack.
+- Packs from events and gifts can also be about limited themes, one theme, one album or one artist, see [Prizes](#prizes).
 
 The server draws from the same list, but only from cards that were published when the player logged in, because the game stops at a card it does not know (`LiveContent.knownCards`).
 
@@ -213,7 +214,7 @@ Ours are in `cards/odds.ts`, and the "Drop Rate" button opens our page `/odds`, 
 - **Prism is 5%**, because the largest multiplier offered is 10x and the highest chance advertised for a mixed pack is 50%. Equal weights in `cdd` would give 50%, which contradicts the "5x" offers.
 - **Each card** gets a grade first, then prism or normal, then one card of that type by `percentage`.
 - **The guarantee:** if no card reaches the promised grade, the last one is raised to exactly that grade. A Premium Pack 30 holds 1.01 R cards on average.
-- Prism packs are not in the shop. They are a reward for [attendance](missions.md).
+- Prism packs are not in the shop. They are a [prize](#prizes).
 
 ### Limited packs
 
@@ -294,7 +295,7 @@ The maximum of 5 materials is `gcd` 11001. The target can be equipped, locked or
 
 - Rows for C5, B5, A5 and S5 have chance -1, and anything past R50 has -2: both mean "not allowed". The R50 row has normal chances, but the client never offers it. The server goes by the level, not by the table.
 - The `upgrade` price is in the row of the target: **2,500** (C5), **5,000** (B5), **10,000** (A5) and **20,000** (S5).
-- **Power-up cards** use `cdd.intensifyPercentage` (100, 70, 50, 30 or 10) as the chance and **cost 0 RP**. The client's price for them is a constant that is never set, and the shop text promises "without any resource usage". Nothing on our server gives them to players.
+- **Power-up cards** use `cdd.intensifyPercentage` (100, 70, 50, 30 or 10) as the chance and **cost 0 RP**. The client's price for them is a constant that is never set, and the shop text promises "without any resource usage". Players get them as a [prize](#prizes).
 - **Each material is one separate attempt**, in the order sent. The client adds the chances up on screen, but shows one result per material.
 - Every attempt of a call uses the row of the level the target had at the start. Those are the odds the player saw, and the client charges the same way.
 
@@ -538,37 +539,88 @@ Every call that gives something returns a list of these.
 | `context`            | array  | Details, by category. **Must be an array**              |
 | `providableItemCode` | int    | Only read for `item` 95. Send 0 otherwise               |
 
-We send the numbers in **bold** (`economy/rewardView.ts`). 1 is only for bought packs, from the table (`cards/CardPacks.ts`).
+We send the numbers in **bold** (`economy/rewardView.ts`).
 
-| `item`                                                    | Reward                         | `context`                                                               | Client credits it                 |
-| --------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------- | --------------------------------- |
-| 4, **9**                                                  | Diamonds, paid and free        | `[]`                                                                    | when the popup closes             |
-| 5, **10**                                                 | RP, paid and free              | `[]`                                                                    | when the popup closes             |
-| 6, **11**                                                 | Headphones, paid and free      | `[]`                                                                    | when the popup closes             |
-| 12, 13                                                    | Dalcom coins, paid and free    | `[]`                                                                    | when the popup closes             |
-| 7                                                         | Nickname change                | `[]`                                                                    | when the popup closes             |
-| **14**                                                    | Theme changer                  | `[]`                                                                    | when the popup closes             |
-| 3                                                         | Inventory slots                | `[]`                                                                    | when the popup closes, limit only |
-| **0**, 92 to 94                                           | Normal pack                    | cards                                                                   | at once                           |
-| **1**, **29**, **30**, 31, 69 to 80, 85 to 88, 101 to 104 | Premium pack                   | cards                                                                   | at once                           |
-| **64**, 65 to 67, 97 to 100                               | Prism pack                     | cards                                                                   | at once                           |
-| 18 to 21, 39 to 50                                        | Year pack                      | cards                                                                   | at once                           |
-| **2**, 8, 17, 54, 55, 63, 68, 81, 82, 84                  | Single or special cards        | cards                                                                   | at once                           |
-| 15                                                        | Power-up cards                 | cards                                                                   | at once                           |
-| 89, 90                                                    | Free pack from an ad           | cards                                                                   | at once                           |
-| 16, 32, 33                                                | Card, artist and group tickets | `{"category":16,"code":0,"count":1}`                                    | at once                           |
-| 25                                                        | Jump-up ticket                 | same                                                                    | at once                           |
-| 27                                                        | Profile picture                | `{"objectID":1,"owner":1,"profileCode":1001,"createdAt":1766534400000}` | at once                           |
-| 56                                                        | Lobby background               | `{"bgCode":1}`                                                          | at once                           |
-| 57                                                        | Live theme card                | `{"code":1,"objectID":1}`                                               | at once                           |
-| 58, 59                                                    | Video, sound                   | `{"code":1}`                                                            | at once                           |
-| 60                                                        | Star pass points               | not traced                                                              |                                   |
-| 62                                                        | Choice of a limited card       | `{"grade":4,"themeList":["2007"],"isLimited":false}`                    | opens the choice                  |
-| **83**, 91                                                | Artist pack, and package       | `{"owner":1,"artistPackCode":1,"createdAt":1766534400000}`              | at once                           |
-| 95                                                        | Event card choice              | uses `providableItemCode`                                               | opens the choice                  |
-| 26, 28                                                    | Membership, random box         |                                                                         | **ignored**                       |
+| `item`                                        | Reward                         | `context`                                                               | Client credits it                 |
+| --------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------- | --------------------------------- |
+| 4, **9**                                      | Diamonds, paid and free        | `[]`                                                                    | when the popup closes             |
+| 5, **10**                                     | RP, paid and free              | `[]`                                                                    | when the popup closes             |
+| 6, **11**                                     | Headphones, paid and free      | `[]`                                                                    | when the popup closes             |
+| 12, 13                                        | Dalcom coins, paid and free    | `[]`                                                                    | when the popup closes             |
+| 7                                             | Nickname change                | `[]`                                                                    | when the popup closes             |
+| **14**                                        | Theme changer                  | `[]`                                                                    | when the popup closes             |
+| 3                                             | Inventory slots                | `[]`                                                                    | when the popup closes, limit only |
+| **0**, 92 to 94                               | Normal pack                    | cards                                                                   | at once                           |
+| **1**, **29** to **31**, 69 to 80, 101 to 104 | Premium pack                   | cards                                                                   | at once                           |
+| **85** to **88**                              | Premium pack, "LE Pack"        | cards                                                                   | at once                           |
+| **64**, 65 to 67                              | Prism pack                     | cards                                                                   | at once                           |
+| **97** to **100**                             | Prism pack, "Prism LE Pack"    | cards                                                                   | at once                           |
+| 18 to 21, 39 to 50                            | Year pack                      | cards                                                                   | at once                           |
+| **2**, 8, 17, 54, 55, 63, 81, 82              | Single or special cards        | cards                                                                   | at once                           |
+| **68**, **84**                                | Prism cards, limited cards     | cards                                                                   | at once                           |
+| **15**                                        | Power-up cards                 | cards, all with the same code                                           | at once                           |
+| 89, 90                                        | Free pack from an ad           | cards                                                                   | at once                           |
+| 16, 32, 33                                    | Card, artist and group tickets | `{"category":16,"code":0,"count":1}`                                    | at once                           |
+| 25                                            | Jump-up ticket                 | same                                                                    | at once                           |
+| **27**                                        | Profile pictures               | `{"objectID":1,"owner":1,"profileCode":1001,"createdAt":1766534400000}` | at once                           |
+| **56**                                        | Lobby background               | `{"bgCode":1}`                                                          | at once                           |
+| 57                                            | Live theme card                | `{"code":1,"objectID":1}`                                               | at once                           |
+| 58, 59                                        | Video, sound                   | `{"code":1}`                                                            | at once                           |
+| 60                                            | Star pass points               | not traced                                                              |                                   |
+| 62                                            | Choice of a limited card       | `{"grade":4,"themeList":["2007"],"isLimited":false}`                    | opens the choice                  |
+| **83**, 91                                    | Artist pack, and package       | `{"owner":1,"artistPackCode":1,"createdAt":1766534400000}`              | at once                           |
+| **95**                                        | Event card choice              | `[]`, uses `providableItemCode`                                         | says that it is in the mailbox    |
+| 26, **28**                                    | Membership, random box         |                                                                         | **ignored**, 28 only in messages  |
 
 - Several entries of the same currency add up and show as one total. We merge them into one entry anyway.
 - **Cards** are the full object from [song-loop.md](song-loop.md), as in the pack example. An unknown `cardID` throws. An empty `context` shows nothing, even with a `quantity`.
-- **Power-up cards** are owned cards with codes 30001 (100%), 30002 (70%), 30003 (50%), 30004 (30%) and 30005 (10%). Which grade, level and stats the originals had is unknown.
-- **Duplicates:** if the player already owned a profile picture or background, the original gave diamonds instead, with the tag `duplicateItemReward` and `item` 9, and pushed `duplidateProfile` or `duplidateBg` with the codes as parameters. We give neither, so this is not built.
+- **Packs and single cards have several numbers.** The sizes 1, 5, 10 and 30 each have one for premium packs (1, 29, 30, 31), LE Packs (85 to 88) and Prism LE Packs (97 to 100). They decide the name in the mailbox. The picture of the pack goes by `quantity`, and LE Packs have their own.
+- **Power-up cards** are owned cards with codes 30001 (100%), 30002 (70%), 30003 (50%), 30004 (30%) and 30005 (10%). Which grade, level and stats the originals had is unknown. Ours are C cards of level 1. The client takes the picture and the percentage of one entry from its first card, so each kind needs an entry of its own.
+- **Profile pictures** come as one entry with the whole set. The client shows them together. Their `objectID` is never read, so we send the code.
+- **Duplicates:** if the player already owns a wallpaper or a profile picture, they get diamonds for it: 400 for a wallpaper and 30 for each picture. The amounts are from the game's own texts (`lcd` 186001005 and 186001007). The entry has the tag `duplicateItemReward` and `item` 9, and the reply pushes `duplidateBg` or `duplidateProfile` with the codes as parameters. The client then lists them in a popup, and adds the diamonds when it closes.
+
+### Prizes
+
+A prize is something a player is promised, before chance has decided anything. `packages/content/src/prizes.ts` describes all kinds, for the server and the admin panel:
+
+| Kind            | What it is                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| `currency`      | Diamonds, rhythm points or headphones, always free ones                                               |
+| `theme_changer` | Theme exchangers                                                                                      |
+| `single_cards`  | Cards of one grade, from a pool, only prism cards or with the usual 5%                                |
+| `pack`          | A normal, premium or prism pack of 1, 5, 10 or 30, from a pool                                        |
+| `power_ups`     | Power-up cards with the same chance                                                                   |
+| `background`    | A wallpaper, by its number in `lbg`                                                                   |
+| `profile_set`   | All pictures whose `eventType` in `prd` is this number                                                |
+| `card_choice`   | A message from which the player [picks a card](shop.md#messages-with-a-choice)                        |
+| `box`           | One of several other prizes, each with a weight. It cannot hold a choice, which needs its own message |
+
+- **A pool** says which cards can appear (`cards/pools.ts`): all regular themes, all limited ones, one theme, one album or one artist. Albums and artists only have their regular cards. As everywhere, players only get cards that their game knows.
+- **The pool of all limited themes** has every limited theme that was published. A theme whose first days on the schedule are still to come is left out until they begin.
+- **`Rewards.give`** draws the cards, opens boxes, and adds everything to what the player owns. It returns what to put in the reply. Cards without room go to the mailbox, and so do choices.
+- **Prizes can also wait in a message** without being drawn, such as gifts from the panel. They are drawn when the player takes them. If the cards do not fit then, they stay in the message as they were drawn.
+- **`economy/originalPrizes.ts`** turns the rewards of the original tables into prizes: missions and the league by `item`, attendance and star passes by picture, and the gifts for returning players by the number of their text. `originalPrizes.test.ts` compares them with the names in the game, and gives each one to a player.
+
+The original tables contradict themselves in some places:
+
+| Where                                                                       | What we give                                                                         |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| "Limited Theme R Grade Card" and others in `emd`                            | Prism cards. The Korean name and most pictures say so, only the English one does not |
+| Event 76, `emd` 2014: wallpaper 80061                                       | 80062, "You know you know", as the name says. 80061 is the one of the event before   |
+| Events 27 and 57: an A card of Kim Lip and of [&]                           | That, although the themes of these events belong to other albums                     |
+| Event 53, `emd` 1373: "Premium Pack" with number and picture of a card pack | A normal pack, as in the same place of similar events                                |
+| `cad`: "Premium Pack 5" with the picture of a card pack                     | A premium pack, as the name says                                                     |
+
+**LE Packs** are what the game calls packs with limited themes in the mailbox. The original odds are lost. The texts of the events only say that "Limited Themes appear from Limited Theme Premium Pack", and shop texts promise them "with a guarantee". So every card in ours is from a limited theme, all of them equally likely, with the grades and promises of an ordinary premium or prism pack.
+
+**Concert boxes** are the five boxes of events 74 and 75. The help of the events says what is in them, but not the odds. Ours are in `cards/odds.ts` and on `/odds`:
+
+| Box                 | Contents                                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Concert Ticket      | 2,500 RP (40%), 5,000 (30%), 7,500 (20%), 10,000 (10%)                                                                  |
+| Concert Goods       | 2 A cards (40%), 1 S card (25%), Premium Pack 5 (25%), Premium Pack 10 (10%)                                            |
+| Concert Light Stick | Power-up cards: 1 to 4 of 30% (50%), 1 to 3 of 50% (30%), 1 or 2 of 70% (15%), 1 of 100% (5%). Each number is as likely |
+| Concert Gift        | Card Pack 5 (70%), Card Pack 10 (30%)                                                                                   |
+| Concert CD          | Premium Pack 5 (70%), Premium Pack 10 (30%)                                                                             |
+
+The boxes of the collecting events are another matter: the game's texts do have their odds (`lcd` 21700304 and 21700305).

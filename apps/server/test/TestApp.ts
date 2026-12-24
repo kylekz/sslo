@@ -4,11 +4,14 @@ import { Database } from "@sslo/database/Database";
 import { players } from "@sslo/database/schema";
 import { DatabaseTest } from "@sslo/database/testing";
 import { eq } from "drizzle-orm";
-import { Context, Effect, Layer, Option, Ref, Schema } from "effect";
+import { Context, Effect, type FileSystem, Layer, Option, Ref, Schema } from "effect";
 import { Kdf, Password } from "effect/crypto";
 import { RateLimiter } from "effect/persistence";
 import { TestClock } from "effect/testing";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { AppConfig } from "../src/AppConfig.ts";
+import { Catalog } from "../src/catalog/Catalog.ts";
 import { LiveTables } from "../src/content/LiveTables.ts";
 import { GameCode } from "../src/game/GameError.ts";
 import { type GameResponse, GameServer } from "../src/game/GameServer.ts";
@@ -16,6 +19,7 @@ import { gameCalls } from "../src/gameCalls.ts";
 import { GameServicesLive } from "../src/GameServices.ts";
 import { Content } from "../src/http/Content.ts";
 import { type Email, EmailSender } from "../src/identity/EmailSender.ts";
+import { fillDatabase } from "../src/seed/fillDatabase.ts";
 import { CatalogTest } from "./CatalogTest.ts";
 import { LoadedDice } from "./LoadedDice.ts";
 import { publishOriginal } from "./originalCatalog.ts";
@@ -63,20 +67,48 @@ const FastPasswords = Password.layer({
   algorithm: Kdf.argon2id({ memory: 8, passes: 1, parallelism: 1 }),
 });
 
-export const TestApp = GameServer.layer(gameCalls).pipe(
-  Layer.provideMerge(LiveTables.layer),
-  Layer.provideMerge(GameServicesLive),
-  Layer.provideMerge(Layer.mergeAll(CatalogTest, ContentTest, EmailTest)),
-  Layer.provideMerge(AuthLayer),
-  Layer.provideMerge(
-    Layer.mergeAll(
-      FastPasswords,
-      RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
-      Layer.effectDiscard(Effect.andThen(Database.migrate, publishOriginal)),
+type GameFiles = AppConfig | FileSystem.FileSystem;
+
+/** The whole server with some catalog, on a database of its own that `fill` puts the first publication into. */
+const appWith = <E, F>(
+  catalog: Layer.Layer<Catalog, E, GameFiles>,
+  fill: Effect.Effect<void, F, GameFiles | Database>,
+  contentRoot = "",
+) =>
+  GameServer.layer(gameCalls).pipe(
+    Layer.provideMerge(LiveTables.layer),
+    Layer.provideMerge(GameServicesLive),
+    Layer.provideMerge(Layer.mergeAll(catalog, ContentTest, EmailTest)),
+    Layer.provideMerge(AuthLayer),
+    Layer.provideMerge(
+      Layer.mergeAll(
+        FastPasswords,
+        RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
+        Layer.effectDiscard(Effect.andThen(Database.migrate, fill)),
+      ),
     ),
-  ),
-  Layer.provideMerge(LoadedDice.layer),
-  Layer.provideMerge(Layer.mergeAll(DatabaseTest, BunCrypto.layer, BunServices.layer, ConfigTest)),
+    Layer.provideMerge(LoadedDice.layer),
+    Layer.provideMerge(
+      Layer.mergeAll(
+        DatabaseTest,
+        BunCrypto.layer,
+        BunServices.layer,
+        Layer.effect(
+          AppConfig,
+          Effect.map(AppConfig, (config) => AppConfig.of({ ...config, contentRoot })),
+        ).pipe(Layer.provide(ConfigTest)),
+      ),
+    ),
+  );
+
+export const TestApp = appWith(CatalogTest, publishOriginal);
+
+const REPOSITORY = join(import.meta.dirname, "../../..");
+
+/** The original game instead of stand-ins. Its files are not in git, so only some computers can run this. */
+export const RetailApp = appWith(Catalog.layer, fillDatabase("retail"), REPOSITORY);
+export const hasGameFiles = ["work/catalog", "content/dump/tables"].every((folder) =>
+  existsSync(join(REPOSITORY, folder)),
 );
 
 /** Sends a call the way the game does. */

@@ -31,7 +31,7 @@ Every other negative code, such as -1000, shows a popup and restarts the game. T
 
 ### Reward objects
 
-Rewards are `RecentProvide` objects. The tables use a different code for the same item, so the server translates them in `economy/gifts.ts`:
+Rewards are `RecentProvide` objects. The tables use a different code for the same item, so the server translates them in `economy/originalPrizes.ts`:
 
 | Table code (`item`, `itemType`) | Item                       | `item` in the reply                             |
 | ------------------------------- | -------------------------- | ----------------------------------------------- |
@@ -41,7 +41,8 @@ Rewards are `RecentProvide` objects. The tables use a different code for the sam
 | 8                               | Card pack                  | 0, with the cards in `context`                  |
 | 11, 12, 13                      | One B, A or S grade card   | 2, with the card in `context` (**unconfirmed**) |
 
-- The tables only use codes 2, 4, 6 and 11 to 13, so currency rewards are always the free kind. The server knows no others, and does not start if a mission has one.
+- Daily and weekly missions and the league only use codes 2, 4, 6 and 11 to 13, so currency rewards are always the free kind. The server does not start if one of them has a code that it does not know.
+- Event missions have about 320 more codes, such as one for a B card of each limited theme. [cards.md](cards.md#prizes) explains how the server gives them. No event is running yet.
 - The client adds currency to its own balance when the reward popup closes, and cards at once.
 - Cards that do not fit go to the mailbox (`economy/Rewards.ts`), and the reply pushes `exceedMaxCardInventory`.
 
@@ -307,6 +308,8 @@ Sent when the player taps today. The result is a bare array. The client then cal
 - `attendanceReward`: today's rewards.
 - `attendanceConsecutiveReward`: a streak bonus, only on the day it is reached, and one object at most.
 
+So a calendar cannot give wallpapers or profile pictures as they are: the diamonds for one that the player already has come with a tag of their own, and would not show. The original calendars have none.
+
 | Code               | Effect                                                                   |
 | ------------------ | ------------------------------------------------------------------------ |
 | -12009             | "You have already received the attendance reward", then the popup closes |
@@ -327,7 +330,7 @@ The row is found by `years`, `months`, `days`. Columns 1 to 8 are independent re
 | 2, 214             | 10       | One premium pack of 10, only in `acd` | 30                  |
 | 2, 217             | 1        | One prism pack of 1                   | 64                  |
 
-For packs, the quantity is the number of cards, not of packs. The meaning of each icon comes from its image name.
+For packs, the quantity is the number of cards, not of packs. The meaning of each icon comes from its image name. `economy/originalPrizes.ts` also knows the icons of the event calendars (`eat`) and star passes (`fpr`, `ppr`).
 
 - The original tables end in 2024, and the lobby crashes on a day without a row. `sslo build tables` repeats 2024 until the end of 2030.
 - **Birthdays** are ordinary rows with an extra prism pack in column 1. There are 11 a year, one for each member. `birthdayName` holds artist codes for the message.

@@ -1,7 +1,11 @@
 import { Schema } from "effect";
 import type { ContentChange } from "./changes.ts";
+import { Prize } from "./prizes.ts";
 
 const amount = (maximum: number) => Schema.Int.check(Schema.isBetween({ minimum: 0, maximum }));
+
+/** Each one becomes a message of its own. */
+export const MOST_PRIZES = 20;
 
 /** What an admin can put into a gift. The limits only catch a zero too many. */
 export const GiftItems = Schema.Struct({
@@ -9,6 +13,8 @@ export const GiftItems = Schema.Struct({
   rhythmPoints: amount(10_000_000),
   headphones: amount(10_000),
   themeChangers: amount(100),
+  /** Everything else. Missing in the log of gifts from before there was more. */
+  prizes: Schema.optionalKey(Schema.Array(Prize).check(Schema.isMaxLength(MOST_PRIZES))),
 });
 export type GiftItems = typeof GiftItems.Type;
 

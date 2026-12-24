@@ -18,6 +18,7 @@ import { Players } from "./players/Players.ts";
 import { Sessions } from "./players/Sessions.ts";
 import { SignUp } from "./players/SignUp.ts";
 import { WordFilter } from "./players/WordFilter.ts";
+import { Collectibles } from "./profile/Collectibles.ts";
 import { Profile } from "./profile/Profile.ts";
 import { Shop } from "./shop/Shop.ts";
 import { Favorites } from "./songs/Favorites.ts";
@@ -42,6 +43,7 @@ export const GameServicesLive = Layer.mergeAll(
   Layer.provideMerge(CardBook.layer),
   Layer.provideMerge(
     Layer.mergeAll(
+      Collectibles.layer,
       Dice.layer,
       Favorites.layer,
       LiveContent.layer,

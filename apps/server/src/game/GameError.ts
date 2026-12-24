@@ -47,6 +47,8 @@ export const GameCode = {
   NoDailyOffers: -6050,
   AlreadyOwned: -6056,
   NotOwned: -5110,
+  /** The client says that no more wallpapers fit into the slideshow. */
+  TooManyBackgrounds: -5111,
   MessageNotAllowed: -5116,
   NicknameTaken: -5000,
   NicknameNotAllowed: -5001,

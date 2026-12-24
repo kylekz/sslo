@@ -9,7 +9,7 @@ import {
 import { GameCode, GameError } from "../game/GameError.ts";
 import { Players } from "../players/Players.ts";
 import { WordFilter } from "../players/WordFilter.ts";
-import { BACKGROUNDS, Profile } from "./Profile.ts";
+import { Profile } from "./Profile.ts";
 
 export const profileCalls = [
   /** Also used to look at another player's profile. */
@@ -57,11 +57,22 @@ export const profileCalls = [
       return reply();
     }),
   ),
-  /** The locked pictures came with offers that have ended, so nobody owns any. */
-  playerCall("Account.getBuyProfileImage", [], () => Effect.succeed(reply([]))),
+  /** The game keeps all pictures locked that are not free and not in this list. */
+  playerCall(
+    "Account.getBuyProfileImage",
+    [],
+    Effect.fnUntraced(function* () {
+      return reply(yield* (yield* Profile).pictures((yield* CurrentPlayer).id));
+    }),
+  ),
 
-  playerCall("Account.getMyLobbyBgList", [], () =>
-    Effect.succeed(reply(BACKGROUNDS.map((bgCode) => ({ bgCode })))),
+  playerCall(
+    "Account.getMyLobbyBgList",
+    [],
+    Effect.fnUntraced(function* () {
+      const codes = yield* (yield* Profile).backgrounds((yield* CurrentPlayer).id);
+      return reply(Array.from(codes, (bgCode) => ({ bgCode })));
+    }),
   ),
   playerTransaction(
     "Account.changeLobbyBgList",

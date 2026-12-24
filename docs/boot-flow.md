@@ -275,8 +275,8 @@ The lobby's own calls are in [missions.md](missions.md#order-in-the-lobby).
 
 ### Pushes the client understands
 
-- Sent by the server: `refreshAccessToken`, `sendCardPackInPostBox`, `exceedMaxCardInventory` and `updateMissionProgress`.
-- Not sent: `comebackAttendanceAvailable`, `diamondStatus` `[paid, free]` (does not change the balance), `selectCardAvailable`, `limitedSelectCard`, `eventSelectCard`, `limitedRecommendStore`, `duplidateBg`, `duplidateProfile` (spelled that way).
+- Sent by the server: `refreshAccessToken`, `sendCardPackInPostBox`, `exceedMaxCardInventory`, `updateMissionProgress`, `eventSelectCard`, `duplidateBg` and `duplidateProfile` (spelled that way).
+- Not sent: `comebackAttendanceAvailable`, `diamondStatus` `[paid, free]` (does not change the balance), `selectCardAvailable`, `limitedSelectCard`, `limitedRecommendStore`.
 
 ## 6. Lobby tutorial
 

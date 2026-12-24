@@ -6,6 +6,7 @@ import type { Gift } from "@sslo/database/types";
 import { eq, isNotNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
 import { ActivityLog } from "./activityLog.server";
+import { Draft } from "./draft.server";
 
 export type GiftRequest = {
   /** Picked by the form, so a repeated request does not send it again. */
@@ -26,15 +27,24 @@ export class PlayerCountChanged extends Schema.TaggedError<PlayerCountChanged>()
 ) {}
 
 /** A message in the game's mailbox holds a single kind of thing. */
-const giftsIn = (items: GiftItems): ReadonlyArray<Gift> => {
-  const gifts: ReadonlyArray<Exclude<Gift, { kind: "cards" }>> = [
-    { kind: "currency", currency: "diamond", quantity: items.diamonds },
-    { kind: "currency", currency: "rhythm_point", quantity: items.rhythmPoints },
-    { kind: "currency", currency: "headphone", quantity: items.headphones },
-    { kind: "theme_changer", quantity: items.themeChangers },
-  ];
-  return gifts.filter(({ quantity }) => quantity > 0);
+const giftsIn = ({
+  diamonds,
+  rhythmPoints,
+  headphones,
+  themeChangers,
+  prizes = [],
+}: GiftItems): ReadonlyArray<Gift> => {
+  const amounts = [
+    { kind: "currency", currency: "diamond", quantity: diamonds },
+    { kind: "currency", currency: "rhythm_point", quantity: rhythmPoints },
+    { kind: "currency", currency: "headphone", quantity: headphones },
+    { kind: "theme_changer", quantity: themeChangers },
+  ] satisfies ReadonlyArray<Gift>;
+  return [...amounts.filter(({ quantity }) => quantity > 0), ...prizes];
 };
+
+/** Whether a player's game may have to download something before it knows what is inside. */
+const needsDownload = ({ kind }: Gift): boolean => kind !== "currency" && kind !== "theme_changer";
 
 /** Everyone who finished signing up. */
 const isPlaying = isNotNull(players.nickname);
@@ -42,6 +52,7 @@ const isPlaying = isNotNull(players.nickname);
 const make = Effect.gen(function* () {
   const { db, transaction } = yield* Database;
   const log = yield* ActivityLog;
+  const { live } = yield* Draft;
 
   const countPlayers = db.$count(players, isPlaying).pipe(Effect.orDie);
 
@@ -53,11 +64,13 @@ const make = Effect.gen(function* () {
     const now = yield* DateTime.now;
     const createdAt = DateTime.formatIso(now);
     const expiresAt = DateTime.formatIso(DateTime.add(now, { days }));
+    const { id: revisionId } = yield* live;
     yield* Effect.forEach(giftsIn(items), (gift) =>
       db.execute(sql`
-        insert into mail (player_id, gift, subject, description, created_at, expires_at)
+        insert into mail (player_id, gift, subject, description, revision_id, created_at, expires_at)
         select ${players.id}, ${JSON.stringify(gift)}::jsonb, ${subject}, ${message},
-          ${createdAt}::timestamptz, ${expiresAt}::timestamptz
+          ${needsDownload(gift) ? revisionId : null}::int, ${createdAt}::timestamptz,
+          ${expiresAt}::timestamptz
         from ${players} where ${to}`),
     );
   }, Effect.orDie);

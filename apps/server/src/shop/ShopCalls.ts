@@ -1,4 +1,3 @@
-import type { collectibles } from "@sslo/database/schema";
 import { Effect, Schema } from "effect";
 import { RewardItem, rewardView } from "../economy/rewardView.ts";
 import {
@@ -10,12 +9,13 @@ import {
   reply,
 } from "../game/GameCall.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
+import type { Collectible } from "../profile/Collectibles.ts";
 import { Shop } from "./Shop.ts";
 
 /** Longer forms send the product to a friend. The client has those buttons switched off. */
 const product = [Schema.Int, Schema.optionalKey(Schema.Never)] as const;
 
-const artistPackView = ({ playerId, code, createdAt }: typeof collectibles.$inferSelect) => ({
+const artistPackView = ({ playerId, code, createdAt }: Collectible) => ({
   owner: playerId,
   artistPackCode: code,
   createdAt: createdAt.getTime(),
@@ -91,7 +91,7 @@ export const shopCalls = [
     }),
   ),
 
-  /** Backgrounds that are not free came with events that have ended. */
+  /** Wallpapers and pictures that are not free are rewards. */
   playerCall("Store.buyLobbyBgItem", [], notForSale),
   playerCall("Account.buyProfileImage", [], notForSale),
   playerCall("Store.buyMyStore", [], notForSale),

@@ -1,17 +1,15 @@
 import type { ProductKey } from "@sslo/content/GameContent";
-import { Database } from "@sslo/database/Database";
-import { collectibles } from "@sslo/database/schema";
+import type { Prize } from "@sslo/content/prizes";
 import type { Currency } from "@sslo/database/types";
-import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { Catalog, type CurrencyProduct } from "../catalog/Catalog.ts";
 import { LiveContent } from "../content/LiveContent.ts";
-import type { Prize } from "../economy/gifts.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { RewardItem } from "../economy/rewardView.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import { type Player, Players } from "../players/Players.ts";
+import { Collectibles } from "../profile/Collectibles.ts";
 
 type Product = {
   readonly kind: Exclude<ProductKey["kind"], "card_pack">;
@@ -31,12 +29,12 @@ const currencyProduct = (
   };
 
 const make = Effect.gen(function* () {
-  const { db } = yield* Database;
   const catalog = yield* Catalog;
   const wallet = yield* Wallet;
   const rewards = yield* Rewards;
   const live = yield* LiveContent;
   const accounts = yield* Players;
+  const collectibles = yield* Collectibles;
 
   /** The client takes the table price from its own copy of the balance, so we have to charge exactly that. */
   const buy = Effect.fnUntraced(function* (
@@ -90,13 +88,7 @@ const make = Effect.gen(function* () {
     );
   });
 
-  const artistPacks = Effect.fn("Shop.artistPacks")((playerId: number) =>
-    db
-      .select()
-      .from(collectibles)
-      .where(and(eq(collectibles.playerId, playerId), eq(collectibles.kind, "artist_pack")))
-      .pipe(Effect.orDie),
-  );
+  const artistPacks = (playerId: number) => collectibles.list(playerId, "artist_pack");
 
   const buyArtistPack = Effect.fn("Shop.buyArtistPack")(function* (player: Player, code: number) {
     const pack = catalog.artistPacks.get(code);
@@ -106,12 +98,7 @@ const make = Effect.gen(function* () {
         reason: `artist pack ${code} does not exist`,
       });
     }
-    const [owned] = yield* db
-      .insert(collectibles)
-      .values({ playerId: player.id, kind: "artist_pack", code: pack.artistPackID })
-      .onConflictDoNothing()
-      .returning()
-      .pipe(Effect.orDie);
+    const [owned] = yield* collectibles.add(player.id, "artist_pack", [pack.artistPackID]);
     if (owned === undefined) {
       return yield* new GameError({
         code: GameCode.AlreadyOwned,
@@ -127,7 +114,7 @@ const make = Effect.gen(function* () {
     id: number,
     isEquipped: boolean,
   ) {
-    if (!(yield* artistPacks(player.id)).some((pack) => pack.code === id)) {
+    if (!(yield* collectibles.owns(player.id, "artist_pack", id))) {
       return yield* new GameError({
         code: GameCode.NotOwned,
         reason: `artist pack ${id} is not owned`,
