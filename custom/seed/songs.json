@@ -101,6 +101,12 @@
       "name": "Love Poison",
       "group_code": 50013,
       "is_hidden": false
+    },
+    {
+      "code": 30018,
+      "name": "Afterglow",
+      "group_code": 50014,
+      "is_hidden": false
     }
   ],
   "changed": [

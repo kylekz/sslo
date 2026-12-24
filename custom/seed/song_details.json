@@ -303,6 +303,22 @@
       "easy_notes": 182,
       "normal_notes": 312,
       "hard_notes": 509
+    },
+    {
+      "//": "Afterglow",
+      "song_code": 30018,
+      "track_number": 1,
+      "released_on": "2026-09-08",
+      "genre": 4,
+      "audio": "/custom/52fffda37dceebb1f59dbecdd6a6fd470a62cd9e534d9bfe8e89907e778861e4.ogg",
+      "preview": "/custom/40787051ad98cea1b272132af2cc8b8d6aa0730c8b8f2418fc792639fd230ca9.ogg",
+      "easy": "/custom/36c5382e080e4a642c4540074b1292e64f5e0b4db6f5d79d723ee82dbc311512.seq",
+      "normal": "/custom/df63e49409dc77043e7e2ae7d786747242fabcd6e3ee56e3076e0eaf740dee29.seq",
+      "hard": "/custom/7fd324dc194dcb0ab34a84bc5b959c7a8351eefa00bb5d45ad6456ad3e170074.seq",
+      "seconds": 73.84795673076924,
+      "easy_notes": 144,
+      "normal_notes": 276,
+      "hard_notes": 439
     }
   ],
   "changed": [],

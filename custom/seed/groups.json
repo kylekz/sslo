@@ -129,6 +129,16 @@
       "album_picture": "/custom/853fc46cbdd4c7e9b4d4859c653a657114e09840e6a4e8401e926c8575d065ab.png",
       "album_colour": "#0a8857",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50014,
+      "name": "Afterglow",
+      "emblem": "/custom/03f39c95358c898349015229712ff413601d79de788bd858e16fded7c33eda73.png",
+      "cover": "/custom/e5f055371aebbb10d7b41bac2530178fad36fc473ca6e663ca4bce3ab8a8ddce.png",
+      "background": "/custom/11c059e45696c0e37713b673081c7dc73a3d1d054e250d830d59553874d60096.png",
+      "album_picture": "/custom/8ad0e723a18cc2f62f1de4c85d5faa9b473704d0a270e97ceed43f9fa4b4ae1a.png",
+      "album_colour": "#0a8857",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

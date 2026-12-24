@@ -125,6 +125,15 @@
       "grade_a": "/custom/d609d34b40952d3e96a8588294e341628165c29748a06c85e60629434b4fd6ac.png",
       "grade_s": "/custom/1a66dc8ed46342ae2c094ee10db91d61e5f027c12f5a613deaf1a94d70963949.png",
       "grade_r": "/custom/e529c894712245454c24eedbb0a3146478cb8fbb14c94d7b3a97aebeae35cbf0.png"
+    },
+    {
+      "code": 1015,
+      "name": "Afterglow",
+      "grade_c": "/custom/a23277504bfe326918e75f621e7307e7cbfbcbb3f668f6c219b2865fac91ba7e.png",
+      "grade_b": "/custom/04cdf8d6d1eb532fdb2e0733b9389ab8122402885332d37db2634d9d6b044222.png",
+      "grade_a": "/custom/25c9ad7b7a99911fc1c71007f9cabd85055f7ab188db277775e81ec3ce70c33f.png",
+      "grade_s": "/custom/693e3c2d638c7bbc3169b2c9773d782c6292d7a855d54e565ba21ac31d675b62.png",
+      "grade_r": "/custom/ed9f3aba01b83780a98ceb18909c7d4a92ee984745b978f47a83737674b7a747.png"
     }
   ],
   "changed": [],

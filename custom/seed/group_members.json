@@ -604,6 +604,39 @@
       "portrait": "/custom/3251b7da304c61b5addba7a5fc073fa36d25c02da6d066c492a10ec5c733a62f.png",
       "small_placeholder": "/custom/9b5320ba324c163768b805a6823983f939fa2ce8918f33e817c82258d35079cb.png",
       "large_placeholder": "/custom/a2d48f40b8e1fe175af93c4330547d13193cf23885b65c790863b16db310fce5.png"
+    },
+    {
+      "//": "Afterglow, HaSeul",
+      "code": 50056,
+      "group_code": 50014,
+      "artist_code": 3,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_haseul_v.png",
+      "portrait": "/custom/831e4d48ffc3db84020b7ae73414b63e3da4b617de0a0462981e8a9fe75b55e0.png",
+      "small_placeholder": "/custom/a3de429257098dc9d58129038e1aa54c77533ca4d789e734d7f9ae77f8ea204b.png",
+      "large_placeholder": "/custom/9b0e3d57ce2befd0cae35f63f6d81e9d90885ef6a3fc90f83fbb30a505f610f3.png"
+    },
+    {
+      "//": "Afterglow, HaSeul",
+      "code": 50057,
+      "group_code": 50014,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul_d.png",
+      "portrait": "/custom/252bb6b00a999450768dc463d0af25bc234b0cc50af389447efa13ef7bf7e99b.png",
+      "small_placeholder": "/custom/253ae36727ad92b0b59740316878c8fa5b3af763a205fe31863fa95cbf6c8b54.png",
+      "large_placeholder": "/custom/0e11c88b66fbdf7912f2a5de531567d1899a584d04ec8af111bc996ccd7262c8.png"
+    },
+    {
+      "//": "Afterglow, HaSeul",
+      "code": 50058,
+      "group_code": 50014,
+      "artist_code": 3,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_haseul_r.png",
+      "portrait": "/custom/82898d68117740bd5448531c72741ae0a49db96159ada2f1a512e87f1e8e4224.png",
+      "small_placeholder": "/custom/dce7d661f8bce7e8ca36b29d89b3420b5a6e44561091a4b1e2104d0f2139935f.png",
+      "large_placeholder": "/custom/ec262bbc99314717a064038b9cfe75c7244048138c4c8750526085cfe26132c9.png"
     }
   ],
   "changed": [

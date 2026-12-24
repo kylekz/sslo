@@ -107,6 +107,15 @@
       "edges_code": 1014,
       "small_name": "/custom/ce34b5455de4a4df22a451e092a22a09ea99e1014b4b1284006867c10e8257e5.png",
       "large_name": "/custom/5a7cdf8fc879655ad421086cecc16b69307342c41e4d2c457f643e5b577da299.png"
+    },
+    {
+      "code": 50013,
+      "release_id": 50013,
+      "name": "Afterglow",
+      "group_code": 50014,
+      "edges_code": 1015,
+      "small_name": "/custom/9f9d98a91f95271c7153ff2f56aa51509f86d0de2fb7217dc44479c333eda647.png",
+      "large_name": "/custom/67a969cf149bc6fc8b9803d63320e4a62eb9ae252281fd156b9f35028b76d349.png"
     }
   ],
   "changed": [
