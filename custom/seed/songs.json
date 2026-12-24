@@ -149,6 +149,54 @@
       "name": "Hyper Crush",
       "group_code": 50001,
       "is_hidden": false
+    },
+    {
+      "code": 30026,
+      "name": "url",
+      "group_code": 24001,
+      "is_hidden": false
+    },
+    {
+      "code": 30027,
+      "name": "Sparkle",
+      "group_code": 24001,
+      "is_hidden": false
+    },
+    {
+      "code": 30028,
+      "name": "Flower Rhythm",
+      "group_code": 24001,
+      "is_hidden": false
+    },
+    {
+      "code": 30029,
+      "name": "Candy Crush",
+      "group_code": 24001,
+      "is_hidden": false
+    },
+    {
+      "code": 30030,
+      "name": "Air",
+      "group_code": 24001,
+      "is_hidden": false
+    },
+    {
+      "code": 30031,
+      "name": "Unf/Air",
+      "group_code": 24001,
+      "is_hidden": false
+    },
+    {
+      "code": 30032,
+      "name": "Distress",
+      "group_code": 24001,
+      "is_hidden": false
+    },
+    {
+      "code": 30033,
+      "name": "Butterfly Effect",
+      "group_code": 24001,
+      "is_hidden": false
     }
   ],
   "changed": [
