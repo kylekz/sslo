@@ -87,7 +87,7 @@ How `missions/Missions.ts` counts them:
 
 - Missions 1 and 2 have a `{0}` in their text or link that the client fills from the server's `conditionScript`.
 - Mission 1 needs `{"group":1001}`. The Go button opens that group.
-- Mission 2 needs `{"music":1001}`. The client fills in the name of the song and its group, and only that song counts.
+- Mission 2 needs `{"music":1001}`. The client fills in the name of the song and its group, such as "Clear 365 [Verse 1] by [#]" (**seen live**), and only that song counts.
 - Both codes must exist in `grd` and `msd`. If `music` is missing, the mission popup breaks.
 - How the original chose them is unknown. The server picks them from the mission date, the same for everyone. Hidden songs are left out, and songs published during the day wait until tomorrow.
 
