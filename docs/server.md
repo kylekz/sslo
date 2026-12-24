@@ -69,26 +69,31 @@ A database without content is filled once, from one seed or both:
 | `retail` | The original game as it was. It becomes the first publication | The game's files, which `seed/collectibles.ts` reads    |
 | `custom` | Everything we changed and added. It becomes the second one    | `custom/seed`, and pictures and music in `content/seed` |
 
-**`SEED` in `.env` decides** what the server does at its first start. `retail` is the default. `custom` adds ours on top, and needs the files in `content/seed`. Once a database has content, only the panel changes it, and `SEED` has no effect on it.
+**Choose once, when the database is new.** `custom` needs the files in `content/seed`:
 
 ```bash
-sslo seed retail    # fill a new database without starting the server
-sslo seed custom
-sslo seed save      # write what the panel has to the custom seed
+sslo up --seed custom                # or retail
+sslo sandbox <name> --seed custom
 ```
 
-All three say which database they use. It is the one in `.env`, unless you set the `export` line of a sandbox.
+- **The database remembers it,** in the table `database_seed`. Later starts need no flag, and refuse another choice.
+- **Nothing is chosen for you.** Without the flag, a new database stays empty, and the server does not start on it.
+- **Both commands run `apps/server/scripts/seed.ts`** before they start the server. [deployment.md](deployment.md#first-time) uses it without the `sslo` command.
+- **Once a database has content,** only the panel changes it.
+- **Older databases** have no record of it. `seed/seedOf.ts` recognises them by four members of ARTMS, whose names only our seed corrects, and writes it down at the next start.
+
+`sslo seed save` writes what the panel has to the custom seed. It says which database it reads. That is the one in `.env`, unless you set the `export` line of a sandbox.
 
 - **`custom/seed` has a file for each table,** with the rows we added, the columns we changed and the rows we removed. The key `//` says in words which row it is, and is never read. `publication.json` has the schedule, the prices, the song rewards and the date it was published, and `beatmaps` the beatmaps as they are in the panel. Seeds always hold real dates.
 - **Numbers are fixed.** Players' cards and records refer to them, and the game stops at a card it does not know. So every new database has the same ones, and the panel goes on with the next.
 - **Pictures and music** are named after the hash of their content. They are not in git, because music may not be, and card edges contain parts of original pictures. If one is missing or damaged, nothing is filled and the error names it. `sslo seed save` writes them again from any database that has them.
 - **Only save what is live.** `sslo seed save` refuses if the draft has changes to publish. Things that have to wait for something, such as a theme that is not released, are saved too, and are still waiting in the new database.
-- **Only save a database that came from this seed.** Two databases give the next number to different things. So after someone else saved, `sslo seed save` refuses yours: make a new sandbox and add your changes there. This keeps the numbers that the seed already has, whatever comes in which order. Other databases, also the one for development, do not follow the seed. Only a new one gets what was saved.
+- **Only save a database that came from this seed.** One with the retail seed is always refused, and so is an older one: two databases give the next number to different things. After someone else saved, make a new sandbox and add your changes there. This keeps the numbers that the seed already has, whatever comes in which order. Other databases, also the one for development, do not follow the seed. Only a new one gets what was saved.
 - **Not in the seeds:** players, accounts, the activity log, earlier publications, and uploads that nothing refers to any more.
 
 ### A new kind of content
 
-`seed/kinds.ts` lists the kinds of content. Each one fills its own tables while all of them are empty, so an existing database gets a new kind when the updated server starts. The rows wait in the draft for the next publication, because nothing goes live by itself.
+`seed/kinds.ts` lists the kinds of content. Each one fills its own tables while all of them are empty, so an existing database gets a new kind when the updated server starts, from the seed it was filled from. The rows wait in the draft for the next publication, because nothing goes live by itself.
 
 1. Add the tables, with a primary key and foreign keys. Any type of column works.
 2. Write `seed/<kind>.ts` like `seed/collectibles.ts`: a name, the tables with parents first, and an effect that adds the original game's rows. Give them fixed numbers. Then add it to `CONTENT_KINDS`.
@@ -119,7 +124,7 @@ A new SES account can only send to addresses it has verified, until Amazon lifts
 
 ## Database
 
-`packages/database/src/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `packages/database` and commit the new migration. The server applies migrations when it starts, one server at a time. `bun run db:migrate` does the same without starting it. After that, the server fills an empty database from the [seeds](#the-seeds).
+`packages/database/src/schema.ts` describes the tables. After changing it, run `bun run db:generate` in `packages/database` and commit the new migration. The server applies migrations when it starts, one server at a time. `bun run db:migrate` does the same without starting it. After that, the server adds content that a new version brought, from the [seed](#the-seeds) of the database.
 
 Every hour, `Cleanup.ts` deletes expired logins, codes and mail, missions and opened mail after 30 days, and guests who chose no nickname within 7 days.
 

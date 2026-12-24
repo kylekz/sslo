@@ -50,12 +50,6 @@ export const readCustomSeed = Effect.gen(function* () {
   return { changes, publication: yield* read(PUBLICATION, Publication) } satisfies CustomSeed;
 }).pipe(Effect.withSpan("readCustomSeed"));
 
-/** The seed that is there before a new one is saved. There is none the first time. */
-export const readLastSeed = Effect.gen(function* () {
-  const files = yield* FileSystem.FileSystem;
-  return (yield* files.exists(yield* seedFile(PUBLICATION))) ? yield* readCustomSeed : undefined;
-});
-
 /** The name of a row, or of the rows it refers to, such as "Birth, HeeJin" for a card. */
 const nameOf = (table: PgTable, row: Row, rows: RowsByTable): ReadonlyArray<string> => {
   if (Schema.is(Schema.String)(row.name)) return [row.name];

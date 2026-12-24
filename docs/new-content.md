@@ -36,7 +36,7 @@ Make the folders with `mkdir -p custom/<folder>/{group,border,<member>,<member>}
 ```bash
 docker compose up -d postgres floci mailpit
 docker compose stop caddy
-sslo sandbox <name>
+sslo sandbox <name> --seed custom
 ```
 
 This starts a server and a panel of your own. [emulator.md](emulator.md#1-start-a-sandbox) explains it. Run the `export` line it prints in every terminal you use. You need the sandbox from step 6 on.
@@ -215,7 +215,7 @@ git diff --stat custom/seed        # only additions, unless you changed somethin
 cd apps/server && bun run test customSeed -u
 ```
 
-- **The sandbox has to come from the seed as it is now,** with `SEED=custom` in `.env`. If somebody saved another album meanwhile, the command refuses, because both albums would have the same numbers. Then make a new sandbox, run `sslo album add <folder> --publish` in it, and save that one. It takes a minute, and the order does not matter.
+- **The sandbox has to come from the seed as it is now,** made with `--seed custom`. If somebody saved another album meanwhile, the command refuses, because both albums would have the same numbers. Then make a new sandbox, run `sslo album add <folder> --publish` in it, and save that one. It takes a minute, and the order does not matter.
 - **Only one album at a time.** Commit it before the next one is saved.
 - **Nothing unfinished:** everything in the panel of the sandbox gets saved, so delete what you only tried out, or start with a new one.
 - **`content/seed` gets the new pictures and music.** It is not in git. Other computers need a copy of it.

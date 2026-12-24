@@ -1,15 +1,16 @@
-import { GameCatalog } from "@sslo/content/catalog";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { nextCatalog } from "@sslo/content/nextCatalog";
 import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
-import { contentDraft, contentRevisions } from "@sslo/database/schema";
-import { asc, getTableName, sql } from "drizzle-orm";
-import { Effect, Schema } from "effect";
-import type { Seed } from "../AppConfig.ts";
+import { contentDraft, contentRevisions, databaseSeed } from "@sslo/database/schema";
+import type { Seed } from "@sslo/database/types";
+import { getTableName, sql } from "drizzle-orm";
+import { Effect } from "effect";
 import { type CustomSeed, readCustomSeed } from "./customSeed.ts";
 import { CONTENT_KINDS, type ContentKind } from "./kinds.ts";
 import { addRows, applyTableChanges, continueNumbers, readRows } from "./rows.ts";
+import { SeedError } from "./SeedError.ts";
+import { readOriginalCatalog, seedOf } from "./seedOf.ts";
 import { addUploads, uploadsOf } from "./uploads.ts";
 
 /** Any fixed number works. It keeps servers that start together from filling the same database. */
@@ -26,13 +27,8 @@ const isEmpty = Effect.fnUntraced(function* ({ tables }: ContentKind) {
  * the panel has to wait, as with any publication.
  */
 export const customCatalog = Effect.fnUntraced(function* (publishedAt: Date) {
-  const { db } = yield* Database;
-  const [first] = yield* db
-    .select({ catalog: contentRevisions.catalog })
-    .from(contentRevisions)
-    .orderBy(asc(contentRevisions.id))
-    .limit(1);
-  const original = yield* Schema.decodeUnknownEffect(GameCatalog)(first?.catalog);
+  const original = yield* readOriginalCatalog;
+  if (original === undefined) return yield* Effect.die("the original game is not published");
   const { catalog, released } = yield* readCatalog();
   return nextCatalog(catalog, original, released, publishedAt.getTime()).catalog;
 });
@@ -61,19 +57,40 @@ const addCustomRows = Effect.fnUntraced(function* (
   yield* addUploads(uploadsOf(new Map([...changes].filter(([name]) => names.has(name)))));
 });
 
+const NO_CHOICE = `This database is new, so choose what it starts with. Add one of these to "sslo up" or "sslo sandbox":
+
+  --seed custom    The original game and everything we made
+  --seed retail    Only the original game
+
+Without the sslo command, run this once before the first start, with "custom" or "retail" at the end:
+
+  docker compose run --rm --build server bun scripts/seed.ts custom
+`;
+
 /**
- * Gives a new database its content: only the original game, or also everything we made. Each kind of content is only
- * added while its tables are empty, so nothing that is there ever changes. Where something is published already, a new
- * kind waits in the draft for the next publication. Returns whether there was anything to add.
+ * Gives a new database its content, which needs a choice of seed. From then on, the database remembers it. A kind of
+ * content that a later version adds comes from the same seed, without choosing again.
+ *
+ * Each kind is only added while its tables are empty, so nothing that is there ever changes. Where something is
+ * published already, a new kind waits in the draft for the next publication. Returns the seed and what was added.
  */
-export const fillDatabase = Effect.fn("fillDatabase")(function* (seed: Seed) {
+export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) {
   const { db, transaction } = yield* Database;
-  const filled = yield* transaction(
+  const { seed, added } = yield* transaction(
     Effect.gen(function* () {
       yield* db.execute(sql`set local lock_timeout = 0`);
       yield* db.execute(sql`select pg_advisory_xact_lock(${FILL_LOCK})`);
+      const recorded = yield* seedOf;
+      const seed = recorded ?? choice;
+      if (seed === undefined) return yield* new SeedError({ message: NO_CHOICE });
+      if (choice !== undefined && choice !== seed)
+        return yield* new SeedError({
+          message: `This database was filled from the ${seed} seed, and that cannot change. Leave out --seed, or choose "${choice}" for a new database`,
+        });
+      yield* db.insert(databaseSeed).values({ seed }).onConflictDoNothing();
+
       const kinds = yield* Effect.filter(CONTENT_KINDS, isEmpty);
-      if (kinds.length === 0) return kinds;
+      if (kinds.length === 0) return { seed, added: [] };
       const isNew = (yield* db.$count(contentRevisions)) === 0;
 
       yield* Effect.forEach(kinds, ({ addOriginals }) => addOriginals);
@@ -99,9 +116,9 @@ export const fillDatabase = Effect.fn("fillDatabase")(function* (seed: Seed) {
         kinds.flatMap(({ tables }) => tables),
         continueNumbers,
       );
-      return kinds;
+      return { seed, added: kinds.map(({ name }) => name) };
     }),
   );
-  for (const { name } of filled) yield* Effect.logInfo(`Filled ${name} from the ${seed} seed`);
-  return filled.length > 0;
+  for (const name of added) yield* Effect.logInfo(`Filled ${name} from the ${seed} seed`);
+  return { seed, added };
 });

@@ -4,13 +4,14 @@ import { FIRST_NEW_CODE, FIRST_NEW_EDGES, SONG_CODES } from "@sslo/content/catal
 import { Database } from "@sslo/database/Database";
 import { contentRevisions } from "@sslo/database/schema";
 import { anotherDatabase } from "@sslo/database/testing";
+import type { Seed } from "@sslo/database/types";
 import { getTableName } from "drizzle-orm";
 import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import { Effect, Layer } from "effect";
 import { existsSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { expect } from "vitest";
-import { AppConfig, type Seed } from "../src/AppConfig.ts";
+import { AppConfig } from "../src/AppConfig.ts";
 import { type CustomSeed, readCustomSeed } from "../src/seed/customSeed.ts";
 import { fillDatabase } from "../src/seed/fillDatabase.ts";
 import { CONTENT_TABLES } from "../src/seed/kinds.ts";

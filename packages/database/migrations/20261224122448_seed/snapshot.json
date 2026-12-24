@@ -1,0 +1,126 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "07d395ff-737d-4c6c-83d5-224ad414b284",
+  "prevIds": [
+    "a7342f94-9b1a-400e-904c-039f5228cb13"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "seed"
+      ],
+      "writes": [
+        "s|enum|public.seed",
+        "n|enum|public.seed",
+        "e|enum|public.seed",
+        "n|type|public.seed"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "database_seed"
+      ],
+      "writes": [
+        "s|tbl|public.database_seed",
+        "n|tbl|public.database_seed",
+        "e|tbl|public.database_seed",
+        "n|rel|public.database_seed",
+        "n|type|public.database_seed",
+        "n|rel|public.database_seed_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.seed"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "database_seed",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "seed",
+        "values": [
+          "retail",
+          "custom"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "database_seed",
+        "name": "id",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "database_seed",
+        "name": "seed",
+        "type": "seed",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "database_seed",
+        "name": "database_seed_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "database_seed",
+        "name": "database_seed_only_one",
+        "value": "\"id\" = 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

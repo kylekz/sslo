@@ -1,7 +1,7 @@
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
 import { FIRST_NEW_CODE, FIRST_NEW_EDGES, SONG_CODES } from "@sslo/content/catalog";
-import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
+import { GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { EDGE_SIZES } from "@sslo/content/pictures";
 import { Database } from "@sslo/database/Database";
 import {
@@ -10,6 +10,7 @@ import {
   cardEdges,
   contentDraft,
   contentRevisions,
+  databaseSeed,
   groupMembers,
   groups,
   pictures,
@@ -20,8 +21,8 @@ import {
   themes,
 } from "@sslo/database/schema";
 import { anotherDatabase, DatabaseTest } from "@sslo/database/testing";
-import { and, desc, eq, inArray, max } from "drizzle-orm";
-import { Effect, FileSystem, Layer } from "effect";
+import { and, desc, eq, gt, inArray, max, sql } from "drizzle-orm";
+import { Effect, FileSystem, Layer, Schema } from "effect";
 import { join } from "node:path";
 import { AppConfig } from "../src/AppConfig.ts";
 import { readCustomSeed } from "../src/seed/customSeed.ts";
@@ -64,6 +65,32 @@ const publish = Effect.fnUntraced(function* (publishedAt: Date) {
   const content = draft?.content ?? ORIGINAL_CONTENT;
   const catalog = yield* customCatalog(publishedAt);
   yield* db.insert(contentRevisions).values({ content, catalog, publishedAt });
+});
+
+const pathOf = (...parts: ReadonlyArray<string>) =>
+  Effect.map(AppConfig, ({ contentRoot }) => join(contentRoot, ...parts));
+
+/** The seed before any work in the panel. Like the real one, it gives four members of ARTMS their right names. */
+const writeFirstSeed = Effect.gen(function* () {
+  const files = yield* FileSystem.FileSystem;
+  yield* files.makeDirectory(yield* pathOf("custom/seed"), { recursive: true });
+  const write = Effect.fnUntraced(function* (name: string, content: Schema.Json) {
+    yield* files.writeFileString(yield* pathOf("custom/seed", name), JSON.stringify(content));
+  });
+  yield* write("group_members.json", {
+    added: [],
+    changed: [
+      { code: 24002, artist_code: 6 },
+      { code: 24003, artist_code: 7 },
+      { code: 24004, artist_code: 8 },
+      { code: 24005, artist_code: 5 },
+    ],
+    removed: [],
+  });
+  yield* write("publication.json", {
+    publishedAt: "2026-01-01T00:00:00.000Z",
+    content: yield* Schema.encodeEffect(GameContent)(ORIGINAL_CONTENT),
+  });
 });
 
 /**
@@ -178,7 +205,7 @@ const useThePanel = Effect.gen(function* () {
     normalNotes: 2,
     hardNotes: 3,
   });
-  yield* db.insert(contentDraft).values({
+  yield* db.update(contentDraft).set({
     content: {
       ...ORIGINAL_CONTENT,
       songRewards: { diamonds: 5, songsPerDay: 10, threeStarBonus: 10 },
@@ -193,7 +220,10 @@ const contentNow = Effect.gen(function* () {
   const revisions = yield* db.select().from(contentRevisions).orderBy(contentRevisions.id);
   return {
     rows: yield* Effect.forEach(CONTENT_TABLES, readRows),
-    revisions: revisions.map(({ publishedBy: _, ...revision }) => revision),
+    // The ones in between are not in the seeds, so the last one can have another number
+    publications: [revisions[0], revisions.at(-1)].map(
+      (revision) => revision && { ...revision, id: undefined, publishedBy: undefined },
+    ),
     draft: (yield* db.select({ content: contentDraft.content }).from(contentDraft))[0],
     pictures: yield* db
       .select({ name: pictures.name, png: pictures.png })
@@ -228,7 +258,8 @@ const addAlbum = Effect.fnUntraced(function* (name: string, publishedAt: Date) {
 const Seeds = Layer.effectDiscard(
   Effect.gen(function* () {
     yield* Database.migrate;
-    yield* fillDatabase("retail");
+    yield* writeFirstSeed;
+    yield* fillDatabase("custom");
     yield* useThePanel;
     yield* saveSeed(anotherDatabase());
   }),
@@ -237,14 +268,10 @@ const Seeds = Layer.effectDiscard(
   Layer.provideMerge(Layer.mergeAll(DatabaseTest, BunCrypto.layer, BunServices.layer)),
 );
 
-const pathOf = (...parts: ReadonlyArray<string>) =>
-  Effect.map(AppConfig, ({ contentRoot }) => join(contentRoot, ...parts));
-
 layer(Seeds)("The seeds", (it) => {
   it.effect("give a new database everything the panel had, with the same numbers", () =>
     Effect.gen(function* () {
       const expected = yield* contentNow;
-      assert.strictEqual(expected.revisions.length, 2);
       const actual = yield* inNewDatabase(Effect.andThen(fillDatabase("custom"), contentNow));
       assert.deepStrictEqual(actual, expected);
     }),
@@ -252,14 +279,11 @@ layer(Seeds)("The seeds", (it) => {
 
   it.effect("only have the original game if that is all somebody wants", () =>
     Effect.gen(function* () {
-      const {
-        revisions,
-        draft,
-        pictures: uploaded,
-      } = yield* inNewDatabase(Effect.andThen(fillDatabase("retail"), contentNow));
-      assert.deepStrictEqual(revisions, (yield* contentNow).revisions.slice(0, 1));
-      assert.isUndefined(draft);
-      assert.isEmpty(uploaded);
+      const retail = yield* inNewDatabase(Effect.andThen(fillDatabase("retail"), contentNow));
+      const [original] = (yield* contentNow).publications;
+      assert.deepStrictEqual(retail.publications, [original, original]);
+      assert.isUndefined(retail.draft);
+      assert.isEmpty(retail.pictures);
     }),
   );
 
@@ -343,26 +367,101 @@ layer(Seeds)("The seeds", (it) => {
     }),
   );
 
-  it.effect("never change a database that has content", () =>
+  it.effect("are chosen once, and never by accident", () =>
     inNewDatabase(
       Effect.gen(function* () {
+        const { db } = yield* Database;
+        const { message } = yield* Effect.flip(fillDatabase());
+        assert.include(message, "--seed custom");
+        assert.include(message, "--seed retail");
+        assert.strictEqual(yield* db.$count(databaseSeed), 0);
+        assert.strictEqual(yield* db.$count(artists), 0);
+
         yield* fillDatabase("retail");
         const before = yield* contentNow;
-        assert.isFalse(yield* fillDatabase("custom"));
+        const refusal = yield* Effect.flip(fillDatabase("custom"));
+        assert.include(refusal.message, "filled from the retail seed, and that cannot change");
+        for (const choice of ["retail", undefined] as const)
+          assert.deepStrictEqual(yield* fillDatabase(choice), { seed: "retail", added: [] });
         assert.deepStrictEqual(yield* contentNow, before);
       }),
     ),
   );
 
-  it.effect("fill the tables of a kind that came later, without publishing it", () =>
+  for (const seed of ["retail", "custom"] as const) {
+    it.effect(`fill a kind that came later from the ${seed} seed, without asking again`, () =>
+      inNewDatabase(
+        Effect.gen(function* () {
+          const { db } = yield* Database;
+          yield* fillDatabase(seed);
+          const before = yield* contentNow;
+          yield* Effect.forEach(CONTENT_TABLES.toReversed(), (table) => db.delete(table));
+          assert.deepStrictEqual(yield* fillDatabase(), { seed, added: ["collectibles"] });
+          // It was not published by that either
+          assert.deepStrictEqual(yield* contentNow, before);
+        }),
+      ),
+    );
+  }
+
+  it.effect("are recognised in databases from before they were written down", () =>
+    Effect.gen(function* () {
+      /** Fills a database, forgets the seed like an old one, does some work in the panel, and looks at it again. */
+      const afterwards = <A, E, R>(seed: "retail" | "custom", work: Effect.Effect<A, E, R>) =>
+        inNewDatabase(
+          Effect.gen(function* () {
+            const { db } = yield* Database;
+            yield* fillDatabase(seed);
+            yield* db.delete(databaseSeed);
+            yield* work;
+            const { seed: found } = yield* fillDatabase();
+            assert.deepStrictEqual(yield* db.select().from(databaseSeed), [{ id: 1, seed: found }]);
+            return found;
+          }),
+        );
+      const changePrice = Effect.gen(function* () {
+        const { db } = yield* Database;
+        const content = {
+          ...ORIGINAL_CONTENT,
+          products: [{ kind: "card_pack", code: 0, price: 1, isOnSale: true }],
+        } satisfies GameContent;
+        yield* db.insert(contentDraft).values({ content });
+        yield* publish(PUBLISHED);
+      });
+      /** Most of what the panel can do to an original group: other names, another order and a new member. */
+      const changeGroup = Effect.gen(function* () {
+        const { db } = yield* Database;
+        yield* db.update(groups).set({ name: "Renamed" }).where(eq(groups.code, 24001));
+        yield* db.update(artists).set({ name: "Renamed" });
+        yield* db.update(groupMembers).set({ position: sql`4 - ${groupMembers.position}` });
+        const [member] = yield* db.select().from(groupMembers).limit(1);
+        if (member === undefined) return yield* Effect.die("there are members");
+        yield* db
+          .insert(groupMembers)
+          .values({ ...member, code: FIRST_NEW_CODE, groupCode: 24001, artistCode: 4 });
+        yield* publish(PUBLISHED);
+      });
+      const unpublish = Effect.gen(function* () {
+        const { db } = yield* Database;
+        yield* db.delete(contentRevisions).where(gt(contentRevisions.id, 1));
+        yield* db.delete(contentDraft);
+      });
+
+      assert.strictEqual(yield* afterwards("retail", Effect.void), "retail");
+      assert.strictEqual(yield* afterwards("retail", changePrice), "retail");
+      assert.strictEqual(yield* afterwards("retail", changeGroup), "retail");
+      assert.strictEqual(yield* afterwards("custom", Effect.void), "custom");
+      assert.strictEqual(yield* afterwards("custom", unpublish), "custom");
+    }),
+  );
+
+  it.effect("are not saved from a database with only the original game", () =>
     inNewDatabase(
       Effect.gen(function* () {
-        const { db } = yield* Database;
-        yield* fillDatabase("custom");
-        const before = yield* contentNow;
-        yield* Effect.forEach(CONTENT_TABLES.toReversed(), (table) => db.delete(table));
-        assert.isTrue(yield* fillDatabase("custom"));
-        assert.deepStrictEqual(yield* contentNow, before);
+        yield* fillDatabase("retail");
+        yield* addAlbum("Second", new Date("2026-06-01"));
+        const { message } = yield* Effect.flip(saveSeed(anotherDatabase()));
+        assert.include(message, "only started with the original game");
       }),
     ),
   );

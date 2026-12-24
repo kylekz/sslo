@@ -528,6 +528,18 @@ export const adminActions = snakeCase.table(
   ],
 );
 
+export const seed = pgEnum("seed", ["retail", "custom"]);
+
+/**
+ * What this database was filled from when it was new: only the original game, or also everything we made. Content that a
+ * later version adds comes from the same seed.
+ */
+export const databaseSeed = snakeCase.table(
+  "database_seed",
+  { id: smallint().primaryKey().default(1), seed: seed().notNull() },
+  (table) => [check("database_seed_only_one", sql`${table.id} = 1`)],
+);
+
 /**
  * The tables from here on are what players can collect, as the admin panel edits it. A new database gets their rows from
  * the seeds, see apps/server/src/seed. Players only see changes after the next publication, which keeps its own copy of

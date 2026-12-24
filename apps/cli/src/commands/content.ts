@@ -121,15 +121,10 @@ export const song = Command.make("song").pipe(
   Command.withSubcommands([makeSong, cutSong, showSong, learn, check]),
 );
 
-const seedTools = () => import("@sslo/server/scripts/seed");
-
-const fill = (seed: "retail" | "custom", description: string) =>
-  Command.make(seed, {}, () =>
-    attempt(async () => (await seedTools()).fill(seed)).pipe(Effect.flatMap(Console.log)),
-  ).pipe(Command.withDescription(description));
-
 const save = Command.make("save", {}, () =>
-  attempt(async () => (await seedTools()).save()).pipe(Effect.flatMap(Console.log)),
+  attempt(async () => (await import("@sslo/server/scripts/save-seed")).save()).pipe(
+    Effect.flatMap(Console.log),
+  ),
 ).pipe(
   Command.withDescription(
     "Write everything published in the panel to custom/seed and content/seed",
@@ -137,10 +132,6 @@ const save = Command.make("save", {}, () =>
 );
 
 export const seed = Command.make("seed").pipe(
-  Command.withDescription("What a new database starts with, see docs/server.md"),
-  Command.withSubcommands([
-    fill("retail", "Fill a new database with only the original game"),
-    fill("custom", "Fill a new database with the original game and everything we made"),
-    save,
-  ]),
+  Command.withDescription("What new databases start with, see docs/server.md"),
+  Command.withSubcommands([save]),
 );

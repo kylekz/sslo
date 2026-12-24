@@ -17,6 +17,8 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080 CONTENT_ROOT=/content
 WORKDIR /app
 COPY --from=dependencies /app .
 COPY apps/server/src apps/server/src
+# Fills a new database
+COPY apps/server/scripts/seed.ts apps/server/scripts/
 COPY packages/auth/src packages/auth/src
 COPY packages/content/src packages/content/src
 COPY packages/database/src packages/database/src

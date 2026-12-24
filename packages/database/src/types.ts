@@ -1,4 +1,4 @@
-import type { currency } from "./schema.ts";
+import type { currency, seed } from "./schema.ts";
 
 /** The client's numbers for grades C, B, A, S and R. */
 export type Grade = 0 | 1 | 2 | 3 | 4;
@@ -20,6 +20,8 @@ export type Deck = ReadonlyArray<{
 export type NewCard = { readonly cardCode: number; readonly grade: Grade; readonly level: number };
 
 export type Currency = (typeof currency.enumValues)[number];
+
+export type Seed = (typeof seed.enumValues)[number];
 
 /** Exactly what a player receives. */
 export type Gift =

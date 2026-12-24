@@ -52,13 +52,7 @@ const Main = Layer.mergeAll(App, CleanupLive, LiveContent.refresh).pipe(
   Layer.provide([
     PasswordHashing,
     RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
-    Layer.effectDiscard(
-      Effect.gen(function* () {
-        const { seed } = yield* AppConfig;
-        yield* Database.migrate;
-        yield* fillDatabase(seed);
-      }),
-    ),
+    Layer.effectDiscard(Effect.andThen(Database.migrate, fillDatabase())),
   ]),
   Layer.provide([Database.layer, BunCrypto.layer, BunServices.layer, AppConfig.layer]),
   Layer.provide(ObservabilityLive),

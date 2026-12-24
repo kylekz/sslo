@@ -45,24 +45,29 @@ All of this was tried on December 24, 2026 on a Mac, with a made-up domain and a
 
 3. On the server, make `.env` from `.env.example`, and let nobody else read it (`chmod 600 .env`):
 
-   | Setting                                 | Value                                                                                                                |
-   | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-   | `SSLO_AES_KEY`                          | The one from the `.env` on your computer                                                                             |
-   | `POSTGRES_PASSWORD`                     | `openssl rand -hex 24`. Later changes have no effect                                                                 |
-   | `PUBLIC_URL`                            | The address from step 1                                                                                              |
-   | `ADMIN_URL`                             | The address of the panel, such as `https://admin.example.com`                                                        |
-   | `HOST`                                  | `0.0.0.0`, so that everyone can connect                                                                              |
-   | `SEED`                                  | `custom` for the original game and all our albums, `retail` for only the original one. Choose before the first start |
-   | `EMAIL_FROM`, `AWS_REGION`, `AWS_…KEY…` | From Amazon SES                                                                                                      |
-   | `AWS_ENDPOINT_URL_SESV2`                | Remove the line. Then emails go to Amazon, and the stand-in does not start                                           |
+   | Setting                                 | Value                                                                      |
+   | --------------------------------------- | -------------------------------------------------------------------------- |
+   | `SSLO_AES_KEY`                          | The one from the `.env` on your computer                                   |
+   | `POSTGRES_PASSWORD`                     | `openssl rand -hex 24`. Later changes have no effect                       |
+   | `PUBLIC_URL`                            | The address from step 1                                                    |
+   | `ADMIN_URL`                             | The address of the panel, such as `https://admin.example.com`              |
+   | `HOST`                                  | `0.0.0.0`, so that everyone can connect                                    |
+   | `EMAIL_FROM`, `AWS_REGION`, `AWS_…KEY…` | From Amazon SES                                                            |
+   | `AWS_ENDPOINT_URL_SESV2`                | Remove the line. Then emails go to Amazon, and the stand-in does not start |
 
-4. Start everything. The first start creates the database and fills it from the [seeds](server.md#the-seeds):
+4. Choose what the new database starts with, once. `custom` is the original game with everything we made, and `retail` only the original one. [server.md](server.md#the-seeds) explains the seeds:
+
+   ```bash
+   docker compose run --rm --build server bun scripts/seed.ts custom
+   ```
+
+5. Start everything:
 
    ```bash
    docker compose up -d --build --wait
    ```
 
-5. Create an ID in the game, and make it an admin:
+6. Create an ID in the game, and make it an admin:
 
    ```bash
    docker compose exec admin bun scripts/set-admin.ts <ID>
@@ -94,7 +99,7 @@ docker compose up -d --build --wait
 
 - The server upgrades the database when it starts. Migrations only add things, so an older version still works with it.
 - The game cannot reach the server for a few seconds. A song goes on, because only its result needs the server.
-- Content that a server already has only changes in the panel. A [new kind of content](server.md#a-new-kind-of-content) fills its empty tables from the seeds and waits for the next publication. With `SEED=custom`, copy `content/seed` first.
+- Content that a server already has only changes in the panel. A [new kind of content](server.md#a-new-kind-of-content) fills its empty tables from the seeds and waits for the next publication. It uses the seed that the database was filled from. If that is `custom`, copy `content/seed` first.
 - After `sslo build tables`, copy the files again and run `docker compose restart server admin`.
 
 ## Backups
@@ -115,7 +120,7 @@ Players who played after the backup lose that progress.
 
 - `docker compose ps` shows what runs, and `docker compose logs -f server` what the server says, as JSON.
 - **No certificate:** `docker compose logs caddy`. The domain has to lead to this server, and port 80 has to be open.
-- **The server does not start:** it says which setting or file is missing.
+- **The server does not start:** it says which setting or file is missing. On a new database, it says how to choose a seed.
 
 ## Next to development, on the same computer
 
@@ -130,14 +135,13 @@ A second copy with its own containers, database, tables and games, such as one f
    | `HOST`                                      | This computer's address on Tailscale, `100.x.y.z`. Development keeps `127.0.0.1`, so both can use the same ports |
    | `PUBLIC_URL`, `ADMIN_URL`                   | `http://100.x.y.z:8080` and `http://100.x.y.z:3100`                                                              |
    | `COMPOSE_PROJECT_NAME`, `GAME_FILES`        | `sslo-prod` and `./work/prod`                                                                                    |
-   | `SEED`                                      | `custom`, to start with all our albums                                                                           |
    | `POSTGRES_PORT`, `SES_PORT`, `MAILPIT_PORT` | `5443`, `4577` and `8036`. The first two are also part of `DATABASE_URL` and `AWS_ENDPOINT_URL_SESV2`            |
 
 2. Build and start it:
 
    ```bash
    sslo --prod build tables iphone      # or android
-   sslo --prod up
+   sslo --prod up --seed custom         # or retail. Later without --seed
    ```
 
 3. Create an ID in the game. The code arrives at <http://localhost:8036>. Then make it an admin with `sslo --prod admin <ID>`.

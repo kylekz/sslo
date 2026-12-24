@@ -49,10 +49,10 @@ You need Bun 1.5 or later, Docker, and for the Android game a JDK and an Android
 3. **Start it**, the same way as in production:
 
    ```bash
-   sslo up
+   sslo up --seed retail      # or custom
    ```
 
-   A new database gets the original game. With `SEED=custom` in `.env`, it also gets everything we added, which needs our pictures and music in `content/seed`. They are not in git. [server.md](docs/server.md#the-seeds) explains both.
+   `--seed` chooses once what a new database starts with: `retail` is the original game, and `custom` has everything we added as well. That needs our pictures and music in `content/seed`, which are not in git. [server.md](docs/server.md#the-seeds) explains both. Later, `sslo up` is enough.
 
    The admin panel is at <http://localhost:3100>, and emails with sign-up codes arrive at <http://localhost:8035>.
 

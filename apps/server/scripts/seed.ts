@@ -1,36 +1,32 @@
-/** Fills a new database from the seeds, or saves what the panel made to the custom seed. */
-import { BunServices } from "@effect/platform-bun";
+/**
+ * Fills a new database from the seed that somebody chose: bun scripts/seed.ts custom. Without a choice, it only brings a
+ * database up to date that has content, and refuses a new one. `sslo up` and `sslo sandbox` run it before the server.
+ */
+import { BunRuntime, BunServices } from "@effect/platform-bun";
 import { Database } from "@sslo/database/Database";
-import { temporaryDatabase } from "@sslo/database/temporary";
-import { Config, Console, Effect, Layer } from "effect";
-import { AppConfig, type Seed } from "../src/AppConfig.ts";
+import { Console, Effect, Layer } from "effect";
+import { Argument, CliError, Command } from "effect/cli";
+import { AppConfig } from "../src/AppConfig.ts";
 import { fillDatabase } from "../src/seed/fillDatabase.ts";
-import { saveSeed } from "../src/seed/saveSeed.ts";
 
-const Services = Layer.mergeAll(Database.layer, AppConfig.layer).pipe(
-  Layer.provideMerge(BunServices.layer),
+const seed = Command.make(
+  "seed",
+  { choice: Argument.Literals("seed", ["custom", "retail"]).pipe(Argument.withDefault(undefined)) },
+  Effect.fn(
+    function* ({ choice }) {
+      yield* Database.migrate;
+      const filled = yield* fillDatabase(choice);
+      yield* Console.log(`This database has the ${filled.seed} seed`);
+    },
+    Effect.catchTag("SeedError", ({ message }) =>
+      Effect.fail(new CliError.UserError({ cause: message, userMessage: message })),
+    ),
+  ),
+).pipe(Command.withDescription("Fill a new database"));
+
+Command.run(seed, { version: "1.0.0" }).pipe(
+  Effect.provide(
+    Layer.mergeAll(Database.layer, AppConfig.layer).pipe(Layer.provideMerge(BunServices.layer)),
+  ),
+  BunRuntime.runMain,
 );
-
-/** Whoever forgot to choose a sandbox should notice it here. */
-const announce = Effect.gen(function* () {
-  const address = yield* Config.URL("DATABASE_URL");
-  yield* Console.error(`Database ${address.pathname.slice(1)} at ${address.host}`);
-  return address;
-});
-
-export const fill = (seed: Seed): Promise<string> =>
-  Effect.gen(function* () {
-    yield* announce;
-    yield* Database.migrate;
-    const isFilled = yield* fillDatabase(seed);
-    return isFilled
-      ? `Filled it from the ${seed} seed`
-      : "It has content already, which only the panel can change. Nothing was done";
-  }).pipe(Effect.provide(Services), Effect.runPromise);
-
-export const save = (): Promise<string> =>
-  Effect.gen(function* () {
-    const { href } = yield* announce;
-    const tables = yield* saveSeed(temporaryDatabase(href));
-    return ["Saved to custom/seed:", ...tables].join("\n  ");
-  }).pipe(Effect.provide(Services), Effect.runPromise);

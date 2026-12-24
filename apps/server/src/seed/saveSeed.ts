@@ -5,11 +5,12 @@ import { Database } from "@sslo/database/Database";
 import { contentDraft, contentRevisions } from "@sslo/database/schema";
 import { desc, eq, getTableName, sql } from "drizzle-orm";
 import { Effect, type Layer, Schema } from "effect";
-import { type CustomSeed, readLastSeed, writeCustomSeed } from "./customSeed.ts";
+import { type CustomSeed, readCustomSeed, writeCustomSeed } from "./customSeed.ts";
 import { customCatalog, fillDatabase } from "./fillDatabase.ts";
 import { CONTENT_TABLES } from "./kinds.ts";
 import { findTableChanges, readRows } from "./rows.ts";
 import { SeedError } from "./SeedError.ts";
+import { seedOf } from "./seedOf.ts";
 import { saveUploads, uploadsOf } from "./uploads.ts";
 
 const MOST_NAMED = 5;
@@ -31,23 +32,20 @@ const readAllRows = Effect.gen(function* () {
 
 const originalRows = Effect.gen(function* () {
   yield* Database.migrate;
-  if (!(yield* fillDatabase("retail")))
-    return yield* Effect.die("the database to compare with has to be empty");
+  const { added } = yield* fillDatabase("retail");
+  if (added.length === 0) return yield* Effect.die("the database to compare with has to be empty");
   return yield* atOnce(readAllRows);
 });
 
 /** What is live, which has to be all there is. A seed only knows one state, and publishes it. */
 const readPublication = Effect.gen(function* () {
   const { db } = yield* Database;
-  const [live, original] = yield* db
+  const [live] = yield* db
     .select()
     .from(contentRevisions)
     .orderBy(desc(contentRevisions.id))
-    .limit(2);
-  if (live === undefined || original === undefined)
-    return yield* new SeedError({
-      message: "This database only has the original game. Publish something first",
-    });
+    .limit(1);
+  if (live === undefined) return yield* Effect.die("nothing is published");
   const { publishedAt } = live;
   const catalog = yield* Schema.decodeUnknownEffect(GameCatalog)(live.catalog);
   const next = yield* customCatalog(publishedAt);
@@ -74,6 +72,11 @@ const readPublication = Effect.gen(function* () {
  */
 const checkOrigin = Effect.fnUntraced(function* ({ publication }: CustomSeed) {
   const { db } = yield* Database;
+  if ((yield* seedOf) === "retail")
+    return yield* new SeedError({
+      message:
+        "This database only started with the original game, so what is new in it has numbers that the custom seed uses for other things. Add it to a sandbox made with --seed custom, and save that one",
+    });
   const isLast = eq(contentRevisions.publishedAt, publication.publishedAt);
   if ((yield* db.$count(contentRevisions, isLast)) === 0)
     return yield* new SeedError({
@@ -90,8 +93,7 @@ export const saveSeed = Effect.fn("saveSeed")(function* <E>(
   /** An empty database, which gets the original game to compare with. */
   empty: Layer.Layer<Database, E>,
 ) {
-  const last = yield* readLastSeed;
-  if (last !== undefined) yield* checkOrigin(last);
+  yield* checkOrigin(yield* readCustomSeed);
   const originals = yield* Effect.provide(originalRows, empty);
   const { publication, rows } = yield* atOnce(
     Effect.all({ publication: readPublication, rows: readAllRows }),

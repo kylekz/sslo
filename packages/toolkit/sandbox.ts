@@ -34,8 +34,8 @@ export const deleteSandbox = async (name: string): Promise<void> => {
   console.warn(`Deleted ${database}`);
 };
 
-/** Runs until it gets stopped, and everything is still there the next time. */
-export const runSandbox = async (name: string): Promise<void> => {
+/** Runs until it gets stopped, and everything is still there the next time. Only a new one needs to know the seed. */
+export const runSandbox = async (name: string, seed?: "custom" | "retail"): Promise<void> => {
   const { database, loginFile, logFile } = sandboxOf(name);
   const postgres = new SQL(`${POSTGRES}/postgres`);
   const [existing] = await postgres`select 1 from pg_database where datname = ${database}`;
@@ -80,6 +80,16 @@ export const runSandbox = async (name: string): Promise<void> => {
     stderr: "inherit",
   });
   if (!tables.success) throw new Error("The tables could not be built");
+
+  const filling = Bun.spawnSync(["bun", "scripts/seed.ts", ...(seed ? [seed] : [])], {
+    cwd: join(REPOSITORY, "apps/server"),
+    env,
+    stdio: ["ignore", "inherit", "inherit"],
+  });
+  if (!filling.success) {
+    if (existing === undefined) await deleteSandbox(name);
+    throw new Error("The sandbox did not start, see above");
+  }
 
   const start = (app: "server" | "admin") => {
     const log = Bun.file(logFile(app));

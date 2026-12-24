@@ -9,10 +9,10 @@ The [README](../README.md#setup) has the one-time setup, with an emulator called
 ```bash
 docker compose up -d postgres floci mailpit
 docker compose stop caddy                 # it has the ports of the sandbox, if it runs
-sslo sandbox <name>
+sslo sandbox <name> --seed custom         # the first time, later without --seed
 ```
 
-It is a game server and an admin panel with a database (`sandbox_<name>`) and game files (`work/sandbox`) of their own. The database starts with what `SEED` in `.env` says: `custom` for all our albums too, or `retail` for only the original game. `SEED=retail sslo sandbox <name>` changes it for one sandbox. It prints the address of the panel, a file with a login, and one `export` line. **Run that line in every other terminal,** or commands such as `sslo cards` and `sslo seed save` work on the database for development.
+It is a game server and an admin panel with a database (`sandbox_<name>`) and game files (`work/sandbox`) of their own. A new one starts with the original game and all our albums, or with `--seed retail` only with the original game. It prints the address of the panel, a file with a login, and one `export` line. **Run that line in every other terminal,** or commands such as `sslo cards` and `sslo seed save` work on the database for development.
 
 - Run it in the background if you are an agent, and stop it with `kill` or Ctrl+C. The same name continues where you stopped.
 - `sslo sandbox <name> --delete` removes the database. Stop the sandbox first.
