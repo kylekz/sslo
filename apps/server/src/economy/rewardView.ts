@@ -49,7 +49,7 @@ export const rewardView = (
   context: ReadonlyArray<Json> = [],
 ): RewardView => ({ tag, item, quantity, context, providableItemCode: 0 });
 
-/** The client only counts one entry of each currency in a reply. */
+/** Keeps replies short. The client would add up several entries of a currency by itself. */
 export const mergeRewards = (rewards: ReadonlyArray<RewardView>): ReadonlyArray<RewardView> => {
   const currencies = new Map<number, RewardView>();
   for (const reward of rewards.filter(({ context }) => context.length === 0)) {

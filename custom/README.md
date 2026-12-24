@@ -1,6 +1,10 @@
 # Custom pictures
 
-Pictures for cards the original game never had, ready to upload in the admin panel. They are sorted by theme, with the name the game uses in its own files, and then by member.
+Pictures for cards the original game never had, one folder for each album or theme. A folder with an `album.json` is a whole album: `bun run add:album <folder>` in `apps/admin` brings it into the admin panel. [new-content.md](../docs/new-content.md) explains how to make one.
+
+The album covers in `group/album.jpg` came with the bought songs, made smaller. The one of Birth is the photo its `cover.jpg` was cut from.
+
+The other folders are for the original themes, and have the name the game uses in its own files: `double_plus`, `xx`, `hash`, `12_00`, `and` and `flip_that` hold Chuu's cards, and `love4eva` and `oneway` those of yyxy. They are uploaded by hand, on the page of the theme.
 
 | File                                         | What it is                                                                      |
 | -------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -10,7 +14,9 @@ Pictures for cards the original game never had, ready to upload in the admin pan
 | `close-up-card.jpg`, `close-up-original.jpg` | A second photo for the same card, which is not in use                           |
 | `street-…`, `black-…` and `colour-…`         | A second set with its own card, portrait and original, kept for a future theme  |
 | `border/border.png`                          | The border for the cards of the theme. Its README explains how it is made       |
+| `album.json`                                 | The names, artists and songs of the album                                       |
 | `group/cover.jpg`                            | The background of the album's songs, also shown in the card book                |
+| `group/album.jpg`                            | The album cover, for the list of songs                                          |
 | `group/emblem.png`                           | The album's sign at the top right of its cards, in white like the original ones |
 
 On solo albums, the folders `vocal`, `dance` and `rhythm` take the place of the members, because all three cards show the same artist.

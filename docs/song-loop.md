@@ -1,9 +1,9 @@
 # Song loop: lobby to result
 
-What a replacement server must return so a player can pick a song, use cards, play and see the result, in the order it happens.
-Everything here is read from `libil2cpp.so` and the tables in `work/fan`. Song select, equipped cards, `stageStart`, `stageComplete` and the result screen have been **seen live** with the replies below, as has starting a song with no cards. **Unconfirmed** marks what is inferred rather than read.
+How a player picks a song, equips cards, plays and sees the result, in the order it happens, and what our server does with each call.
+Everything about the game was read from `libil2cpp.so` and the tables in `work/fan`. Song select, equipped cards, `stageStart`, `stageComplete`, the result screen and starting a song without cards were **seen live**, and so were stars, records and league scores that are still there after a restart. **Unconfirmed** marks what is inferred rather than read.
 
-The general response rules are in [boot-flow.md](boot-flow.md). `uid` and `token` below are the first two parameters of every call. `token` can be null.
+The general response rules are in [boot-flow.md](boot-flow.md). `uid` and `token` are the first two parameters of every call. On the server, `songs/SongCalls.ts` answers the calls and `songs/Songs.ts` holds the rules.
 
 ## Overview
 
@@ -19,12 +19,12 @@ The general response rules are in [boot-flow.md](boot-flow.md). `uid` and `token
 
 ### Errors can hang
 
-When a call fails, the client checks the code against a built-in list:
+When a call fails, the client checks the code against a built-in list, which is in [cards.md](cards.md):
 
 - **Listed codes** go to the call's own callback, with no popup. If that callback ignores failures, the screen hangs. `stageStart` and `rehearsalStageStart` ignore them.
 - **Other negative codes**, such as -1000, show the generic error popup.
 
-So use -1000 to refuse a start. The client already refuses at 0 headphones, so the server rarely needs to.
+So the server refuses a start with -1000, for a song it does not know or without a headphone. The client already refuses at 0 headphones.
 
 ## 1. Song select
 
@@ -47,14 +47,14 @@ So use -1000 to refuse a start. The client already refuses at 0 headphones, so t
 }
 ```
 
-| Key                              | Type                         | Meaning                               |
-| -------------------------------- | ---------------------------- | ------------------------------------- |
-| `linkeds`                        | song codes                   | Favourite songs                       |
-| `groups`                         | group codes                  | Favourite groups                      |
-| `plays`                          | `{"musicID":1001,"count":3}` | The player's play counts              |
-| `prevPlays`                      | same                         | The player's most played, for sorting |
-| `prevPlayAlls`, `prevLinkedAlls` | same                         | Everyone's most played and most liked |
-| `prevPlayGroups`                 | `{"groupID":1001,"count":3}` | Most played groups                    |
+| Key                              | Type                         | Meaning                               | Our server                          |
+| -------------------------------- | ---------------------------- | ------------------------------------- | ----------------------------------- |
+| `linkeds`                        | song codes                   | Favourite songs                       | saved                               |
+| `groups`                         | group codes                  | Favourite groups                      | saved                               |
+| `plays`                          | `{"musicID":1001,"count":3}` | The player's play counts              | finished songs, rehearsals included |
+| `prevPlays`                      | same                         | The player's most played, for sorting | the same list as `plays`            |
+| `prevPlayAlls`, `prevLinkedAlls` | same                         | Everyone's most played and most liked | always empty                        |
+| `prevPlayGroups`                 | `{"groupID":1001,"count":3}` | Most played groups                    | always empty                        |
 
 These are not the C# field names. Any list can be missing, but `result` must be an object.
 
@@ -62,10 +62,7 @@ These are not the C# field names. Any list can be missing, but `result` must be 
 
 - Each list is a JSON string, such as `"[1001,1002]"`.
 - Song and group codes overlap, so the order matters. It is not the order the method signature suggests.
-
-```json
-{ "code": 1000, "result": null, "invoke": [] }
-```
+- `result` can be null. The server ignores codes that do not exist.
 
 ### `Game.getMyRecords`, params `[uid, token, musicCode, "2026"]`
 
@@ -92,12 +89,18 @@ Monthly best scores of one song for one year.
 }
 ```
 
-- `yearMonth` is a string here. Send one entry for each month played.
+- `yearMonth` is a string here. There is one entry for each month played.
 - `{"myRecordList":[]}` is the smallest valid result.
 
-### `Game.getMyWorldRecords`, params `[uid, token, musicCode, season]`
+### The "World Record" window
 
-Only used for a world record season. The last one in `wrc` ended in March 2024, so opening the popup skips this call. Choosing an old season can still trigger it (**unconfirmed**).
+Opens from the window of the record button. It asks for the ranking in `<season>/<musicCode>/latest.json`, where `season` is `-1` while none runs.
+
+- **`latest.json` has to stay a 404 until a season runs.** The window then says "World Record is currently not available." and "Pre-season", and has no arrows (**seen live**).
+- With a JSON array that has any row, it loads forever (**seen live**). For each row, the client reads when the season started, and `wrc` has no season -1.
+- Its arrows offer the seasons that ended within the last 2 years. The last one in `wrc` ended in March 2024, so there have been none since the end of March 2026.
+
+`Game.getMyWorldRecords`, params `[uid, token, musicCode, season]`, is only sent for a real season: when the window opens during one, or when an arrow leads to one. So it is never sent today, and the server does not know it. The client would accept this, where `myRecordList` must not be null:
 
 ```json
 {
@@ -107,15 +110,14 @@ Only used for a world record season. The last one in `wrc` ended in March 2024, 
 }
 ```
 
-`myRecordList` must not be null.
-
 ### Ranking JSON
 
 `GET <MusicRankServerUrl><season>/<musicCode>/latest_first.json?t=<ms>`
 
-- With no active season, `season` is `-1`: `/ranking/-1/1001/latest_first.json`. `latest.json` is the full list.
-- Fetched when the player taps start, and again on the loading screen.
-- A 404 counts as an empty ranking and is fine. A 200 reply must be a JSON array. The code sets no timeout, so always answer.
+- With no active season, `season` is `-1`: `/ranking/-1/1001/latest_first.json`. Only the [window above](#the-world-record-window) asks for `latest.json`, the full list.
+- Fetched when the player taps start, and again on the loading screen. The server therefore keeps each answer for 15 seconds (`songs/RankingRoute.ts`).
+- A 404 counts as an empty ranking and is fine. A 200 reply must be a JSON array, and `[]` is the smallest one. The code sets no timeout, so always answer.
+- The server lists the best 100 players by their best score ever. [missions.md](missions.md#world-records) has the order.
 
 ```json
 [
@@ -132,13 +134,11 @@ Only used for a world record season. The last one in `wrc` ended in March 2024, 
 ]
 ```
 
-`[]` is the smallest valid body.
-
 ### Which songs show
 
 - **Hidden** if `isHidden` is true, `displayStartAt` is in the future, or the song's group is outside its display dates.
 - **Locked** if `isLocked` is true and the player has no star on it, or if `priorMusic` names a song the player has not cleared. `isForceUnlock` in the player's record overrides `isLocked`.
-- All 97 songs in `msd` have both flags false and no `priorMusic`, so every song should be playable.
+- All 97 original songs have both flags false and no `priorMusic`, so all are playable. The admin panel can hide songs.
 
 ### Before the list loads
 
@@ -170,36 +170,25 @@ Called once, at login. `result` is a bare array.
 }
 ```
 
-| Key               | Type  | Values                                                                 |
-| ----------------- | ----- | ---------------------------------------------------------------------- |
-| `objectID`        | long  | Unique for each card owned. Use 1 or more: 0 means "no card" elsewhere |
-| `cardID`          | int   | `code` in `cdd`. **An unknown code throws during login**               |
-| `grade`           | int   | 0 C, 1 B, 2 A, 3 S, 4 R                                                |
-| `level`           | short | 1 to 5, or 1 to 50 for R                                               |
-| `energy`, `score` | short | Used as sent. Ranges are in `cbd`                                      |
-| `isEquip`         | bool  | In the deck                                                            |
-| `isLock`          | bool  | Protected from selling                                                 |
-| `isPrism`         | bool  | True if `type` is 1 in `cdd`                                           |
-
-The `cbd` row is `grade * 5 + level - 1`:
-
-| Card | Row | Energy   | Score    |
-| ---- | --- | -------- | -------- |
-| C1   | 0   | 10 to 12 | 10 to 12 |
-| B1   | 5   | 25 to 27 | 25 to 27 |
-| A1   | 10  | 40 to 44 | 40 to 44 |
-| S5   | 19  | 93 to 99 | 93 to 99 |
-| R1   | 20  | 100      | 101      |
+| Key               | Type  | Values                                                                                                                    |
+| ----------------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
+| `objectID`        | long  | Unique for each card owned, and 1 or more: 0 means "no card" elsewhere                                                    |
+| `cardID`          | int   | `code` in `cdd`. **An unknown code throws during login**                                                                  |
+| `grade`           | int   | 0 C, 1 B, 2 A, 3 S, 4 R                                                                                                   |
+| `level`           | short | 1 to 5, or 1 to 50 for R                                                                                                  |
+| `energy`, `score` | short | Used as sent. `cbd` has the ranges, from 10 to 12 for C1 to 93 to 99 for S5. R1 has 100 and 101. See [cards.md](cards.md) |
+| `isEquip`         | bool  | In the deck                                                                                                               |
+| `isLock`          | bool  | Protected from selling                                                                                                    |
+| `isPrism`         | bool  | True if `type` is 1 in `cdd`                                                                                              |
 
 ### Decks
 
 - Each group has its own deck, with one slot per member. A song uses the deck of its `groupData`.
 - A card fits only its own `groupID` and `artistID`. If two equipped cards share both, the client keeps the last one.
-- Cards missing from `CardBook.getList` make the client call `CardBook.regist` at login. `[]` is a valid reply.
+- An empty deck is allowed. The client shows each member's "empty" picture and sends 0 as the leader card.
+- Cards missing from `CardBook.getList` make the client call `CardBook.regist` at login.
 
-### Starter set
-
-In every group with songs, the first theme has the same code as the group. Its normal cards are numbered from that code, one per member:
+In every original group with songs, the first theme has the same code as the group. Its normal cards are numbered from that code, one per member, and the prism versions follow, such as 1012 to 1022:
 
 | Group                       | Cards                        | Theme      |
 | --------------------------- | ---------------------------- | ---------- |
@@ -214,9 +203,7 @@ In every group with songs, the first theme has the same code as the group. Its n
 | 20001, 21001, 22001         | 3 each                       |            |
 | 24001 ARTMS                 | 24001 to 24005               | Blue Blood |
 
-- **Smallest useful set:** 1001 to 1011 at C1, all equipped. This covers the 10 songs of group 1001.
-- **One deck for every song:** 123 cards. The real config sets the base inventory size to 200 (`gcd` 4), so send `maxCardInvenCount: 200`.
-- The next codes in each theme are the prism versions, such as 1012 to 1022.
+**New players start with the [+ +] deck**, one C1 card of each member, equipped (`players/SignUp.ts`). It plays the 10 songs of that group. There is room for 200 cards and what the player buys on top (`gcd` 4, sent as `maxCardInvenCount`).
 
 ### Equipping
 
@@ -227,17 +214,9 @@ In every group with songs, the first theme has the same code as the group. Its n
 | `CardInventory.multiEquip`   | `[uid, token, "[1,2,3]"]` |
 | `CardInventory.multiUnequip` | `[uid, token, "[1,2,3]"]` |
 
-The lists are JSON strings of `objectID`s.
+The lists are JSON strings of `objectID`s. `result` can be null.
 
-```json
-{ "code": 1000, "result": null, "invoke": [] }
-```
-
-**`equip` does not mention the card it replaces.** The client unequips the old card itself, so the server must clear any other equipped card with the same `groupID` and `artistID`.
-
-### No cards
-
-A song should start with an empty deck (**unconfirmed** until played). The client shows each member's "empty" picture and sends 0 as the leader card. No check for an empty deck was found.
+**`equip` does not mention the card it replaces.** The client unequips the old card itself, and so does the server: it clears any other equipped card with the same `groupID` and `artistID` (`cards/Cards.ts`).
 
 ## 3. Starting
 
@@ -268,21 +247,24 @@ After the player taps start:
 }
 ```
 
-| Key                       | What the client does with it                                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `musicID`                 | **Not a song code.** It is kept as the session ID and sent back in `stageComplete`. Return your own play ID, within 32 bits |
-| `yearMonth`               | Must be the current month in Korean time. Otherwise the new high score is stored as 0 on the client until the next login    |
-| `startedAt`               | Stored as the start time. 0 is accepted                                                                                     |
-| `simpleNotice`, `version` | Scrolling notices. The list is applied only if `version` differs from `noticeVersion`                                       |
-| `challenge`               | Not read here                                                                                                               |
+| Key                       | What the client does with it                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `musicID`                 | **Not a song code.** It is kept as the ID of the play and sent back in `stageComplete`. It must fit in 32 bits           |
+| `yearMonth`               | Must be the current month in Korean time. Otherwise the new high score is stored as 0 on the client until the next login |
+| `startedAt`               | Stored as the start time. 0 is accepted                                                                                  |
+| `simpleNotice`, `version` | Scrolling notices. The list is applied only if `version` differs from `noticeVersion`. The server sends none             |
+| `challenge`               | Not read here                                                                                                            |
 
-**Headphones:** on success the client takes 1 from its own count, unless `isADFree` is true. The reply carries no balance, so the server must do the same.
-
-There is no signature, and no check of the server time or a transaction ID.
+- The server stores each start in the table `plays`, with the song, the difficulty and the equipped cards. The ID of that row is `musicID`.
+- **Headphones:** on success the client takes 1 from its own count, unless `isADFree` is true. The reply carries no balance, so the server takes one as well.
+- `isADFree` stands for watching an ad when no headphones are left. The server has all ads switched off (`game/LobbyCalls.ts`), ignores this parameter and always charges.
+- There is no signature, and no check of the server time or a transaction ID.
 
 ### `Game.rehearsalStageStart`, params `[uid, token, musicCode, difficulty, noticeVersion]`
 
-Same result. `yearMonth` and `startedAt` are ignored. The client takes 1 headphone here too.
+Same result. `yearMonth` and `startedAt` are ignored. The client takes 1 headphone here too, and so does the server.
+
+**Players cannot start a rehearsal any more.** The client has the code for it, but every place that writes the setting (`GameControl.SelectedRehearsal`) switches it off.
 
 ### Other modes
 
@@ -291,7 +273,7 @@ Same result. `yearMonth` and `startedAt` are ignored. The client takes 1 headpho
 | Superstar league | `StarLeague.dalcomStageStart` | `StarLeague.dalcomStageComplete` |
 | Arena            | `Arena.stageStart`            | `Arena.stageComplete`            |
 
-These were not traced further.
+**Not built**, and not traced further. See [missions.md](missions.md#4-superstar-league-and-arena).
 
 ## 4. Finishing
 
@@ -302,7 +284,7 @@ Sent when the result screen opens, only for a cleared song. **There is no score 
 | #        | Param                                                                              | Type   |
 | -------- | ---------------------------------------------------------------------------------- | ------ |
 | 0, 1     | `uid`, `token`                                                                     |        |
-| 2        | Session ID, from `musicID` in `stageStart`                                         | int    |
+| 2        | ID of the play, from `musicID` in `stageStart`                                     | int    |
 | 3        | Score                                                                              | int    |
 | 4 to 7   | Miss, good, perfect, super perfect                                                 | short  |
 | 8        | Highest combo                                                                      | short  |
@@ -312,7 +294,7 @@ Sent when the result screen opens, only for a cleared song. **There is no score 
 | 12 to 14 | Mission good, perfect, super perfect                                               | short  |
 | 15       | Score per card, a JSON string: `[{"o":1,"s":123456}]`. `o` is -1 for an empty slot | string |
 
-The song and difficulty are not sent, so the server must remember them by session ID.
+The song and difficulty are not sent. The server reads params 0 to 9 and takes the rest from the stored play.
 
 ```json
 {
@@ -346,11 +328,10 @@ The callback receives these as `(handle, challenge, transactionID, rewardList, c
 - `clearReward`: the main reward.
 - `burningTime`, `combackBonus` (spelled that way), `leagueBonus`, `anniversaryBonus`: extra rhythm points, shown inside the main popup.
 - There is no player experience in this reply.
-- **Only rhythm points work here.** The screen opens a popup for them and one for unlocked songs, and a balance only changes when its popup closes. Diamonds with the tag `clearReward` are ignored until the next login. Tried in the game.
+- **Only rhythm points work here** (**seen live**). The screen opens a popup for them and one for unlocked songs, and a balance only changes when its popup closes. Diamonds with the tag `clearReward` are ignored until the next login.
+- A card reward also triggers `CardBook.regist`.
 
-A card reward also triggers `CardBook.regist`, so leave cards out at first.
-
-**How much to give.** The client works out its own amount. Whether the old server used the same formula is **unconfirmed**:
+The server pays `clearReward` and, from league class 1 on, `leagueBonus`. The amount is the client's own formula, which it never shows. Whether the old server used it is **unconfirmed**:
 
 ```
 points = ceil(score / 15000 + 165 + weight * bonus)
@@ -358,21 +339,31 @@ points = ceil(score / 15000 + 165 + weight * bonus)
 
 - `bonus` is 18 easy, 45 normal, 90 hard.
 - `weight` is 0.5 if most notes were good, 1 if perfect, 2 if super perfect.
-- The numbers are `gcd` 15401 to 15405 and 15002 to 15004.
+- The numbers are `gcd` 15401 to 15405 and 15002 to 15004. [shop.md](shop.md) has more about them, and about how a score is made.
+
+Diamonds for songs are set in the admin panel. They wait in the mailbox, added up in one message. The first songs of a day pay them, and so does the first time with three stars on each song and difficulty.
+
+### What the server checks
+
+A result has to be possible (`findFault` in `songs/Songs.ts`, and `songs/scoring.ts`):
+
+- At least 90% of the song's length has passed since the start.
+- Miss, good, perfect and super perfect add up to no more notes than the chart has. Notes that are missing from the result count as missed.
+- The score is not above what the equipped cards and the judgements allow. The limit is generous, because the client's bonuses are only known roughly.
+
+**A result that fails is stored with the reason, and earns and counts for nothing.** The player sees a result screen without a reward. Refusing it would restart the game, which is too harsh if a check turns out to be wrong. The highest combo is not checked, because it keeps rising during holds.
+
+A play that was finished before gets the same answer again and pays nothing, because the client repeats a request whose reply got lost. An unknown play, or someone else's, gets -1000.
 
 ### `Game.rehearsalStageComplete`
 
-The first 15 params of `stageComplete`, without the card scores. The client moves on whatever the code, so this is enough:
-
-```json
-{ "code": 1000, "result": null, "invoke": [] }
-```
+The first 15 params of `stageComplete`, without the card scores. The client moves on whatever the code. The server marks the rehearsal as finished, with the same reply and an empty `reward`. It counts for no star, record, mission or league.
 
 ### Failing or giving up
 
-- **No game server call is made.** The headphone is already spent, and the server only sees a session that never completes.
+- **No game server call is made.** The headphone is already spent, and the server only sees a play that never completes.
 - Restarting goes back to the loading screen, so it calls `stageStart` again and costs another headphone.
-- After a game over, or when the player quits, the client also posts to `https://failedsong.dalcomsoft.net/add`. `packages/toolkit/patch_apk.py` blocks that address, and the client ignores the result.
+- After a game over, or when the player quits, the client also posts to `https://failedsong.dalcomsoft.net/add`. The patched game cannot reach that address, and the client ignores the result.
 
 ### Leaving the result screen
 
@@ -380,11 +371,11 @@ The client calls `LeagueWeekly.getRank` before it goes to the lobby, back to son
 
 ## 5. Making progress stick
 
-The client updates its own copy of everything after a song and does not ask the server again until the next login. The server must make the same changes.
+The client updates its own copy of everything after a song and does not ask the server again until the next login. The server makes the same changes.
 
 ### `Game.getStageStatus`, params `[uid, token]`
 
-Send one entry per song played. This is where stars and high scores come from.
+One entry per song the player has cleared. This is where stars and high scores come from.
 
 ```json
 {
@@ -414,12 +405,12 @@ Send one entry per song played. This is where stars and high scores come from.
 }
 ```
 
-- `highscore` is the best score **this month** in Korean time, over all difficulties. Send 0 for an earlier month.
+- `highscore` is the best score **this month** in Korean time, over all difficulties, or 0. `worldRecordHighscore` is the best one ever.
 - If `yearMonth` is not the current month, the client resets every `highscore` to 0. Stars stay.
 - `worldrecordUpdatedAt` has a lower-case `r`.
 - `seasonCode` -1 matches what the client stores while no season is active.
 
-**Stars**, from misses as a share of the notes. Keep the best for each difficulty:
+**Stars**, from misses as a share of the notes. The best for each difficulty stays:
 
 | Misses   | Stars | Easy | Normal | Hard |
 | -------- | ----- | ---- | ------ | ---- |
@@ -428,34 +419,17 @@ Send one entry per song played. This is where stars and high scores come from.
 | more     | 1     | 0    | 3      | 6    |
 
 - The limits are `threeStarMaxMiss`, `twoStarMaxMiss` and `oneStarMaxMiss` in `msd`. All songs share the same values.
-- The client divides by the chart's note count. `easyPatternCount`, `normalPatternCount` and `hardPatternCount` in `msd` are wrong for 23 charts, mostly of songs the fan build added. `build_assets.py` counts them again.
-- The `AllPerfect` flags mean every judged note was super perfect.
+- The client divides by the chart's note count. The original `easyPatternCount`, `normalPatternCount` and `hardPatternCount` in `msd` are wrong for 21 charts, mostly of songs the fan build added, so `build_assets.py` counts them again.
+- The `AllPerfect` flags mean every note was super perfect. The client leaves out notes without a judgement, and the server does not.
 
 ### Balances in `Account.login`
 
 | Event                                | Change                                                                                   |
 | ------------------------------------ | ---------------------------------------------------------------------------------------- |
 | `stageStart` succeeds                | 1 headphone less. Paid ones (`headphone`) go first, then `freeHeadphone`                 |
-| Starting with exactly 20 headphones  | Also set `lastHeadphoneCharge` to now                                                    |
+| Starting with exactly 20 headphones  | `lastHeadphoneCharge` becomes now                                                        |
 | Every 20 minutes below 20 headphones | 1 more `freeHeadphone`, and `lastHeadphoneCharge` moves on by 20 minutes                 |
-| Rewards                              | Add the quantities to `freeRhythmPoint`                                                  |
+| Rewards                              | The quantities are added to `freeRhythmPoint`                                            |
 | A cleared song                       | `leaderCard` becomes the card in param 9, as `{"c":cardID,"g":grade,"l":level}`, or null |
 
-The 20 headphones and 20 minutes are `gcd` 6 and 3. The client also adds the recharge itself at login, so either apply it on the server and move `lastHeadphoneCharge`, or return both stored values untouched.
-
-### Also worth saving
-
-- `isEquip` on every card, for `getCardList`.
-- Play counts and favourites, for `getFavorites`.
-- The best score for each month, for `getMyRecords`.
-- Song scores in `LeagueWeekly.getRank`. This is optional: zeros are valid.
-
-## Smallest server that works
-
-1. Fix the keys of `getFavorites`.
-2. Return cards 1001 to 1011, equipped.
-3. Answer `stageStart` with a new play ID and the current Korean month.
-4. Answer `stageComplete` with `"reward":[]`.
-5. Answer ranking requests with 404 or `[]`.
-
-Saving records and balances can come after a song has been played from start to finish.
+The 20 headphones and 20 minutes are `gcd` 6 and 3. The client also adds the recharge itself at login. The server adds what is due at each login and start, and moves `lastHeadphoneCharge` with it, so nothing is added twice (`economy/headphones.ts`). It keeps all balances as free ones.

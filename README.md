@@ -2,7 +2,7 @@
 
 A replacement server for SuperStar LOONA 3.12.4, plus the tools to point the original game at it.
 
-It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, and play any of the 97 songs. Scores, currency, cards, card packs, upgrades, the shop, missions, attendance rewards and the weekly league all work and are saved.
+It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, and play any of the 97 songs. Scores, currency, cards, card packs, upgrades, the shop, missions, attendance rewards and the weekly league all work and are saved. The admin panel adds new songs, cards and albums, and puts limited cards on sale.
 
 ## Layout
 
@@ -23,7 +23,7 @@ It works with the Android and iPhone versions. A new player can install the patc
 
 ## Setup
 
-You need Bun 1.5 or later, Docker, Python 3, a JDK, Xcode's command line tools, and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. `packages/toolkit/env.sh` holds the paths.
+You need Bun 1.5 or later, Docker, Python 3, a JDK, Xcode's command line tools, and an Android SDK with `platform-tools`, `emulator`, `build-tools` and an arm64 system image that includes Google APIs. `packages/toolkit/env.sh` holds the paths. Making new content also takes Google Chrome, and `ffmpeg` and `libsndfile` from Homebrew.
 
 1. Put these in `content/`:
    - The original game, `SUPERSTAR+LOONA_3.12.4.xapk`.
@@ -60,6 +60,8 @@ The game reaches the server at `http://10.0.2.2:8080`, which is the host machine
 The server only accepts connections from this computer. Set `HOST` to listen on another network address.
 
 Restart the server after running `assets`.
+
+[emulator.md](docs/emulator.md) shows how to get around in the game, and how to try something with a database of its own.
 
 ## iPhone
 
@@ -98,9 +100,23 @@ An ID can only be registered by one Apple account. If `org.sslorevival.game` is 
 
 ## Documentation
 
+Start here to make or try something:
+
+- [new-content.md](docs/new-content.md): adding an album with its cards, border, art and songs, step by step
+- [emulator.md](docs/emulator.md): trying things in the game, with a server and a database of their own
+- [card-borders.md](docs/card-borders.md): drawing a border for cards
+- [songs.md](docs/songs.md): how songs and beatmaps are made up, and the ones we made
+
+What we built:
+
 - [server.md](docs/server.md): how our server works, the values we chose, and running it for real
 - [admin.md](docs/admin.md): the admin panel, who can sign in, and running it
+- [patches.md](docs/patches.md): everything we change in the game itself, on Android and iPhone
+- [api.md](docs/api.md): every call the client can make, and whether our server answers it
 - [tooling.md](docs/tooling.md): linting, formatting and type checks
+
+How the original game works:
+
 - [findings.md](docs/findings.md): overview of the package, protocol and encryption
 - [boot-flow.md](docs/boot-flow.md): every request from launch to the lobby
 - [accounts.md](docs/accounts.md): guest accounts, usernames and passwords, and sessions
@@ -111,12 +127,11 @@ An ID can only be registered by one Apple account. If `org.sslorevival.game` is 
 - [missions.md](docs/missions.md): missions, attendance, the weekly league and records
 - [asset-tables.md](docs/asset-tables.md): the data tables and the CDN
 - [charts.md](docs/charts.md): the `.seq` chart format
-- [api.md](docs/api.md): every call the client can make
 
 ## What is missing
 
 - Anything that cost real money. The server refuses to start such a purchase.
-- Events, passes, limited cards, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
+- Events, passes, the superstar league, ads and gifts to friends. See [server.md](docs/server.md#not-included).
 - The new server has not been tried with an iPhone yet.
 
 Before opening the server to other people, read [Running it for real](docs/server.md#running-it-for-real). Running the game for the public also needs permission from the owners of its music and artwork.

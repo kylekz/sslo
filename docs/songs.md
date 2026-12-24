@@ -1,0 +1,193 @@
+# Songs and beatmaps
+
+What a song needs, how the original ones are made, and what we know about ours. [new-content.md](new-content.md#5-songs) has the steps for making one, and [charts.md](charts.md) the file format of beatmaps.
+
+The facts come from the 3.12.4 client's code and from measuring the 97 songs in `work`.
+
+## What a song is made of
+
+One row in the table `msd`, five files (audio, preview and three charts), two pictures and some texts. The panel and the server make all of it, so you only need this to change how that works. The five songs of the fan build are made the same way as the originals, so nothing in the app has to change.
+
+| Column                                                       | Allowed                                     | What the game does with it                                                           |
+| ------------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `code`                                                       | 1 to 32,767                                 | Identifies the song, and names its files in the cache                                |
+| `groupData`                                                  | A group                                     | Whose cards play it. A song without a visible group is not listed                    |
+| `artistCode`                                                 | `"[24001,24002]"`                           | Members of the group, for the birthday bonus                                         |
+| `localeName`, `localeDisplayGroupName`, `albumName`          | Numbers of texts in `lcd`                   | Title, artist and album. Originals add [Verse 1] to the title                        |
+| `trackNumber`, `releaseDate`                                 | Number, milliseconds                        | Song details. The release day also gives a yearly bonus                              |
+| `musicType`                                                  | `"0"`, or several as `"3,4"`                | Genres, by their place in `GENRES` in `packages/content/src/catalog.ts`. Never empty |
+| `sound`, `previewSound`, `seqEasy`, `seqNormal`, `seqHard`   | Addresses that end in `?v=<number>`         | A file is only downloaded again when the number changes                              |
+| `album`, `image`                                             | Addresses, as above                         | [Pictures](new-content.md#3-album-art)                                               |
+| `albumBgColor`, `albumFontColor`                             | `0x1c3f43FF`                                | Colours in the list. Anything else stops the game while it loads                     |
+| `easyPatternCount`, `normalPatternCount`, `hardPatternCount` | Up to 32,767                                | Must be the exact number of notes, because our server checks results with them       |
+| `twoStarMaxMiss`, `threeStarMaxMiss`, `oneStarMaxMiss`       | 5, 0 and 100 in all songs                   | Missed notes in percent that still earn the stars                                    |
+| `isMultiTempo`                                               | true if the chart has several tempos        | Without it, the game scrolls with the first tempo                                    |
+| `cardRotation`                                               | 2 for groups, 4 for solo songs, 5 for ARTMS | After how many bars the next cards come up. 0 means 4 (**unconfirmed**)              |
+| `orderIndex`                                                 | Whole number                                | Place in the list. The newest songs have the lowest numbers                          |
+| `secondOrderIndex`                                           | Whole number                                | Place when sorted by difficulty. Harder songs have higher numbers                    |
+| `myrecordQualifyingScore`, `worldrecordQualifyingScore`      | 3,000,000 and 3,500,000 in all songs        | Scores that count for records                                                        |
+| `isHidden`, `isLocked`, `displayStartAt`, `priorMusic`       | false, false, null, null in all songs       | [Which songs show](song-loop.md#which-songs-show)                                    |
+| `analyticsData`                                              | Text                                        | Not shown                                                                            |
+
+The server also needs the length in seconds (`song_lengths.json`), to refuse results that arrive too early. The game itself reads it from the chart.
+
+**The fan build's songs** (22001, 23001, 23002, 24001 and 24002) have the same columns. What differs: ARTMS has `cardRotation` 5 and a small wide picture as background, several songs share a number in `orderIndex`, the release dates are copied from other songs, and the note counts were wrong until `build_assets.py` counted them.
+
+## Audio
+
+The game plays Ogg Vorbis and nothing else. It uses its own copy of the Vorbis library, so MP3, AAC and FLAC do not work.
+
+|          | Original songs                                                                  | Ours                                                |
+| -------- | ------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Format   | Stereo, 44.1 kHz, about 110 kbit/s                                              | The same, about 130 kbit/s                          |
+| Loudness | −7.3 LUFS in the middle, 80% between −8.6 and −5.6                              | −7.3 LUFS                                           |
+| Length   | 69 to 123 seconds, half of them under 87. One full version has 201              | One part of 60 to 95 seconds, plus silence and fade |
+| Start    | Usually one bar of silence, then the music. Notes start with it or 2 bars later | One bar of silence                                  |
+| End      | Fades out over about 8 seconds after the last note                              | The same                                            |
+| Preview  | 12 seconds with a short fade at both ends                                       | The loudest 12 seconds                              |
+
+- **The first beat is the zero of the chart.** Charts have no other way to say where the beat is, so the audio has to be cut exactly on it.
+- The chart ends about a second after the audio.
+- Homebrew's `ffmpeg` cannot write good Vorbis files. `sndfile-convert` from its package `libsndfile` can. Give it a file with floating point numbers (`pcm_f32le`), because it makes others louder.
+
+This is what `cut.ts` runs for "Hitchhiker", at 150 BPM with the first beat at 0.247 seconds:
+
+```bash
+ffmpeg -i song.flac -map 0:a -af "atrim=start=0.247:duration=97.6,asetpts=PTS-STARTPTS,volume=-0.7dB,aresample=44100,alimiter=limit=0.97:level=false:latency=true,afade=t=in:d=0.01,afade=t=out:st=89.6:d=8,adelay=70560S:all=true" -ac 2 -c:a pcm_f32le song.wav
+sndfile-convert -vorbis song.wav song.ogg
+```
+
+An `ffmpeg` that was built with libvorbis can write the file directly, with `-c:a libvorbis -q:a 4`.
+
+## Can we write charts the game accepts?
+
+Yes: it played [all of ours](#tried-in-the-game). [charts.md](charts.md) describes the format, and `packages/toolkit/songs/check.ts` proves that we understand it. It takes only the tempo and the notes of each chart, works out everything else again, and compares the bytes:
+
+- **262 of 291 charts are identical.** This includes the rounding of the original editor.
+- **23 differ in one number,** the count of beats, which is 0 in the original and which the game does not use.
+- **6 differ because another program wrote them,** the ones for ARTMS from the fan build.
+- A chart with one changed note reads back as intended. `seq.py`, which was written separately, also reads our new charts.
+
+## How the original charts are made
+
+Measured in the 92 songs of the original studio, or in the 88 of them with one tempo and four beats in a bar:
+
+|                                   | Easy        | Normal     | Hard       |
+| --------------------------------- | ----------- | ---------- | ---------- |
+| Lanes                             | 4           | 7          | 13         |
+| Notes in a second, typical        | 1.7         | 3.4        | 6.0        |
+| Notes in a second, 80% of songs   | 1.4 to 2.5  | 2.5 to 4.4 | 4.5 to 8.0 |
+| Most notes within one second      | 4           | 8          | 14         |
+| Holds, as a share of what you hit | 27%         | 32%        | 34%        |
+| Holds that slide to another lane  | none        | 69%        | 71%        |
+| Moments with two notes at once    | almost none | 3%         | 33%        |
+| Starts on a quarter of a beat     | 96%         | 94%        | 94%        |
+
+- **An easy chart is a harder one with notes left out.** 91% of the easy notes are also in normal, and 96% of the normal ones in hard.
+- **Lanes do not follow the melody.** Higher sounds go right in 49 to 52% of the cases, which is chance. Lanes follow the hands: in easy, 78% of the notes switch between left and right.
+- **Holds fill gaps.** With more than a beat until the next note, most easy notes are holds.
+- **Hard is full of flicks,** holds of an eighth of a beat that slide a lane or two.
+- Rhythms repeat from bar to bar, but lanes hardly ever do.
+- Never more than two notes at once.
+
+## The code
+
+`packages/beatmaps` finds the beat, chooses the part, places the notes and writes the files. The scripts and the panel share it, because no part of it only runs on a server:
+
+- `beats.ts` finds the tempo and the bars, and `part.ts` chooses which part of the song is played.
+- `features.ts`, `network.ts` and `generate.ts` place the notes. `style.ts` has the habits of the original charts.
+- `chart.ts` and `seq.ts` check charts and write them for the game.
+- `edit.ts` holds what the editor can do with notes. The editor is `apps/admin/src/components/beatmap-editor.tsx`.
+- `packages/toolkit/songs/learn.ts` learns from the original songs again and writes `packages/beatmaps/src/model.json`. It holds weights and statistics, and no charts.
+
+We generate a first version and correct it by hand, because existing editors, such as the one for osu!mania, have no holds that slide between lanes, and most long notes in normal and hard are such holds.
+
+## How good are generated ones?
+
+The generator learned from 88 original songs. To test it fairly, it made charts for songs it had not learned from, and we compared them with the original ones (`learn.ts check`):
+
+|                                               | Easy        | Normal      | Hard        |
+| --------------------------------------------- | ----------- | ----------- | ----------- |
+| Our notes that are where the original has one | 61%         | 65%         | 74%         |
+| By chance                                     | 17%         | 27%         | 37%         |
+| Notes, ours and original                      | 161 and 168 | 305 and 311 | 500 and 552 |
+| Faults that the game could not play           | 0           | 0           | 0           |
+
+- Two people would not make the same chart either, so 100% is not the goal. More training did not improve it.
+- **Tempo:** exact in 88 of 91 songs, and half or double in the other 3. The beat was right in all 91, usually within 12 ms. The first beat of the bar was right in 81.
+- **Songs that change their tempo** are not supported. The file format and `seq.ts` can do it.
+- **Easy** follows all the rules of the originals, because they are simple. **Hard** is simpler than the originals: it has no other notes during a long hold, which a third of the original ones have.
+- These numbers do not say whether a chart is fun. Somebody has to listen and play.
+
+## Publishing and taking back
+
+- A song comes with the next publication once its group is live and has a picture of the album.
+- **Published songs are never removed,** because players have records and favourites for them. "Hide in the game" takes one out of the list, and their records stay.
+- **A better beatmap** is a new file with a new address. Players get it when they open the game the next time. Until then, their results count with the beatmap they have.
+- **Going back** means uploading the earlier files again. They are still in the database, but the panel has no list of them yet.
+- A new song can be the song of the day from the next day on.
+
+## How it works
+
+- `song_details` holds what the panel knows about a song, and `song_files` the audio and charts. Songs without a row there are as in the game's files.
+- `catalogTables.ts` adds the rows to `msd`. New songs have numbers from 30,001 on, and texts from 430,000,000 on.
+- `LiveContent.knownSongs` are the songs in the publication the player logged in with. The server takes note counts and lengths from there. The league shows −1 for songs that a player's game does not know, because its screen hangs otherwise.
+
+**Known gap:** the game says that the download of a new song has 0 MB, because `AssetURLData` does not list it. It only shows that number.
+
+## The songs we have
+
+| Song                             | Album              | Track | Released   | BPM | Length | Easy | Normal | Hard | Remarks                                                     |
+| -------------------------------- | ------------------ | ----- | ---------- | --- | ------ | ---- | ------ | ---- | ----------------------------------------------------------- |
+| Hitchhiker's Guide to the Galaxy | DALL               | 4     | 2024-05-31 | 150 | 1:40   | 203  | 392    | 652  |                                                             |
+| Birth                            | Birth              | 11    | 2024-05-31 | 85  | 1:31   | 131  | 257    | 409  | Without the first 8 bars, and with `--amount 1.2`           |
+| Virtual Angel                    | DALL               | 2     | 2024-05-31 | 166 | 1:42   | 202  | 403    | 703  | Replaces the fan-made charts                                |
+| Icarus                           | Club Icarus        | 2     | 2025-06-13 | 104 | 1:25   | 127  | 263    | 420  |                                                             |
+| Goddess                          | Club Icarus        | 4     | 2025-06-13 | 175 | 1:27   | 165  | 349    | 616  |                                                             |
+| BURN                             | BURN               | 2     | 2025-04-04 | 108 | 1:40   | 165  | 309    | 522  |                                                             |
+| Blue Blood                       | Hyper-Ego          | 3     | 2026-08-07 | 177 | 1:15   | 148  | 286    | 473  | Replaces the fan-made charts                                |
+| Pixel Memory                     | Hyper-Ego          | 6     | 2026-08-07 | 90  | 1:26   | 116  | 248    | 390  | The beat moves by a sixteenth after 20 seconds. Listen well |
+| Air Force One                    | Version Up         | 2     | 2023-07-12 | 138 | 1:27   | 173  | 327    | 565  |                                                             |
+| Algorithm                        | K                  | 2     | 2023-10-31 | 115 | 1:18   | 139  | 267    | 436  |                                                             |
+| sAvioR                           | sAvioR             | 1     | 2025-11-13 | 100 | 1:57   | 183  | 355    | 594  | With its whole intro, so it is longer than most             |
+| Can You Entertain?               | Can You Entertain? | 1     | 2025-10-16 | 118 | 1:16   | 132  | 249    | 399  |                                                             |
+| Ring of Chaos                    | Ring of Chaos      | 1     | 2025-10-23 | 109 | 1:39   | 173  | 321    | 518  |                                                             |
+| Pressure                         | Pressure           | 1     | 2025-10-30 | 144 | 1:44   | 215  | 422    | 689  |                                                             |
+
+Titles, tracks and dates come from the bought files. All 14 stay on the beat from start to end but Pixel Memory. The beatmaps are as generated, and nobody has corrected them yet.
+
+**The fan-made charts are worth replacing.** In Blue Blood, 48% of the easy notes are within 30 ms of an eighth note, where chance would give 35% and an original song such as Hi High has 99%. Its files also state about twice the real length, and hard needs three fingers at one point. Virtual Angel is better in time, with 82%. In both, easy and normal show 13 lanes, and easy has no holds. The song in the game is also the demo version of Blue Blood.
+
+## Tried in the game
+
+Goddess was added in a test copy of the panel and played in the emulator, with a program that touches the lanes at the times in the beatmap:
+
+- It is at the front of the song list, with its picture and colours. The download works.
+- All three beatmaps run to the end, with 4, 7 and 13 lanes. Lane 0 is on the left. The game counts as many notes as we do: 165, 349 and 616.
+- The notes stay in time. On normal, all 349 were "super perfect", from the first to the last. The music did not drift between second 5 and second 76.
+- Stars, record and league score are saved, and still there after a restart.
+- Once hidden, it is gone from the list. The league and the records still open, and the score stays.
+- Blue Blood plays our audio instead of the fan-made one.
+
+**The sound is late in the emulator,** by up to 200 ms on easy and less on harder levels. Original songs are late as well: on hard, Stylish by 9 ms and Satellite by 100, with Goddess in between at 35. So timing by ear has to be judged on a real phone.
+
+**All 14 songs were played in the emulator** on December 24, 2026, each on one level, with the cards, borders and backgrounds of their albums. The game and the server counted the same number of notes for each, and the server accepted every result:
+
+| Song                             | Level  | Notes | Hit |
+| -------------------------------- | ------ | ----- | --- |
+| Virtual Angel                    | Normal | 403   | 403 |
+| Hitchhiker's Guide to the Galaxy | Easy   | 203   | 203 |
+| Birth                            | Hard   | 409   | 408 |
+| Icarus                           | Normal | 263   | 263 |
+| Goddess                          | Easy   | 165   | 165 |
+| BURN                             | Hard   | 522   | 522 |
+| Blue Blood                       | Hard   | 473   | 473 |
+| Pixel Memory                     | Normal | 248   | 248 |
+| Air Force One                    | Easy   | 173   | 173 |
+| Algorithm                        | Hard   | 436   | 433 |
+| sAvioR                           | Normal | 355   | 355 |
+| Can You Entertain?               | Easy   | 132   | 132 |
+| Ring of Chaos                    | Hard   | 518   | 518 |
+| Pressure                         | Normal | 422   | 422 |
+
+**Not tried yet:** the iPhone, and whether the beatmaps are fun.

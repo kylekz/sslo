@@ -9,7 +9,7 @@
 | Themes       | Sets of cards: makes new ones, and changes the names, pictures and edges of any        |
 | Groups       | The albums that cards and songs belong to, and the artists on them                     |
 | Artists      | People, with the dates the game shows on their profile                                 |
-| Songs        | Adds songs, changes their facts and beatmaps, and hides them                           |
+| Songs        | Adds songs, changes their facts, beatmaps and look in the list, and hides them         |
 | Card edges   | Borders of cards, made from two colours or a picture                                   |
 | Schedule     | Puts limited themes on sale for some days                                              |
 | Shop         | Prices, what is on sale, and the terms of limited packs                                |
@@ -17,13 +17,13 @@
 | Publish      | Shows what differs from the live game, and publishes it                                |
 | Players      | Finds players, shows what they own and what changed each balance, and sends them gifts |
 | Gifts        | Sends a gift to everyone                                                               |
-| Activity     | Lists what each admin did                                                              |
+| Activity     | Lists changes by admins                                                                |
 
 Everything but gifts only changes a draft, which all admins share. Players see it after the next publication.
 
 ## What players collect
 
-The panel does not tell the original game from anything newer. The game server copies the original artists, groups, themes, cards, edges and songs into the database when it first starts, and from then on they can be changed like new ones.
+The panel does not tell the original game from anything newer. The game server copies the original artists, groups, themes, cards, edges and songs into the database when it first starts, and from then on they can be changed like new ones. What players already have cannot be deleted, only changed. Songs can be hidden.
 
 - **A group is an album.** Its cards are played in its songs, and a deck has one place for each member. LOONA has a group for each album, such as [+ +], and so do its units. Members can differ: HaSeul is not in [#], and Mix & Match only has three. A solo artist is a group with three cards of the same person. Groups have 3 to 12 members, because the game has no deck bonus for others.
 - **The pictures of a group** are its emblem, the one in the card book and the background of its songs. Each member also has a round portrait, and a grey picture for cards the player does not have. The browser draws the grey one from a photo and the emblem.
@@ -31,17 +31,17 @@ The panel does not tell the original game from anything newer. The game server c
 - **Cards** come from any photo, because the browser crops it to the size the game needs. The browser also draws the prism card, by laying `src/assets/prism-layer.png` over the photo. An admin can choose another picture for it. Members can be missing from a theme.
 - **The lettering** is the name of a theme as two pictures, one on the cards and one below decks. The browser draws them, on cards in gold like the regular themes of the original game. Limited ones had a different lettering each, so your own pictures work too. It stays the same until the name changes or somebody replaces it.
 - **Card edges** only need a border. The browser adds the letters, the stars and the dark parts for all five grades. It takes the letters, their glow and the stars from original edges, as the part they all have in common (`src/lib/edges.ts`). Finished pictures for single grades also work. [card-borders.md](card-borders.md) explains how to make a border.
-- **Songs** come from a script that cuts the audio and makes the first beatmaps. The panel has an editor for the beatmaps. [new-content.md](new-content.md#adding-a-song-in-the-panel) explains all of it.
+- **Songs** come from a script that cuts the audio and makes the first beatmaps. The panel has an editor for the beatmaps. All songs of a group share a picture and two colours in the list of songs. [new-content.md](new-content.md#5-songs) and [songs.md](songs.md) explain all of it.
 
 ## When something new comes out
 
-- **A theme** comes with the next publication after someone clicks "Release", or puts it on the schedule.
+- **A theme** comes with the next publication after someone clicks "Release with the next publication". Putting a limited theme on the schedule releases it too.
 - **A new group** comes once each member has a card in a released regular theme.
-- **A new member of a group** also needs a card in a regular theme. Until then, players could not fill the new place, and their decks would be weaker. With the publication, every player gets that card in the mailbox.
+- **A new member of a group** also needs a card in a regular theme. Until then, players could not fill the new place, and their decks would be weaker. With the publication, every player gets that card in the mailbox, where it waits for a year. They see it after their next login.
 - **A new song** comes once its group is in the game and has a picture for the list of songs.
-- **Everything that has to wait** is listed on the publish page, and does not keep the rest from being published.
+- **Everything that has to wait** is listed on the publish page, and does not keep the rest from being published. Only a theme on the schedule that players could not get yet stops the whole publication.
 
-Published cards stay in the game, because players can own them. There is one exception: when a theme moves to a group without some of its artists, their cards leave. Owners get another regular card of the same artist, at the same grade and level.
+Published cards stay in the game, because players can own them. There is one exception: when a theme moves to a group without some of its artists, their cards leave. Owners get another regular card of the same artist, at the same grade and level. If there is none, the theme cannot move. Themes cannot move to or from a solo artist either.
 
 ## The first draft
 
@@ -51,17 +51,17 @@ It holds a few changes to the original game, which nobody sees until they are pu
 - The group of yyxy is called beauty&thebeat, after the album.
 - ARTMS has two groups instead of one: DALL with Virtual Angel, and Hyper-Ego with Blue Blood and without HaSeul. Their songs also get the backgrounds the fan build has for them, instead of the small pictures from the card book.
 - Four members of ARTMS get their right names, and Chuu her own dates. The fan build had mixed them up. It also showed names in yyxy and ARTMS as on solo cards, such as "HeeJin Vocal".
-- 5 diamonds for each of 10 songs a day, and 10 for three stars.
+- 5 diamonds for each of 10 songs a day, and 10 for the first three stars on each song and difficulty.
 
 ## Gifts
 
-Gifts do not wait for a publication. They arrive at once and cannot be taken back.
+A gift holds diamonds, rhythm points, headphones and theme exchangers, and each kind arrives as a message of its own. Gifts do not wait for a publication. They arrive at once, cannot be taken back, and stay in the mailbox for 1 to 365 days.
 
 ## What happens after publishing
 
 - **Song rewards** count from the next song. The diamonds wait in the mailbox, added up in one message, because the result screen can only hand out rhythm points.
 - **Prices and limited packs** reach a player the next time they open the game, because the game loads its tables then. Someone who is still playing cannot buy a product whose price changed. The shop tells them that it has new offers.
-- **New texts** make every player download all of the game's texts again, about 9 MB. That happens with new names of themes, groups and artists.
+- **New texts** make every player download all of the game's texts again, about 9 MB. That happens with new names of themes, groups, artists and songs.
 - **All dates are Korean.** A theme starts at midnight in Korea, and is gone at midnight after its last day.
 
 [server.md](server.md#what-the-admin-panel-publishes) explains how it works.
@@ -79,7 +79,7 @@ bun run admin <ID> off
 - Only this script changes the flag. The panel itself cannot make anyone an admin.
 - Taking the flag away locks an admin out at once, because every request looks at it.
 - A login lasts 12 hours. It is separate from logins to the game, and ends when the password is reset.
-- One network can try 20 passwords in 15 minutes for one ID. The panel and the game server each count for themselves.
+- One network can try 20 passwords in 15 minutes for one ID, and all networks together 300, not counting those where the member signed in during the last 30 days. The panel and the game server each count for themselves.
 
 ## Running it
 
@@ -87,7 +87,9 @@ bun run admin <ID> off
 bun run dev
 ```
 
-This starts the game server and the admin panel, at <http://localhost:3100>. The panel reads `apps/server/.env`. It needs a database that the game server has migrated, and the same `work` folder for names and card pictures.
+This starts the game server and the admin panel, at <http://localhost:3100>. The panel reads `apps/server/.env`. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
+
+For experiments, `bun run sandbox <name>` starts both with a database and game files of their own. `bun run add:album <folder>` in `apps/admin` brings an album from `custom/` into the panel, and `bun run give:cards <nickname> "<theme>"` in `apps/server` gives a player its cards.
 
 `bun run build` and `bun run start` in `apps/admin` run it for real. Set `DATABASE_URL`, and `CONTENT_ROOT`, `HOST` and `PORT` if the defaults do not fit. It has to be reached through HTTPS, because browsers only store its cookie then.
 
@@ -95,9 +97,10 @@ Behind a proxy, name its network in `TRUSTED_PROXIES`, such as `127.0.0.1/32` fo
 
 ## How it is built
 
-- `lib/functions` holds the server functions, which the browser calls like normal ones. Each one except signing in and out uses `adminMiddleware`. Hiding a page is not enough, because anyone can call the function behind it.
+- `lib/functions` holds the server functions, which the browser calls like normal ones. Each one uses `adminMiddleware`, except those in `session.ts`, which are about signing in. Hiding a page is not enough, because anyone can call the function behind it. The routes `pictures` and `recordings` check the admin themselves.
 - `lib/server` never reaches the browser. `run` in `runtime.server.ts` runs an Effect with the shared services.
 - `lib/queries` holds what the pages read, through TanStack Query.
-- `ContentEditor` holds the draft. Every change locks it first, so two admins cannot undo each other. `ActivityLog` writes down each change in the same transaction.
+- `Draft` (`draft.server.ts`) guards the draft. Every change locks it first, so two admins cannot undo each other. `ContentEditor` changes the schedule, the shop and song rewards, and publishes. `ThemeLibrary`, `GroupLibrary`, `SongLibrary` and `EdgeLibrary` change what players collect.
+- `ActivityLog` writes down each change in the same transaction. New pictures of single cards show up in the list of what a publication changed.
 - `components/ui` comes from shadcn. Add more with `bunx --bun shadcn add <name>` in `apps/admin`.
 - `main.ts` is the production server. It adds the security headers, so a file from another website has to be allowed there.

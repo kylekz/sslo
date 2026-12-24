@@ -6,17 +6,17 @@ A border is one transparent picture. The admin panel adds the letters, stars, da
 
 1. **Collect ideas.** Look at the photos and the cover of the album, and note colours, materials and objects. Draw them yourself. No photos or logos go into the border.
 2. **Look at original borders** in the panel, under "Card edges". Most have one large ornament at the bottom left, another at the top right, and small sparkles in between.
-3. **Copy** `custom/artms_blue_blood/border/` to `custom/<theme>/border/`, and change `border.html`. The theme has the name the game uses in its files.
+3. **Copy** the `border` folder of the album that is closest to your idea to `custom/<folder>/border/`, and change `border.html`. Start with other colour tables, which make a new material without new shapes.
 4. **Export and preview it:**
 
    ```bash
    cd apps/admin
-   bun run preview:border <theme>
+   bun run preview:border <folder>
    ```
 
-   This writes `border.png` next to the page, and prints where the preview is. The preview shows the border on normal, prism and small cards. It uses `custom/<theme>/<member>/card.jpg`, or the cards of other themes if there are none yet. Only the emblem and the name are stand-ins.
+   This writes `border.png` next to the page, and prints where the preview is. The preview shows the border on normal, prism and small cards. It uses `custom/<folder>/<member>/card.jpg`, or the cards of other themes if there are none yet. Only the emblem and the name are stand-ins.
 
-5. **Upload** `border.png` under "Card edges", and pick it on the page of the theme.
+5. **Bring it into the panel** with `bun run add:album`, see [new-content.md](new-content.md#6-into-the-panel). By hand, upload `border.png` under "Card edges", and pick it on the page of the theme.
 
 Start with two or three rough drafts of different ideas, and compare them on a card before finishing one. On an empty background, all of them look good.
 
@@ -35,7 +35,10 @@ The preview needs Google Chrome and the `work` folder. Set `CHROME` if Chrome is
   | Five stars              | x 38–74, y 163–312 |
   | Gold star of grade R    | x 34–81, y 239–288 |
   | Dark band with the name | from y 255 down    |
-  | Emblem of the group     | at the top right   |
+  | Level at grade R        | x 40–55, y 312–340 |
+  | Emblem of the album     | x 180–232, y 38–90 |
+
+  The name of the theme is above the name of the artist, at the bottom right.
 
 - **Small cards** are 85 × 120 pixels, and players see them most. Thin lines, small patterns and text disappear there. Large shapes and strong contrasts stay.
 - **Light and dark photos** both have to work. A soft shadow below the frame helps on light ones.

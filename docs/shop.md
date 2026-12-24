@@ -1,60 +1,70 @@
 # Shop: currencies, song rewards, mailbox and profile
 
-What a replacement server must do for everything that spends or grants currency outside the card system.
-Everything here is read from `libil2cpp.so` and the tables in `work/fan/bundle/master`. Nothing in this document has been seen live yet.
+Everything that spends or grants currency outside the card system, and the profile: how the client handles it, and what our server does.
 
-- **Unconfirmed** marks what is inferred rather than read.
-- **Default** marks a value the original never exposed. It is our proposal, with the reasoning, and is safe to change.
+The client's part was read from `libil2cpp.so` and the tables. **Seen live** means the running game confirmed it, and **unconfirmed** marks a guess. File names are below `apps/server/src`.
 
 Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards.md) has the full list of error codes, the reward object, card packs and `Store.buyInvenExpand`. [song-loop.md](song-loop.md) has the song calls. `uid` and `token` are the first two parameters of every call. Tables are named by their short file name, such as `hps` for `hps.json`.
 
-## The five things most likely to go wrong
+## What must stay true
 
-1. **The diamond tab is locked in the real table, and that hangs the game.** Tapping the diamond "+" waits forever. See [Tables to change](#tables-to-change).
-2. **Mailbox rewards need the tag `takeAttachment`.** Without it the client drops them silently.
-3. **The mailbox does not open unless `Promotion.getAdminInfo` returns an entry with code 2.**
-4. **Every `...Begin` call must be refused.** That alone guarantees that nobody is charged.
-5. **Each `Store.getBuyCount` row needs all six code keys.** Missing ones count as product 0 of the other shops.
+1. **Every `...Begin` call is refused.** That alone guarantees that nobody is charged, see [Real money](#real-money).
+2. **The diamond tab stays unlocked in the tables.** If it is locked, tapping the diamond "+" waits forever, see [Tables we change](#tables-we-change).
+3. **Mailbox rewards have the tag `takeAttachment`.** The client drops any other silently.
+4. **`Promotion.getAdminInfo` returns an entry with code 2.** Otherwise the mailbox does not open.
+5. **Each `Store.getBuyCount` row has all six code keys.** Missing ones count as product 0 of the other shops.
+6. **The server charges exactly the price in the client's tables.** The client takes that price from its own copy of the balance, and nothing corrects it before the next login.
 
 ## Calls at a glance
 
-| Wire name                                       | Params after `uid, token`                    | `result`              |
-| ----------------------------------------------- | -------------------------------------------- | --------------------- |
-| `Store.buyHeadphone`                            | `code`                                       | rewards               |
-| `Store.buyRhythmPoint`                          | `code`                                       | rewards               |
-| `Store.buySpecialItem`                          | `code`                                       | rewards               |
-| `Store.buyRecommendItem`                        | `code`, stock the client last saw (int)      | rewards               |
-| `Store.checkDuplicateItem`                      | shop type (short), `code` (int)              | object                |
-| `Store.selectItem`                              | `storeCode` (long), card or group code (int) | rewards               |
-| `Store.buyLobbyBgItem`                          | `code`                                       | ignored               |
-| `Store.buyArtistPack`                           | `code`                                       | rewards               |
-| `Store.getMyArtistPack`                         | none                                         | list                  |
-| `Store.equipArtistPack`                         | `artistPackID`, `isEquip` (bool)             | ignored               |
-| `Store.getMyStoreInfo`                          | none                                         | object                |
-| `Store.buyMyStore`                              | `objectID` (long)                            | rewards               |
-| `Store.resetMyStoreList`                        | resets already used (int)                    | object                |
-| `Store.getBuyCount`                             | none                                         | list                  |
-| `Store.getLimitedBuyCount`                      | **no params at all: `[]`**                   | ignored, uses a push  |
-| `Store.getConsumableItemCount`                  | none                                         | list                  |
-| `Store.getPurchaseEvent`, `getMembership`       | none                                         | `[]`                  |
-| `Store.isAvailablePopupStore`                   | `"[1,2]"`                                    | list                  |
-| `PostBox.pullNoticeMessage`                     | notice version                               | object                |
-| `PostBox.getMessageList`                        | none                                         | list                  |
-| `PostBox.takeAttachment`                        | message ID (long), `isLimited` (bool)        | rewards               |
-| `PostBox.takeAttachmentAll`                     | none                                         | rewards               |
-| `PostBox.takeAttachmentSelectItem`              | message ID, card code (int), `isLimited`     | rewards               |
-| `PostBox.delete`                                | message ID                                   | ignored               |
-| `Account.getUserData`                           | none                                         | object                |
-| `Account.isValidNickname`, `changeNickname`     | nickname                                     | ignored               |
-| `Account.changeProfileImage`, `buyProfileImage` | profile code (int)                           | ignored               |
-| `Account.getBuyProfileImage`                    | none                                         | list of profile codes |
-| `Account.getMyLobbyBgList`                      | none                                         | list                  |
-| `Account.changeLobbyBgList`                     | background code (int), `equip` (bool)        | ignored               |
-| `Account.changeMyLobbyBg`                       | background code (short)                      | ignored               |
-| `Account.getMyInfo`                             | target user ID (long)                        | object                |
-| `Account.changeMyInfo`                          | category (int), number (long), text          | ignored               |
+| Wire name                                                | Params after `uid, token`               | `result`             |
+| -------------------------------------------------------- | --------------------------------------- | -------------------- |
+| `Store.buyHeadphone`, `buyRhythmPoint`, `buySpecialItem` | `code`                                  | rewards              |
+| `Store.buyRecommendItem`                                 | `code`, stock the client last saw (int) | rewards              |
+| `Store.checkDuplicateItem`                               | shop type (short), `code` (int)         | object               |
+| `Store.buyArtistPack`                                    | `code`                                  | rewards              |
+| `Store.getMyArtistPack`                                  | none                                    | list                 |
+| `Store.equipArtistPack`                                  | `artistPackID`, `isEquip` (bool)        | ignored              |
+| `Store.getBuyCount`                                      | none                                    | list                 |
+| `Store.getLimitedBuyCount`                               | **no params at all: `[]`**              | ignored, uses a push |
+| `Store.getConsumableItemCount`                           | none                                    | list, always `[]`    |
+| `Store.getPurchaseEvent`, `getMembership`                | none                                    | always `[]`          |
+| `Store.isAvailablePopupStore`                            | `"[1,2]"`                               | always `[]`          |
+| `PostBox.pullNoticeMessage`                              | notice version                          | object               |
+| `PostBox.getMessageList`                                 | none                                    | list                 |
+| `PostBox.takeAttachment`                                 | message ID (long), `isLimited` (bool)   | rewards              |
+| `PostBox.takeAttachmentAll`                              | none                                    | rewards              |
+| `PostBox.delete`                                         | message ID                              | ignored              |
+| `Account.isValidNickname`, `changeNickname`              | nickname                                | ignored              |
+| `Account.changeProfileImage`                             | profile code (int)                      | ignored              |
+| `Account.getBuyProfileImage`                             | none                                    | list, always `[]`    |
+| `Account.getMyLobbyBgList`                               | none                                    | list                 |
+| `Account.changeLobbyBgList`                              | background code (int), `equip` (bool)   | ignored              |
+| `Account.changeMyLobbyBg`                                | background code (short)                 | ignored              |
+| `Account.getMyInfo`                                      | target user ID (long)                   | object               |
+| `Account.changeMyInfo`                                   | category (int), number (long), text     | ignored              |
+| `Account.searchUser`                                     | nickname                                | list                 |
+| `Account.changeLanguage`                                 | language                                | ignored              |
 
-"Rewards" is a list of the reward objects in [cards.md](cards.md). Where the result is ignored, send `{"code":1000,"result":null,"invoke":[]}`.
+"Rewards" is a list of the reward objects in [cards.md](cards.md#9-the-reward-object). Where the result is ignored, the reply is `{"code":1000,"result":null,"invoke":[]}`.
+
+**Not for sale.** The server answers these with -6007:
+
+- `Store.buyLobbyBgItem` and `Account.buyProfileImage`, both with `code`.
+- `Store.buyMyStore`, with `objectID` (long).
+- Everything in [Real money](#real-money).
+
+**Not built.** The server answers these with -1000, like every call it does not know. Nothing in the game leads to them today:
+
+| Wire name                          | Params after `uid, token`                    | Needs                                         |
+| ---------------------------------- | -------------------------------------------- | --------------------------------------------- |
+| `Store.selectItem`                 | `storeCode` (long), card or group code (int) | A ticket, see [Special items](#special-items) |
+| `Store.resetMyStoreList`           | resets already used (int)                    | [My Store](#my-store)                         |
+| `PostBox.takeAttachmentSelectItem` | message ID, card code (int), `isLimited`     | A message with a choice                       |
+| `Account.getUserData`              | none                                         | The link `ss://userinfo`                      |
+| `Account.getUserDataWithNickname`  | nickname                                     | The gift popup, which cannot be opened        |
+| `Account.unlockUserMusicContents`  | `contentsCode`, `type`                       | Rows in `mc`, which is empty                  |
+| `Account.changeMyMember`           | member code (int), `isProfileSetting` (bool) | Nothing in the client calls it                |
 
 ## 1. Currencies
 
@@ -69,9 +79,10 @@ Read [boot-flow.md](boot-flow.md) first for the response rules. [cards.md](cards
 
 Three counters have no paid and free halves: `nicknameChanger`, `themeChanger` and the inventory pair `cardInvenExpandCount` and `maxCardInvenCount`.
 
-- **Paid is spent first**, then free, for all four currencies (`UserControl.CalcDecrease`).
-- The screen always shows paid plus free.
-- **The client has no cap.** It adds whatever it is given, and the limits above only affect the display. **Default:** stop crediting at the top bar limits. All fields are 32-bit integers, so some cap is needed.
+- The client spends **paid first**, then free, for all four currencies (`UserControl.CalcDecrease`). The screen always shows both together.
+- **Everything on our server is the free kind**, because nothing is sold for real money. The paid keys, both coins and `nicknameChanger` are always 0 (`players/PlayerView.ts`).
+- Nobody caps a balance. The client adds whatever it is given, and the limits above only affect the display. The server has no cap either. All fields are 32-bit integers.
+- `Wallet` writes every change to the `ledger` table with its reason. Without a balance in the replies, this is the only way to explain a difference.
 
 ### Correcting a balance
 
@@ -80,20 +91,7 @@ No reply carries a balance, and **no push corrects one**. `diamondStatus` `[paid
 Two things do replace the client's numbers:
 
 - A new login. Any code that shows the generic popup, such as -1000, restarts the game and causes one.
-- `Account.getUserData`, which the client calls when it opens the link `ss://userinfo`. The link can be on a mailbox message or a news banner.
-
-```json
-{
-  "code": 1000,
-  "result": {
-    "nickname": "PLAYER",
-    "user": { "objectID": 1, "userType": 1, "specialUserCode": 0 }
-  },
-  "invoke": []
-}
-```
-
-`user` is shortened here. It must be the complete login object, because it replaces the old one. Put `userType` and `specialUserCode` inside it, since this call does not copy them from the outside. Never answer it with an error: the client reads `result` without checking the code and hangs.
+- `Account.getUserData`, which the client calls when it opens the [link](#deleting-and-coupons) `ss://userinfo`. **Not built, so do not use the link.** The `result` would be `{"nickname":"PLAYER","user":{...}}`, with the complete login object in `user`, including `userType` and `specialUserCode`. The client reads it without checking the code.
 
 ## 2. Headphone recharge
 
@@ -119,22 +117,22 @@ else:
 When a song starts (`UserControl.UseHeadphone`): if the total is **exactly 20**, `lastHeadphoneCharge` becomes now. Then 1 is taken, paid first.
 
 - Above 20 nothing recharges, and `lastHeadphoneCharge` goes stale. That is harmless while headphones are spent one at a time, because the total has to pass through 20.
-- The superstar league takes 3 at once (`cmm` 15), so it can jump over 20 and leave the client with an old timestamp. The server should set the time whenever a spend crosses from 20 or more to below 20.
+- The superstar league takes 3 at once (`cmm` 15), so it can jump over 20 and leave the client with an old timestamp.
 
 ### On the server
 
-1. Run the same function before every read or change of the headphones, with server time.
-2. Send the settled `freeHeadphone` and `lastHeadphoneCharge` at login. The client runs its own update at once and gets the same answer.
-3. Take 1 when `Game.stageStart` or `Game.rehearsalStageStart` succeeds.
-4. **Default:** if the player has 0 and the next one is due within 5 seconds, grant it early. The two clocks are never exactly equal, and a refused start restarts the game.
+`economy/headphones.ts` has the same function, and `Wallet.refillHeadphones` runs it with server time at login, before a song starts and before headphones are added.
 
-**Ignore `isADFree` in `stageStart`.** It means "I watched an ad, so do not charge me", and a modified client can always send true. With ads switched off, refuse the call or charge as usual.
+- Whenever the player has 20 or more, it sets the time to now. So a spend that crosses 20 always starts the clock.
+- It counts five seconds more than have passed. The two clocks are never exactly equal, and a refused start restarts the game.
+- `Game.stageStart` and `Game.rehearsalStageStart` both take 1, also for a restart.
+- **`isADFree` in `stageStart` is ignored.** It means "I watched an ad, so do not charge me", and a modified client can always send true.
 
 ## 3. Song rewards
 
-### What the client calculates
+### Rhythm points
 
-`IngameScene.WriteResultData` works out a number and **never shows or uses it**. Only the `reward` list of `stageComplete` counts.
+`IngameScene.WriteResultData` works out a number and **never shows or uses it**. Only the `reward` list of `stageComplete` counts. [song-loop.md](song-loop.md) has the reply.
 
 ```
 s = score / 15000 + 165 + weight * bonus
@@ -148,40 +146,19 @@ s = score / 15000 + 165 + weight * bonus
 | `weight` | 0.5 good, 1 perfect, 2 super perfect | 15002 to 15004 |
 
 - `weight` belongs to the most common judgement. In a tie, the better one wins. Misses are not compared.
-- The client then stores two parts: `ceil(s)` as the "level bonus", and `round(2 * s) - ceil(s)` as the "game money". Together they make about `2 * s`.
-- For a challenge play both are 0.
-- What the old server paid, `s` or `2 * s`, is unknown.
+- The client then stores two parts: `ceil(s)` as the "level bonus", and `round(2 * s) - ceil(s)` as the "game money". Together they make about `2 * s`. For a challenge play both are 0.
+- What the old server paid, `s` or `2 * s`, is unknown. **Ours pays `ceil(s)`** (`songs/scoring.ts`), and nothing for a rehearsal. A good hard play of 2,000,000 points gives 479 RP.
 
-**Default:** pay `ceil(s)`, and nothing for a challenge. A good hard play of 2,000,000 points gives 479 RP. With 20 diamonds for 10,000 RP and 1,000 RP for a card, doubling it is a safe way to be more generous.
+| Tag                           | Rule                                                                                                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clearReward`                 | The amount above                                                                                                                                                  |
+| `leagueBonus`                 | `lwi.rate` of the player's weekly league class: 1.0 for class 0, up to 1.8 for class 8. The texts say 10% to 80%. We pay `clearReward * (rate - 1)`, rounded down |
+| `anniversaryBonus`            | Not sent. The table is set to raise the score instead, see below                                                                                                  |
+| `burningTime`, `combackBonus` | Not sent. They were server events, and the rules are not in any table                                                                                             |
 
-### Bonuses
+A bonus tag only works together with `clearReward`, because the client adds it to that entry. It credits the sum of all of them when the popup closes.
 
-| Tag                           | Rule                                                                                                                                                             |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clearReward`                 | The amount above                                                                                                                                                 |
-| `leagueBonus`                 | `lwi.rate` of the player's weekly league class: 1.0 for class 0, up to 1.8 for class 8. The texts say 10% to 80%. **Default:** `floor(clearReward * (rate - 1))` |
-| `anniversaryBonus`            | Not used. The table is set to raise the score instead, see below                                                                                                 |
-| `burningTime`, `combackBonus` | Old server events. The rules are not in any table, so leave them out                                                                                             |
-
-```json
-{
-  "code": 1000,
-  "result": {
-    "firstClearReward": null,
-    "gotchaCardObjectID": 0,
-    "challenge": null,
-    "transactionID": 1,
-    "ticketCount": 0,
-    "reward": [
-      { "tag": "clearReward", "item": 10, "quantity": 479, "context": [], "providableItemCode": 0 },
-      { "tag": "leagueBonus", "item": 10, "quantity": 47, "context": [], "providableItemCode": 0 }
-    ]
-  },
-  "invoke": []
-}
-```
-
-Send a bonus tag only together with `clearReward`, because the client adds it to that entry. It credits the sum of all of them when the popup closes.
+**Diamonds** for songs are ours. The admin panel sets how many. They go to the mailbox, added up in one message, because the result screen only credits rhythm points.
 
 ### How a score is made
 
@@ -206,30 +183,29 @@ total = score + floor(score * anniversary / 100)
 - **Deck bonus:** `gcd` 15901 to 15924 has six groups of four. The group is the deck's grade: none, C, B, A, S, R. The position is the theme level, 0 to 3.
   - The grade exists only if every active member has a card. It is the average of `cgd.gradeValue` (C 0, B 1, A 2.5, S 4, R 5), looked up between `minGradeValue` (exclusive) and `maxGradeValue` (inclusive).
   - The theme level is `floor(3 * cards of the most common theme / active members)`.
-  - A second bonus adds a percentage of the first: entry `n` of the list in `gcd` 38, where `n` is the number of cards of that theme. For 11 cards that is 24%.
-  - The most any 11-member deck can get is 620,000.
-
-### Plausibility check
-
-The song and difficulty come from the stored session, never from the client. With `miss`, `good`, `perfect`, `super` and `score` from the request:
-
-| Check       | Rule                                                                                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Session     | Exists, belongs to the player, and is not finished                                                                            |
-| Time        | At least the chart's `secLength` since `stageStart`, less a few seconds                                                       |
-| Counts      | None negative, and `miss + good + perfect + super <= noteCount`                                                               |
-| Upper bound | `score <= 1.1 * (start + 10000 * (3 + best) / noteCount * difficulty * (0.5 * good + perfect + 2 * super + 0.9 * hits)) + 1`  |
-| Cards       | `best` is the highest `score` among the cards equipped at `stageStart`. Every `o` in the last parameter is one of them, or -1 |
-| Sum         | `start` plus all `s` in the last parameter equals the score, within 2 points, when no anniversary applies                     |
-
-- `hits` is good plus perfect plus super. The factor 1.1 covers an anniversary and several birthdays. Drop it to 1 when none applies.
+  - A second bonus adds a percentage of the first: entry `n` of the list in `gcd` 38, counted from 1, where `n` is the number of cards of that theme. For 11 cards that is 24%, and for 12 it is 27%.
+  - The most a deck can get is 620,000 with 11 members, and 635,000 with 12.
 - With every note super perfect and full rave on hard, a normal S5 deck of one theme reaches about 3.3 million, a normal R50 deck 6.5 million and a prism R50 deck 7.0 million.
-- **Do not compare the highest combo with the note count.** Combo keeps rising during holds.
-- **Take `noteCount` from the chart, not from `msd`.** I counted all 291 charts. 268 match the table and 23 do not: all charts of 7003, 21002, 22001, 23001, 23002, 24001 and 24002, plus 1004 easy and 3005 hard. The client counts every event on a lane the mode uses, whatever its `objectId`.
-- Stars also use the chart's count, so the same rule applies there.
-- **Default** for a failed check: answer 1000 with `"reward":[]`, save nothing and log it. A refusal restarts the game, which would punish honest players if a check is wrong.
 
-This proves a score is possible, not that it was played. A modified client can still send a perfect result after waiting for the length of the song.
+### Which results we believe
+
+`songs/Songs.ts` compares each result with what it stored at the start: the song, the difficulty and the deck.
+
+| Check   | Rule                                                                                                                                         |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session | Exists and belongs to the player. A finished one gets the stored reply again, and pays nothing                                               |
+| Time    | At least 90% of the song's length since the start                                                                                            |
+| Counts  | None negative, and `miss + good + perfect + super <= noteCount`                                                                              |
+| Score   | At most `1.1 * (620000 + 10000 * (3 + best) / noteCount * difficulty * (0.5 * good + perfect + 2 * super + 0.9 * hits))`, see `highestScore` |
+
+- `best` is the highest `score` among the cards equipped at the start, and `hits` is good plus perfect plus super. The factor 1.1 covers an anniversary, birthdays and a deck of 12.
+- **A result that is too early, too high or has too many notes still gets code 1000**, with `"reward":[]`. A refusal would restart the game, which would punish honest players if a check is wrong. The play is stored with the reason, logged, and never counts.
+- An unknown play and negative numbers get -1000.
+- The highest combo is not compared with the note count, because combo keeps rising during holds.
+- The last parameter of `stageComplete` is not checked. Its `o` should each be a card of the deck or -1, and `start` plus all its `s` should give the score, within 2 points, when no anniversary applies.
+- **`noteCount` comes from the chart.** `msd` is wrong for 21 of the 291 original charts: all of 7003, 21002, 22001, 23001 and 23002, easy and normal of 24001 and 24002, 1004 easy and 3005 hard. `build_assets.py` counts them again. The client counts every event on a lane the mode uses, whatever its `objectId`. Stars use the same number.
+
+This proves a score is possible, not that it was played.
 
 ## 4. The shop screen
 
@@ -243,26 +219,27 @@ This proves a score is possible, not that it was played. A modified client can s
 | "Not enough" popups                         | The matching currency             |
 | Links such as `ss://store?menu=2000`        | That tab                          |
 
-Opening makes these calls: `Account.getMyLobbyBgList`, `Store.getStoreCardPackPoint` `false`, then `Store.getLimitedBuyCount`. None of them can block the shop by failing.
+Opening sends `Store.getStoreCardPackPoint` with `false`, and `Account.getMyLobbyBgList` right after it, without waiting. `Store.getLimitedBuyCount` follows the reply to the first one, unless a `limitedRecommendStore` push arrived in the last 60 seconds. If `getMyLobbyBgList` fails, the client closes the shop (`StoreAssist.Close`). The other two cannot block it.
 
-### Which tabs show today
+### Which tabs show
 
-The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), which only affect banners. A tab shows if `smp.unLock` is true and, for four kinds, if it has items on sale.
+The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), which only affect banners. A tab shows if `smp.unLock` is true. Tabs of kinds 1, 3, 7 and 9 also need something on sale (`StoreMenuControl.HasChildStoreItem`).
 
 | Tab                                 | Kind | Today                                                   |
 | ----------------------------------- | ---- | ------------------------------------------------------- |
 | 0 Home                              | 0    | Shows, but empty: its only banner (`shomep`) has ended  |
 | 101 to 103 Recommended              | 1    | 101 shows while a limited theme is on, the others never |
-| 2000 Premium packs, 2001 Card packs | 3    | Works, see [cards.md](cards.md)                         |
-| 3000 Diamonds                       | 2    | **Locked** (`unLock` false)                             |
-| 3001 RP, 3002 Headphones            | 4, 5 | Works                                                   |
-| 4000 to 4003 Special                | 7    | **Locked**                                              |
+| 2000 Premium packs, 2001 Card packs | 3    | See [cards.md](cards.md#3-card-packs)                   |
+| 3000 Diamonds                       | 2    | Shows, but empty: nothing is sold for real money        |
+| 3001 RP, 3002 Headphones            | 4, 5 | 6 products each                                         |
+| 4000 Special                        | 7    | The theme exchanger                                     |
+| 4001 to 4003 Special                | 7    | Locked                                                  |
 | 6000 My Store                       | 8    | Locked, and its event ended in 2021                     |
-| 7000 Free wallpaper                 | 9    | Works, 11 free backgrounds                              |
-| 7001 Event wallpaper                | 9    | Shows 65 ended backgrounds that cannot be bought        |
-| 8000 Artist pack                    | 10   | Works, 11 packs                                         |
-| 9000 Inventory                      | 6    | Works, see [cards.md](cards.md)                         |
-| 10000 Pop-up shop                   | 11   | Shows, but tapping it does nothing                      |
+| 7000 Free wallpaper                 | 9    | 11 free backgrounds, which everyone owns                |
+| 7001 Event wallpaper                | 9    | 65 ended backgrounds that cannot be bought              |
+| 8000 Artist pack                    | 10   | 11 packs                                                |
+| 9000 Inventory                      | 6    | See [cards.md](cards.md#7-inventory-space)              |
+| 10000 Pop-up shop                   | 11   | Locked. It showed, but tapping it did nothing           |
 
 ### Real money
 
@@ -272,34 +249,33 @@ These six calls start a real purchase:
 - `Store.buyPopupStoreBegin`: `[uid, token, code, channel]`
 - `StarPass.buyPremiumPassBegin`: `[uid, token, starPassCode, clientVersion, channel]`
 
-The client contacts Google or Apple only if the reply succeeds **and** contains a purchase ID (`StoreControl.IAP_StartPurchase`). So:
+The client contacts Google or Apple only if the reply succeeds **and** contains a purchase ID (`StoreControl.IAP_StartPurchase`). `shop/ShopCalls.ts` refuses all of them, and the matching `...Check` calls, which only follow a `Begin` that succeeded:
 
 ```json
 { "code": -6007, "result": null, "invoke": [] }
 ```
 
-- This shows a "purchase failed" popup and goes no further. It works whatever the tables say, so it is the rule that must never break.
-- Refuse the matching `...Check` calls the same way. They can only follow a successful `Begin`.
-- No client patch is needed.
+This shows a "purchase failed" popup and goes no further. It works whatever the tables say, and needs no change to the client. A test checks each call.
 
-### Tables to change
+### Tables we change
 
-The tables only decide what players see. Change them in the build of the data files.
+The tables only decide what players see. `build_assets.py` changes them, and [the admin panel](server.md#what-the-admin-panel-publishes) adds prices and limited packs.
 
-**Why the locked diamond tab hangs:** `StoreAssist.Start` first shows the loading indicator, then looks up the tab for the requested kind. A locked tab is not in that lookup, so it throws and the indicator stays. The Special kind has the same problem, and the "+" for coins and the "not enough theme changers" popup use it. Inside the shop there is a fallback to Home, so only opening it from outside hangs. This is read from the code and should be tried once on a device.
+**Why a locked diamond tab hangs:** `StoreAssist.Start` first shows the loading indicator, then looks up the tab for the requested kind. A locked tab is not in that lookup, so it throws and the indicator stays. The Special kind has the same problem, and the "+" for coins and the "not enough theme changers" popup use it. Inside the shop there is a fallback to Home, so only opening it from outside hangs.
 
-| Table               | Change                                            | Effect                                                 |
-| ------------------- | ------------------------------------------------- | ------------------------------------------------------ |
-| `smp` 3000          | `unLock` true                                     | The "+" opens the shop instead of hanging              |
-| `dis`, all rows     | `sellStartAt` in the far future, `sellEndAt` null | No diamond product is ever shown                       |
-| `smp` 4000          | `unLock` true                                     | Same, for the coins "+"                                |
-| `dcs`, all rows     | `sellStartAt` in the far future                   | Nothing special is on sale. Leave out rows you do want |
-| `smp` 10000         | `unLock` false                                    | Removes the dead pop-up tab. Nothing opens it by kind  |
-| `rcs`, `sts`, `spi` | none needed                                       | All have ended. Never extend a row that has a `sku`    |
+| Table           | Change                                           | Effect                                                |
+| --------------- | ------------------------------------------------ | ----------------------------------------------------- |
+| `smp` 3000      | `unLock` true                                    | The "+" opens the shop instead of hanging             |
+| `dis`, all rows | `sellStartAt` in the year 2100, `sellEndAt` null | No diamond product is ever shown                      |
+| `smp` 4000      | `unLock` true                                    | The "+" for coins opens the shop                      |
+| `dcs`, 1 to 16  | `sellStartAt` in the year 2100, `sellEndAt` null | Only the theme exchanger is on sale                   |
+| `dcs` 0         | `paymentIcon1` 608                               | Its price shows the diamond icon                      |
+| `smp` 10000     | `unLock` false                                   | Removes the dead pop-up tab. Nothing opens it by kind |
 
-- Opening an empty tab this way should show the shop with an empty page, and the other tabs still work (**unconfirmed**).
-- Do not serve `dis` as `[]`. The rows' product names are also sent to the billing library at login, and login waits for its answer. What it does with no products at all is **unconfirmed**. Rows with a future start keep that step as it is now.
+- `rcs`, `sts` and `spi` stay as they are, because all of their rows have ended. Never extend a row that has a `sku`.
 - Never lock 3001 or 3002. They are opened by kind as well.
+- The rows of `dis` have to stay. Their product names are also sent to the billing library at login, and login waits for its answer. What it does with no products at all is **unconfirmed**.
+- If the panel takes the theme exchanger off sale, tab 4000 is empty and disappears. The "+" for coins does not hang then, because the lookup only needs `unLock`. What it opens is **unconfirmed**, and so is what the empty diamond tab looks like.
 
 ## 5. Purchases with game currency
 
@@ -309,21 +285,23 @@ The tables only decide what players see. Change them in the build of the data fi
 2. On success it takes the price in **its own table** from its own balance, paid first.
 3. It credits the rewards when the reward popup closes.
 
-So the server must use the same table version, charge exactly that price and return exactly what it grants.
+The panel can change prices while someone is playing. `LiveContent.priceOf` compares the price now with the one at the player's login, and answers -6007 if they differ or if the product is off sale.
 
 What the shop does with a refusal (`StoreAssist.OpenBuyResultPopup`):
 
-| Code                                                                | Effect                                |
-| ------------------------------------------------------------------- | ------------------------------------- |
-| -6001, -6004                                                        | Goes to the diamond or RP tab         |
-| -6031                                                               | Returns to the shop                   |
-| -6007                                                               | "The Shop is updated with new offers" |
-| -6006, -6009, -6011, -6018 and other codes of the pass-through list | "The purchase could not be completed" |
-| Codes outside that list, such as -1000                              | Generic popup, then a restart         |
+| Code                                   | Effect                                | We send it for                                   |
+| -------------------------------------- | ------------------------------------- | ------------------------------------------------ |
+| -6001, -6004                           | Goes to the diamond or RP tab         | Not enough diamonds or RP                        |
+| -6007                                  | "The Shop is updated with new offers" | Not on sale, or another price                    |
+| -6031                                  | Returns to the shop                   | Never                                            |
+| Other codes of the pass-through list   | "The purchase could not be completed" | -6018 over the daily limit, -7010 inventory full |
+| Codes outside that list, such as -1000 | Generic popup, then a restart         | Wrong parameters                                 |
 
 None of these hangs.
 
 **Prices are in different units per table.** `hps`, `rps` and `ces` have no currency column and always cost diamonds. `dcs.payment1` uses reward categories (4 and 9 diamonds, 5 and 10 RP). `ats`, `mse`, `rcs` and `prd` use another list: 1 and 2 diamonds, 3 and 4 RP.
+
+`buyHeadphone`, `buyRhythmPoint` and `buyCardPack` have a longer form for gifts, `[uid, token, code, targetUserID, message]`. It cannot be reached, because every purchase popup switches its gift button off in code (`isGift`). The server refuses any extra parameter.
 
 ### `Store.buyHeadphone` and `Store.buyRhythmPoint`, params `[uid, token, code]`
 
@@ -336,42 +314,22 @@ None of these hangs.
 | 4          | 100 + 20   | 50       |     | 4          | 150,000 + 11,250 | 300      |
 | 5          | 200 + 75   | 100      |     | 5          | 250,000 + 25,000 | 500      |
 
-No row has a limit or an end date.
+No row has a limit or an end date. The prices are the original ones, and the panel can change them.
 
 ```json
 {
   "code": 1000,
   "result": [
-    { "tag": "buyHeadphone", "item": 6, "quantity": 60, "context": [], "providableItemCode": 0 },
-    { "tag": "buyHeadphone", "item": 11, "quantity": 10, "context": [], "providableItemCode": 0 }
+    { "tag": "buyHeadphone", "item": 11, "quantity": 70, "context": [], "providableItemCode": 0 }
   ],
   "invoke": []
 }
 ```
 
+- We send the quantity and the bonus together, as the free kind (`item` 11 or 10). The original probably sent the quantity as paid, because `hps.itemCategory` is 6. Players cannot tell the difference.
 - `[]` is the smallest valid result. The player pays and gets nothing on screen.
 - The tag is free text here. The original value is unknown.
-- **Default:** the quantity is paid (`item` 6 or 5) and the bonus is free (11 or 10). `hps.itemCategory` is 6, the paid kind. For RP it is **unconfirmed**. Players cannot tell the difference.
-- Buying headphones can lift the total above 20, which pauses the recharge. That is the client's behaviour too.
-- Both calls have a five-parameter form for gifts, `[uid, token, code, targetUserID, message]`. The gift buttons are off for every product, so refuse anything but three parameters.
-
-### Lobby backgrounds
-
-`lbs` lists what is sold and `lbg` holds the pictures. Codes 1001 to 1011 are free, have no dates and are called "available permanently". The other 65 were event gifts and have ended.
-
-`Account.getMyLobbyBgList`:
-
-```json
-{ "code": 1000, "result": [{ "bgCode": 1001 }, { "bgCode": 1002 }], "invoke": [] }
-```
-
-- **Default:** always include all 11 codes in `gcd` 60007 (`DEFAULT_BG_LIST`), plus any the player was given.
-- The client adds this list to what it has and never removes any.
-
-`Store.buyLobbyBgItem` `[uid, token, code]`: on 1000 the client calls `getMyLobbyBgList` again, then takes `bgPrice`. So the new background must already be in that list.
-
-- -5108 and -5109 show a notice, and -6007 shows the "updated" popup. Other pass-through codes close the popup silently.
-- With the current table every purchasable row costs 0, and the default list already covers them. Answer -5108 for those, -6007 for the ended ones.
+- Buying headphones can lift the total above 20, which pauses the recharge, as on the client.
 
 ### Artist packs
 
@@ -401,57 +359,53 @@ No row has a limit or an end date.
 
 `Store.getMyArtistPack` returns the same context objects as a list, or `[]`.
 
-`Store.equipArtistPack` `[uid, token, artistPackID, isEquip]`: the client sets `user.artistPack` to the ID, or to -1. Save the same, and send null or -1 at login when none is on. Refuse a pack the player does not own with -5110, which has its own message.
+`Store.equipArtistPack` `[uid, token, artistPackID, isEquip]`: the client sets `user.artistPack` to the ID, or to -1. We send null at login when none is on. A pack the player does not own is refused with -5110, which has its own message.
 
 ### Special items
 
-All 17 rows of `dcs` are on tabs that are locked, so no call arrives today. To sell them, unlock a tab and keep the row's dates open.
+Only the theme exchanger is on sale, without a limit. The server cannot deliver the others, and refuses them with -6007.
 
-| `dcs`   | Item                                    | Reward `item` | Diamonds                      |
-| ------- | --------------------------------------- | ------------- | ----------------------------- |
-| 0       | Theme exchanger                         | 14            | 1,800                         |
-| 1       | 100% power-up card, once a day          | 15            | 2,500                         |
-| 2 to 6  | Card selector R, S, A, B, C, once a day | 16            | 2,700, 1,400, 800, 400, 200   |
-| 7 to 16 | Artist and group vouchers               | 32, 33        | Not sold, they are spent here |
+| `dcs`   | Item                                 | Reward `item` | Diamonds                      | `buyCount`    |
+| ------- | ------------------------------------ | ------------- | ----------------------------- | ------------- |
+| 0       | Theme exchanger                      | 14            | 1,800                         | 0, no limit   |
+| 1       | 100% power-up card, per day          | 15            | 2,500                         | 1             |
+| 2 to 6  | Card selector R, S, A, B, C, per day | 16            | 2,700, 1,400, 800, 400, 200   | 3, 3, 3, 5, 5 |
+| 7 to 16 | Artist and group vouchers            | 32, 33        | Not sold, they are spent here | 0             |
 
+- `onedaySell` makes `buyCount` a daily limit.
 - `payment2` and `price2` are a second price paid **on top of** the first. No row uses them.
-- "Once a day" is `onedaySell`. But `buyCount` is 0 in every row, which means no limit. The two contradict each other, so choose a limit before selling these.
-- Tickets are counted by `Store.getConsumableItemCount` at login: `[{"category":16,"code":0,"count":1}]`. `code` is `dcs.ItemDetailCode`.
-- `Store.selectItem` `[uid, token, storeCode, cardCode]` spends one ticket and returns the card. For vouchers the last parameter is a group code, and the ticket cost is in `gcd` 200 to 209. -6038 has its own message. The rest of this flow is **unconfirmed**, because it cannot be reached.
+- Tickets are counted by `Store.getConsumableItemCount` at login: `[{"category":16,"code":0,"count":1}]`. `code` is `dcs.ItemDetailCode`. We send `[]`.
+- `Store.selectItem` `[uid, token, storeCode, code]` spends tickets and returns the card. From `StoreAssist.OnUseSpecial` the player first picks a group. A selector (16) then opens the list of cards, and `code` is the card. A voucher (32, 33) opens the tickets, and `code` is the group. The cost of vouchers is in `gcd` 200 to 209. -6038 has its own message. The client needs a ticket from `getConsumableItemCount` to get there.
 
 ### Recommended offers
 
-All have ended. The server adds its own for limited packs (`content/LiveTables.ts`), and buying them works in the game. These are the rules:
+All rows of `rcs` have ended. The server adds two for each scheduled limited theme that is not over: ten cards, and one card with a daily limit (`content/shopTables.ts`). Buying them works in the game, **seen live**. [cards.md](cards.md#limited-packs) says what is in them.
 
-- **`sellType` 2, or any row with a `sku`, is a real-money offer.** Our rows need `sku` null and `sellType` 0 or 1.
+- Ours are copies of the original offers, with a code from 10,000 on, in tab 101, with new dates and prices. The code has to fit into 16 bits.
+- **`sellType` 2, or any row with a `sku`, is a real-money offer.** Ours have `sku` null and `sellType` 0.
 - `paymentType` 1 is diamonds, 3 is RP. The price is `price`, rounded.
 - `buyCount` is the limit per player, 0 for none. `onedaySell` makes it a daily limit.
-- `sellType` 1 has a shared stock, `totalBuyCount`.
-- `linkData` hides an offer until the player has bought one of the linked ones.
+- `sellType` 1 has a shared stock, `totalBuyCount`. Ours have none.
+- `linkData` hides an offer until the player has bought one of the linked ones. Ours clear it, and `getPoint` and `pointReward`, which belonged to [a prize that ended](cards.md#points-and-pity).
+- The client does not check the inventory for these, as it does for normal packs. With a full one the player only sees "The purchase could not be completed" (-7010).
 
-Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code]`:
+Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code]`. We always answer:
 
 ```json
 { "code": 1000, "result": { "isAvailableToPurchase": true, "items": [] }, "invoke": [] }
 ```
 
-Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number the client last saw, and 0 for offers without one. Treat it as a hint only.
+Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number the client last saw, and 0 for offers without one. The server ignores it.
 
-The stock comes from a push, sent with the reply to `Store.getLimitedBuyCount`. That call has an empty parameter list, so it cannot identify the player:
+A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount`. That call has an empty parameter list, so it cannot identify the player. It is the only shop call without a player ID and token. We send no push:
 
 ```json
-{
-  "code": 1000,
-  "result": null,
-  "invoke": [
-    { "method": "limitedRecommendStore", "params": [{ "storeCode": 1, "remainCount": 250 }] }
-  ]
-}
+{ "method": "limitedRecommendStore", "params": [{ "storeCode": 1, "remainCount": 250 }] }
 ```
 
 ### Purchase counts and resets
 
-`Store.getBuyCount` at login:
+`Store.getBuyCount` at login. We send a row for each single card of a limited theme, which are the only products with a limit:
 
 ```json
 {
@@ -462,8 +416,8 @@ The stock comes from a push, sent with the reply to `Store.getLimitedBuyCount`. 
       "hpStoreCode": -1,
       "diamondStoreCode": -1,
       "rpStoreCode": -1,
-      "specialStoreCode": 1,
-      "recommendStoreCode": -1,
+      "specialStoreCode": -1,
+      "recommendStoreCode": 10003,
       "buyCnt": 1
     }
   ],
@@ -471,16 +425,26 @@ The stock comes from a push, sent with the reply to `Store.getLimitedBuyCount`. 
 }
 ```
 
-- One row for each product. **Set the five codes that do not apply to -1.** A missing key is read as 0, which is a real product in every shop, and the first row for a code wins.
-- `[]` is right today: no product on sale has a limit.
-- A product with a limit shows as sold out when `buyCnt` reaches its `buyCount`.
-- The client adds 1 to its own count after each purchase.
-- **Daily limits reset at midnight Korean time.** If the shop is open then, the client calls `getBuyCount` and `getLimitedBuyCount` again. So count only today's purchases for `onedaySell` rows, and all of them otherwise.
-- Refuse a purchase over the limit with -6018.
+- One row for each product, with **the five codes that do not apply set to -1**. A missing key is read as 0, which is a real product in every shop, and the first row for a code wins. `[]` is valid.
+- A product with a limit shows as sold out when `buyCnt` reaches its `buyCount`. The client adds 1 to its own count after each purchase.
+- **Daily limits reset at midnight Korean time.** If the shop is open then, the client calls `getBuyCount` and `getLimitedBuyCount` again. The server counts the purchases since midnight in the ledger.
+
+### Lobby backgrounds
+
+`lbs` lists what is sold and `lbg` holds the pictures. Codes 1001 to 1011 are free, have no dates and are called "available permanently". The other 65 were event gifts and have ended.
+
+`Account.getMyLobbyBgList` always returns the 11 free ones, which are also `gcd` 60007 (`DEFAULT_BG_LIST`):
+
+```json
+{ "code": 1000, "result": [{ "bgCode": 1001 }, { "bgCode": 1002 }], "invoke": [] }
+```
+
+- The client adds this list to what it has and never removes any.
+- `Store.buyLobbyBgItem` `[uid, token, code]` is always refused with -6007, which shows the "updated" popup. On 1000 the client would call `getMyLobbyBgList` again, then take `bgPrice`. -5108 and -5109 show a notice, and other pass-through codes close the popup silently.
 
 ### My Store
 
-A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.getMyStoreInfo` is not called. To bring it back, unlock `smp` 6000 and extend `msI` 0.
+A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.getMyStoreInfo` is not called. The server would answer -6050. To bring it back, unlock `smp` 6000, extend `msI` 0 and build this:
 
 ```json
 {
@@ -499,14 +463,16 @@ A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.
 - `myStoreDataCode` is the row in `mse`, with price and grade. `cardID` is null for anything but a card.
 - `goodsValue1` and `goodsValue2` of `msI` are both 3, probably 3 cards and 3 other items (**unconfirmed**). The odds of each row are not in any table.
 - The list changes at midnight Korean time. The player can also reset it up to 10 times a day: free, then 30, 50, 70 and 100 diamonds, and 100 for the rest.
-- `resetMyStoreList` sends the resets used so far, and the client only reads `storeList` from the reply. Refuse a wrong number with -6053, and too many with -6055.
+- `resetMyStoreList` sends the resets used so far, and the client only reads `storeList` from the reply. -6053 fits a wrong number, and -6055 too many.
 - `buyMyStore` sends the `objectID` of the offer. -6050, -6051 and -6054 mean "ended", "sold out" and "not today's list".
 
 ## 6. Mailbox
 
+`mail/Mailbox.ts` keeps the messages and `mail/MailCalls.ts` answers the calls. A message comes from a reward whose cards did not fit, diamonds for songs, the gift for signing up with an ID, a new member's first card, or a gift from the admin panel.
+
 ### Opening it
 
-`MessageAssist` reads the ad settings without a null check. If `Promotion.getAdminInfo` had no entry with code 2, opening the mailbox throws. Send all nine, switched off:
+`MessageAssist` reads the ad settings without a null check. If `Promotion.getAdminInfo` had no entry with code 2, opening the mailbox would throw. We send all nine, switched off:
 
 ```json
 {
@@ -519,15 +485,15 @@ A daily list of random offers. It is locked, and `msI` ended in 2021, so `Store.
 }
 ```
 
-Codes: 1 lobby, 2 mailbox, 3 song reward, 4 schedule, 5 offer wall, 6 and 7 free packs, 8 free play, 9 card refresh. The example is shortened to two.
+Codes: 1 lobby, 2 mailbox, 3 song reward, 4 schedule, 5 offer wall, 6 and 7 free packs, 8 free play, 9 card refresh. The example is shortened to two. The rewards for ads, `Promotion.provideAdminReward` and `Game.provideRewardAgain`, are refused with -9007.
 
-The client then calls `PostBox.pullNoticeMessage` `[uid, token, version]`, and after it succeeds, `PostBox.getMessageList`. It refreshes at most every 300 seconds (`gcd` 21001) unless the player opens the box or takes something.
+The client loads the mailbox when the lobby or the box opens, after taking something, and before a reward popup if new mail was pushed. Each time it calls `PostBox.pullNoticeMessage` `[uid, token, version]`, and after it succeeds, `PostBox.getMessageList`. The limit of once every 300 seconds (`gcd` 21001) never applies, because every caller forces a refresh.
 
 ```json
 { "code": 1000, "result": { "simpleNotice": [], "version": 0 }, "invoke": [] }
 ```
 
-A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTime":60,"isEnable":true,"startAt":null,"endAt":null}`. It is applied only when `version` differs from the client's.
+We never send scrolling notices. One would be `{"code":1,"commentKR":"","commentEN":"Hello","intervalTime":60,"isEnable":true,"startAt":null,"endAt":null}`, applied only when `version` differs from the client's.
 
 ### `PostBox.getMessageList`, params `[uid, token]`
 
@@ -540,9 +506,9 @@ A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTim
       "provideItem": 9,
       "quantity": 50,
       "sender": null,
-      "type": 2,
-      "subject": "Welcome gift",
-      "description": "{\"text\":\"Thanks for playing!\"}",
+      "type": 3,
+      "subject": "Sign-up gift",
+      "description": "Thank you for signing up with an ID.",
       "status": 0,
       "expiredAt": 1769126400000,
       "provideItemSub": null,
@@ -559,15 +525,17 @@ A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTim
 | `provideItem`, `quantity` | The reward, by category. **Both must be set** for the "take" button. Null for a plain message |
 | `provideItemSub`          | Extra text for the item name, such as a grade letter for tickets                              |
 | `sender`                  | Null shows the operator's name                                                                |
-| `type`                    | Icon: 0 card, 1 notice, 2 event, 3 gift                                                       |
+| `type`                    | Icon: 0 card, 1 notice, 2 event, 3 gift. We send 0 and 3                                      |
 | `subject`, `description`  | **Never null.** Plain text, or `Locale@<lcd code>`. If one uses `Locale@`, the other must too |
 | `status`                  | 0 new, 1 opened, 2 deleted, 3 expired. The client never uses it                               |
-| `expiredAt`               | Shown, and checked, **only if `isLimited` is true**                                           |
+| `expiredAt`               | Shown, and checked, **only if `isLimited` is true**, which ours always are                    |
 
+- `Locale@1` as the subject means cards that did not fit. The client recognises the message by it.
 - `description` can be JSON with `text`, `image` (a URL) and `href`. The link opens when the image is tapped, and can be an `ss://` link.
-- One message carries one kind of reward. Send several messages for several rewards.
-- Every message in the list is shown, so leave out claimed, deleted and expired ones.
-- To mark new mail, push `{"method":"sendCardPackInPostBox","params":[]}` with any reply. It works for all rewards, not only packs.
+- One message carries one kind of reward, and ours all have one.
+- Every message in the list is shown, so the server leaves out taken and expired ones, and [mail with cards the player's game does not know yet](server.md#what-the-admin-panel-publishes).
+- **Mail is kept for 30 days**, the time the shop texts give for point rewards. The panel can choose another time for its gifts. Taken mail is deleted when it expires, and 30 days after it was taken at the latest (`Cleanup.ts`).
+- To mark new mail, the server pushes `{"method":"sendCardPackInPostBox","params":[]}` with the reply. It works for all rewards, not only packs.
 
 ### Taking rewards
 
@@ -586,171 +554,155 @@ A scrolling notice is `{"code":1,"commentKR":"","commentEN":"Hello","intervalTim
 - **The tag must contain `takeAttachment` or `duplicateItemReward`.** Everything else is dropped, and a null tag throws.
 - Afterwards the client loads the list again, so the message must be gone by then.
 - For cards, the client first checks that `quantity` more fit.
-- -7010 shows "inventory full". Every other pass-through code does nothing visible, which suits a message that is already gone. Use -6009 for that.
-- `isLimited` only repeats the flag of the message. Look the message up by its ID and ignore this.
+- -7010 shows "inventory full". Every other pass-through code does nothing visible, which suits a message that is already gone or expired. We send -6009 for that.
+- `isLimited` only repeats the flag of the message. The server ignores it.
 
-`PostBox.takeAttachmentAll` `[uid, token]` returns everything taken, with the same tag. Merge each currency into one entry.
+`PostBox.takeAttachmentAll` `[uid, token]` returns everything taken, with the same tag and each currency merged into one entry. It takes the oldest first, and leaves behind cards that do not fit. If nothing fits, the answer is -7010. -5106 would be the same for tickets.
 
-- Skip messages with a choice (`item` 16, 17, 62, 95). The client does not count them as claimable here.
-- If the cards do not all fit, take what fits and leave the rest. **Default:** oldest first. If nothing fits, answer -7010. -5106 is the same for tickets.
-
-**Choice messages:** taking a card selector returns the usual reply plus a push, then the client opens the card list and calls `PostBox.takeAttachmentSelectItem` `[uid, token, messageID, cardCode, isLimited]`. That reply is not filtered by tag.
+**Messages with a choice** (`item` 16, 17, 62, 95) are not built. The client does not count them as claimable in `takeAttachmentAll`. Taking a card selector would return the usual reply plus the push below, whose parameter is a JSON string. Then the client opens the card list and calls `PostBox.takeAttachmentSelectItem` `[uid, token, messageID, cardCode, isLimited]`, whose reply is not filtered by tag. Whether the first call should already remove the message is **unconfirmed**.
 
 ```json
 { "method": "selectCardAvailable", "params": ["{\"itemCode\":16,\"code\":0}"] }
 ```
 
-The parameter is a JSON string. Whether the first call should already remove the message is **unconfirmed**. Keep it until the choice is made.
+### Deleting and coupons
 
-### Deleting and expiry
+- `PostBox.delete` `[uid, token, messageID]` cannot be reached. A message shows either "take" or "delete", and ours all have a reward to take. The server answers 1000 and deletes nothing.
+- `Account.checkQRCodeCouponUseAndProvide` `[uid, token, coupon]` is only sent when the app is opened from a Firebase link with `qr_code_coupon`. The server refuses it with -3120, "QR code reward acquisition failed." 1000 would show "QR code reward has been obtained. Please check in the message box.", so the reward would go there. -5118 means "already obtained".
+- `Account.requestReward` `[uid, token, "sso"]` is only sent from the link `ss://reward?type=sso`, which no table contains. Dalcomsoft's own "My game" page probably had it (**unconfirmed**). The server answers -3120, and nothing is shown.
 
-- `PostBox.delete` `[uid, token, messageID]`. The client shows the button only on messages without a reward, and loads the list again on success. **Default:** for a message with an unclaimed reward, answer 1000 and delete nothing.
-- Expired rewards cannot be claimed. Compare with server time, not with the client's list.
-- **Default:** 30 days for rewards, the time used for overflow cards in [cards.md](cards.md).
+`ss://` links work in mailbox messages, news banners, and mission and event rows. Pages in the game's web view can open them too, but only with an encrypted `ss_protocol_unity` message (`WebviewSuperStar.ProcessUriData`).
 
-## 7. Profile and account
+## 7. Profile
+
+`profile/Profile.ts` holds the rules, and `players/WordFilter.ts` checks names and messages.
 
 ### Nickname
 
 1. `Account.isValidNickname` `[uid, token, name]`: 1000, -5000 taken, -5001 not allowed.
 2. The client asks for confirmation, then calls `Account.changeNickname` with the same parameters and codes.
-3. On success it uses one `nicknameChanger` if it has any, otherwise 50 diamonds (`gcd` 7), paid first.
+3. On success it uses one `nicknameChanger` if it has any, otherwise 50 diamonds (`gcd` 7), paid first. Ours never have any, so the server always charges 50.
 
 - Any other code shows the generic popup and restarts.
 - Length: 2 to 12 UTF-16 units (`gcd` 10201, 10202), no spaces.
-- Characters: the ranges in `icd`, which are printable ASCII, Korean and a few full-width marks. Blocked words are in `wfd`. The client filters both, so the server must check them again.
+- Characters: the ranges in `icd`, which are printable ASCII, Korean and a few full-width marks. Blocked words are in `wfd`. The client filters both, and the server checks them again. It also refuses `<` and `>`, because the game draws tags such as `<size=99>` as formatting.
+- Names are unique without regard to case. `changeNickname` checks again, because another player can take the name in between.
 - **`LeagueWeekly.getRank` must use the new name at once.** The client finds its own entry by ID and name, and hangs without it.
-- Run the check again in `changeNickname`. Another player can take the name in between.
 
 ### Profile picture
 
 `Account.changeProfileImage` `[uid, token, code]` sets `user.profileImage`.
 
-- `prd` has 753 pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`.
-- The locked ones were part of paid theme packages, so nothing in the game grants them now. They can be given as a reward with `item` 27.
-- `Account.buyProfileImage` is never called with today's table, because no picture has a price. Refuse it with -6007.
-- Do not use -5101 or -5102, although their names fit. They restart the game.
+- `prd` has 753 pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`. We send `[]`, so nobody can have one, and refuse them with -1000.
+- The locked ones were part of paid theme packages. They could be given as a reward with `item` 27, which is not built.
+- `Account.buyProfileImage` is never sent. The client only does it for a picture with `purchase` 1 and `eventType` 0, whatever its price, and all have `purchase` 0.
+- The client also sends `changeProfileImage` by itself at login, if the player's league row shows a picture of a group that is not available. It then takes the first picture.
+- -5101 and -5102 have fitting names, but restart the game like -1000.
 
 ### Backgrounds in the lobby
 
-`Account.changeLobbyBgList` `[uid, token, code, equip]` adds or removes one background from the slideshow, `user.equipedLobbyBgList`.
+`Account.changeLobbyBgList` `[uid, token, code, equip]` adds or removes one background from the slideshow, `user.equipedLobbyBgList`. That is a list of numbers, such as `[1001,1002]`. `user.myLobbyBg` is one number or null, and always null from us.
 
-- The limit is 100 (`gcd` 60010). -5111 shows a message about it.
-- The client never removes the last one. If the list is empty, it equips the first default background by itself and makes this call, so the server must accept it.
-- `Account.changeMyLobbyBg` `[uid, token, code]` is only used by the profile step of the lobby tutorial. It replaces the whole list with that one background.
-- Only accept backgrounds the player owns, including the 11 defaults.
+- The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. -5111 shows a message about it. The server does not need to check it, because it only accepts the 11 free backgrounds.
+- The client never removes the last one. If the list is empty, it equips the first default background by itself and makes this call.
+- `Account.changeMyLobbyBg` `[uid, token, code]` is only sent by the profile step of the lobby tutorial, which our login skips (`tutorialStep` 1). It replaces the whole list with that one background.
 
-### Player card
+### `Account.changeMyInfo`, params `[uid, token, category, number, text]`
 
-`Account.changeMyInfo` `[uid, token, category, number, text]`:
+| `category` | Name in the client     | `number`                                | `text`                                  |
+| ---------- | ---------------------- | --------------------------------------- | --------------------------------------- |
+| 0          | `InfoPopupTopColor`    | -2                                      | colour as `rrggbb`, lower case, or `""` |
+| 1          | `InfoPopupBottomColor` | -2                                      | same                                    |
+| 2          | `LeaderCard`           | `objectID` of the card, **-1 to clear** | null                                    |
+| 3          | `LeaderTheme`          | theme code, -1 to clear                 | null                                    |
+| 4          | `LeaderBackground`     | background code, -1 to clear            | null                                    |
+| 5          | `StatusMsg`            | -2                                      | 1 to 40 characters                      |
 
-| Category | Meaning               | `number`                     | `text`             |
-| -------- | --------------------- | ---------------------------- | ------------------ |
-| 0, 1     | Top and bottom colour | -2                           | colour             |
-| 2        | Leader card           | card `objectID`, -1 to clear | null               |
-| 3        | Leader theme          | theme code, -1 to clear      | null               |
-| 4        | Background            | background code, -1 to clear | null               |
-| 5        | Status message        | -2                           | 1 to 40 characters |
+- -2 only means "not used".
+- Confirming the colour popup sends category 0 and then 1, even if only one changed. A colour that was never chosen is sent as `""`.
+- `result` is never read. The code must be exactly 1000. The client then changes its own copy: for a card it takes the code, grade and level from its inventory.
+- **-5116** shows "Please try again after removing any filtered words" for the status message. We send it for blocked words and a wrong length.
+- For everything else we send -1000. Pass-through codes do not hang: categories 0, 1, 2 and 5 show an error popup and restart the game, and 3 and 4 show nothing and keep the setting. The client also defines -5112 (wrong type), -5113 (wrong value), -5114 (same value) and -5115 (not owned), but treats them like any other.
 
-`Account.getMyInfo` `[uid, token, targetUserID]` returns it, for the player and for others:
+### `Account.getMyInfo`, params `[uid, token, targetUserID]`
+
+The same reply is used at login for the player, and later for other players.
 
 ```json
 {
   "code": 1000,
   "result": {
-    "uiColorTop": null,
+    "uiColorTop": "1a2b3c",
     "uiColorBottom": null,
-    "repCardInfo": { "cardObejctID": 101, "cardID": 1001, "cardGrade": 0, "cardLevel": 1 },
+    "repCardInfo": { "cardObejctID": 101, "cardID": 1001, "cardGrade": 0, "cardLevel": 2 },
     "repThemeCode": 1001,
-    "repThemeCardList": [],
-    "repLobbyBgCode": 1001,
+    "repThemeCardList": [{ "cardObejctID": 101, "cardID": 1001, "cardGrade": 0, "cardLevel": 2 }],
+    "repLobbyBgCode": null,
     "stateMsg": "Hello"
   },
   "invoke": []
 }
 ```
 
-- `cardObejctID` is spelled that way. `{}` is the smallest result.
-- -5116 shows "message not allowed" for the status message. Other codes restart the game.
-- This leader card is separate from `user.leaderCard`, which follows the last song played.
+| Key                           | Type           | Own profile                                                            | Other players                                       |
+| ----------------------------- | -------------- | ---------------------------------------------------------------------- | --------------------------------------------------- |
+| `repCardInfo`                 | object or null | **only `cardObejctID` is used**, and the card comes from the inventory | only `cardID`, `cardGrade` and `cardLevel` are used |
+| `repThemeCode`                | int or null    | theme shown                                                            | same                                                |
+| `repThemeCardList`            | list or null   | not used, the inventory is                                             | best cards of that theme                            |
+| `repLobbyBgCode`              | short or null  | background shown                                                       | same                                                |
+| `uiColorTop`, `uiColorBottom` | string or null | black if empty                                                         | same                                                |
+| `stateMsg`                    | string or null | empty if null                                                          | same                                                |
+
+- **`cardObejctID` is spelled that way.** It is a long. The other three are ints.
+- Every key can be null or missing, so `{}` is the smallest valid result. A null `result` throws, and login hangs.
+- Nickname, profile picture and the rest come from other calls.
+- `repThemeCardList` needs one card for each member the player owns in the favourite theme. The client keeps the best for each member, by grade, level and then prism, and draws the others as not owned. An unknown `cardID` is skipped, but a null entry throws.
+- At login, any code except 1000 makes the login fail. For another player, a pass-through code, such as -5002, leaves the popup without these details.
+
+### The favourite card
+
+This is category 2 above. The client calls it "Favorite Card" on screen and `LeaderCard` or `repCardInfo` in code. It is **separate from `user.leaderCard`**, which follows the last song played.
+
+- It cannot be sold or used as a material, on the client and on the server. Any card the player owns can be chosen, except power-up cards.
+- The server stores only the `objectID`, and builds the rest on every read. The card changes with upgrades and theme changes, and the client does not send the choice again.
+- If the card is deleted, the database clears the choice. The client shows an empty slot for an `objectID` that is not in its inventory, without an error.
+
+### Finding other players
+
+`Account.searchUser` `[uid, token, nickname]`, from the search button on the profile:
+
+```json
+{
+  "code": 1000,
+  "result": [{ "objectID": 2, "profileImage": null, "leagueWeeklyID": null, "nickname": "OTHER" }],
+  "invoke": []
+}
+```
+
+- The server matches the start of the name without regard to case, and returns at most 20 players. It needs 2 to 12 characters. The client only sends names of a valid length, without spaces or symbols.
+- `[]` shows "No result found." It must be an array. Any other code than 1000 shows the generic popup and restarts the game.
+- The client moves an exact match to the top. Tapping a player opens their profile with `Game.getUserInfo`, see [missions.md](missions.md).
 
 ### Others
 
-- **Favourite songs and groups:** `Game.setFavorites` in [song-loop.md](song-loop.md), and `CardBook.setFavoriteGroup` in [cards.md](cards.md).
-- **`Account.changeMyMember`** exists but nothing in the client calls it. Leave it out.
+- **Language:** `Account.changeLanguage` `[uid, token, language]`. A pass-through code would leave the language as it was.
+- **Song pictures and videos:** `Account.getUserMusicContentsStatus` returns `[]`, because both tables for it (`mc`, `mct`) are empty. It must be an array. A row would be `{"contentsCode":1,"type":1,"status":2,"tabCode":1}`: `contentsCode` is a row of `mc`, `type` is 1 picture or 2 video, and `status` is 0 locked, 1 can be claimed, 2 owned.
+- **Favourite songs and groups:** `Game.setFavorites` in [song-loop.md](song-loop.md), and `CardBook.setFavoriteGroup` in [cards.md](cards.md#favourite-groups).
 
-## 8. What a production server must enforce
+## 8. Which calls can safely run twice
 
-The general rules in [cards.md](cards.md) apply here too: ownership, exact parameters, one transaction per call, and one request at a time for each player. In addition:
+After a timeout the client offers to send the same call again, with nothing to mark it as a repeat.
 
-**Purchases**
+| Call                                                                                                    | Second run                                                           |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `buyCardPack`, `buyRecommendItem`, `buyHeadphone`, `buyRhythmPoint`, `buySpecialItem`, `buyInvenExpand` | **Buys twice.** This is a [known limit](server.md#known-limits)      |
+| `changeTheme`                                                                                           | Changes the theme again, for another theme exchanger                 |
+| `stageStart`                                                                                            | Costs a second headphone, and the first session never completes      |
+| `stageComplete`                                                                                         | Gets the same reply, and pays nothing new                            |
+| `changeNickname`                                                                                        | 1000, without a charge                                               |
+| `buyArtistPack`                                                                                         | -6056, already owned                                                 |
+| `takeAttachment`, `takeAttachmentAll`                                                                   | Nothing, the message is gone                                         |
+| `intensify`, `upgrade`, `sell`, `sells`                                                                 | -1000, because the cards are gone. The restart shows the real result |
+| `CardBook.getReward`                                                                                    | -1000, because it is no longer the next one                          |
 
-1. No `...Begin` or `...Check` call ever succeeds. Test this for all six products.
-2. The row exists, is within its dates in server time, belongs to an unlocked tab, and has no `sku`.
-3. The price comes from the server's copy of the table, in the version the client was given.
-4. Limits are counted on the server. A daily limit uses the Korean date.
-5. Gift forms with five parameters are refused.
-
-**Headphones and songs**
-
-6. Recharge uses server time only. `isADFree` never changes the price.
-7. A headphone is taken for every start, including restarts and rehearsals.
-8. A session can be completed once. The same call again returns the stored reply and pays nothing.
-9. Rewards are calculated by the server from the stored song, difficulty and deck, and only after the plausibility check.
-10. `Game.provideRewardAgain` and `Promotion.provideAdminReward` give rewards for ads. Refuse them with -9007 while ads are off.
-
-**Mailbox**
-
-11. A message belongs to the player, is not expired, and pays once. Mark it as taken in the same transaction that credits the reward.
-12. A chosen card must be in the list that message offers.
-
-**Profile**
-
-13. Pictures, backgrounds, artist packs and leader cards must be owned.
-14. Names and messages pass the length, character and word checks on the server. Names are unique without regard to case.
-
-**Records**
-
-15. Keep a ledger: every change of a balance with its reason, amount and resulting balance, paid and free separately. Without a balance in the replies, this is the only way to explain a difference.
-
-### Which calls can safely run twice
-
-After a timeout the client sends the same call again, with nothing to mark it as a repeat.
-
-| Call                                                                   | Second run                                                             |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `takeAttachment`, `takeAttachmentAll`, `delete`                        | Safe, the message is gone                                              |
-| `buyLobbyBgItem`, `buyArtistPack`                                      | Safe, already owned                                                    |
-| `buyMyStore`, `resetMyStoreList`                                       | Safe, the offer or the reset number no longer matches                  |
-| `changeNickname`                                                       | Same name again: answer 1000 and charge nothing                        |
-| `stageComplete`                                                        | Safe with a stored reply                                               |
-| `stageStart`                                                           | Costs a second headphone, and the first session never completes        |
-| `buyHeadphone`, `buyRhythmPoint`, `buySpecialItem`, `buyRecommendItem` | **Buys twice.** Use the stored reply described in [cards.md](cards.md) |
-
-A refused repeat of a call that worked leaves the player without the popup, and their screen shows the old balance until the next login. Sending the stored reply is better wherever it is possible.
-
-## 9. Decisions to make
-
-| Question                                                         | Default                          |
-| ---------------------------------------------------------------- | -------------------------------- |
-| RP for a song: `s` or `2 * s`                                    | `ceil(s)`                        |
-| League bonus rounding                                            | Down                             |
-| Burning time and comeback bonus                                  | Off                              |
-| Is there any way to get diamonds other than free rewards?        | No. Nothing is sold              |
-| Unlock the diamond and Special tabs to avoid the hang            | Yes, with empty contents         |
-| Sell the theme exchanger, selectors and power-up card            | No. If yes, choose a daily limit |
-| Bring back My Store                                              | No. Its odds are unknown         |
-| Paid or free kind for bought headphones and RP                   | Quantity paid, bonus free        |
-| Balance caps                                                     | The top bar limits               |
-| Free backgrounds owned from the start                            | Yes, all 11                      |
-| How players get the 642 locked pictures and 65 event backgrounds | Not decided. Mailbox gifts work  |
-| What to do with an impossible score                              | Accept, pay nothing, log it      |
-| How long mail is kept                                            | 30 days                          |
-| Can a player delete an unclaimed reward?                         | No                               |
-
-## 10. Corrections to other documents
-
-- [song-loop.md](song-loop.md) says the note counts in `msd` should match the charts. For 23 charts they do not. It also describes the reward formula as the client's own amount, but the client never shows it.
-- [charts.md](charts.md) says `objectId` must be 0 for notes. Real charts also use 2, 7, 12 and 14 (songs 2006, 11001, 9002 and 8001), and the client counts those notes too.
-- [boot-flow.md](boot-flow.md) lists the `diamondStatus` push. It does not update the balance.
-- [api.md](api.md) shows C# names. The wire names that differ are in the tables above and in [cards.md](cards.md). `Promotion.getUpdateNoticeData` is sent as `getNoticePopupData`, and `getGMEvent` as `getGMEventInfo`.
+After a refused repeat of a call that worked, the player misses the popup, and may see the old balance until the next login.

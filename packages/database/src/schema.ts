@@ -103,7 +103,7 @@ export const memberships = snakeCase.table(
     playerId: integer()
       .unique()
       .references(() => players.id, { onDelete: "set null" }),
-    /** Lets this member sign in to the admin panel. Only the grant-admin script changes it. */
+    /** Lets this member sign in to the admin panel. Only `bun run admin` in apps/admin changes it. */
     isAdmin: boolean().notNull().default(false),
     createdAt,
   },

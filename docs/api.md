@@ -1,200 +1,293 @@
-# Server API
+# Every call of the game
 
-Calls the 3.12.4 client can make, recovered from `libil2cpp.so`. The callback type shows what each response is parsed into.
+All 165 calls that the 3.12.4 client can send to the game server, under the names it really sends, and what our server does with each. They were read from the binary: every request goes through `Client::request`, and these are all methods that use it.
+
+| Our answer     | Calls | Meaning                                                                                              |
+| -------------- | ----- | ---------------------------------------------------------------------------------------------------- |
+| Yes            | 68    | The server does what the call is for                                                                 |
+| Always …       | 30    | The same reply every time, for things that have ended or that the client only wants to see confirmed |
+| Refuses with … | 21    | An error code that the client can handle, mostly for real money                                      |
+| **No**         | 46    | Unknown to the server, which answers -1000. That restarts the game                                   |
+
+**No player can send one of the 46 today.** The game has no way left to send 11 of them, which say "Never sent". Each of the others needs something that has ended or that we do not send, which the column "When" says after "Only if". Before you bring such a thing back, add its calls.
+
+- **Parameters** come after the player ID and the session token, which nearly every call starts with. "**Alone**" marks the ones without them.
+- **More** links to the document that explains the call.
+- `apps/server/test/api.test.ts` compares the names and answers here with the server. For a new call, change its row too.
+
+## Look one up in the game
+
+The C# method often has the same name as the call. These differ:
+
+| C# method                                                  | Sent as                           |
+| ---------------------------------------------------------- | --------------------------------- |
+| `Account.ApplyAccessToken`                                 | `Account.applyAccessToken`        |
+| `Account.DeleteAppleTokenData`                             | `Account.deleteAppleTokenData`    |
+| `Arena.getRank`                                            | `Arena.getArenaRank`              |
+| `Game.arenaStageComplete`                                  | `Arena.stageComplete`             |
+| `Game.arenaLeagueStart`                                    | `Arena.stageStart`                |
+| `CardInventory.lockCard`                                   | `CardInventory.lock`              |
+| `CardInventory.sellBundle`                                 | `CardInventory.sells`             |
+| `Game.GetGotchaCard`                                       | `Game.getGotchaCard`              |
+| `Game.RefreshFirstClearCard`                               | `Game.refreshFirstClearCard`      |
+| `LeagueWeekly.getWeeklyReward`                             | `LeagueWeekly.getReward`          |
+| `LiveTheme.applyBackground`                                | `LiveThemeBook.equipBackground`   |
+| `LiveTheme.equip`                                          | `LiveThemeBook.equipCard`         |
+| `LiveTheme.getList`                                        | `LiveThemeBook.getList`           |
+| `LiveTheme.setLeader`                                      | `LiveThemeBook.setLeader`         |
+| `Promotion.getGMEvent`                                     | `Promotion.getGMEventInfo`        |
+| `Promotion.getUpdateNoticeData`                            | `Promotion.getNoticePopupData`    |
+| `SuperstarLeague.ChangeMusic`                              | `StarLeague.changeMusic`          |
+| `Game.superstarLeagueComplete`                             | `StarLeague.dalcomStageComplete`  |
+| `Game.superstarLeagueStart`                                | `StarLeague.dalcomStageStart`     |
+| `SuperstarLeague.GetReward`                                | `StarLeague.getDalcomStageReword` |
+| `SuperstarLeague.GetRank`                                  | `StarLeague.getRank`              |
+| `SuperstarLeague.GetMusic`                                 | `StarLeague.getWeekPlayMusic`     |
+| `Store.getSelectArtistCardItem`, `Store.getSelectCardItem` | `Store.selectItem`                |
+
+```bash
+packages/toolkit/re/dis.sh work/app 'StarPass::buyTier$'      # its code, with the names and parameters it sends
+packages/toolkit/re/callers.sh work/app 'StarPass::buyTier$'  # what calls it
+```
+
+Both need `bun run unpack` once. A call without callers is not always dead: buttons are connected in scene files, and coroutines and delegates hide their callers. `Account.loginResult`, `Game.ResultPlayComplete` and `Game.setFavorite` look like calls, but send nothing.
 
 ## Account
 
-- `ApplyAccessToken(Action<Client.NetworkHandler> callback)`
-- `DeleteAppleTokenData(long userObjectID, string accessToken, string authorizationCode, Action<Client.NetworkHandler> callback)`
-- `buyProfileImage(Action<Client.NetworkHandler> callback, int code)`
-- `changeADID(Action<Client.NetworkHandler> callback, string value, int platform)`
-- `changeAuthentication(Action<Client.NetworkHandler, List<RecentProvide>> callback, long authObjectId, string curAuthAccessToken, AuthProvider authProvider, string newAuthUserID, string newAuthAccessToken, Channel newChannel)`
-- `changeLanguage(Action<Client.NetworkHandler> callback, short language)`
-- `changeLobbyBgList(Action<Client.NetworkHandler> callback, int newBgCode, bool equip)`
-- `changeMyInfo(Action<Client.NetworkHandler> callback, PlayerInfoCategory category, long numberValue, string strValue)`
-- `changeMyLobbyBg(Action<Client.NetworkHandler> callback, short code)`
-- `changeMyMember(Action<Client.NetworkHandler> callback, int memberCode, bool isProfileSetting)`
-- `changeNickname(Action<Client.NetworkHandler> callback, string nickname)`
-- `changeProfileImage(Action<Client.NetworkHandler> callback, int profileCode)`
-- `checkAppleID(Action<Client.NetworkHandler, string, string> callback, string authoricationCode)`
-- `checkDalcomSSOReward(Action<Client.NetworkHandler, CheckDalcomSSORewardEntity> callback, string dalcomid_token)`
-- `checkQRCodeCouponUseAndProvide(Action<Client.NetworkHandler> callback, string couponCode)`
-- `checkSNS(Action<Client.NetworkHandler, bool> callback, string idToken, int snsChannel)`
-- `connectSNS(Action<Client.NetworkHandler> callback, string idToken, int snsChannel)`
-- `conversion(Action<Client.NetworkHandler> callback, string idToken)`
-- `createAccount(Action<Client.NetworkHandler> callback, AuthProvider authProvider, string authProviderUserID, string authProviderAccessToken, string nickname, short languageCode, Channel channel, bool isIgnoreAssetUpdate)`
-- `createAuthentication(Action<Client.NetworkHandler, Authentication> callback)`
-- `createSNSAccount(Action<Client.NetworkHandler> callback, AuthProvider authProvider, string authProviderUserID, string authProviderAccessToken, int snsChannel, string idToken, string nickname, short languageCode, Channel deviceType, bool isIgnoreAssetUpdate)`
-- `disconnectDalcomSSO(Action<Client.NetworkHandler, DisconnectResponse> callback, string idToken)`
-- `disconnectSNSBegin(Action<Client.NetworkHandler, DisconnectResponse> callback)`
-- `disconnectSNSConfirm(Action<Client.NetworkHandler> callback)`
-- `getBuyProfileImage(Action<Client.NetworkHandler, List<int>> callback)`
-- `getMyInfo(Action<Client.NetworkHandler, PlayerInfo> callback, long targetUserObjectID)`
-- `getMyLobbyBgList(Action<Client.NetworkHandler> callback)`
-- `getStatistics(Action<Client.NetworkHandler, List<StatisticsInfo>> callback, long targetUserObjectID)`
-- `getUserData(Action<Client.NetworkHandler, Player> callback)`
-- `getUserData(Action<Client.NetworkHandler> callback, long searchUserObjectID)`
-- `getUserDataWithNickname(Action<Client.NetworkHandler, User> callback, string nickname)`
-- `getUserMusicContentsStatus(Action<Client.NetworkHandler, List<MusicContentInfo>> callback)`
-- `isValidNickname(Action<Client.NetworkHandler> callback, string nickname)`
-- `leave(Action<Client.NetworkHandler> callback, AuthProvider authProvider, string authProviderUserID, string currentAuthProviderAccessToken)`
-- `login(Action<Client.NetworkHandler, Player, DateTime, Nullable<long>, int, int> callback, AuthProvider authProvider, string authProviderUserID, string authProviderAccessToken, string versionString, Channel channel, bool immediately, bool isUpdateAccessToken, bool isIgnoreAssetUpdate)`
-- `loginResult(Client.NetworkHandler handle, Action<Client.NetworkHandler, Player, DateTime, Nullable<long>, int, int> callback)`
-- `loginSNS(Action<Client.NetworkHandler, Player, DateTime, Nullable<long>, int, int> callback, string idToken, string versionString, Channel device, int snsChannel)`
-- `refreshAccessToken(Action<Client.NetworkHandler> callback)`
-- `requestReward(Action<Client.NetworkHandler> callback, string type)`
-- `searchUser(Action<Client.NetworkHandler, List<SearchUserInfo>> callback, string nickname)`
-- `setStatistics(Action<Client.NetworkHandler> callback, StatisticsInfoType type, string target, int value)`
-- `unlockUserMusicContents(Action<Client.NetworkHandler, MusicContentInfo> callback, short contentsCode, short type)`
+| Call                                     | Parameters                                                                                                                                                                | When                                                                                                               | Our answer                                      | More                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------- |
+| `Account.applyAccessToken`               |                                                                                                                                                                           | Login: right after a reply that pushes refreshAccessToken                                                          | Always `null`                                   | [boot-flow](boot-flow.md)             |
+| `Account.buyProfileImage`                | profile code (int)                                                                                                                                                        | Buying a locked profile picture. Only if a picture is for sale (`prd.purchase`)                                    | Refuses with -6007                              | [shop](shop.md)                       |
+| `Account.changeADID`                     | **Alone:** player ID (long), advertising ID (string), platform (int: 2 Android, 1 other)                                                                                  | Login, step 17                                                                                                     | Always `null`                                   | [boot-flow](boot-flow.md)             |
+| `Account.changeAuthentication`           | authObjectID (long), current secret (string), provider (AuthProvider, int), new user ID (string), new secret (string), channel (Channel, short)                           | Turning a guest into an email membership. Only if a link `ss://signup` is opened                                   | **No**                                          | [account-linking](account-linking.md) |
+| `Account.changeLanguage`                 | language (short)                                                                                                                                                          | Changing the language, or login if device language differs                                                         | Yes                                             | [shop](shop.md)                       |
+| `Account.changeLobbyBgList`              | background code (int), equip (bool)                                                                                                                                       | Equipping or removing a lobby background                                                                           | Yes                                             | [shop](shop.md)                       |
+| `Account.changeMyInfo`                   | category (int), number (long), text (string or null)                                                                                                                      | Changing profile colours, status, favourite card, theme or background                                              | Yes                                             | [shop](shop.md)                       |
+| `Account.changeMyLobbyBg`                | background code (short)                                                                                                                                                   | The profile step of the lobby tutorial. Only if login sends `tutorialStep` 0                                       | Yes                                             | [shop](shop.md)                       |
+| `Account.changeMyMember`                 | member code (int), isProfileSetting (bool)                                                                                                                                | Never sent                                                                                                         | **No**                                          | [shop](shop.md)                       |
+| `Account.changeNickname`                 | nickname (string)                                                                                                                                                         | Changing the nickname in the profile                                                                               | Yes                                             | [shop](shop.md)                       |
+| `Account.changeProfileImage`             | profile code (int)                                                                                                                                                        | Choosing a profile picture                                                                                         | Yes                                             | [shop](shop.md)                       |
+| `Account.checkAppleID`                   | **Alone:** authorizationCode (string)                                                                                                                                     | Signing in with Apple. Only if sign-in with Apple is on (`gcd` 52)                                                 | **No**                                          | [account-linking](account-linking.md) |
+| `Account.checkDalcomSSOReward`           | Dalcom token (string)                                                                                                                                                     | Right after linking a guest to a Dalcom ID                                                                         | Always `{"enable_reward":0}`                    | [account-linking](account-linking.md) |
+| `Account.checkQRCodeCouponUseAndProvide` | coupon code (string)                                                                                                                                                      | Entering the lobby after opening a coupon QR link. Only if a Firebase link with a coupon opened the app            | Refuses with -3120                              | [shop](shop.md)                       |
+| `Account.checkSNS`                       | **Alone:** service (int: 0 Google, 1 Facebook, 2 Apple, 3 Dalcom ID), service token (string)                                                                              | Signing in with a Dalcom ID on the title screen                                                                    | Yes                                             | [accounts](accounts.md)               |
+| `Account.connectSNS`                     | service (int, 0 to 2), service token (string)                                                                                                                             | Linking a guest to Google, Facebook or Apple in settings. Only if Google, Facebook or Apple is on (`gcd` 50 to 52) | **No**                                          | [account-linking](account-linking.md) |
+| `Account.conversion`                     | 3 (int, constant), Dalcom token (string)                                                                                                                                  | Linking a guest to a Dalcom ID                                                                                     | Yes                                             | [account-linking](account-linking.md) |
+| `Account.createAccount`                  | **Alone:** provider (AuthProvider, int), userID (string), secret (string), nickname (string), language (short), channel (short)                                           | Confirming the nickname of a new guest                                                                             | Yes                                             | [boot-flow](boot-flow.md)             |
+| `Account.createAuthentication`           | **Alone:** nothing                                                                                                                                                        | Confirming the nickname of a new guest or member                                                                   | Yes                                             | [boot-flow](boot-flow.md)             |
+| `Account.createSNSAccount`               | **Alone:** provider (int), userID (string), secret (string), service (int, 3 for Dalcom ID), service token (string), nickname (string), language (short), channel (short) | First Dalcom ID sign-in without a game account                                                                     | Yes                                             | [accounts](accounts.md)               |
+| `Account.deleteAppleTokenData`           | authorizationCode (string)                                                                                                                                                | Disconnecting an Apple login in the settings. Only if sign-in with Apple is on (`gcd` 52)                          | **No**                                          | [account-linking](account-linking.md) |
+| `Account.disconnectDalcomSSO`            | Dalcom token (string)                                                                                                                                                     | Disconnecting the Dalcom ID in the settings                                                                        | Yes                                             | [account-linking](account-linking.md) |
+| `Account.disconnectSNSBegin`             |                                                                                                                                                                           | Disconnecting Google, Facebook or Apple in the settings. Only if Google, Facebook or Apple is on (`gcd` 50 to 52)  | **No**                                          | [account-linking](account-linking.md) |
+| `Account.disconnectSNSConfirm`           |                                                                                                                                                                           | Right after disconnectSNSBegin succeeded. Only if Google, Facebook or Apple is on (`gcd` 50 to 52)                 | **No**                                          | [account-linking](account-linking.md) |
+| `Account.getBuyProfileImage`             |                                                                                                                                                                           | Login, step 12                                                                                                     | Always `[]`                                     | [shop](shop.md)                       |
+| `Account.getMyInfo`                      | target player ID (long)                                                                                                                                                   | Login, and opening another player's profile                                                                        | Yes                                             | [shop](shop.md)                       |
+| `Account.getMyLobbyBgList`               |                                                                                                                                                                           | Opening the shop or the "my lobby" view                                                                            | Always the 11 default backgrounds, 1001 to 1011 | [shop](shop.md)                       |
+| `Account.getStatistics`                  | target player ID (long)                                                                                                                                                   | Opening the own or another player's profile                                                                        | Always `[]`                                     | [missions](missions.md)               |
+| `Account.getUserData`                    |                                                                                                                                                                           | Opening the link ss://userinfo, which reloads the own data. Only if a link `ss://userinfo` is opened               | **No**                                          | [shop](shop.md)                       |
+| `Account.getUserDataWithNickname`        | nickname (string)                                                                                                                                                         | Never sent. Only the gift popup uses it, and every purchase popup hides the button for that                        | **No**                                          | [shop](shop.md)                       |
+| `Account.getUserMusicContentsStatus`     |                                                                                                                                                                           | Login, step 22                                                                                                     | Always `[]`                                     | [shop](shop.md)                       |
+| `Account.isValidNickname`                | nickname (string)                                                                                                                                                         | Entering a new nickname in the profile                                                                             | Yes                                             | [shop](shop.md)                       |
+| `Account.leave`                          | provider (AuthProvider, int), userID (string), secret (string)                                                                                                            | Deleting a guest account in the settings                                                                           | Yes                                             | [account-linking](account-linking.md) |
+| `Account.login`                          | **Alone:** provider (int), userID (string), secret (string), channel (short), client version (string), immediately (bool, true if the account was just created)           | Login as a guest, and again after code -3000                                                                       | Yes                                             | [boot-flow](boot-flow.md)             |
+| `Account.loginSNS`                       | **Alone:** service (int, 3 for Dalcom ID), service token (string), channel (int), client version (string)                                                                 | Login with a Dalcom ID, and again after code -3000                                                                 | Yes                                             | [accounts](accounts.md)               |
+| `Account.refreshAccessToken`             |                                                                                                                                                                           | Never sent                                                                                                         | **No**                                          |                                       |
+| `Account.requestReward`                  | "sso" (string)                                                                                                                                                            | Opening the link ss://reward?type=sso. Only if a link `ss://reward` is opened                                      | Refuses with -3120                              | [shop](shop.md)                       |
+| `Account.savePlayTime`                   | reward number reached (int), status (int)                                                                                                                                 | Playing long enough to reach the next play time reward                                                             | Yes                                             | [missions](missions.md)               |
+| `Account.searchUser`                     | nickname (string)                                                                                                                                                         | Searching a player from the profile                                                                                | Yes                                             | [shop](shop.md)                       |
+| `Account.setStatistics`                  | type (StatisticsInfoType, short: 0, 2 or 7), target (string), value (int)                                                                                                 | Opening the own profile, when its numbers differ                                                                   | Always `null`. What was sent is dropped         | [missions](missions.md)               |
+| `Account.unlockUserMusicContents`        | contents code (short), type (short)                                                                                                                                       | Claiming an unlocked picture or video in the song info. Only if `mc` and `mct` have rows                           | **No**                                          | [shop](shop.md)                       |
 
 ## Arena
 
-- `enterArena(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code)`
-- `getArenaData(Action<Client.NetworkHandler, ArenaBasicInfo> callback)`
-- `getArenaReward(Action<Client.NetworkHandler, ArenaLeagueReward> callback)`
-- `getDailyMic(Action<Client.NetworkHandler, DailyMic> callback)`
-- `getRank(Action<Client.NetworkHandler, ArenaWeeklyInfo> callback)`
+| Call                   | Parameters                                                                                                                                                                                                                                                          | When                                                | Our answer | More                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------- | ----------------------- |
+| `Arena.enterArena`     | code (short): arena code                                                                                                                                                                                                                                            | Never sent. Only a popup that nothing opens uses it | **No**     | [missions](missions.md) |
+| `Arena.getArenaData`   |                                                                                                                                                                                                                                                                     | Never sent                                          | **No**     | [missions](missions.md) |
+| `Arena.getArenaRank`   |                                                                                                                                                                                                                                                                     | Never sent                                          | **No**     | [missions](missions.md) |
+| `Arena.getArenaReward` |                                                                                                                                                                                                                                                                     | Never sent                                          | **No**     | [missions](missions.md) |
+| `Arena.getDailyMic`    |                                                                                                                                                                                                                                                                     | Never sent                                          | **No**     | [missions](missions.md) |
+| `Arena.stageComplete`  | session ID (int, musicID of the start reply), score (int), miss, good, perfect, super perfect, longest combo (short), leader card objectID (long, 0 if none), played as a challenge (bool), event items collected (int), good, perfect, super perfect again (short) | Never sent                                          | **No**     | [missions](missions.md) |
+| `Arena.stageStart`     | musicCode (short), difficulty (short), notice version (short)                                                                                                                                                                                                       | Never sent                                          | **No**     | [missions](missions.md) |
 
 ## Attendance
 
-- `checkAttendance(Action<Client.NetworkHandler, List<RecentProvide>> callback)`
-- `checkEventAttendanceInfo(Action<Client.NetworkHandler> callback, List<short> attendanceGroup)`
-- `comebackAttendanceGetAndTake(Action<Client.NetworkHandler, ComebackStatus, List<RecentProvide>> callback)`
-- `getAttendanceInfo(Action<Client.NetworkHandler, AttendanceInfo> callback)`
-- `getEventAttendanceInfo(Action<Client.NetworkHandler, NewAndComebackStatus> callback, int attendanceType, Nullable<int> attendanceGroup)`
-- `getNewAndComebackAttendanceInfo(Action<Client.NetworkHandler, List<NewAndComebackStatus>> callback, int attendanceType, List<short> attendanceGroup)`
-- `getPlayTimeAttendanceInfo(Action<Client.NetworkHandler, PlaytimeAttendance> callback, short playtimeAttendanceCode)`
-- `newAndComebackAttendance(Action<Client.NetworkHandler, List<RecentProvide>> callback, int attendanceType, Nullable<int> attendanceGroup, int index)`
-- `playtimeAttendance(Action<Client.NetworkHandler, List<RecentProvide>> callback, short playtimeAttendanceCode, short rewardNumber)`
+| Call                                         | Parameters                                                                                 | When                                                                                             | Our answer  | More                    |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------- | ----------------------- |
+| `Attendance.checkAttendance`                 |                                                                                            | Tapping today's gift in the attendance calendar                                                  | Yes         | [missions](missions.md) |
+| `Attendance.checkEventAttendanceInfo`        | attendance groups (string: JSON array of short), now "[]"                                  | Opening the lobby                                                                                | Always `[]` | [missions](missions.md) |
+| `Attendance.comebackAttendanceGetAndTake`    |                                                                                            | Opening the lobby as a returning player. Only if the server pushes `comebackAttendanceAvailable` | **No**      | [missions](missions.md) |
+| `Attendance.getAttendanceInfo`               |                                                                                            | First lobby visit of the day, or opening the attendance calendar                                 | Yes         | [missions](missions.md) |
+| `Attendance.getEventAttendanceInfo`          | attendanceType (int), attendanceGroup (int or null)                                        | Opening the calendar of an event, or changing its day. Only if such an event runs (`amt`)        | **No**      | [missions](missions.md) |
+| `Attendance.getNewAndComebackAttendanceInfo` | user type from login (int), open attendance groups (string: JSON array of short), now "[]" | Opening the lobby                                                                                | Always `[]` | [missions](missions.md) |
+| `Attendance.getPlayTimeAttendanceInfo`       | playtimeAttendanceCode (short), now 1                                                      | Opening the lobby, and opening the play time rewards                                             | Yes         | [missions](missions.md) |
+| `Attendance.newAndComebackAttendance`        | attendanceType (int), attendanceGroup (int or null), day (int, from 1)                     | Claiming a welcome, returning player or event gift. Only if such an event runs (`amt`)           | **No**      | [missions](missions.md) |
+| `Attendance.playtimeAttendance`              | playtimeAttendanceCode (short), rewardNumber (short, 1 to 6)                               | Claiming a play time reward                                                                      | Yes         | [missions](missions.md) |
 
 ## CardBook
 
-- `getFavoriteGroup(Action<Client.NetworkHandler, List<int>> callback)`
-- `getList(Action<Client.NetworkHandler, CardBookInfo> callback, long targetUserObjectID)`
-- `getReward(Action<Client.NetworkHandler, List<RecentProvide>> callback, long achievementCode, short achievementType)`
-- `regist(Action<Client.NetworkHandler, List<CardBookThemePointData>> callback, string cardObjectIDList)`
-- `setFavoriteGroup(Action<Client.NetworkHandler> callback, List<int> groupCodeList)`
+| Call                        | Parameters                                                         | When                                                                                       | Our answer | More              |
+| --------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ---------- | ----------------- |
+| `CardBook.getFavoriteGroup` |                                                                    | Logging in while the phone has no saved favourite groups                                   | Yes        | [cards](cards.md) |
+| `CardBook.getList`          | targetUserObjectID (long)                                          | Logging in, and opening another player's profile                                           | Yes        | [cards](cards.md) |
+| `CardBook.getReward`        | achievementCode (long), achievementType (short: 0 cards, 1 themes) | Claiming a collection reward in the card book                                              | Yes        | [cards](cards.md) |
+| `CardBook.regist`           | cardObjectIDList (string, a JSON list of long)                     | Getting a card that is new or better in the card book                                      | Yes        | [cards](cards.md) |
+| `CardBook.setFavoriteGroup` | groupCodeList (string, a JSON list of int)                         | Leaving the card book after changing favourite groups, or logging in if that was not saved | Yes        | [cards](cards.md) |
 
 ## CardInventory
 
-- `changeTheme(Action<Client.NetworkHandler, Card> callback, long cardObjectID)`
-- `equip(Action<Client.NetworkHandler> callback, long cardObjectID)`
-- `getCardList(Action<Client.NetworkHandler> callback)`
-- `intensify(Action<Client.NetworkHandler, CardIntensify> callback, long intensifyCardObjectID, double probabilityRate, double priceRate, long[] materialCardObjectID)`
-- `lockCard(Action<Client.NetworkHandler> callback, long cardObjectID, bool isLock)`
-- `multiEquip(Action<Client.NetworkHandler> callback, long[] cardObjectID)`
-- `multiLock(Action<Client.NetworkHandler> callback, long[] cardObjectID, bool isLock)`
-- `multiUnequip(Action<Client.NetworkHandler> callback, long[] cardObjectID)`
-- `sell(Action<Client.NetworkHandler> callback, long cardObjectID)`
-- `sellBundle(Action<Client.NetworkHandler> callback, long[] sellArray)`
-- `unequip(Action<Client.NetworkHandler> callback, long cardObjectID)`
-- `upgrade(Action<Client.NetworkHandler, CardIntensify> callback, long requestCardObjectID, double priceRate, long targetCardObjectID)`
+| Call                         | Parameters                                                                                                                     | When                                                          | Our answer | More                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ---------- | ------------------------- |
+| `CardInventory.changeTheme`  | cardObjectID (long)                                                                                                            | Exchanging the theme of a card                                | Yes        | [cards](cards.md)         |
+| `CardInventory.equip`        | cardObjectID (long)                                                                                                            | Equipping one card in the inventory                           | Yes        | [song-loop](song-loop.md) |
+| `CardInventory.getCardList`  |                                                                                                                                | Logging in                                                    | Yes        | [song-loop](song-loop.md) |
+| `CardInventory.intensify`    | intensifyCardObjectID (long), materialCardObjectID (string, a JSON list of long), probabilityRate (double), priceRate (double) | Powering up a card below its maximum level                    | Yes        | [cards](cards.md)         |
+| `CardInventory.lock`         | cardObjectID (long), isLock (bool)                                                                                             | Locking or unlocking one card                                 | Yes        | [cards](cards.md)         |
+| `CardInventory.multiEquip`   | cardObjectID (string, a JSON list of long)                                                                                     | Auto-equip, equipping a theme, or equipping cards from a pack | Yes        | [song-loop](song-loop.md) |
+| `CardInventory.multiLock`    | cardObjectID (string, a JSON list of long), isLock (bool)                                                                      | Locking or unlocking all cards of a theme on the theme screen | Yes        | [cards](cards.md)         |
+| `CardInventory.multiUnequip` | cardObjectID (string, a JSON list of long)                                                                                     | Unequipping all cards, or before equipping a whole theme      | Yes        | [song-loop](song-loop.md) |
+| `CardInventory.sell`         | cardObjectID (long)                                                                                                            | Selling one card                                              | Yes        | [cards](cards.md)         |
+| `CardInventory.sells`        | sellArray (string, a JSON list of long, at most 100)                                                                           | Selling many cards at once                                    | Yes        | [cards](cards.md)         |
+| `CardInventory.unequip`      | cardObjectID (long)                                                                                                            | Taking off an equipped card                                   | Yes        | [song-loop](song-loop.md) |
+| `CardInventory.upgrade`      | requestCardObjectID (long), targetCardObjectID (long: the material), priceRate (double)                                        | Raising a card at its maximum level to the next grade         | Yes        | [cards](cards.md)         |
 
 ## Game
 
-- `RefreshFirstClearCard(short musicCode, Action<Client.NetworkHandler> callback)`
-- `ResultPlayComplete(Client.NetworkHandler handle, Game.StageCompleteDelegate callback)`
-- `arenaLeagueStart(Action<Client.NetworkHandler, List<SimpleNotice>, int, int, long> callback, short musicCode, short difficult)`
-- `getFavorites(Action<Client.NetworkHandler, FavoriteInfo> callback)`
-- `getMyRecords(Action<Client.NetworkHandler, List<MyRecord>> callback, short musicCode, string year)`
-- `getMyWorldRecords(Action<Client.NetworkHandler, List<MyRecord>, int, int, int, List<LeaderCard>> callback, short musicCode, short worldRecordCode)`
-- `getStageStatus(Action<Client.NetworkHandler, Challenge, int> callback)`
-- `getUserInfo(Action<Client.NetworkHandler, LeagueWeeklyInfo.Ranking, ArenaWeeklyInfo.Ranking, int> callback, long targetUserObjectID)`
-- `giveUpChallenge(Action<Client.NetworkHandler> callback)`
-- `provideRewardAgain(Action<Client.NetworkHandler, List<RecentProvide>> callback, long transactionID)`
-- `rehearsalStageStart(Action<Client.NetworkHandler, List<SimpleNotice>, int> callback, short musicCode, short difficult)`
-- `setFavorite(Action<Client.NetworkHandler> p, List<short> musicAdd, List<short> musicRemove, List<short> groupAdd, List<short> groupRemove)`
-- `setFavorites(Action<Client.NetworkHandler> callback, List<int> musicAdd, List<int> musicRemove, List<int> groupAdd, List<int> groupRemove)`
-- `stageStart(Action<Client.NetworkHandler, List<SimpleNotice>, int, int, long> callback, short musicCode, short difficult, bool isADFree)`
-- `superstarLeagueStart(Action<Client.NetworkHandler> callback, int today, short difficult)`
-- `tutorialStepComplete(Action<Client.NetworkHandler, List<RecentProvide>> callback, short step)`
+| Call                          | Parameters                                                                                                                                                                                                                                                                                         | When                                                                                                                       | Our answer         | More                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------- |
+| `Game.getFavorites`           |                                                                                                                                                                                                                                                                                                    | Opening song select                                                                                                        | Yes                | [song-loop](song-loop.md) |
+| `Game.getGotchaCard`          | gotchaCardObjectID (long), from stageComplete                                                                                                                                                                                                                                                      | Opening the reward card for a first clear. Only if the result has a `firstClearReward`                                     | **No**             | [song-loop](song-loop.md) |
+| `Game.getMyRecords`           | musicCode (short), year (string)                                                                                                                                                                                                                                                                   | Opening the record popup of a song, or changing its year                                                                   | Yes                | [song-loop](song-loop.md) |
+| `Game.getMyWorldRecords`      | musicCode (short), seasonCode (short)                                                                                                                                                                                                                                                              | Opening the world ranking, or choosing an older season there. Only if a season runs or ended less than 2 years ago (`wrc`) | **No**             | [song-loop](song-loop.md) |
+| `Game.getStageStatus`         |                                                                                                                                                                                                                                                                                                    | Logging in                                                                                                                 | Yes                | [song-loop](song-loop.md) |
+| `Game.getUserInfo`            | targetUserObjectID (long)                                                                                                                                                                                                                                                                          | Tapping a player in a ranking or in the player search                                                                      | Yes                | [missions](missions.md)   |
+| `Game.giveUpChallenge`        |                                                                                                                                                                                                                                                                                                    | Giving up a running challenge in song select, after two questions. Only if the server sends a `challenge`                  | **No**             |                           |
+| `Game.provideRewardAgain`     | transactionID (long), from stageComplete                                                                                                                                                                                                                                                           | Watching an ad to double the reward of a song. Only if an ad place is on                                                   | Refuses with -9007 | [shop](shop.md)           |
+| `Game.refreshFirstClearCard`  | musicCode (short)                                                                                                                                                                                                                                                                                  | Never sent. The button for it is in the code, but not in the popup                                                         | **No**             |                           |
+| `Game.rehearsalStageComplete` | session ID (int, musicID of the start reply), score (int), miss, good, perfect, super perfect, longest combo (short), leader card objectID (long, 0 if none), played as a challenge (bool), event items collected (int), good, perfect, super perfect again (short)                                | Never sent                                                                                                                 | Yes                | [song-loop](song-loop.md) |
+| `Game.rehearsalStageStart`    | musicCode (short), difficulty (short), notice version (short)                                                                                                                                                                                                                                      | Never sent                                                                                                                 | Yes                | [song-loop](song-loop.md) |
+| `Game.setFavorites`           | songs added, groups added, songs removed, groups removed: four strings, each a JSON array of int. The names in the signature are in a different order, because FavoriteControl passes them crosswise                                                                                               | Leaving song select, or opening the lobby, after changing favourites                                                       | Yes                | [song-loop](song-loop.md) |
+| `Game.stageComplete`          | session ID (int, musicID of the start reply), score (int), miss, good, perfect, super perfect, longest combo (short), leader card objectID (long, 0 if none), played as a challenge (bool), event items collected (int), good, perfect, super perfect again (short), score per card (string: JSON) | Opening the result screen after clearing a song                                                                            | Yes                | [song-loop](song-loop.md) |
+| `Game.stageStart`             | musicCode (short), difficulty (short: 0, 1, 2), notice version (short), isADFree (bool)                                                                                                                                                                                                            | Starting a song                                                                                                            | Yes                | [song-loop](song-loop.md) |
+| `Game.tutorialStepComplete`   | step (short: 0 or 1)                                                                                                                                                                                                                                                                               | First lobby visit of a new account, and after choosing a profile. Only if login sends `tutorialStep` 0                     | **No**             | [boot-flow](boot-flow.md) |
 
 ## LeagueWeekly
 
-- `getRank(Action<Client.NetworkHandler, LeagueWeeklyInfo> callback)`
-- `getWeeklyReward(Action<Client.NetworkHandler, LeagueWeeklyReward> callback)`
-- `jumpUp(Action<Client.NetworkHandler> callback)`
-- `takeLeagueGiftAll(Action<Client.NetworkHandler, List<GiveSendHeadphone>> callback)`
+| Call                             | Parameters | When                                                                              | Our answer  | More                    |
+| -------------------------------- | ---------- | --------------------------------------------------------------------------------- | ----------- | ----------------------- |
+| `LeagueWeekly.getRank`           |            | Logging in, leaving a result, and after a league reward                           | Yes         | [missions](missions.md) |
+| `LeagueWeekly.getReward`         |            | Opening the lobby after the weekly league has ended                               | Yes         | [missions](missions.md) |
+| `LeagueWeekly.jumpUp`            |            | Using a jump up ticket after the league result. Only if `getReward` offers a jump | **No**      | [missions](missions.md) |
+| `LeagueWeekly.takeLeagueGiftAll` |            | Opening the lobby, or song select once the league has ended                       | Always `[]` | [missions](missions.md) |
 
-## LiveTheme
+## LiveThemeBook
 
-- `applyBackground(Action<Client.NetworkHandler> callback, long objectID, bool apply)`
-- `equip(Action<Client.NetworkHandler> callback, long objectID, bool equip)`
-- `getList(Action<Client.NetworkHandler, short, List<short>, List<short>> callback)`
-- `setLeader(Action<Client.NetworkHandler> callback, long themeCode, bool isSet)`
+| Call                            | Parameters                           | When                                                                                 | Our answer                                        | More                      |
+| ------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------- | ------------------------- |
+| `LiveThemeBook.equipBackground` | objectID (long), apply (bool)        | Setting a live theme card as background. Only if live themes are on (`gcd` 12010)    | **No**                                            |                           |
+| `LiveThemeBook.equipCard`       | objectID (long), equip (bool)        | Equipping a live theme card. Only if live themes are on (`gcd` 12010)                | **No**                                            |                           |
+| `LiveThemeBook.getList`         |                                      | Logging in                                                                           | Always three empty lists and liveThemeLeader null | [boot-flow](boot-flow.md) |
+| `LiveThemeBook.setLeader`       | live theme code (long), isSet (bool) | Choosing the live theme shown in the lobby. Only if live themes are on (`gcd` 12010) | **No**                                            |                           |
+
+## Mission
+
+| Call                            | Parameters                                  | When                                                                                     | Our answer  | More                    |
+| ------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------- | ----------------------- |
+| `Mission.getContentMissionList` | content codes (string: JSON array of short) | Logging in, or unlocking a song that has extra content. Only if `mct` and `mc` have rows | Always `[]` | [missions](missions.md) |
+| `Mission.getEventMissionList`   |                                             | Logging in, and opening the event missions                                               | Always `[]` | [missions](missions.md) |
+| `Mission.getMissionList`        |                                             | Logging in, when missions reset, and after a refused claim                               | Yes         | [missions](missions.md) |
+| `Mission.getMissionReward`      | progressId (long)                           | Claiming a finished mission                                                              | Yes         | [missions](missions.md) |
 
 ## Platform
 
-- `getClientIP(Action<Client.NetworkHandler, string> callback)`
-- `getRegion(Action<Client.NetworkHandler, string, bool> callback)`
-- `getTimestamp(Action<Client.NetworkHandler, long> callback, bool isIgnoreAsset)`
+| Call                        | Parameters                                                   | When                                                                     | Our answer                                   | More                      |
+| --------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------- | ------------------------- |
+| `Platform.checkAssetBundle` | **Alone:** installed version of the tables (int, 0 at first) | Loading at the title screen, every start                                 | Yes                                          | [boot-flow](boot-flow.md) |
+| `Platform.getClientIP`      | **Alone:** nothing                                           | Launch, for maintenance testers. Only if the manifest lists a `TesterIp` | **No**                                       | [boot-flow](boot-flow.md) |
+| `Platform.getRegion`        | **Alone:** nothing                                           | Launch, before the title screen                                          | Always `{"region":"KR","isStreaming":false}` | [boot-flow](boot-flow.md) |
+| `Platform.getTimestamp`     | **Alone:** nothing                                           | Launch, and returning to the app with a wrong clock                      | Yes                                          | [boot-flow](boot-flow.md) |
 
 ## PostBox
 
-- `delete(Action<Client.NetworkHandler> callback, long messageObjectID)`
-- `getMessageList(Action<Client.NetworkHandler> callback)`
-- `pullNoticeMessage(Action<Client.NetworkHandler, List<SimpleNotice>, int> callback)`
-- `takeAttachment(Action<Client.NetworkHandler, List<RecentProvide>> callback, long messageObjectID, bool isLimited)`
-- `takeAttachmentAll(Action<Client.NetworkHandler, List<RecentProvide>> callback)`
-- `takeAttachmentSelectItem(Action<Client.NetworkHandler, List<RecentProvide>> callback, long messageID, int cardCode, bool isLimited)`
+| Call                               | Parameters                                         | When                                                                                                                                      | Our answer                               | More            |
+| ---------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --------------- |
+| `PostBox.delete`                   | messageObjectID (long)                             | Deleting a mailbox message that has no reward. Only if a message has no reward                                                            | Always null; deletes nothing             | [shop](shop.md) |
+| `PostBox.getMessageList`           |                                                    | Opening the lobby or the mailbox, and after taking a message                                                                              | Yes                                      | [shop](shop.md) |
+| `PostBox.pullNoticeMessage`        | notice version (short, ServerNoticeControl)        | Opening the lobby or the mailbox, and after taking a message                                                                              | Always `{"simpleNotice":[],"version":0}` | [shop](shop.md) |
+| `PostBox.takeAttachment`           | messageObjectID (long), isLimited (bool)           | Taking the reward of one message                                                                                                          | Yes                                      | [shop](shop.md) |
+| `PostBox.takeAttachmentAll`        |                                                    | Taking all rewards in the mailbox                                                                                                         | Yes                                      | [shop](shop.md) |
+| `PostBox.takeAttachmentSelectItem` | messageID (long), cardCode (int), isLimited (bool) | Choosing a card from a selector in the mailbox. Only if the server pushes `selectCardAvailable`, `limitedSelectCard` or `eventSelectCard` | **No**                                   | [shop](shop.md) |
 
 ## Promotion
 
-- `getAdminInfo(Action<Client.NetworkHandler, List<ADInfo>> callback)`
-- `getCollectEventInfo(Action<Client.NetworkHandler, CollectEventInfo> callback, short code)`
-- `getGMEvent(Action<Client.NetworkHandler, GameEventInfo> callback)`
-- `getNewsData(Action<Client.NetworkHandler, List<News>> callback)`
-- `getUpdateNoticeData(Action<Client.NetworkHandler, UpdateNotice> callback)`
-- `playGotcha(Action<Client.NetworkHandler, PlayGotcha> callback, int code, CollectEventBoxOpenType type)`
-- `provideAdminReward(Action<Client.NetworkHandler, List<RecentProvide>> callback, ADType type)`
+| Call                            | Parameters                                                               | When                                                                               | Our answer                               | More                      |
+| ------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------- |
+| `Promotion.getAdminInfo`        |                                                                          | Every time the lobby opens                                                         | Always the 9 ad places, all switched off | [shop](shop.md)           |
+| `Promotion.getCollectEventInfo` | event code (short)                                                       | Login and lobby during a collecting event. Only if a collecting event runs (`emt`) | Always no tickets, nothing opened        | [boot-flow](boot-flow.md) |
+| `Promotion.getGMEventInfo`      | **Alone:** notice version (int, ServerNoticeControl.ServerNoticeVersion) | Every time the lobby opens                                                         | Always `{"gmEventList":[],"version":0}`  | [cards](cards.md)         |
+| `Promotion.getNewsData`         |                                                                          | Opening the lobby, or tapping a news banner                                        | Always `[]`                              | [server](server.md)       |
+| `Promotion.getNoticePopupData`  | **Alone:** nothing                                                       | Loading the tables on the title screen                                             | Always `[]`                              | [boot-flow](boot-flow.md) |
+| `Promotion.playGotcha`          | event code (int), box type (CollectEventBoxOpenType, short)              | Opening a box in a collecting event. Only if a collecting event runs (`emt`)       | **No**                                   |                           |
+| `Promotion.provideAdminReward`  | ad place (ADType, short)                                                 | After watching an ad to the end. Only if an ad place is on                         | Refuses with -9007                       | [shop](shop.md)           |
+
+## StarLeague
+
+| Call                              | Parameters                                                                                                                                                                                                                                                         | When                                                                                                   | Our answer                                                                    | More                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------- |
+| `StarLeague.changeMusic`          | day (int)                                                                                                                                                                                                                                                          | Swapping the song of a day in the superstar league. Only if a link `ss://superstar` is opened          | **No**                                                                        | [missions](missions.md) |
+| `StarLeague.dalcomStageComplete`  | session ID (int, musicID of the start reply), score (int), miss, good, perfect, super perfect, longest combo (short), leader card objectID (long, 0 if none), star notes: miss, good, perfect, super perfect (short), mission good, perfect, super perfect (short) | Finishing a superstar league song. Only if a link `ss://superstar` is opened                           | **No**                                                                        | [missions](missions.md) |
+| `StarLeague.dalcomStageStart`     | day (int), difficulty (short), notice version (short)                                                                                                                                                                                                              | Starting a superstar league song. Only if a link `ss://superstar` is opened                            | **No**                                                                        | [missions](missions.md) |
+| `StarLeague.getDalcomStageReword` |                                                                                                                                                                                                                                                                    | Opening the lobby with an unclaimed superstar league reward. Only if `getRank` sends `isReceived` true | **No**                                                                        | [missions](missions.md) |
+| `StarLeague.getRank`              |                                                                                                                                                                                                                                                                    | Logging in, and opening the lobby when the stored rank expired                                         | Always rank -1, no players, isReceived false. Only yearWeek and curDay change | [missions](missions.md) |
+| `StarLeague.getWeekPlayMusic`     |                                                                                                                                                                                                                                                                    | Opening the song list of the superstar league. Only if a link `ss://superstar` is opened               | **No**                                                                        | [missions](missions.md) |
 
 ## StarPass
 
-- `buyPremiumPassBegin(Action<Client.NetworkHandler, Nullable<long>> callback, short srarPassCode, string clientVersion, Channel channel)`
-- `buyPremiumPassCheck(Action<Client.NetworkHandler, RecentProvideWithEvents> callback, long purchaseObjectID, string base64EncodedReceipt, Channel channel)`
-- `buyTier(Action<Client.NetworkHandler, StarPassStateInfo> callback, int starpassDataCode, short changeTierLevel)`
-- `getMissionList(Action<Client.NetworkHandler, List<MissionInfo>> callback)`
-- `getMissionReward(Action<Client.NetworkHandler, List<RecentProvide>> callback, long progressId)`
-- `getPassStatus(Action<Client.NetworkHandler, List<StarPassStateInfo>> callback)`
-- `getTierReward(Action<Client.NetworkHandler, List<RecentProvide>> callback, int starpassID, int tier, bool premium)`
-- `getTierRewardAll(Action<Client.NetworkHandler, List<RecentProvide>> callback, int starpassID)`
+| Call                           | Parameters                                                            | When                                                                           | Our answer          | More                      |
+| ------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------- | ------------------------- |
+| `StarPass.buyPremiumPassBegin` | starPassCode (short), clientVersion (string), channel (int)           | Buying the premium star pass with real money. Only if a star pass runs (`sps`) | Refuses with -6007  | [shop](shop.md)           |
+| `StarPass.buyPremiumPassCheck` | purchaseObjectID (long), base64EncodedReceipt (string), channel (int) | Finishing a real-money star pass purchase. Only if a star pass runs (`sps`)    | Refuses with -6007  | [shop](shop.md)           |
+| `StarPass.buyTier`             | changeTierLevel (short), starpassDataCode (int)                       | Buying star pass levels with diamonds. Only if a star pass runs (`sps`)        | **No**              |                           |
+| `StarPass.getMissionList`      |                                                                       | Logging in or a new day during a star pass. Only if a star pass runs (`sps`)   | **No**              | [missions](missions.md)   |
+| `StarPass.getMissionReward`    | progressId (long)                                                     | Taking the reward of a star pass mission. Only if a star pass runs (`sps`)     | **No**              |                           |
+| `StarPass.getPassStatus`       |                                                                       | Logging in while a star pass runs. Only if a star pass runs (`sps`)            | Refuses with -15001 | [boot-flow](boot-flow.md) |
+| `StarPass.getTierReward`       | tier (int), premium (bool), starpassID (int)                          | Taking the reward of one star pass level. Only if a star pass runs (`sps`)     | **No**              |                           |
+| `StarPass.getTierRewardAll`    | starpassID (int)                                                      | Taking all star pass rewards at once. Only if a star pass runs (`sps`)         | **No**              |                           |
 
 ## Store
 
-- `buyArtistPack(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code)`
-- `buyArtistPackBegin(Action<Client.NetworkHandler, Nullable<long>> callback, short code, string clientVersion, Channel channel)`
-- `buyArtistPackCheck(Action<Client.NetworkHandler, RecentProvideWithEvents> callback, long purchaseObjectID, string base64EncodedReceipt, Channel channel)`
-- `buyCardPack(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code)`
-- `buyCardPack(Action<Client.NetworkHandler> callback, short code, long targetUserObjectID, string description)`
-- `buyDiamondBegin(Action<Client.NetworkHandler, Nullable<long>> callback, short code, string clientVersion, Channel channel)`
-- `buyDiamondCheck(Action<Client.NetworkHandler, RecentProvideWithEvents> callback, long purchaseObjectID, string base64EncodedReceipt, Channel channel)`
-- `buyHeadphone(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code)`
-- `buyHeadphone(Action<Client.NetworkHandler> callback, short code, long targetUserObjectID, string description)`
-- `buyInvenExpand(Action<Client.NetworkHandler> callback)`
-- `buyLobbyBgItem(Action<Client.NetworkHandler> callback, short code)`
-- `buyLobbyBgItemBegin(Action<Client.NetworkHandler, Nullable<long>> callback, short code, string clientVersion, Channel channel)`
-- `buyLobbyBgItemCheck(Action<Client.NetworkHandler, RecentProvideWithEvents> callback, long purchaseObjectID, string base64EncodedReceipt, Channel channel)`
-- `buyMyStore(Action<Client.NetworkHandler, List<RecentProvide>> callback, long code)`
-- `buyPopupStoreBegin(Action<Client.NetworkHandler, Nullable<long>> callback, short code, string clientVersion, Channel channel)`
-- `buyPopupStoreCheck(Action<Client.NetworkHandler, RecentProvideWithEvents> callback, long purchaseObjectID, string base64EncodedReceipt, Channel channel)`
-- `buyRecommendItem(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code)`
-- `buyRecommendItemBegin(Action<Client.NetworkHandler, Nullable<long>> callback, short code, string clientVersion, Channel channel)`
-- `buyRecommendItemCheck(Action<Client.NetworkHandler, RecentProvideWithEvents> callback, long purchaseObjectID, string base64EncodedReceipt, Channel channel)`
-- `buyRhythmPoint(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code)`
-- `buyRhythmPoint(Action<Client.NetworkHandler> callback, short code, long targetUserObjectID, string description)`
-- `buySpecialItem(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code)`
-- `checkDuplicateItem(Action<Client.NetworkHandler, DuplicateItemCheck> callback, short storeType, int storeCode)`
-- `equipArtistPack(Action<Client.NetworkHandler> callback, short code, bool isEquip)`
-- `getBuyCount(Action<Client.NetworkHandler, List<BuyCount>> callback)`
-- `getConsumableItemCount(Action<Client.NetworkHandler, List<ConsumableItemCount>> callback)`
-- `getLimitedBuyCount(Action<Client.NetworkHandler> callback)`
-- `getMembership(Action<Client.NetworkHandler, List<MembershipReward>> callback)`
-- `getMyArtistPack(Action<Client.NetworkHandler, List<ArtistPackContext>> callback)`
-- `getMyStoreInfo(Action<Client.NetworkHandler, MyStoreInfo> callback)`
-- `getPointReward(Action<Client.NetworkHandler, List<RecentProvide>> callback, short code, Nullable<int> cardCode)`
-- `getPurchaseEvent(Action<Client.NetworkHandler, List<PurchaseEventStatus>> callback)`
-- `getSelectArtistCardItem(Action<Client.NetworkHandler, List<RecentProvide>, List<CardControl.Data>> callback, long storeCode, int groupCode)`
-- `getSelectCardItem(Action<Client.NetworkHandler, List<RecentProvide>> callback, long storeCode, int cardCode)`
-- `getStoreCardPackPoint(Action<Client.NetworkHandler, List<PointRewardInfo>> callback, bool loginState)`
-- `isAvailablePopupStore(Action<Client.NetworkHandler, List<AvailablePopupStore>> callback, List<short> popupStoreCodeList, Action<int, AvailablePopupStore> availableListener)`
-- `resetMyStoreList(Action<Client.NetworkHandler, MyStoreInfo> callback, int resetCount)`
+| Call                           | Parameters                                                                                  | When                                                                                                  | Our answer                                         | More                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------- |
+| `Store.buyArtistPack`          | code (short, the ats row)                                                                   | Buying an artist pack with diamonds                                                                   | Yes                                                | [shop](shop.md)           |
+| `Store.buyArtistPackBegin`     | code (short), clientVersion (string), channel (int)                                         | Buying an artist pack with real money. Only if something for real money is on sale                    | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyArtistPackCheck`     | purchaseObjectID (long), base64EncodedReceipt (string), channel (int)                       | Finishing a real-money purchase of an artist pack. Only if something for real money is on sale        | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyCardPack`            | code (short, the cds row). A gift form adds targetUserObjectID (long), description (string) | Buying a card pack                                                                                    | Yes                                                | [cards](cards.md)         |
+| `Store.buyDiamondBegin`        | code (short), clientVersion (string), channel (int)                                         | Buying diamonds with real money. Only if something for real money is on sale                          | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyDiamondCheck`        | purchaseObjectID (long), base64EncodedReceipt (string), channel (int)                       | Finishing a real-money purchase of diamonds. Only if something for real money is on sale              | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyHeadphone`           | code (short, the hps row). A gift form adds targetUserObjectID (long), description (string) | Buying headphones in the shop                                                                         | Yes                                                | [shop](shop.md)           |
+| `Store.buyInvenExpand`         |                                                                                             | Buying more inventory slots                                                                           | Yes                                                | [cards](cards.md)         |
+| `Store.buyLobbyBgItem`         | code (short, the lbs row)                                                                   | Getting a lobby wallpaper that is not owned yet. Only if a background is for sale (`lbs`)             | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyLobbyBgItemBegin`    | code (short), clientVersion (string), channel (int)                                         | Buying a lobby wallpaper with real money. Only if something for real money is on sale                 | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyLobbyBgItemCheck`    | purchaseObjectID (long), base64EncodedReceipt (string), channel (int)                       | Finishing a real-money purchase of a wallpaper. Only if something for real money is on sale           | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyMyStore`             | objectID of the offer (long)                                                                | Buying a daily offer in My Store. Only if My Store runs (`msI`)                                       | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyPopupStoreBegin`     | code (short), channel (int)                                                                 | Buying a pop-up shop package with real money. Only if something for real money is on sale             | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyPopupStoreCheck`     | purchaseObjectID (long), base64EncodedReceipt (string), channel (int)                       | Finishing a real-money purchase of a pop-up shop package. Only if something for real money is on sale | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyRecommendItem`       | code (short, the rcs row), stock last seen (int, StoreControl.FindLimitedCount)             | Buying a limited pack or other recommended offer. Only if an offer is on sale (`rcs`)                 | Yes                                                | [shop](shop.md)           |
+| `Store.buyRecommendItemBegin`  | code (short), clientVersion (string), channel (int)                                         | Buying a recommended offer with real money. Only if something for real money is on sale               | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyRecommendItemCheck`  | purchaseObjectID (long), base64EncodedReceipt (string), channel (int)                       | Finishing a real-money purchase of a recommended offer. Only if something for real money is on sale   | Refuses with -6007                                 | [shop](shop.md)           |
+| `Store.buyRhythmPoint`         | code (short, the rps row). A gift form adds targetUserObjectID (long), description (string) | Buying rhythm points in the shop                                                                      | Yes                                                | [shop](shop.md)           |
+| `Store.buySpecialItem`         | code (short, the dcs row)                                                                   | Buying a theme exchanger on the Special tab                                                           | Yes                                                | [shop](shop.md)           |
+| `Store.checkDuplicateItem`     | storeType (short: 5 pop-up shop, 6 recommended), storeCode (int)                            | Confirming the purchase of a recommended offer or pop-up package. Only if an offer is on sale (`rcs`) | Always `{"isAvailableToPurchase":true,"items":[]}` | [shop](shop.md)           |
+| `Store.equipArtistPack`        | artistPackID (short), isEquip (bool)                                                        | Switching an owned artist pack on or off                                                              | Yes                                                | [shop](shop.md)           |
+| `Store.getBuyCount`            |                                                                                             | Logging in, and a new day while the shop is open                                                      | Yes                                                | [shop](shop.md)           |
+| `Store.getConsumableItemCount` |                                                                                             | Logging in                                                                                            | Always `[]`                                        | [shop](shop.md)           |
+| `Store.getLimitedBuyCount`     | **Alone:** nothing                                                                          | Opening the shop, a new day, or an offer selling out                                                  | Always `null`, no push                             | [shop](shop.md)           |
+| `Store.getMembership`          |                                                                                             | First lobby visit of the day, after the attendance check                                              | Always `[]`                                        | [missions](missions.md)   |
+| `Store.getMyArtistPack`        |                                                                                             | Logging in                                                                                            | Yes                                                | [shop](shop.md)           |
+| `Store.getMyStoreInfo`         |                                                                                             | Logging in or opening My Store while its event runs. Only if My Store runs (`msI`)                    | Refuses with -6050                                 | [shop](shop.md)           |
+| `Store.getPointReward`         | code (short, the pre row), cardCode (int or null)                                           | Spending purchase points on a card. Only if an offer gives points (`pre`)                             | **No**                                             | [cards](cards.md)         |
+| `Store.getPurchaseEvent`       |                                                                                             | Logging in                                                                                            | Always `[]`                                        | [boot-flow](boot-flow.md) |
+| `Store.getStoreCardPackPoint`  | loginState (bool: true at login, false in the shop)                                         | Logging in and opening the shop                                                                       | Always `[]`                                        | [cards](cards.md)         |
+| `Store.isAvailablePopupStore`  | popupStoreCodeList (string, a JSON list of short)                                           | Opening the lobby or shop while pop-up packages are on sale. Only if an offer is on sale (`rcs`)      | Always `[]`                                        | [shop](shop.md)           |
+| `Store.resetMyStoreList`       | resets already used (int)                                                                   | Paying for new offers in My Store. Only if My Store runs (`msI`)                                      | **No**                                             | [shop](shop.md)           |
+| `Store.selectItem`             | storeCode (long), code of the chosen card or group (int)                                    | Using a card selector, or an artist or group ticket. Only if the player has one                       | **No**                                             | [shop](shop.md)           |

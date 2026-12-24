@@ -16,7 +16,7 @@ import { DateTime, Effect, Layer, Schedule } from "effect";
 /** The game creates a guest as soon as someone taps the button, and many never choose a nickname. */
 const ABANDONED_AFTER = { days: 7 };
 
-/** How long finished missions and opened mail stay, in case a player asks about them. */
+/** How long finished missions and opened mail stay at most, in case a player asks about them. */
 const HISTORY = { days: 30 };
 
 export const cleanUp = Effect.fn("cleanUp")(
