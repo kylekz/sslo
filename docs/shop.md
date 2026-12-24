@@ -239,7 +239,7 @@ The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), wh
 | 7000 Free wallpaper                 | 9    | Those that everyone has                                                                               |
 | 7001 Event wallpaper                | 9    | Those that are only rewards                                                                           |
 | 7002 Normal wallpaper               | 9    | Ours, while a [wallpaper](#lobby-wallpapers) is for sale                                              |
-| 8000 Artist pack                    | 10   | The packs on sale, and those the player has                                                           |
+| 8000 Artist pack                    | 10   | All packs. One that is off sale is locked, unless the player has it                                   |
 | 9000 Inventory                      | 6    | See [cards.md](cards.md#7-inventory-space)                                                            |
 | 10000 Pop-up shop                   | 11   | Locked. It showed, but tapping it did nothing                                                         |
 
@@ -362,16 +362,16 @@ A pack has the voice and the handwriting of an artist. The original game has 11,
 
 - **The tag must be exactly `buyArtistPack`.** Others are ignored, and the pack shows as not owned until the next login.
 - `artistPackCode` is the `artistPackID`.
-- -6056 shows "already owned". -6001 and -6004 go to the currency tab. Others return to the shop.
-
+- -6056 shows "already owned". -6001 and -6004 go to the currency tab. Others return to the shop without a message.
 - -6007 is for a pack that is off sale, or has another price since the login.
 
-**A pack without a voice or without handwriting** never existed in the original game. The rest of this section was read from its code, and is **not seen live yet**:
+**A pack without a voice or without handwriting** never existed in the original game, but both work. **Seen live** on 2026-12-25: one with only handwriting from the shop to the result of a song, and one with only a voice up to the choice of a song:
 
-- `voiceUse` false turns off all clips, and `signatureUse` false keeps the normal buttons. The client checks both wherever it uses them.
-- An empty list of clips is safe, except for `voicePreview`: the window in the shop always has the button to listen, and stops with an error without a clip. So a pack without one gets silence, from `/cdn/custom/silence.ogg`.
-- **A pack that is off sale** has rows that start in the year 2100. The shop hides it, but still shows it to players who own it, and they can go on using it.
-- The client downloads the clips when a player buys a pack or switches it on.
+- `voiceUse` false turns off all clips, and `signatureUse` false keeps the normal buttons. In the shop, the pack only has the sign for what it has. If a player switches to a pack without handwriting, the lobby shows the old "Ready" until they enter it again.
+- An empty list of clips is safe, except for `voicePreview`: the window in the shop always has the button to listen, and stops with an error without a clip (read from its code). So a pack without one gets silence, from `/cdn/custom/silence.ogg`.
+- The client downloads the clips when a player switches a pack on.
+
+**A pack that is off sale has an end in the past** (`SellEndAt`). The shop locks it with "Now Closed". Players who have it can still switch it on and off, also after a restart (**seen live**). **Never use a start in the future for this,** as for other products: the list then hides the pack from its owners too, and jumps back to its beginning every second, so that nobody can scroll through it (**seen live**). The reason is in `ArtistPackView`. Its `Refresh` hides every pack that starts later, and its `Update` shows those without an end again.
 
 `Store.getMyArtistPack` returns the same context objects as a list, or `[]`.
 
@@ -414,9 +414,9 @@ Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code
 
 Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number the client last saw, and 0 for offers without one. The server ignores it.
 
-**Offers of the panel** hold up to 10 wallpapers and sets of profile pictures, for diamonds or RP (`content/bundleTables.ts`, `shop/Bundles.ts`). They have codes from 20,001 on, in tab 103, which is called "Special offer!" while there is one. Each player can buy one once. A second try gets -6018. Nobody has bought one in the game yet.
+**Offers of the panel** hold up to 10 wallpapers and sets of profile pictures, for diamonds or RP (`content/bundleTables.ts`, `shop/Bundles.ts`). They have codes from 20,001 on, in tab 103, which is called "Special offer!" while there is one. Each player can buy one once, and then it says "SOLD OUT!", also after a restart. A second try gets -6018, "The purchase could not be completed". Buying them works in the game, **seen live** on 2026-12-25: for diamonds and RP, with nothing, some and all of it already there, and without enough diamonds.
 
-If the player has some of it already, `checkDuplicateItem` says what:
+After the player confirms, the client asks `checkDuplicateItem`. If they have some of it already, it says what:
 
 ```json
 {
@@ -448,6 +448,7 @@ If the player has some of it already, `checkDuplicateItem` says what:
 - **Before the notice, it compares the price with the player's diamonds,** whatever the currency is. If they are not enough, it goes to the diamond tab. So the server only sends a list to players with at least that many. Others with an offer for RP buy without a notice. The text of every offer says what duplicates give.
 - **Pictures need a name for the notice** (`prd.name`), and the original ones have none. Sets in an offer and new sets get one, such as "HEAT: HeeJin".
 - The reply to the purchase has the diamonds for duplicates as well, as with any [prize](cards.md#9-the-reward-object).
+- **If staff change or end an offer while somebody looks at it,** the notice still comes, and the purchase then gets -6007 with "The Shop is updated with new offers". It costs nothing.
 - **An offer that costs less than its duplicates give** would pay owners. The panel warns about it.
 
 A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount`. That call has an empty parameter list, so it cannot identify the player. It is the only shop call without a player ID and token. We send no push:
@@ -501,20 +502,21 @@ A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount
 - The client adds this list to what it has and never removes any.
 - **A free one has to stay free,** because players may have it in their lobby. The panel does not let staff change that once it is published.
 
-**`Store.buyLobbyBgItem` `[uid, token, code]`** sells one that is on sale. No original wallpaper was ever for sale, so what the client does here was only read from its code (`StoreAssist.OpenBGStoreBuyPopup`), and is **not seen live yet**:
+**`Store.buyLobbyBgItem` `[uid, token, code]`** sells one that is on sale. No original wallpaper was ever for sale, but the client can do it (`StoreAssist.OpenBGStoreBuyPopup`). **Seen live** on 2026-12-25, for diamonds and RP:
 
 1. It checks the balance, asks, and sends the call. The result is ignored, so we send null.
 2. After 1000 it calls `getMyLobbyBgList` again, takes `bgPrice` from its own balance, paid first, and shows the wallpaper.
 
 - **Asking twice is safe.** Someone who has the wallpaper gets 1000 again, without a charge. An "already owned" would leave the client without the wallpaper it has paid for.
-- -6001 and -6004 mean too few diamonds or RP. -6007 shows the "updated" popup, for one that is not on sale or has another price since the login. -5108 and -5109 open popup 97, whose text is only "OK" here. Other codes close the popup silently.
+- -6001 and -6004 mean too few diamonds or RP. The client sees that by itself, and only says so. -6007 shows the "updated" popup, for one that is not on sale or has another price since the login (**seen live**). -5108 and -5109 open popup 97, whose text is only "OK" here. Other codes close the popup silently.
 
 **Rows of `lbs`** (`content/wallpaperTables.ts`):
 
 - `code` and `lobbyBgID` have to be the same, because the game finds each by the other's number. Both have 16 bits. Ours start at 10,001.
 - `paymentCategory` uses reward numbers: 9 for diamonds, 10 for RP. **`bgSku` has to be null.** A row with one is for real money.
-- **Type 2 needs an `eventManagementID` that exists,** or the game stops. Ours lead to the event or star pass that gives the wallpaper while it is on or planned, with its dates and a button (`isLink`). This also goes for original wallpapers. Otherwise the row names event 122, which ended long ago, without a button.
-- A row that starts in the future is hidden, also from players who own the wallpaper. One that has ended stays, as "Expired".
+- **Type 2 needs an `eventManagementID` that exists,** or the game stops. Ours lead to the event or star pass that gives the wallpaper while it is on or planned, with its dates and a button (`isLink`). This also goes for original wallpapers. Otherwise the row names event 122, which ended long ago, without a button. Both kinds of windows and the button are **seen live**. The button still works if staff ended the event meanwhile, and does nothing before the event begins.
+- **The game's own names** begin with "[Event]" or "[Free]". If players get an original wallpaper in another way now, it has our name.
+- A row that starts in the future is hidden, also from players who own the wallpaper. One that has ended gets a lock at once, with "Limited Offer" in the list and "Expired" in its window (**seen live**). Somebody who has the purchase window open at that moment gets -6007.
 - The newest one is first. `orderIndex` can be negative.
 - Tab 7002 is a copy of 7001 with the game's own name for it. It is only there while something is for sale. No tab number is fixed in the code of the client.
 
@@ -705,7 +707,7 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 
 - `prd` has 753 original pictures. The 111 with `eventType` 0 are free for everyone. The other 642 are locked unless `Account.getBuyProfileImage` lists them: `[1012,1013]`. The server sends the ones the player got, and refuses the others with -1000.
 - The locked ones were part of paid theme packages, star passes and birthday events. `eventType` is the number of the set, and players get a whole set as a [prize](cards.md#prizes). **Seen live** on 2026-12-25: only the pictures of the received sets are unlocked, and the chosen one is still there after a restart.
-- **Sets** are made in the panel. Each belongs to one album, with one picture at most for each member. New sets and pictures have numbers from 50,001 on. The original names of the sets are in `cpy`, which has the same numbers, such as "HEAT Profile Package Offer". The game itself never shows the name of a set.
+- **Sets** are made in the panel. Each belongs to one album, with one picture at most for each member. New sets and pictures have numbers from 50,001 on. An album is only in the list of the profile if it has pictures. **Seen live** on 2026-12-25: a new set, chosen on the profile, in the lobby and in the ranking. The original names of the sets are in `cpy`, which has the same numbers, such as "HEAT Profile Package Offer". The game itself never shows the name of a set.
 - The game downloads all pictures when it starts. They are 122 × 122, as a circle on transparent.
 - `Account.buyProfileImage` is never sent. The client only does it for a picture with `purchase` 1 and `eventType` 0, whatever its price, and all have `purchase` 0.
 - The client also sends `changeProfileImage` by itself at login, if the player's league row shows a picture of a group that is not available. It then takes the first picture.
@@ -717,7 +719,7 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 
 - The server only accepts backgrounds that the player has. The same goes for the one on the profile.
 - The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. With 11, the client turns off its button, so our answer -5111 for a twelfth is only a safeguard.
-- A picture or a wallpaper that another player shows, but this game does not know yet, is safe, because the client expects that it may not find it. Read from its code.
+- A picture or a wallpaper that another player shows, but this game does not know yet, is safe. The profile and the ranking show a grey figure, and the place for the wallpaper is empty (**seen live**).
 - A wallpaper that the player got as a prize is in the shop under "Lobby Wallpaper" > "Event Wallpaper". That page also shows the ones they do not have, with a lock. **Seen live** on 2026-12-25, and it is still in the lobby after a restart.
 - The client never removes the last one. If the list is empty, it equips the first default background by itself and makes this call.
 - `Account.changeMyLobbyBg` `[uid, token, code]` is only sent by the profile step of the lobby tutorial, which our login skips (`tutorialStep` 1). It replaces the whole list with that one background.

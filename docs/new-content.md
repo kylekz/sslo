@@ -278,17 +278,18 @@ A pack needs handwriting, a voice, or both, and two pictures for the shop in any
 
 | Picture                                     | Size      | What to know                                                                                                     |
 | ------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
-| In the list of the shop                     | 236 × 236 | A portrait. The browser crops it                                                                                 |
+| In the list of the shop                     | 236 × 236 | A portrait. The browser crops it, and the shop only shows the middle of its height                               |
 | In the window about the pack                | 474 × 424 | The original ones have the artist on the right, and the name with a sign for each part on the left. Add your own |
 | Buttons "Ready", "Start" and "Music Select" | 330 × 72  | All three, as letters on transparent. The original ones are thin and dark blue. The game draws the button behind |
 
 **Clips** are files in Ogg Vorbis, stereo, with 44.1 kHz. The original ones have 1.2 to 6 seconds, and the panel takes up to 15. Each file has the name of its clip, such as `ready.ogg`, and all can be picked at once. This makes one from any recording:
 
 ```bash
-ffmpeg -i ready.wav -ac 2 -ar 44100 -c:a libvorbis -q:a 4 -map_metadata -1 ready.ogg
+ffmpeg -i recording.m4a -ac 2 -ar 44100 -c:a pcm_f32le -map_metadata -1 ready.wav
+sndfile-convert -vorbis ready.wav ready.ogg
 ```
 
-Every clip is optional. The game is silent where one is missing. When each is played was read from the game's code:
+Every clip is optional. The game is silent where one is missing. When each is played was **seen live** on 2026-12-25, with a pack of tones in the place of a voice:
 
 | Clip                                                       | When                                                        |
 | ---------------------------------------------------------- | ----------------------------------------------------------- |
@@ -296,16 +297,16 @@ Every clip is optional. The game is silent where one is missing. When each is pl
 | `ready`                                                    | "Ready" in the lobby                                        |
 | `start`                                                    | "Start" when a song is chosen                               |
 | `ingame`                                                   | A song begins                                               |
-| `miss`                                                     | A note is missed                                            |
-| `ultrarave`                                                | Ultra Rave                                                  |
+| `miss`                                                     | A miss ends a combo, once the rave bonus has begun          |
+| `ultrarave`                                                | Ultra Rave begins                                           |
 | `clear`, `gameover`                                        | The result of a song, and when the life runs out            |
 | `retry`                                                    | A song is started again                                     |
-| `challClear`, `challFailed`, `challGameover`, `challRetry` | The same in challenges                                      |
-| `powerUp`, `upgrade`                                       | A card is powered up, and gets a better grade               |
-| `attendance`                                               | Attendance                                                  |
-| `missionClear`                                             | A weekly mission is done                                    |
-| `shop`                                                     | Opening or closing the shop                                 |
-| `exit`                                                     | Leaving the game                                            |
+| `powerUp`, `upgrade`                                       | A power up or an upgrade of a card works                    |
+| `attendance`                                               | The attendance window opens                                 |
+| `missionClear`                                             | The missions open, and "Weekly Mission Clear" can be taken  |
+| `shop`                                                     | The shop opens                                              |
+| `exit`                                                     | The game asks whether to quit                               |
+| `challClear`, `challFailed`, `challGameover`, `challRetry` | Never. They are for challenges, which our server never has  |
 
 Make it under "Artist packs" in the panel, and save the seed as for a wallpaper. The clips go to `content/seed` as well, so they stay out of git.
 
