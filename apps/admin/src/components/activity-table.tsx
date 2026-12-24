@@ -1,4 +1,5 @@
 import { ChangeList } from "@/components/change-list";
+import { EmptyRow } from "@/components/empty-row";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -70,13 +71,7 @@ export function ActivityTable({
                 </TableCell>
               </TableRow>
             ))}
-            {entries?.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="h-24 text-center text-muted-foreground">
-                  {empty}
-                </TableCell>
-              </TableRow>
-            )}
+            {entries?.length === 0 && <EmptyRow columns={3}>{empty}</EmptyRow>}
           </TableBody>
         </Table>
       </div>

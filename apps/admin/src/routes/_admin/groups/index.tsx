@@ -1,3 +1,4 @@
+import { NameField } from "@/components/name-field";
 import { Page } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -33,13 +33,9 @@ import {
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
 import { plural } from "@/lib/format";
+import { formOf } from "@/lib/forms";
 import { $createGroup } from "@/lib/functions/groups";
-import {
-  backgroundPicture,
-  coverPicture,
-  emblemPicture,
-  soloLetteringPictures,
-} from "@/lib/pictures";
+import { soloLetteringPictures, titlePictures } from "@/lib/pictures";
 import { artistsQuery, groupsQuery } from "@/lib/queries/content";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -139,20 +135,18 @@ function NewGroup({ onClose }: { onClose: () => void }) {
     (chosen.length >= GROUP_SIZE.smallest && chosen.length <= GROUP_SIZE.largest);
   const create = useChange({
     change: async () => {
-      const data = new FormData();
-      data.set("name", name);
-      data.set("emblem", await emblemPicture(name.trim(), undefined));
-      data.set("cover", await coverPicture(name.trim(), undefined));
-      data.set("background", await backgroundPicture(name.trim(), undefined));
       const [first, ...others] = chosen;
-      if (first !== undefined && others.length === 0) {
-        data.set("artist", `${first.code}`);
-        for (const [field, picture] of Object.entries(await soloLetteringPictures(first.name)))
-          data.set(field, picture);
-      } else {
-        data.set("artists", JSON.stringify(chosen.map(({ code }) => code)));
-      }
-      return $createGroup({ data });
+      const lineup =
+        first !== undefined && others.length === 0
+          ? {
+              kind: "solo",
+              artist: `${first.code}`,
+              lettering: await soloLetteringPictures(first.name),
+            }
+          : { kind: "group", artists: JSON.stringify(chosen.map(({ code }) => code)) };
+      return $createGroup({
+        data: formOf({ name, ...(await titlePictures(name.trim())), lineup }),
+      });
     },
     onSuccess: (code) => navigate({ to: "/groups/$code", params: { code } }),
   });
@@ -172,22 +166,11 @@ function NewGroup({ onClose }: { onClose: () => void }) {
           className="contents"
           onSubmit={(event) => {
             event.preventDefault();
-            create.mutate(undefined);
+            create.mutate();
           }}
         >
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
-              <Input
-                id={`${id}-name`}
-                required
-                maxLength={30}
-                pattern="[^<>]*\S[^<>]*"
-                title="Without < and >"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </Field>
+            <NameField value={name} onChange={setName} />
             <Field>
               <FieldLabel htmlFor={`${id}-artists`}>Members</FieldLabel>
               <Combobox
@@ -220,8 +203,8 @@ function NewGroup({ onClose }: { onClose: () => void }) {
                 </ComboboxContent>
               </Combobox>
               <FieldDescription>
-                3 to 12 artists, or a single one for a solo group with three cards. Someone who is
-                not in the list has to be added on the page{" "}
+                {GROUP_SIZE.smallest} to {GROUP_SIZE.largest} artists, or a single one for a solo
+                group with three cards. Someone who is not in the list has to be added on the page{" "}
                 <Link to="/artists" className="underline underline-offset-4">
                   Artists
                 </Link>{" "}

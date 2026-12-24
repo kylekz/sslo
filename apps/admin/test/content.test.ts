@@ -3,7 +3,7 @@ import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { assert, layer } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
-import { addAdmin, errorOf, TestPanel } from "./TestPanel.ts";
+import { addAdmin, reasonOf, TestPanel } from "./TestPanel.ts";
 
 const SATELLITE = 2002;
 const week = { startsOn: "2026-12-28", endsOn: "2027-01-04" };
@@ -38,10 +38,10 @@ layer(TestPanel)("Content editor", (it) => {
       const editor = yield* ContentEditor;
       const theo = yield* addAdmin("Theo");
       const again = { release: SATELLITE, startsOn: "2027-01-03", endsOn: "2027-01-10" };
-      assert.strictEqual(yield* errorOf(editor.addTheme(theo, again)), "AlreadyScheduled");
+      assert.strictEqual(yield* reasonOf(editor.addTheme(theo, again)), "already_scheduled");
       yield* editor.addTheme(theo, { release: SATELLITE, ...nextWeek });
-      assert.strictEqual(yield* errorOf(editor.moveTheme(theo, 2, week)), "AlreadyScheduled");
-      assert.strictEqual(yield* errorOf(editor.moveTheme(theo, 99, week)), "NotInDraft");
+      assert.strictEqual(yield* reasonOf(editor.moveTheme(theo, 2, week)), "already_scheduled");
+      assert.strictEqual(yield* reasonOf(editor.moveTheme(theo, 99, week)), "not_on_schedule");
 
       yield* editor.removeTheme(theo, 2);
       const { version } = yield* editor.read();
@@ -85,8 +85,8 @@ layer(TestPanel)("Content editor", (it) => {
       const admin = yield* addAdmin("Late");
       const { version } = yield* editor.read();
       yield* editor.removeTheme(admin, 1);
-      assert.strictEqual(yield* errorOf(editor.publish(admin, version)), "DraftChanged");
-      assert.strictEqual(yield* errorOf(editor.discard(admin, version)), "DraftChanged");
+      assert.strictEqual(yield* reasonOf(editor.publish(admin, version)), "draft_changed");
+      assert.strictEqual(yield* reasonOf(editor.discard(admin, version)), "draft_changed");
     }),
   );
 

@@ -1,3 +1,4 @@
+import { type EdgeSource, loadLetters, samplesOf } from "@/lib/edges";
 import { $fetchContent, $fetchGame, $fetchPublications } from "@/lib/functions/content";
 import { $fetchEdges } from "@/lib/functions/edges";
 import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups";
@@ -60,6 +61,16 @@ export const edgesQuery = queryOptions({
   queryFn: ({ signal }) => $fetchEdges({ signal }),
 });
 
+/** Reading the letters out of the samples takes a while, and only has to happen again for other samples. */
+export const lettersQuery = (edges: ReadonlyArray<EdgeSource>) => {
+  const samples = samplesOf(edges);
+  return queryOptions({
+    queryKey: ["edge-letters", samples],
+    queryFn: () => loadLetters(samples),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+};
+
 export const songsQuery = queryOptions({
   queryKey: ["catalog", "songs"],
   queryFn: ({ signal }) => $fetchSongs({ signal }),
@@ -73,9 +84,11 @@ export const songQuery = (code: number) =>
   });
 
 /** The files of a song never change. A new recording has other names. */
-export const recordingQuery = (details: SongDetails) =>
-  queryOptions({
-    queryKey: ["recording", details],
-    queryFn: () => loadRecording(details),
+export const recordingQuery = ({ audio, easy, normal, hard }: SongDetails) => {
+  const files = { audio, easy, normal, hard };
+  return queryOptions({
+    queryKey: ["recording", files],
+    queryFn: () => loadRecording(files),
     staleTime: Number.POSITIVE_INFINITY,
   });
+};

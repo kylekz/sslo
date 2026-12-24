@@ -10,22 +10,21 @@ import {
 import type { Newcomer, ReplacedCard } from "@sslo/content/nextCatalog";
 import { Database } from "@sslo/database/Database";
 import {
-  adminActions,
   cardBook,
   cardDesigns,
   cards,
   contentDraft,
   contentRevisions,
-  memberships,
   players,
   themeReleases,
   themes,
 } from "@sslo/database/schema";
 import type { Gift } from "@sslo/database/types";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { Context, DateTime, Effect, Layer, Schema } from "effect";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { Context, DateTime, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
+import { Refused } from "./refused.server";
 
 const HISTORY = 10;
 
@@ -34,20 +33,6 @@ const SINGLE_CARDS = 2;
 
 /** Long enough for players who take a break. */
 const WELCOME_CARDS_KEPT_FOR = { days: 365 };
-
-/** The same cards cannot be in two featured packs at once. */
-export class AlreadyScheduled extends Schema.TaggedError<AlreadyScheduled>()(
-  "AlreadyScheduled",
-  {},
-) {}
-
-/** Another admin changed the draft since it was shown. */
-export class DraftChanged extends Schema.TaggedError<DraftChanged>()("DraftChanged", {}) {}
-
-/** Players could not get its cards yet, or it has no pictures for the shop when it is published. */
-export class ThemeNotReady extends Schema.TaggedError<ThemeNotReady>()("ThemeNotReady", {}) {}
-
-export class NotInDraft extends Schema.TaggedError<NotInDraft>()("NotInDraft", {}) {}
 
 const make = Effect.gen(function* () {
   const { db, transaction } = yield* Database;
@@ -77,24 +62,13 @@ const make = Effect.gen(function* () {
 
   /** What each of the last publications changed. */
   const history = Effect.fn("ContentEditor.history")(function* () {
-    const rows = yield* db
-      .select({
-        id: adminActions.id,
-        action: adminActions.action,
-        publishedAt: adminActions.createdAt,
-        publishedBy: memberships.username,
-      })
-      .from(adminActions)
-      .leftJoin(memberships, eq(memberships.id, adminActions.adminId))
-      .where(eq(sql`${adminActions.action}->>'kind'`, "published"))
-      .orderBy(desc(adminActions.createdAt))
-      .limit(HISTORY);
-    return rows.flatMap(({ id, action, publishedAt, publishedBy }) =>
+    const { entries } = yield* log.list({ kind: "published", limit: HISTORY });
+    return entries.flatMap(({ id, action, admin, createdAt }) =>
       action.kind === "published"
-        ? [{ id, publishedAt: publishedAt.getTime(), publishedBy, changes: action.changes }]
+        ? [{ id, publishedAt: createdAt, publishedBy: admin, changes: action.changes }]
         : [],
     );
-  }, Effect.orDie);
+  });
 
   const save = (content: GameContent, version: number) =>
     db.update(contentDraft).set({ content, version }).pipe(Effect.orDie);
@@ -119,7 +93,8 @@ const make = Effect.gen(function* () {
     const isTaken = others.some(
       (other) => other.release === theme.release && isOverlapping(other, theme),
     );
-    if (isTaken) return yield* new AlreadyScheduled();
+    // The same cards cannot be in two featured packs at once
+    if (isTaken) return yield* new Refused({ reason: "already_scheduled" });
     return {
       ...content,
       themes: [...others, theme].toSorted(
@@ -143,7 +118,7 @@ const make = Effect.gen(function* () {
           .where(and(isTheRelease, eq(themeReleases.isLimited, true)))
           .limit(1)
           .pipe(Effect.orDie);
-        if (ready === undefined) return yield* new ThemeNotReady();
+        if (ready === undefined) return yield* new Refused({ reason: "cannot_be_sold" });
         yield* db
           .update(themeReleases)
           .set({ isReleased: true })
@@ -162,7 +137,7 @@ const make = Effect.gen(function* () {
       admin,
       Effect.fnUntraced(function* (content) {
         const theme = content.themes.find((scheduled) => scheduled.id === id);
-        if (theme === undefined) return yield* new NotInDraft();
+        if (theme === undefined) return yield* new Refused({ reason: "not_on_schedule" });
         return yield* schedule(content, { ...theme, ...dates });
       }),
     );
@@ -177,7 +152,7 @@ const make = Effect.gen(function* () {
     transaction(
       Effect.gen(function* () {
         const saved = yield* draft.lock;
-        if (saved.version !== version) return yield* new DraftChanged();
+        if (saved.version !== version) return yield* new Refused({ reason: "draft_changed" });
         return yield* use(saved.content);
       }),
     );
@@ -242,7 +217,7 @@ const make = Effect.gen(function* () {
           const release = releases.get(id);
           return release !== undefined && (release.tenOffer ?? release.tenPicture) !== null;
         });
-        if (!isSellable) return yield* new ThemeNotReady();
+        if (!isSellable) return yield* new Refused({ reason: "schedule_not_ready" });
 
         const publishedAt = DateTime.toDateUtc(yield* DateTime.now);
         const known = new Set(live.catalog.releases.map(({ id }) => id));

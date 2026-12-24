@@ -1,10 +1,10 @@
 import { ActivityLog } from "@/lib/server/activityLog.server";
+import { gameText, runFind } from "@/lib/server/forms.server";
 import { Gifts } from "@/lib/server/gifts.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
 import { run } from "@/lib/server/runtime.server";
 import { GiftItems } from "@sslo/content/adminActions";
-import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
 
@@ -22,13 +22,9 @@ export const $searchPlayers = createServerFn({ method: "GET" })
 export const $fetchPlayer = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
   .validator(Schema.toStandardSchemaV1(Schema.Struct({ id: PlayerId })))
-  .handler(async ({ data }) => {
-    const player = await run(
-      Effect.flatMap(PlayerDirectory, (directory) => directory.find(data.id)),
-    );
-    if (player === undefined) throw notFound();
-    return player;
-  });
+  .handler(({ data }) =>
+    runFind(Effect.flatMap(PlayerDirectory, (directory) => directory.find(data.id))),
+  );
 
 export const $fetchBalanceHistory = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
@@ -43,13 +39,9 @@ export const $fetchBalanceHistory = createServerFn({ method: "GET" })
     ),
   );
 
-/** The game reads text between angle brackets as formatting, and Locale@ as the number of one of its own texts. */
+/** The game reads Locale@ as the number of one of its own texts. */
 const mailText = (maximum: number) =>
-  Schema.Trimmed.check(
-    Schema.isNonEmpty(),
-    Schema.isMaxLength(maximum),
-    Schema.isPattern(/^(?!Locale@)[^<>]*$/),
-  );
+  gameText(maximum).check(Schema.isNonEmpty(), Schema.isPattern(/^(?!Locale@)/));
 
 const GiftRequest = Schema.Struct({
   id: Schema.String.check(Schema.isUUID()),

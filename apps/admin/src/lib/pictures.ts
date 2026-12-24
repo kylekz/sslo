@@ -371,39 +371,14 @@ export const letteringPicture = async (name: string, position?: SoloPosition) =>
   });
 };
 
-/** The name with each position, as forms send it. */
+/** The name with each position. */
 export const soloLetteringPictures = async (name: string) => {
-  const [vocal, dance, rhythm] = await Promise.all([
+  const [Vocal, Dance, Rhythm] = await Promise.all([
     letteringPicture(name, "Vocal"),
     letteringPicture(name, "Dance"),
     letteringPicture(name, "Rhythm"),
   ]);
-  return { vocal, dance, rhythm };
-};
-
-/** A group's round sign. Without a picture, it is the name in a circle, like the one of [+ +]. */
-export const emblemPicture = async (name: string, file: File | undefined) => {
-  if (file !== undefined) {
-    return withPicture(file, (picture) =>
-      draw("emblem", (context) => {
-        clipToCircle(context);
-        fill(context, picture);
-      }),
-    );
-  }
-  await document.fonts.load(`700 24px ${FONT}`, name);
-  return draw("emblem", (context, width, height) => {
-    context.strokeStyle = "white";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.arc(width / 2, height / 2, width / 2 - 2, 0, 2 * Math.PI);
-    context.stroke();
-    fitFont(context, name, "700", 24, width - 16);
-    context.fillStyle = "white";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(name, width / 2, height / 2);
-  });
+  return { Vocal, Dance, Rhythm } satisfies Record<SoloPosition, File>;
 };
 
 /** A name on a dark background, for groups without a photo. */
@@ -421,14 +396,40 @@ const drawTitle = (context: CanvasRenderingContext2D, name: string, size: number
   context.fillText(name, width / 2, height / 2);
 };
 
-/** The wide picture of a group in the card book. */
-export const coverPicture = async (name: string, file: File | undefined) => {
-  if (file !== undefined) {
-    return withPicture(file, (picture) => draw("cover", (context) => fill(context, picture, 0.3)));
-  }
-  await document.fonts.load(`700 48px ${FONT}`, name);
-  return draw("cover", (context) => drawTitle(context, name, 48));
+/** The pictures of a group without photos. Its sign is the name in a circle, like the one of [+ +]. */
+export const titlePictures = async (name: string) => {
+  await document.fonts.load(`700 72px ${FONT}`, name);
+  const [emblem, cover, background] = await Promise.all([
+    draw("emblem", (context, width, height) => {
+      context.strokeStyle = "white";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(width / 2, height / 2, width / 2 - 2, 0, 2 * Math.PI);
+      context.stroke();
+      fitFont(context, name, "700", 24, width - 16);
+      context.fillStyle = "white";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(name, width / 2, height / 2);
+    }),
+    draw("cover", (context) => drawTitle(context, name, 48)),
+    draw("background", (context) => drawTitle(context, name, 72)),
+  ]);
+  return { emblem, cover, background };
 };
+
+/** A group's round sign. */
+export const emblemPicture = (file: File) =>
+  withPicture(file, (picture) =>
+    draw("emblem", (context) => {
+      clipToCircle(context);
+      fill(context, picture);
+    }),
+  );
+
+/** The wide picture of a group in the card book. */
+export const coverPicture = (file: File) =>
+  withPicture(file, (picture) => draw("cover", (context) => fill(context, picture, 0.3)));
 
 /** Continues the colours at one edge of a photo to the edge of the canvas, too blurred to recognise. */
 const stretchEdge = (
@@ -454,12 +455,8 @@ const FADE = 70;
  * What is behind the notes of a group's songs. The game fills the screen with this square, so phones only show the
  * middle of it. Like in the original ones, a wide photo gets blurred parts above and below, which tablets show.
  */
-export const backgroundPicture = async (name: string, file: File | undefined) => {
-  if (file === undefined) {
-    await document.fonts.load(`700 72px ${FONT}`, name);
-    return draw("background", (context) => drawTitle(context, name, 72));
-  }
-  return withPicture(file, (picture) =>
+export const backgroundPicture = (file: File) =>
+  withPicture(file, (picture) =>
     draw("background", (context, width, height) => {
       const photoHeight = (picture.height * width) / picture.width;
       const top = (height - photoHeight) / 2;
@@ -482,7 +479,6 @@ export const backgroundPicture = async (name: string, file: File | undefined) =>
       context.drawImage(photo, 0, top);
     }),
   );
-};
 
 /** Draws cards like a hand of cards, with how many the pack has. */
 const drawPack = (cards: ReadonlyArray<ImageBitmap>, label: string) =>

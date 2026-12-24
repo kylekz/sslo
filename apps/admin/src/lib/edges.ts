@@ -191,9 +191,14 @@ export type EdgeSource = {
   readonly pictures: ReadonlyArray<{ readonly grade: GradeLetter; readonly picture: string }>;
 };
 
-/** Collects the letters and stars for all grades from the edges of the original game. */
-export const loadLetters = async (edges: ReadonlyArray<EdgeSource>) => {
-  const samples = edges.filter(({ code }) => SAMPLES.includes(code));
+/** The edges that the letters and stars come from, without anything else that is known about them. */
+export const samplesOf = (edges: ReadonlyArray<EdgeSource>): ReadonlyArray<EdgeSource> =>
+  edges
+    .filter(({ code }) => SAMPLES.includes(code))
+    .map(({ code, pictures }) => ({ code, pictures }));
+
+/** Collects the letters and stars for all grades. */
+export const loadLetters = async (samples: ReadonlyArray<EdgeSource>) => {
   const letters = await Promise.all(
     GRADE_LETTERS.map(async (grade) => {
       const addresses = samples.flatMap(({ pictures }) =>

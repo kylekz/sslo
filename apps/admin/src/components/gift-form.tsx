@@ -3,16 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { GiftRequest } from "@/lib/server/gifts.server";
 import type { GiftItems } from "@sslo/content/adminActions";
 import { type ReactNode, useId, useState } from "react";
-
-export type GiftDraft = {
-  readonly id: string;
-  readonly items: GiftItems;
-  readonly subject: string;
-  readonly message: string;
-  readonly days: number;
-};
 
 const EMPTY: GiftItems = {
   diamonds: Number.NaN,
@@ -35,7 +28,7 @@ export function GiftForm({
   submitLabel: string;
   isPending: boolean;
   error?: string | false;
-  onSubmit: (gift: GiftDraft) => void;
+  onSubmit: (gift: GiftRequest) => void;
   /** More buttons next to the one that submits. */
   children?: ReactNode;
 }) {

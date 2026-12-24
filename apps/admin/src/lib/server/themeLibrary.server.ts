@@ -1,5 +1,4 @@
 import type { Admin } from "@sslo/auth/AdminSessions";
-import type { AdminAction } from "@sslo/content/adminActions";
 import {
   type CardDesign,
   FIRST_NEW_CODE,
@@ -9,10 +8,9 @@ import {
   themesIn,
 } from "@sslo/content/catalog";
 import { hasSamePictures } from "@sslo/content/catalogChanges";
-import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
 import { cardDesigns, contentDraft, themeReleases, themes } from "@sslo/database/schema";
-import { and, eq, isNull, max } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
@@ -39,7 +37,7 @@ export type CardUpload = {
   readonly theme: number;
   readonly member: number;
   /** Without one, only the prism card gets a new picture. */
-  readonly normal: CardPicture | undefined;
+  readonly normal?: CardPicture;
   readonly prism: CardPicture;
 };
 
@@ -57,11 +55,11 @@ export type Status = "live" | "released" | "draft";
 const newness = ({ status, releasedAt }: { status: Status; releasedAt: number | null }): number =>
   status === "live" ? (releasedAt ?? 0) : Number.MAX_SAFE_INTEGER;
 
-type ThemeChange = Extract<AdminAction, { kind: "catalog_changed" }>["change"];
+const cardsIn = (catalog: GameCatalog, code: number): ReadonlyArray<CardDesign> =>
+  themesIn(catalog).find((theme) => theme.code === code)?.cards ?? [];
 
 const make = Effect.gen(function* () {
-  const database = yield* Database;
-  const { db } = database;
+  const { db } = yield* Database;
   const draft = yield* Draft;
   const pictures = yield* Pictures;
   const log = yield* ActivityLog;
@@ -112,11 +110,7 @@ const make = Effect.gen(function* () {
     if (release === undefined || theme === undefined || group === undefined) return undefined;
 
     const names = memberNames(group, new Map(catalog.artists.map((row) => [row.code, row])));
-    const liveCards = new Map(
-      themesIn(live)
-        .find((candidate) => candidate.code === code)
-        ?.cards.map((card) => [card.code, card]),
-    );
+    const liveCards = new Map(cardsIn(live, code).map((card) => [card.code, card]));
     const slotOf = (card: CardDesign | undefined) => {
       if (card === undefined) return null;
       const before = liveCards.get(card.code);
@@ -126,7 +120,6 @@ const make = Effect.gen(function* () {
     };
     return {
       code,
-      release: release.id,
       name: theme.name,
       edges: theme.edges,
       smallName: addressOf(theme.smallName),
@@ -160,9 +153,6 @@ const make = Effect.gen(function* () {
     return { theme: found.themes, release: found.theme_releases, isLive, live: catalog };
   });
 
-  const record = (admin: Admin, what: ThemeChange, name: string) =>
-    log.record(admin, { kind: "catalog_changed", subject: "theme", change: what, name });
-
   const saveNames = ({ smallName, largeName }: ThemeLook) =>
     Effect.all({
       smallName: pictures.save("smallName", smallName),
@@ -174,11 +164,7 @@ const make = Effect.gen(function* () {
       draft.change(
         Effect.gen(function* () {
           const names = yield* saveNames(look);
-          const [last] = yield* db
-            .select({ id: max(themeReleases.id) })
-            .from(themeReleases)
-            .pipe(Effect.orDie);
-          const code = Math.max((last?.id ?? 0) + 1, FIRST_NEW_CODE);
+          const code = yield* draft.nextCode(themeReleases, themeReleases.id, FIRST_NEW_CODE);
           const createdAt = DateTime.toDateUtc(yield* DateTime.now);
           yield* db
             .insert(themeReleases)
@@ -195,7 +181,7 @@ const make = Effect.gen(function* () {
               ...names,
             })
             .pipe(Effect.orDie);
-          yield* record(admin, "created", look.name);
+          yield* log.recordChange(admin, "theme", "created", look.name);
           return code;
         }),
       ),
@@ -206,8 +192,7 @@ const make = Effect.gen(function* () {
    * this theme, and players who own one get another regular card of theirs when this is published.
    */
   const move = Effect.fnUntraced(function* (code: number, groupCode: number) {
-    const { catalog } = yield* readCatalog().pipe(Effect.provideService(Database, database));
-    const { live, isLive } = yield* locate(code);
+    const { live, draft: catalog } = yield* draft.catalogs;
     const theme = themesIn(catalog).find((candidate) => candidate.code === code);
     const target = catalog.groups.find((group) => group.code === groupCode);
     const source = catalog.groups.find((group) => group.code === theme?.group);
@@ -221,7 +206,7 @@ const make = Effect.gen(function* () {
       ),
     );
     const placeOf = new Map(target.members.map(({ code: member, artist }) => [artist, member]));
-    const liveCards = themesIn(live).find((candidate) => candidate.code === code)?.cards ?? [];
+    const liveCards = cardsIn(live, code);
     // Someone who had to leave with an earlier move may be back
     const known = new Set(theme.cards.map((card) => card.code));
     const cards = [...theme.cards, ...liveCards.filter((card) => !known.has(card.code))].map(
@@ -239,7 +224,7 @@ const make = Effect.gen(function* () {
         cards.find((row) => row.code === card.code)?.place === undefined &&
         !regular.some((row) => row.member === card.member && row.isPrism === card.isPrism),
     );
-    if (isLive && isStuck) return yield* new Refused({ reason: "owned_cards" });
+    if (isStuck) return yield* new Refused({ reason: "owned_cards" });
 
     yield* db.delete(cardDesigns).where(eq(cardDesigns.themeCode, code)).pipe(Effect.orDie);
     yield* db.update(themes).set({ groupCode }).where(eq(themes.code, code)).pipe(Effect.orDie);
@@ -272,7 +257,7 @@ const make = Effect.gen(function* () {
           .where(eq(themes.code, code))
           .pipe(Effect.orDie);
         if (theme.groupCode !== look.group) yield* move(code, look.group);
-        yield* record(admin, "changed", look.name);
+        yield* log.recordChange(admin, "theme", "changed", look.name);
       }),
     ),
   );
@@ -290,7 +275,7 @@ const make = Effect.gen(function* () {
             })
             .where(eq(themes.code, code))
             .pipe(Effect.orDie);
-          yield* record(admin, "changed", theme.name);
+          yield* log.recordChange(admin, "theme", "changed", theme.name);
         }),
       ),
   );
@@ -311,7 +296,12 @@ const make = Effect.gen(function* () {
             .set({ isReleased })
             .where(eq(themeReleases.id, release.id))
             .pipe(Effect.orDie);
-          yield* record(admin, isReleased ? "released" : "held_back", theme.name);
+          yield* log.recordChange(
+            admin,
+            "theme",
+            isReleased ? "released" : "held_back",
+            theme.name,
+          );
         }),
       ),
   );
@@ -352,11 +342,7 @@ const make = Effect.gen(function* () {
             if (!isChosen) changed.push({ isPrism: true, isOwnPicture: false, ...prismPaths });
           }
 
-          const [last] = yield* db
-            .select({ code: max(cardDesigns.code) })
-            .from(cardDesigns)
-            .pipe(Effect.orDie);
-          const next = Math.max((last?.code ?? 0) + 1, FIRST_NEW_CODE);
+          const next = yield* draft.nextCode(cardDesigns, cardDesigns.code, FIRST_NEW_CODE);
           for (const [index, { isPrism, ...picture }] of changed.entries()) {
             yield* db
               .insert(cardDesigns)
@@ -399,8 +385,7 @@ const make = Effect.gen(function* () {
     draft.change(
       Effect.gen(function* () {
         const { live } = yield* locate(code);
-        const theme = themesIn(live).find((candidate) => candidate.code === code);
-        const before = new Map(theme?.cards.map((card) => [card.code, card]));
+        const before = new Map(cardsIn(live, code).map((card) => [card.code, card]));
         const isOwn = and(eq(cardDesigns.themeCode, code), eq(cardDesigns.memberCode, member));
         for (const card of yield* db.select().from(cardDesigns).where(isOwn).pipe(Effect.orDie)) {
           const old = before.get(card.code);
@@ -425,7 +410,7 @@ const make = Effect.gen(function* () {
         if (isLive) return yield* new Refused({ reason: "is_live" });
         if (yield* isScheduled(release.id)) return yield* new Refused({ reason: "is_scheduled" });
         yield* db.delete(themeReleases).where(eq(themeReleases.id, release.id)).pipe(Effect.orDie);
-        yield* record(admin, "deleted", theme.name);
+        yield* log.recordChange(admin, "theme", "deleted", theme.name);
       }),
     ),
   );

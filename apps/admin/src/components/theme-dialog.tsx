@@ -19,9 +19,11 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useChange } from "@/hooks/use-change";
-import { formatDate, formatDay, plural } from "@/lib/format";
-import { $addTheme, $moveTheme, type ScheduleResult } from "@/lib/functions/content";
+import { describeDates } from "@/lib/describe";
+import { formatDate, plural } from "@/lib/format";
+import { $addTheme, $moveTheme } from "@/lib/functions/content";
 import { contentQuery, themesQuery } from "@/lib/queries/content";
+import { REFUSALS } from "@/lib/refusals";
 import type { Release } from "@/lib/server/themeLibrary.server";
 import { type GameContent, isOverlapping, type ScheduledTheme } from "@sslo/content/GameContent";
 import { addDays, dayAt, daysBetween } from "@sslo/content/koreanDays";
@@ -30,12 +32,6 @@ import { format, parseISO } from "date-fns";
 import { useId, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { toast } from "sonner";
-
-const PROBLEMS = {
-  already_scheduled: "This theme is already on during some of these days.",
-  not_in_draft: "Someone removed this theme in the meantime.",
-  not_ready: "This theme has no cards yet, or is not a limited one.",
-} satisfies Record<Exclude<ScheduleResult, "saved">, string>;
 
 const WEEK = 7;
 
@@ -110,7 +106,7 @@ export function ThemeDialog({
       release,
       releases,
     );
-  const problem = save.data !== undefined && save.data !== "saved" && PROBLEMS[save.data];
+  const problem = save.data !== undefined && save.data !== "saved" && REFUSALS[save.data];
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
@@ -178,8 +174,7 @@ export function ThemeDialog({
             </div>
             {dates !== undefined && (
               <FieldDescription>
-                {formatDay(dates.startsOn)} to {formatDay(addDays(dates.endsOn, -1))},{" "}
-                {plural(daysBetween(dates.startsOn, dates.endsOn), "day")}
+                {describeDates(dates)}, {plural(daysBetween(dates.startsOn, dates.endsOn), "day")}
               </FieldDescription>
             )}
             {sameGroup && (

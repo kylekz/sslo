@@ -1,3 +1,4 @@
+import { EmptyRow } from "@/components/empty-row";
 import { Page } from "@/components/page";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
@@ -89,19 +90,13 @@ function Players() {
                 </TableCell>
               </TableRow>
             ))}
-            {data?.players.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                  No player matches that.
-                </TableCell>
-              </TableRow>
-            )}
+            {data?.players.length === 0 && <EmptyRow columns={6}>No player matches that.</EmptyRow>}
           </TableBody>
         </Table>
       </div>
       {data?.hasMore && (
         <p className="text-muted-foreground">
-          These are the 25 who logged in last. Search to find others.
+          These are the {data.players.length} who logged in last. Search to find others.
         </p>
       )}
     </Page>

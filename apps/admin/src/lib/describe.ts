@@ -1,12 +1,12 @@
+import type { CatalogAction } from "@/lib/server/activityLog.server";
 import type { ProductInfo } from "@/lib/server/gameTables.server";
 import type { LedgerCause } from "@/lib/server/playerDirectory.server";
+import { LEVELS } from "@sslo/beatmaps/chart";
 import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
 import type { ContentChange } from "@sslo/content/changes";
 import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/GameContent";
 import type { Waiting } from "@sslo/content/nextCatalog";
 import { formatDay, formatLastDay, formatNumber, plural } from "./format";
-
-type CatalogAction = Extract<AdminAction, { kind: "catalog_changed" }>;
 
 export type GameInfo = {
   readonly releases: ReadonlyArray<{ readonly id: number; readonly name: string }>;
@@ -19,7 +19,10 @@ export const releaseName = ({ releases }: GameInfo, code: number): string =>
 export const findProduct = ({ products }: GameInfo, key: ProductKey): ProductInfo | undefined =>
   products.find(({ kind, code }) => kind === key.kind && code === key.code);
 
-const describeDates = ({ startsOn, endsOn }: ScheduledTheme): string =>
+export const describeDates = ({
+  startsOn,
+  endsOn,
+}: Pick<ScheduledTheme, "startsOn" | "endsOn">): string =>
   `${formatDay(startsOn)} to ${formatLastDay(endsOn)}`;
 
 /** One change in words. `from` and `to` are left out where there is nothing to compare. */
@@ -143,16 +146,15 @@ const SONG_REASONS = {
 export const describeWaiting = (item: Waiting): WaitingText => {
   switch (item.kind) {
     case "group":
-    case "members": {
-      const names = item.membersWithoutCard.join(", ");
       return {
-        title: item.kind === "group" ? item.group : `${names} in ${item.group}`,
-        reason:
-          item.kind === "group"
-            ? `No card in a released regular theme yet: ${names}`
-            : "No card in a regular theme yet, so players could not fill the place in their deck",
+        title: item.group,
+        reason: `No card in a released regular theme yet: ${item.membersWithoutCard.join(", ")}`,
       };
-    }
+    case "members":
+      return {
+        title: `${item.membersWithoutCard.join(", ")} in ${item.group}`,
+        reason: "No card in a regular theme yet, so players could not fill the place in their deck",
+      };
     case "theme":
       return {
         title: item.name,
@@ -206,8 +208,6 @@ export const describeAction = (action: AdminAction, nickname: string | null): st
   }
 };
 
-const DIFFICULTIES = ["easy", "normal", "hard"] as const;
-
 const causes = new Map(
   Object.entries({
     achievement: "Card book achievement",
@@ -233,7 +233,7 @@ const causes = new Map(
 
 export const describeCause = (cause: LedgerCause): string =>
   cause.kind === "song"
-    ? `Played ${cause.name} (${DIFFICULTIES[cause.difficulty]})`
+    ? `Played ${cause.name} (${LEVELS[cause.difficulty]})`
     : (causes.get(cause.name) ?? cause.name);
 
 const LEAGUES = ["Bronze", "Silver", "Gold"];

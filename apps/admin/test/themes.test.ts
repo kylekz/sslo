@@ -2,7 +2,6 @@ import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { EdgeLibrary } from "@/lib/server/edgeLibrary.server";
 import { GroupLibrary } from "@/lib/server/groupLibrary.server";
 import { type EdgePictures, Pictures } from "@/lib/server/pictures.server";
-import type { Refused } from "@/lib/server/refused.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { assert, layer } from "@effect/vitest";
 import type { Admin } from "@sslo/auth/AdminSessions";
@@ -22,12 +21,12 @@ import {
   addAdmin,
   addPlayer,
   CHUU,
-  errorOf,
   HEEJIN,
   HI_HIGH,
   LIMITED,
   PLUS,
   png,
+  reasonOf,
   TestPanel,
 } from "./TestPanel.ts";
 
@@ -80,9 +79,6 @@ const placesIn = Effect.fnUntraced(function* (group: number) {
 const HYUNJIN = HEEJIN + 1;
 const week = { startsOn: "2026-12-28", endsOn: "2027-01-04" };
 
-const reasonOf = <A, R>(change: Effect.Effect<A, Refused, R>) =>
-  Effect.map(Effect.flip(change), ({ reason }) => reason);
-
 const publish = Effect.fnUntraced(function* (admin: Admin) {
   const editor = yield* ContentEditor;
   const { version } = yield* editor.read();
@@ -92,7 +88,8 @@ const publish = Effect.fnUntraced(function* (admin: Admin) {
     .select()
     .from(contentRevisions)
     .orderBy(desc(contentRevisions.id))
-    .limit(1);
+    .limit(1)
+    .pipe(Effect.orDie);
   return revision ?? (yield* Effect.die("nothing was published"));
 });
 
@@ -166,8 +163,8 @@ layer(TestPanel)("Themes", (it) => {
 
       assert.strictEqual(yield* reasonOf(library.setReleased(admin, code, true)), "no_cards");
       assert.strictEqual(
-        yield* errorOf(editor.addTheme(admin, { release: code, ...week })),
-        "ThemeNotReady",
+        yield* reasonOf(editor.addTheme(admin, { release: code, ...week })),
+        "cannot_be_sold",
       );
       yield* library.putCard(card(code, HEEJIN, false, 1));
       assert.deepStrictEqual(yield* changesNow, []);
@@ -177,7 +174,7 @@ layer(TestPanel)("Themes", (it) => {
       assert.strictEqual(yield* reasonOf(library.setReleased(admin, code, false)), "is_scheduled");
 
       // The shop still needs its pictures
-      assert.strictEqual(yield* errorOf(publish(admin)), "ThemeNotReady");
+      assert.strictEqual(yield* reasonOf(publish(admin)), "schedule_not_ready");
       const pack = png("shopPack", 1);
       yield* library.putShopPictures(code, {
         ten: pack,

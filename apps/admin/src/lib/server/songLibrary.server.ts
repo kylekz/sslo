@@ -11,7 +11,7 @@ import {
 import { songFileName, songFilePath } from "@sslo/content/songFiles";
 import { Database } from "@sslo/database/Database";
 import { groups, songDetails, songFiles, songs } from "@sslo/database/schema";
-import { eq, max } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
@@ -59,13 +59,11 @@ const make = Effect.gen(function* () {
         return {
           code: song.code,
           name: song.name,
-          group: { code: song.group, name: names.get(song.group) ?? "Unknown" },
+          group: names.get(song.group) ?? "Unknown",
           seconds: details?.seconds ?? 0,
           notes: LEVELS.map((level) => details?.[`${level}Notes`] ?? 0),
           isHidden: song.isHidden,
           isLive: isLive.has(song.code),
-          /** Whether the panel has its own recording of it. */
-          isOurs: song.details !== null,
         };
       })
       .toReversed();
@@ -87,6 +85,7 @@ const make = Effect.gen(function* () {
       name: song.name,
       isHidden: song.isHidden,
       isLive: live.songs.some((other) => other.code === code),
+      /** Whether the panel has its own recording of it. */
       isOurs: song.details !== null,
       details: details ?? null,
       group: {
@@ -132,7 +131,7 @@ const make = Effect.gen(function* () {
       hard: store(charts.hard, "seq"),
     });
 
-  const record = Effect.fnUntraced(function* (upload: SongUpload) {
+  const storeRecording = Effect.fnUntraced(function* (upload: SongUpload) {
     const seconds = secondsOfAudio(upload.audio);
     const previewSeconds = secondsOfAudio(upload.preview);
     if (
@@ -152,26 +151,19 @@ const make = Effect.gen(function* () {
     } satisfies Recording;
   });
 
-  const logged = (admin: Admin, change: "created" | "changed" | "deleted", name: string) =>
-    log.record(admin, { kind: "catalog_changed", subject: "song", change, name });
-
   const create = Effect.fn("SongLibrary.create")(
     (admin: Admin, { name, ...facts }: SongFacts, group: number, upload: SongUpload) =>
       draft.change(
         Effect.gen(function* () {
-          const [last] = yield* db
-            .select({ code: max(songs.code) })
-            .from(songs)
-            .pipe(Effect.orDie);
-          const code = Math.max((last?.code ?? 0) + 1, SONG_CODES.first);
+          const code = yield* draft.nextCode(songs, songs.code, SONG_CODES.first);
           if (code > SONG_CODES.last) return yield* Effect.die("there are no song numbers left");
-          const recording = yield* record(upload);
+          const recording = yield* storeRecording(upload);
           yield* db.insert(songs).values({ code, name, groupCode: group }).pipe(Effect.orDie);
           yield* db
             .insert(songDetails)
             .values({ songCode: code, ...facts, ...recording })
             .pipe(Effect.orDie);
-          yield* logged(admin, "created", name);
+          yield* log.recordChange(admin, "song", "created", name);
           return code;
         }),
       ),
@@ -200,7 +192,7 @@ const make = Effect.gen(function* () {
           const { details } = yield* load(code);
           yield* put(code, { ...details, ...facts });
           yield* db.update(songs).set({ name }).where(eq(songs.code, code)).pipe(Effect.orDie);
-          yield* logged(admin, "changed", name);
+          yield* log.recordChange(admin, "song", "changed", name);
         }),
       ),
   );
@@ -211,8 +203,8 @@ const make = Effect.gen(function* () {
       draft.change(
         Effect.gen(function* () {
           const { song, details } = yield* load(code);
-          yield* put(code, { ...details, ...(yield* record(upload)) });
-          yield* logged(admin, "changed", song.name);
+          yield* put(code, { ...details, ...(yield* storeRecording(upload)) });
+          yield* log.recordChange(admin, "song", "changed", song.name);
         }),
       ),
   );
@@ -243,7 +235,7 @@ const make = Effect.gen(function* () {
           if (seconds === undefined) return yield* new Refused({ reason: "unusable_audio" });
           const counted = yield* inspect(charts, seconds);
           yield* put(code, { ...details, ...(yield* storeCharts(charts)), ...counted });
-          yield* logged(admin, "changed", song.name);
+          yield* log.recordChange(admin, "song", "changed", song.name);
         }),
       ),
   );
@@ -259,7 +251,7 @@ const make = Effect.gen(function* () {
             .returning({ name: songs.name })
             .pipe(Effect.orDie);
           if (changed === undefined) return yield* Effect.die("no such song");
-          yield* logged(admin, "changed", changed.name);
+          yield* log.recordChange(admin, "song", "changed", changed.name);
         }),
       ),
   );
@@ -276,7 +268,7 @@ const make = Effect.gen(function* () {
           .where(eq(songs.code, code))
           .returning({ name: songs.name })
           .pipe(Effect.orDie);
-        if (removed !== undefined) yield* logged(admin, "deleted", removed.name);
+        if (removed !== undefined) yield* log.recordChange(admin, "song", "deleted", removed.name);
       }),
     ),
   );
@@ -290,7 +282,7 @@ const make = Effect.gen(function* () {
         picture,
         colour,
         textColour,
-      }: Omit<AlbumLook, "picture"> & { readonly picture: Uint8Array | undefined },
+      }: Omit<AlbumLook, "picture"> & { readonly picture?: Uint8Array },
     ) =>
       draft.change(
         Effect.gen(function* () {
@@ -305,12 +297,7 @@ const make = Effect.gen(function* () {
             .returning({ name: groups.name })
             .pipe(Effect.orDie);
           if (changed === undefined) return yield* Effect.die("no such group");
-          yield* log.record(admin, {
-            kind: "catalog_changed",
-            subject: "group",
-            change: "changed",
-            name: changed.name,
-          });
+          yield* log.recordChange(admin, "group", "changed", changed.name);
         }),
       ),
   );

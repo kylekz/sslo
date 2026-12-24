@@ -13,10 +13,10 @@ import {
   ticksAt,
   type View,
 } from "@/lib/beatmap-canvas";
+import type { Charts } from "@/lib/song-files";
 import { decodeSound, openSong, type SongPlayer } from "@/lib/song-player";
 import {
   BOARDS,
-  type Chart,
   countNotes,
   findFaults,
   lengthOf,
@@ -49,7 +49,6 @@ import { useBlocker } from "@tanstack/react-router";
 import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
-export type Charts = Readonly<Record<Level, Chart>>;
 type AllNotes = Readonly<Record<Level, ReadonlyArray<Note>>>;
 
 const HEIGHT = { easy: 220, normal: 280, hard: 380 } as const satisfies Record<Level, number>;
@@ -212,14 +211,7 @@ function Editor({
         drawScene(
           canvas.current,
           { notes: shown, selected: dragged ?? selected, faults, peaks: player.peaks, step, now },
-          {
-            lanes,
-            bpm,
-            pixelsPerBeat: zoom,
-            scrolled: box.scrollLeft,
-            width: box.clientWidth,
-            height,
-          },
+          viewNow(),
           COLOURS[isDark.matches ? "dark" : "light"],
         );
       }
@@ -308,10 +300,9 @@ function Editor({
   const release = () => {
     if (drag === undefined || dragged === undefined) return;
     setDrag(undefined);
-    if (drag.kind === "draw") return change(addNote(notes, dragged), dragged);
     // A click without a move only selects the note
-    if (JSON.stringify(dragged) !== JSON.stringify(drag.note))
-      change(replaceNote(notes, drag.note, dragged), dragged);
+    if (drag.kind === "draw" || JSON.stringify(dragged) !== JSON.stringify(drag.note))
+      change(shown, dragged);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {

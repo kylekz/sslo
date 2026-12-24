@@ -1,3 +1,4 @@
+import { NameField } from "@/components/name-field";
 import { Page } from "@/components/page";
 import { PictureInput } from "@/components/picture-input";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
+import { type Fields, formOf } from "@/lib/forms";
 import { $changeArtist, $createArtist, $deleteArtist } from "@/lib/functions/groups";
 import {
   letteringPicture,
@@ -122,21 +124,18 @@ function ArtistDialog({ artist, onClose }: { artist?: ArtistDetails; onClose: ()
     if (report(result, success)) onClose();
   };
   const save = useChange({
-    change: async (form: FormData) => {
-      form.set("lettering", await letteringPicture(name.trim()));
+    change: async (typed: Fields) => {
       // The headshot can also be cut out of the photo
       const face = headshot ?? photo;
-      if (face !== undefined) form.set("portrait", await portraitPicture(face.file));
-      if (photo !== undefined) {
-        const { small, large } = await placeholderPictures(photo.file, name.trim());
-        form.set("smallPlaceholder", small);
-        form.set("largePlaceholder", large);
-      }
-      if (artist === undefined) return $createArtist({ data: form });
-      form.set("code", `${artist.code}`);
-      for (const [field, picture] of Object.entries(await soloLetteringPictures(name.trim())))
-        form.set(field, picture);
-      return $changeArtist({ data: form });
+      const profile = {
+        ...typed,
+        lettering: await letteringPicture(name.trim()),
+        portrait: face && (await portraitPicture(face.file)),
+        placeholder: photo && (await placeholderPictures(photo.file, name.trim())),
+      };
+      if (artist === undefined) return $createArtist({ data: formOf(profile) });
+      const soloLettering = await soloLetteringPictures(name.trim());
+      return $changeArtist({ data: formOf({ ...profile, code: `${artist.code}`, soloLettering }) });
     },
     onSuccess: finish("Saved to the draft."),
   });
@@ -165,23 +164,11 @@ function ArtistDialog({ artist, onClose }: { artist?: ArtistDetails; onClose: ()
           className="contents"
           onSubmit={(event) => {
             event.preventDefault();
-            save.mutate(new FormData(event.currentTarget));
+            save.mutate(Object.fromEntries(new FormData(event.currentTarget)));
           }}
         >
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
-              <Input
-                id={`${id}-name`}
-                name="name"
-                required
-                maxLength={30}
-                pattern="[^<>]*\S[^<>]*"
-                title="Without < and >"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </Field>
+            <NameField name="name" value={name} onChange={setName} />
             {fields.map(({ field, label, type, value }) => (
               <Field key={field}>
                 <FieldLabel htmlFor={`${id}-${field}`}>{label}</FieldLabel>

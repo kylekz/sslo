@@ -1,6 +1,6 @@
+import { NameField } from "@/components/name-field";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { namePictures } from "@/lib/pictures";
 import { edgesQuery, groupsQuery } from "@/lib/queries/content";
@@ -50,19 +50,7 @@ export function ThemeForm({
       }}
     >
       <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
-          <Input
-            id={`${id}-name`}
-            name="name"
-            required
-            maxLength={30}
-            pattern="[^<>]*\S[^<>]*"
-            title="Without < and >"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </Field>
+        <NameField name="name" value={name} onChange={setName} />
         <Field>
           <FieldLabel htmlFor={`${id}-group`}>Group</FieldLabel>
           <NativeSelect

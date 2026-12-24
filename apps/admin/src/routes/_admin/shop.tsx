@@ -231,7 +231,7 @@ function ProductRow({
           id={formId}
           onSubmit={(event) => {
             event.preventDefault();
-            save.mutate(undefined);
+            save.mutate();
           }}
         >
           <Button

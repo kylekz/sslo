@@ -1,4 +1,5 @@
 import { ContentEditor } from "@/lib/server/contentEditor.server";
+import { runChange } from "@/lib/server/forms.server";
 import { GameTables } from "@/lib/server/gameTables.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { run } from "@/lib/server/runtime.server";
@@ -30,21 +31,13 @@ const Dates = Schema.Struct({ startsOn: KoreanDay, endsOn: KoreanDay }).check(
   Schema.makeFilter(({ startsOn, endsOn }) => startsOn < endsOn),
 );
 
-export type ScheduleResult = "saved" | "already_scheduled" | "not_in_draft" | "not_ready";
-
 export const $addTheme = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(Schema.toStandardSchemaV1(Schema.Struct({ release: Schema.Int, dates: Dates })))
   .handler(({ data: { release, dates }, context }) =>
-    run(
+    runChange(
       Effect.flatMap(ContentEditor, (editor) =>
         editor.addTheme(context.admin, { release, ...dates }),
-      ).pipe(
-        Effect.as<ScheduleResult>("saved"),
-        Effect.catchTags({
-          AlreadyScheduled: () => Effect.succeed<ScheduleResult>("already_scheduled"),
-          ThemeNotReady: () => Effect.succeed<ScheduleResult>("not_ready"),
-        }),
       ),
     ),
   );
@@ -53,14 +46,8 @@ export const $moveTheme = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(Schema.toStandardSchemaV1(Schema.Struct({ id: Schema.Int, dates: Dates })))
   .handler(({ data: { id, dates }, context }) =>
-    run(
-      Effect.flatMap(ContentEditor, (editor) => editor.moveTheme(context.admin, id, dates)).pipe(
-        Effect.as<ScheduleResult>("saved"),
-        Effect.catchTags({
-          AlreadyScheduled: () => Effect.succeed<ScheduleResult>("already_scheduled"),
-          NotInDraft: () => Effect.succeed<ScheduleResult>("not_in_draft"),
-        }),
-      ),
+    runChange(
+      Effect.flatMap(ContentEditor, (editor) => editor.moveTheme(context.admin, id, dates)),
     ),
   );
 
@@ -115,20 +102,12 @@ export const $saveSongRewards = createServerFn({ method: "POST" })
 
 const Draft = Schema.Struct({ version: Schema.Int });
 
-export type FinishResult = "done" | "draft_changed" | "theme_not_ready";
-
 export const $publish = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(Schema.toStandardSchemaV1(Draft))
   .handler(({ data, context }) =>
-    run(
-      Effect.flatMap(ContentEditor, (editor) => editor.publish(context.admin, data.version)).pipe(
-        Effect.as<FinishResult>("done"),
-        Effect.catchTags({
-          DraftChanged: () => Effect.succeed<FinishResult>("draft_changed"),
-          ThemeNotReady: () => Effect.succeed<FinishResult>("theme_not_ready"),
-        }),
-      ),
+    runChange(
+      Effect.flatMap(ContentEditor, (editor) => editor.publish(context.admin, data.version)),
     ),
   );
 
@@ -136,10 +115,7 @@ export const $discardDraft = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(Schema.toStandardSchemaV1(Draft))
   .handler(({ data, context }) =>
-    run(
-      Effect.flatMap(ContentEditor, (editor) => editor.discard(context.admin, data.version)).pipe(
-        Effect.as<FinishResult>("done"),
-        Effect.catchTag("DraftChanged", () => Effect.succeed<FinishResult>("draft_changed")),
-      ),
+    runChange(
+      Effect.flatMap(ContentEditor, (editor) => editor.discard(context.admin, data.version)),
     ),
   );

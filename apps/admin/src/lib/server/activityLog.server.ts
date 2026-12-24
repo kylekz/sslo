@@ -7,6 +7,8 @@ import { Context, DateTime, Effect, Layer } from "effect";
 
 const PAGE = 30;
 
+export type CatalogAction = Extract<AdminAction, { kind: "catalog_changed" }>;
+
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
 
@@ -33,15 +35,25 @@ const make = Effect.gen(function* () {
     return added.length > 0;
   }, Effect.orDie);
 
+  /** Writes down a change of something players can collect. */
+  const recordChange = (
+    admin: Admin,
+    subject: CatalogAction["subject"],
+    change: CatalogAction["change"],
+    name: string,
+  ) => record(admin, { kind: "catalog_changed", subject, change, name });
+
   /** Newest first. `before` is the time of the last entry someone has already seen. */
   const list = Effect.fn("ActivityLog.list")(function* ({
     kind,
     playerId,
     before,
+    limit = PAGE,
   }: {
     readonly kind?: AdminAction["kind"];
     readonly playerId?: number;
     readonly before?: number;
+    readonly limit?: number;
   }) {
     const rows = yield* db
       .select({
@@ -63,14 +75,14 @@ const make = Effect.gen(function* () {
         ),
       )
       .orderBy(desc(adminActions.createdAt))
-      .limit(PAGE + 1);
+      .limit(limit + 1);
     return {
-      entries: rows.slice(0, PAGE).map((row) => ({ ...row, createdAt: row.createdAt.getTime() })),
-      hasMore: rows.length > PAGE,
+      entries: rows.slice(0, limit).map((row) => ({ ...row, createdAt: row.createdAt.getTime() })),
+      hasMore: rows.length > limit,
     };
   }, Effect.orDie);
 
-  return { record, list };
+  return { record, recordChange, list };
 });
 
 export class ActivityLog extends Context.Service<ActivityLog, Effect.Success<typeof make>>()(

@@ -1,6 +1,9 @@
 import { Schema } from "effect";
 
 export const REASONS = [
+  "already_scheduled",
+  "cannot_be_sold",
+  "draft_changed",
   "group_is_used",
   "group_size",
   "artist_is_used",
@@ -8,8 +11,10 @@ export const REASONS = [
   "is_live",
   "is_scheduled",
   "no_cards",
+  "not_on_schedule",
   "other_song",
   "owned_cards",
+  "schedule_not_ready",
   "solo_group",
   "unusable_audio",
   "unusable_chart",
@@ -17,7 +22,7 @@ export const REASONS = [
 ] as const;
 export type Reason = (typeof REASONS)[number];
 
-/** A change that would break the game, or something players already have. */
+/** A change that would break the game or something players already have, or that comes too late. */
 export class Refused extends Schema.TaggedError<Refused>()("Refused", {
   reason: Schema.Literals(REASONS),
 }) {}

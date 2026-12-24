@@ -1,5 +1,4 @@
 import type { Admin } from "@sslo/auth/AdminSessions";
-import type { AdminAction } from "@sslo/content/adminActions";
 import {
   FIRST_NEW_CODE,
   type GameCatalog,
@@ -14,7 +13,7 @@ import {
 } from "@sslo/content/catalog";
 import { Database } from "@sslo/database/Database";
 import { artists, groupMembers, groups, songs, themes } from "@sslo/database/schema";
-import { asc, eq, inArray, max } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
@@ -32,9 +31,9 @@ export type ArtistProfile = {
 
 /** An artist's face as the game shows it. The browser makes all of them from photos. */
 export type ArtistPictures = {
-  readonly portrait: Uint8Array | undefined;
+  readonly portrait?: Uint8Array;
   /** The grey card that stands for one the player does not have. */
-  readonly placeholder: { readonly small: Uint8Array; readonly large: Uint8Array } | undefined;
+  readonly placeholder?: { readonly small: Uint8Array; readonly large: Uint8Array };
 };
 
 /** The name of a solo artist as a picture, once with each position behind it. */
@@ -47,12 +46,10 @@ export type Lineup =
 
 export type GroupLook = {
   readonly name: string;
-  readonly emblem: Uint8Array | undefined;
-  readonly cover: Uint8Array | undefined;
-  readonly background: Uint8Array | undefined;
+  readonly emblem?: Uint8Array;
+  readonly cover?: Uint8Array;
+  readonly background?: Uint8Array;
 };
-
-type CatalogChange = Extract<AdminAction, { kind: "catalog_changed" }>;
 
 type ArtistRow = typeof artists.$inferSelect;
 
@@ -65,13 +62,6 @@ const make = Effect.gen(function* () {
   const draft = yield* Draft;
   const pictures = yield* Pictures;
   const log = yield* ActivityLog;
-
-  const record = (
-    admin: Admin,
-    subject: CatalogChange["subject"],
-    change: CatalogChange["change"],
-    name: string,
-  ) => log.record(admin, { kind: "catalog_changed", subject, change, name });
 
   const namesIn = (catalog: GameCatalog, group: Group) =>
     memberNames(group, new Map(catalog.artists.map((artist) => [artist.code, artist])));
@@ -177,10 +167,7 @@ const make = Effect.gen(function* () {
     (
       admin: Admin,
       { lettering, ...profile }: ArtistProfile,
-      {
-        portrait,
-        placeholder,
-      }: Required<{ [K in keyof ArtistPictures]: NonNullable<ArtistPictures[K]> }>,
+      { portrait, placeholder }: Required<ArtistPictures>,
     ) =>
       draft.change(
         Effect.gen(function* () {
@@ -194,7 +181,7 @@ const make = Effect.gen(function* () {
               largePlaceholder: yield* pictures.save("largeCard", placeholder.large),
             })
             .pipe(Effect.orDie);
-          yield* record(admin, "artist", "created", profile.name);
+          yield* log.recordChange(admin, "artist", "created", profile.name);
         }),
       ),
   );
@@ -218,19 +205,20 @@ const make = Effect.gen(function* () {
             .from(artists)
             .where(eq(artists.code, code))
             .pipe(Effect.orDie);
-          const name =
+          // Without a new name, the old lettering stays
+          const newLettering =
             before?.name === profile.name
-              ? {}
-              : { lettering: yield* pictures.save("lettering", lettering) };
+              ? undefined
+              : yield* pictures.save("lettering", lettering);
           yield* db
             .update(artists)
-            .set({ ...profile, ...name, ...(yield* savePictures(uploads)) })
+            .set({ ...profile, lettering: newLettering, ...(yield* savePictures(uploads)) })
             .where(eq(artists.code, code))
             .pipe(Effect.orDie);
-          if (name.lettering !== undefined) {
+          if (newLettering !== undefined) {
             yield* db
               .update(groupMembers)
-              .set({ lettering: name.lettering })
+              .set({ lettering: newLettering })
               .where(eq(groupMembers.artistCode, code))
               .pipe(Effect.orDie);
             const { draft: catalog } = yield* draft.catalogs;
@@ -245,7 +233,7 @@ const make = Effect.gen(function* () {
                 .pipe(Effect.orDie);
             }
           }
-          yield* record(admin, "artist", "changed", profile.name);
+          yield* log.recordChange(admin, "artist", "changed", profile.name);
         }),
       ),
   );
@@ -261,18 +249,13 @@ const make = Effect.gen(function* () {
           .where(eq(artists.code, code))
           .returning({ name: artists.name })
           .pipe(Effect.orDie);
-        if (removed !== undefined) yield* record(admin, "artist", "deleted", removed.name);
+        if (removed !== undefined)
+          yield* log.recordChange(admin, "artist", "deleted", removed.name);
       }),
     ),
   );
 
-  const nextMemberCode = Effect.gen(function* () {
-    const [last] = yield* db
-      .select({ code: max(groupMembers.code) })
-      .from(groupMembers)
-      .pipe(Effect.orDie);
-    return Math.max((last?.code ?? 0) + 1, FIRST_NEW_CODE);
-  });
+  const nextMemberCode = draft.nextCode(groupMembers, groupMembers.code, FIRST_NEW_CODE);
 
   /** A place in a group, which starts with the artist's own pictures. */
   const placeOf = (artist: ArtistRow) => ({
@@ -328,15 +311,11 @@ const make = Effect.gen(function* () {
   });
 
   const create = Effect.fn("GroupLibrary.create")(
-    (admin: Admin, look: { [K in keyof GroupLook]: NonNullable<GroupLook[K]> }, lineup: Lineup) =>
+    (admin: Admin, look: Required<GroupLook>, lineup: Lineup) =>
       draft.change(
         Effect.gen(function* () {
           const places = yield* placesFor(lineup);
-          const [last] = yield* db
-            .select({ code: max(groups.code) })
-            .from(groups)
-            .pipe(Effect.orDie);
-          const code = Math.max((last?.code ?? 0) + 1, FIRST_NEW_CODE);
+          const code = yield* draft.nextCode(groups, groups.code, FIRST_NEW_CODE);
           yield* db
             .insert(groups)
             .values({
@@ -359,7 +338,7 @@ const make = Effect.gen(function* () {
               })),
             )
             .pipe(Effect.orDie);
-          yield* record(admin, "group", "created", look.name);
+          yield* log.recordChange(admin, "group", "created", look.name);
           return code;
         }),
       ),
@@ -379,7 +358,7 @@ const make = Effect.gen(function* () {
             })
             .where(eq(groups.code, code))
             .pipe(Effect.orDie);
-          yield* record(admin, "group", "changed", name);
+          yield* log.recordChange(admin, "group", "changed", name);
         }),
       ),
   );
@@ -406,7 +385,7 @@ const make = Effect.gen(function* () {
         if (uses.some((count) => count > 0)) return yield* new Refused({ reason: "group_is_used" });
         const name = yield* nameOf(code);
         yield* db.delete(groups).where(eq(groups.code, code)).pipe(Effect.orDie);
-        yield* record(admin, "group", "deleted", name);
+        yield* log.recordChange(admin, "group", "deleted", name);
       }),
     ),
   );
@@ -420,7 +399,7 @@ const make = Effect.gen(function* () {
           .set({ groupCode: group })
           .where(eq(songs.code, song))
           .pipe(Effect.orDie);
-        yield* record(admin, "group", "changed", yield* nameOf(group));
+        yield* log.recordChange(admin, "group", "changed", yield* nameOf(group));
       }),
     ),
   );
@@ -447,11 +426,7 @@ const make = Effect.gen(function* () {
           const members = yield* membersOf(group);
           if (members.length >= GROUP_SIZE.largest)
             return yield* new Refused({ reason: "group_size" });
-          const [artist] = yield* db
-            .select()
-            .from(artists)
-            .where(eq(artists.code, artistCode))
-            .pipe(Effect.orDie);
+          const [artist] = yield* findArtists([artistCode]);
           if (artist === undefined) return yield* Effect.die("there is no such artist");
           const code = yield* nextMemberCode;
           yield* db
@@ -459,7 +434,7 @@ const make = Effect.gen(function* () {
             .values({ code, groupCode: group, position, ...placeOf(artist) })
             .pipe(Effect.orDie);
           yield* reorder([...members.slice(0, position), { code }, ...members.slice(position)]);
-          yield* record(admin, "group", "changed", yield* nameOf(group));
+          yield* log.recordChange(admin, "group", "changed", yield* nameOf(group));
         }),
       ),
   );
@@ -480,7 +455,7 @@ const make = Effect.gen(function* () {
           const member = yield* locateMember(code);
           const others = (yield* membersOf(member.groupCode)).filter((row) => row.code !== code);
           yield* reorder([...others.slice(0, position), member, ...others.slice(position)]);
-          yield* record(admin, "group", "changed", yield* nameOf(member.groupCode));
+          yield* log.recordChange(admin, "group", "changed", yield* nameOf(member.groupCode));
         }),
       ),
   );
@@ -490,7 +465,7 @@ const make = Effect.gen(function* () {
     (
       admin: Admin,
       code: number,
-      { lettering, ...uploads }: ArtistPictures & { readonly lettering: Uint8Array | undefined },
+      { lettering, ...uploads }: ArtistPictures & { readonly lettering?: Uint8Array },
     ) =>
       draft.change(
         Effect.gen(function* () {
@@ -503,7 +478,7 @@ const make = Effect.gen(function* () {
             })
             .where(eq(groupMembers.code, code))
             .pipe(Effect.orDie);
-          yield* record(admin, "group", "changed", yield* nameOf(member.groupCode));
+          yield* log.recordChange(admin, "group", "changed", yield* nameOf(member.groupCode));
         }),
       ),
   );
@@ -521,7 +496,7 @@ const make = Effect.gen(function* () {
           return yield* new Refused({ reason: "group_size" });
         yield* db.delete(groupMembers).where(eq(groupMembers.code, code)).pipe(Effect.orDie);
         yield* reorder(others);
-        yield* record(admin, "group", "changed", yield* nameOf(member.groupCode));
+        yield* log.recordChange(admin, "group", "changed", yield* nameOf(member.groupCode));
       }),
     ),
   );

@@ -24,10 +24,13 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { useChange } from "@/hooks/use-change";
 import { describeWaiting } from "@/lib/describe";
 import { formatTime, plural } from "@/lib/format";
-import { $discardDraft, $publish, type FinishResult } from "@/lib/functions/content";
+import { formOf } from "@/lib/forms";
+import { $discardDraft, $publish } from "@/lib/functions/content";
 import { $putShopPictures } from "@/lib/functions/themes";
 import { shopPictures } from "@/lib/pictures";
 import { contentQuery, publicationsQuery, themesQuery } from "@/lib/queries/content";
+import { REFUSALS } from "@/lib/refusals";
+import type { ChangeResult } from "@/lib/server/forms.server";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -37,38 +40,32 @@ export const Route = createFileRoute("/_admin/publish")({
   component: Publish,
 });
 
-const PROBLEMS = {
-  draft_changed: "Someone changed the draft just now. Check it again.",
-  theme_not_ready:
-    "Players could not get the cards of a theme on the schedule. Nothing was published.",
-} satisfies Record<Exclude<FinishResult, "done">, string>;
-
-const report = (success: string) => (result: FinishResult) =>
-  result === "done" ? toast.success(success) : toast.warning(PROBLEMS[result]);
+/** Nothing went wrong when the draft was not ready, so this only warns. */
+const announce = (success: string) => (result: ChangeResult) =>
+  result === "saved" ? toast.success(success) : toast.warning(REFUSALS[result]);
 
 function Publish() {
   const { draft, changes, canDiscard, waiting, newcomers, version } =
     useSuspenseQuery(contentQuery).data;
   const releases = useSuspenseQuery(themesQuery).data;
-  const scheduled = releases.filter(({ id }) => draft.themes.some(({ release }) => release === id));
   const publications = useSuspenseQuery(publicationsQuery).data;
   const publish = useChange({
     change: async () => {
-      for (const { id, pictures } of scheduled.filter((release) => release.needsShopPictures)) {
-        const data = new FormData();
-        data.set("release", `${id}`);
-        for (const [name, picture] of Object.entries(await shopPictures(pictures))) {
-          data.set(name, picture);
-        }
-        await $putShopPictures({ data });
-      }
+      const withoutPictures = releases.filter(
+        ({ id, needsShopPictures }) =>
+          needsShopPictures && draft.themes.some(({ release }) => release === id),
+      );
+      for (const { id, pictures } of withoutPictures)
+        await $putShopPictures({
+          data: formOf({ release: `${id}`, ...(await shopPictures(pictures)) }),
+        });
       return $publish({ data: { version } });
     },
-    onSuccess: report("Published. Players get it the next time they open the game."),
+    onSuccess: announce("Published. Players get it the next time they open the game."),
   });
   const discard = useChange({
     change: () => $discardDraft({ data: { version } }),
-    onSuccess: report("The schedule, the shop and song rewards are as in the live game again."),
+    onSuccess: announce("The schedule, the shop and song rewards are as in the live game again."),
   });
   const isPending = publish.isPending || discard.isPending;
 
@@ -110,7 +107,7 @@ function Publish() {
             </p>
           </CardContent>
           <CardFooter className="gap-2">
-            <Button disabled={isPending} onClick={() => publish.mutate(undefined)}>
+            <Button disabled={isPending} onClick={() => publish.mutate()}>
               Publish
             </Button>
             {canDiscard && (
@@ -128,10 +125,7 @@ function Publish() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Keep them</AlertDialogCancel>
-                    <AlertDialogAction
-                      variant="destructive"
-                      onClick={() => discard.mutate(undefined)}
-                    >
+                    <AlertDialogAction variant="destructive" onClick={() => discard.mutate()}>
                       Discard
                     </AlertDialogAction>
                   </AlertDialogFooter>

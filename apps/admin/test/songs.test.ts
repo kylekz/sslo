@@ -6,7 +6,7 @@ import { encodeSeq, TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
 import { Database } from "@sslo/database/Database";
 import { groups, songFiles } from "@sslo/database/schema";
 import { Effect } from "effect";
-import { addAdmin, errorOf, PLUS, png, TestPanel } from "./TestPanel.ts";
+import { addAdmin, PLUS, png, reasonOf, TestPanel } from "./TestPanel.ts";
 
 const HI_HIGH = 1;
 const SECONDS = 60;
@@ -96,7 +96,7 @@ layer(TestPanel)("Song library", (it) => {
       yield* publish(mina);
       assert.deepStrictEqual(yield* kinds, []);
       assert.isTrue((yield* library.find(code))?.isLive);
-      assert.strictEqual(yield* errorOf(library.remove(mina, code)), "Refused");
+      assert.strictEqual(yield* reasonOf(library.remove(mina, code)), "is_live");
       yield* library.setHidden(mina, code, true);
       assert.deepStrictEqual(yield* kinds, ["song_hidden"]);
       yield* library.setHidden(mina, code, false);
@@ -110,10 +110,7 @@ layer(TestPanel)("Song library", (it) => {
       const { db } = yield* Database;
       const before = yield* db.$count(songFiles);
       const reasonFor = (changes: Partial<SongUpload>) =>
-        Effect.map(
-          Effect.flip(library.create(admin, GODDESS, PLUS, upload(changes))),
-          ({ reason }) => reason,
-        );
+        reasonOf(library.create(admin, GODDESS, PLUS, upload(changes)));
       const mp3 = new TextEncoder().encode("ID3");
       assert.strictEqual(yield* reasonFor({ audio: mp3 }), "unusable_audio");
       assert.strictEqual(yield* reasonFor({ preview: ogg(90) }), "unusable_audio");
@@ -160,7 +157,7 @@ layer(TestPanel)("Song library", (it) => {
       assert.deepStrictEqual(yield* kinds, ["song_recorded"]);
       yield* library.changeFacts(admin, HI_HIGH, { ...GODDESS, name: "Hi High (2026)" });
       assert.deepStrictEqual(yield* kinds, ["song_recorded", "song_changed"]);
-      assert.strictEqual(yield* errorOf(library.remove(admin, HI_HIGH)), "Refused");
+      assert.strictEqual(yield* reasonOf(library.remove(admin, HI_HIGH)), "is_live");
     }),
   );
 

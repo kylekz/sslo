@@ -1,5 +1,6 @@
 import { ActivityTable } from "@/components/activity-table";
-import { type GiftDraft, GiftForm } from "@/components/gift-form";
+import { EmptyRow } from "@/components/empty-row";
+import { GiftForm } from "@/components/gift-form";
 import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,20 +24,20 @@ import { useChange } from "@/hooks/use-change";
 import { describeCause, describeLeague } from "@/lib/describe";
 import { formatChange, formatDate, formatNumber, formatTime } from "@/lib/format";
 import { $sendGift } from "@/lib/functions/players";
+import { numberParam } from "@/lib/number-param";
 import { activityQuery, balanceHistoryQuery, playerQuery } from "@/lib/queries/players";
+import type { GiftRequest } from "@/lib/server/gifts.server";
 import { GiftIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { GRADE_LETTERS } from "@sslo/content/catalog";
 import { useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_admin/players/$playerId")({
   params: {
-    parse: ({ playerId }) => {
-      if (!/^\d{1,9}$/.test(playerId)) throw notFound();
-      return { playerId: Number(playerId) };
-    },
+    parse: ({ playerId }) => ({ playerId: numberParam(playerId) }),
     stringify: ({ playerId }) => ({ playerId: `${playerId}` }),
   },
   loader: ({ context: { queryClient }, params: { playerId } }) =>
@@ -58,8 +59,6 @@ const CURRENCIES = {
   rhythm_point: "rhythm point",
   headphone: "headphone",
 } as const;
-
-const GRADES = ["C", "B", "A", "S", "R"];
 
 function PlayerPage() {
   const { playerId } = Route.useParams();
@@ -91,8 +90,9 @@ function PlayerPage() {
             ["Cards", `${formatNumber(player.cards)} of ${formatNumber(player.cardSlots)}`],
             [
               "Grades",
-              player.grades.map(({ grade, count }) => `${count} ${GRADES[grade]}`).join(", ") ||
-                "None",
+              player.grades
+                .map(({ grade, count }) => `${count} ${GRADE_LETTERS[grade]}`)
+                .join(", ") || "None",
             ],
           ]}
         />
@@ -189,13 +189,7 @@ function BalanceHistory({ playerId }: { playerId: number }) {
                 <TableCell className="text-right tabular-nums">{formatNumber(left)}</TableCell>
               </TableRow>
             ))}
-            {entries?.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                  Nothing has changed yet.
-                </TableCell>
-              </TableRow>
-            )}
+            {entries?.length === 0 && <EmptyRow columns={4}>Nothing has changed yet.</EmptyRow>}
           </TableBody>
         </Table>
       </div>
@@ -220,7 +214,7 @@ function GiftDialog({
   onClose: () => void;
 }) {
   const send = useChange({
-    change: (gift: GiftDraft) => $sendGift({ data: { playerId, gift } }),
+    change: (gift: GiftRequest) => $sendGift({ data: { playerId, gift } }),
     onSuccess: (result) => {
       if (result !== "sent") return;
       toast.success(`Sent. It is in ${name}'s mailbox.`);

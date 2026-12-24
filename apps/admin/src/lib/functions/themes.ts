@@ -1,8 +1,15 @@
-import { bytesOf, Code, Name, NumberText, runChange, Upload } from "@/lib/server/forms.server";
+import {
+  CardFiles,
+  Code,
+  Name,
+  NumberText,
+  runChange,
+  runFind,
+  Upload,
+} from "@/lib/server/forms.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { run } from "@/lib/server/runtime.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
-import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
 
@@ -13,11 +20,9 @@ export const $fetchThemes = createServerFn({ method: "GET" })
 export const $fetchTheme = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
   .validator(Schema.toStandardSchemaV1(Code))
-  .handler(async ({ data }) => {
-    const theme = await run(Effect.flatMap(ThemeLibrary, (library) => library.find(data.code)));
-    if (theme === undefined) throw notFound();
-    return theme;
-  });
+  .handler(({ data }) =>
+    runFind(Effect.flatMap(ThemeLibrary, (library) => library.find(data.code))),
+  );
 
 const Look = Schema.Struct({
   name: Name,
@@ -25,22 +30,6 @@ const Look = Schema.Struct({
   edges: NumberText,
   smallName: Upload,
   largeName: Upload,
-});
-
-const lookOf = async ({ name, group, edges, smallName, largeName }: typeof Look.Type) => ({
-  name,
-  group,
-  edges,
-  smallName: await bytesOf(smallName),
-  largeName: await bytesOf(largeName),
-});
-
-/** The form has fields such as normal[small] for them. */
-const CardFiles = Schema.Struct({ small: Upload, large: Upload });
-
-const cardOf = async ({ small, large }: typeof CardFiles.Type) => ({
-  small: await bytesOf(small),
-  large: await bytesOf(large),
 });
 
 export const $createTheme = createServerFn({ method: "POST" })
@@ -55,14 +44,13 @@ export const $createTheme = createServerFn({ method: "POST" })
       ),
     ),
   )
-  .handler(async ({ data, context }) => {
-    const look = await lookOf(data);
-    return run(
+  .handler(({ data: { kind, ...look }, context }) =>
+    run(
       Effect.flatMap(ThemeLibrary, (library) =>
-        library.create(context.admin, data.kind === "limited", look),
+        library.create(context.admin, kind === "limited", look),
       ),
-    );
-  });
+    ),
+  );
 
 export const $changeTheme = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
@@ -71,12 +59,9 @@ export const $changeTheme = createServerFn({ method: "POST" })
       Schema.fromFormData(Schema.Struct({ ...Look.fields, code: NumberText })),
     ),
   )
-  .handler(async ({ data, context }) => {
-    const look = await lookOf(data);
-    return runChange(
-      Effect.flatMap(ThemeLibrary, (library) => library.change(context.admin, data.code, look)),
-    );
-  });
+  .handler(({ data: { code, ...look }, context }) =>
+    runChange(Effect.flatMap(ThemeLibrary, (library) => library.change(context.admin, code, look))),
+  );
 
 export const $putLettering = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
@@ -91,17 +76,13 @@ export const $putLettering = createServerFn({ method: "POST" })
       ),
     ),
   )
-  .handler(async ({ data: { code, smallName, largeName }, context }) => {
-    const lettering = {
-      smallName: smallName && (await bytesOf(smallName)),
-      largeName: largeName && (await bytesOf(largeName)),
-    };
-    return runChange(
+  .handler(({ data: { code, ...lettering }, context }) =>
+    runChange(
       Effect.flatMap(ThemeLibrary, (library) =>
         library.putLettering(context.admin, code, lettering),
       ),
-    );
-  });
+    ),
+  );
 
 export const $releaseTheme = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
@@ -131,15 +112,9 @@ export const $putCard = createServerFn({ method: "POST" })
       ),
     ),
   )
-  .handler(async ({ data: { theme, member, normal, prism } }) => {
-    const upload = {
-      theme,
-      member,
-      normal: normal && (await cardOf(normal)),
-      prism: await cardOf(prism),
-    };
-    return runChange(Effect.flatMap(ThemeLibrary, (library) => library.putCard(upload)));
-  });
+  .handler(({ data }) =>
+    runChange(Effect.flatMap(ThemeLibrary, (library) => library.putCard(data))),
+  );
 
 export const $putShopPictures = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
@@ -150,18 +125,9 @@ export const $putShopPictures = createServerFn({ method: "POST" })
       ),
     ),
   )
-  .handler(async ({ data }) => {
-    const [ten, one, backdrop] = await Promise.all([
-      bytesOf(data.ten),
-      bytesOf(data.one),
-      bytesOf(data.backdrop),
-    ]);
-    await run(
-      Effect.flatMap(ThemeLibrary, (library) =>
-        library.putShopPictures(data.release, { ten, one, backdrop }),
-      ),
-    );
-  });
+  .handler(({ data: { release, ...pictures } }) =>
+    run(Effect.flatMap(ThemeLibrary, (library) => library.putShopPictures(release, pictures))),
+  );
 
 export const $undoCards = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])

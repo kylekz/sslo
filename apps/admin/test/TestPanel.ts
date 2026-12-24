@@ -7,6 +7,7 @@ import { Gifts } from "@/lib/server/gifts.server";
 import { GroupLibrary } from "@/lib/server/groupLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
+import type { Refused } from "@/lib/server/refused.server";
 import { SongLibrary } from "@/lib/server/songLibrary.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { BunCrypto, BunServices } from "@effect/platform-bun";
@@ -206,6 +207,9 @@ export const png = (
   file[39] = content;
   return file;
 };
+
+export const reasonOf = <A, R>(change: Effect.Effect<A, Refused, R>) =>
+  Effect.map(Effect.flip(change), ({ reason }) => reason);
 
 export const errorOf = <A, E extends { readonly _tag: string }, R>(
   effect: Effect.Effect<A, E, R>,

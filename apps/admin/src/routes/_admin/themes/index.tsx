@@ -1,3 +1,4 @@
+import { EmptyRow } from "@/components/empty-row";
 import { Page } from "@/components/page";
 import { ReleasePictures } from "@/components/release-pictures";
 import { StatusBadge } from "@/components/status-badge";
@@ -145,13 +146,7 @@ function Themes() {
                 </TableCell>
               </TableRow>
             ))}
-            {shown.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                  No theme matches that.
-                </TableCell>
-              </TableRow>
-            )}
+            {shown.length === 0 && <EmptyRow columns={5}>No theme matches that.</EmptyRow>}
           </TableBody>
         </Table>
       </div>

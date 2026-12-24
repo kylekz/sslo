@@ -3,7 +3,7 @@ import type { GiftItems } from "@sslo/content/adminActions";
 import { Database } from "@sslo/database/Database";
 import { players } from "@sslo/database/schema";
 import type { Gift } from "@sslo/database/types";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { eq, isNotNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
 import { ActivityLog } from "./activityLog.server";
 
@@ -22,7 +22,7 @@ export class NoSuchPlayer extends Schema.TaggedError<NoSuchPlayer>()("NoSuchPlay
 /** There are more or fewer players than the admin confirmed. */
 export class PlayerCountChanged extends Schema.TaggedError<PlayerCountChanged>()(
   "PlayerCountChanged",
-  { players: Schema.Int },
+  {},
 ) {}
 
 /** A message in the game's mailbox holds a single kind of thing. */
@@ -69,7 +69,7 @@ const make = Effect.gen(function* () {
     (admin: Admin, playerId: number, request: GiftRequest) =>
       transaction(
         Effect.gen(function* () {
-          const to = and(isPlaying, eq(players.id, playerId)) ?? isPlaying;
+          const to = sql`${isPlaying} and ${eq(players.id, playerId)}`;
           const count = yield* db.$count(players, to).pipe(Effect.orDie);
           if (count === 0) return yield* new NoSuchPlayer();
           const isNew = yield* log.record(admin, describe(request, null), {
@@ -86,7 +86,7 @@ const make = Effect.gen(function* () {
       transaction(
         Effect.gen(function* () {
           const count = yield* countPlayers;
-          if (count !== confirmed) return yield* new PlayerCountChanged({ players: count });
+          if (count !== confirmed) return yield* new PlayerCountChanged();
           const isNew = yield* log.record(admin, describe(request, count), { id: request.id });
           if (isNew) yield* deliver(request, isPlaying);
         }),

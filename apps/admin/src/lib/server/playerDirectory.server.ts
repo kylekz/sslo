@@ -73,7 +73,6 @@ const make = Effect.gen(function* () {
         username: memberships.username,
         diamonds: players.diamonds,
         rhythmPoints: players.rhythmPoints,
-        createdAt: players.createdAt,
         lastLoginAt: lastLogin.at,
       })
       .from(players)
@@ -85,7 +84,6 @@ const make = Effect.gen(function* () {
     return {
       players: rows.slice(0, RESULTS).map((row) => ({
         ...row,
-        createdAt: row.createdAt.getTime(),
         lastLoginAt: row.lastLoginAt?.getTime() ?? null,
       })),
       hasMore: rows.length > RESULTS,
@@ -165,17 +163,17 @@ const make = Effect.gen(function* () {
     const [player] = yield* db.select().from(players).where(eq(players.id, playerId));
     const shown = rows.slice(0, PAGE);
 
-    const songIds = shown.flatMap(({ reason }) => {
+    const playIds = shown.flatMap(({ reason }) => {
       const [kind, id] = reason.split(":");
       return kind === "song" ? [Number(id)] : [];
     });
-    const songs =
-      songIds.length === 0 ? [] : yield* db.select().from(plays).where(inArray(plays.id, songIds));
-    const songsById = new Map(songs.map((play) => [`${play.id}`, play]));
+    const played =
+      playIds.length === 0 ? [] : yield* db.select().from(plays).where(inArray(plays.id, playIds));
+    const playsById = new Map(played.map((play) => [`${play.id}`, play]));
 
     const causeOf = (reason: string): LedgerCause => {
       const [name = "", detail = ""] = reason.split(/:(.*)/);
-      const play = name === "song" ? songsById.get(detail) : undefined;
+      const play = name === "song" ? playsById.get(detail) : undefined;
       return play === undefined
         ? { kind: "other", name, detail }
         : {

@@ -1,9 +1,11 @@
-import type { Charts } from "@/components/beatmap-editor";
+import { formOf } from "@/lib/forms";
 import { type Chart, type Level, LEVELS, toSeq } from "@sslo/beatmaps/chart";
 import { readChart } from "@sslo/beatmaps/recording";
 import { encodeSeq } from "@sslo/beatmaps/seq";
 import type { SongDetails } from "@sslo/content/catalog";
 import type { SongFile } from "@sslo/content/songFiles";
+
+export type Charts = Readonly<Record<Level, Chart>>;
 
 /** How make.ts and the original game name the files of a song. The preview has to come before the audio. */
 const ENDINGS: ReadonlyArray<readonly [file: SongFile, ending: RegExp, name: string]> = [
@@ -34,9 +36,9 @@ const fetchBytes = async (path: string): Promise<ArrayBuffer> => {
 };
 
 /** Loads a song for the editor. Without charts, they are of a kind that the editor cannot change. */
-export const loadRecording = async (details: SongDetails) => {
+export const loadRecording = async (files: Pick<SongDetails, "audio" | Level>) => {
   const [audio, ...bytes] = await Promise.all(
-    [details.audio, ...LEVELS.map((level) => details[level])].map(fetchBytes),
+    [files.audio, ...LEVELS.map((level) => files[level])].map(fetchBytes),
   );
   if (audio === undefined) throw new Error("there is no audio");
   const [easy, normal, hard] = LEVELS.map((level, index) =>
@@ -46,12 +48,13 @@ export const loadRecording = async (details: SongDetails) => {
   return { audio, charts };
 };
 
-const chartFile = (level: Level, chart: Chart): File =>
-  new File([new Uint8Array(encodeSeq(toSeq(chart)))], `${level}.seq`);
+const chartFile = (chart: Chart): File =>
+  new File([new Uint8Array(encodeSeq(toSeq(chart)))], `${chart.level}.seq`);
 
-export const chartsForm = (code: number, charts: Charts): FormData => {
-  const form = new FormData();
-  form.set("code", `${code}`);
-  for (const level of LEVELS) form.set(level, chartFile(level, charts[level]));
-  return form;
-};
+export const chartsForm = (code: number, charts: Charts): FormData =>
+  formOf({
+    code: `${code}`,
+    easy: chartFile(charts.easy),
+    normal: chartFile(charts.normal),
+    hard: chartFile(charts.hard),
+  });

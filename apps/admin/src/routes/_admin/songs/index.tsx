@@ -76,7 +76,7 @@ function Songs() {
                   >
                     {song.name}
                   </Link>
-                  <span className="block text-muted-foreground">{song.group.name}</span>
+                  <span className="block text-muted-foreground">{song.group}</span>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatLength(song.seconds)}

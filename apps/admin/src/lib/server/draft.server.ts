@@ -4,7 +4,8 @@ import { nextCatalog } from "@sslo/content/nextCatalog";
 import { readCatalog } from "@sslo/database/catalog";
 import { Database } from "@sslo/database/Database";
 import { contentDraft, contentRevisions } from "@sslo/database/schema";
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, max, sql } from "drizzle-orm";
+import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
 
 type Publication = typeof contentRevisions.$inferSelect;
@@ -79,7 +80,13 @@ const make = Effect.gen(function* () {
       }),
     );
 
-  return { live, catalogs, lock, change };
+  /** The number after the highest one so far. The lock of `change` keeps other admins from getting the same one. */
+  const nextCode = Effect.fnUntraced(function* (table: PgTable, column: PgColumn, first: number) {
+    const [last] = yield* db.select({ code: max(column) }).from(table);
+    return Math.max(Number(last?.code ?? 0) + 1, first);
+  }, Effect.orDie);
+
+  return { live, catalogs, lock, change, nextCode };
 });
 
 /** What the next publication would contain. All admins work on the same draft. */

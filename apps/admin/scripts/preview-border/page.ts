@@ -1,4 +1,4 @@
-import { CARD, edgePictures, loadLetters } from "@/lib/edges";
+import { CARD, edgePictures, loadLetters, samplesOf } from "@/lib/edges";
 import { cardPictures, prismPictures, withPicture } from "@/lib/pictures";
 import { GRADE_LETTERS } from "@sslo/content/catalog";
 import { PICTURE_SIZES } from "@sslo/content/pictures";
@@ -35,7 +35,7 @@ const paintCard = async (context: CanvasRenderingContext2D, { kind, photo, edge,
 
 const drawPreview = async () => {
   const setup = Schema.decodeUnknownSync(Setup)(await (await fetch("/setup")).json());
-  const letters = await loadLetters(setup.edges);
+  const letters = await loadLetters(samplesOf(setup.edges));
   const { largeEdge, smallEdge } = PICTURE_SIZES;
   const canvas = document.createElement("canvas");
   canvas.width = (largeEdge.width * SCALE + GAP) * setup.photos.length + GAP;

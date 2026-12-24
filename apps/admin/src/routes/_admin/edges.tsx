@@ -1,3 +1,4 @@
+import { NameField } from "@/components/name-field";
 import { Page } from "@/components/page";
 import { PictureInput } from "@/components/picture-input";
 import { Badge } from "@/components/ui/badge";
@@ -21,10 +22,11 @@ import {
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useChange } from "@/hooks/use-change";
-import { type Border, edgePictures, edgeTemplate, loadLetters, ownEdgePictures } from "@/lib/edges";
+import { type Border, edgePictures, edgeTemplate, ownEdgePictures } from "@/lib/edges";
+import { formOf } from "@/lib/forms";
 import { $createEdges, $deleteEdges, $putEdge } from "@/lib/functions/edges";
 import { withPicture } from "@/lib/pictures";
-import { edgesQuery } from "@/lib/queries/content";
+import { edgesQuery, lettersQuery } from "@/lib/queries/content";
 import { report } from "@/lib/refusals";
 import type { EdgesDetails } from "@/lib/server/edgeLibrary.server";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -70,14 +72,11 @@ const PHOTO = "bg-linear-to-b from-neutral-400 to-neutral-600";
 function EdgesCard({ edges: { code, name, pictures, themes, isLive } }: { edges: EdgesDetails }) {
   const upload = useChange({
     change: ({ grade, file }: { grade: GradeLetter; file: File }) =>
-      withPicture(file, async (picture) => {
-        const data = new FormData();
-        data.set("code", `${code}`);
-        data.set("grade", grade);
-        for (const [size, drawn] of Object.entries(await ownEdgePictures(picture)))
-          data.set(size, drawn);
-        return $putEdge({ data });
-      }),
+      withPicture(file, async (picture) =>
+        $putEdge({
+          data: formOf({ code: `${code}`, grade, ...(await ownEdgePictures(picture)) }),
+        }),
+      ),
     onSuccess: (result) => report(result, "Saved to the draft."),
   });
   const remove = useChange({
@@ -112,7 +111,7 @@ function EdgesCard({ edges: { code, name, pictures, themes, isLive } }: { edges:
               variant="ghost"
               size="sm"
               disabled={remove.isPending}
-              onClick={() => remove.mutate(undefined)}
+              onClick={() => remove.mutate()}
             >
               Delete
             </Button>
@@ -153,11 +152,7 @@ type Drawn = {
 function NewEdges({ onClose }: { onClose: () => void }) {
   const id = useId();
   const edges = useSuspenseQuery(edgesQuery).data;
-  const letters = useQuery({
-    queryKey: ["edge-letters", edges],
-    queryFn: () => loadLetters(edges),
-    staleTime: Number.POSITIVE_INFINITY,
-  }).data;
+  const letters = useQuery(lettersQuery(edges)).data;
   const [name, setName] = useState("");
   const [colours, setColours] = useState({ from: "#f7a8c4", to: "#8f7bea" });
   const [file, setFile] = useState<File>();
@@ -187,13 +182,8 @@ function NewEdges({ onClose }: { onClose: () => void }) {
   }, [letters, colours, file]);
 
   const create = useChange({
-    change: (pictures: Drawn["pictures"]) => {
-      const data = new FormData();
-      data.set("name", name);
-      for (const [grade, sizes] of pictures)
-        for (const [size, picture] of Object.entries(sizes)) data.set(`${grade}[${size}]`, picture);
-      return $createEdges({ data });
-    },
+    change: (pictures: Drawn["pictures"]) =>
+      $createEdges({ data: formOf({ name, ...Object.fromEntries(pictures) }) }),
     onSuccess: (result) => {
       if (report(result, "Made. Pick them on the page of a theme.")) onClose();
     },
@@ -217,18 +207,7 @@ function NewEdges({ onClose }: { onClose: () => void }) {
           }}
         >
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
-              <Input
-                id={`${id}-name`}
-                required
-                maxLength={30}
-                pattern="[^<>]*\S[^<>]*"
-                title="Without < and >"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </Field>
+            <NameField value={name} onChange={setName} />
             <div className="grid grid-cols-2 gap-4">
               {(["from", "to"] as const).map((end) => (
                 <Field key={end}>

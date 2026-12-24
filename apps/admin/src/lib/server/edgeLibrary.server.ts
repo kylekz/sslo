@@ -9,7 +9,7 @@ import {
 import { edgePath } from "@sslo/content/pictures";
 import { Database } from "@sslo/database/Database";
 import { cardEdges, themes } from "@sslo/database/schema";
-import { eq, max } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
 import { Draft } from "./draft.server";
@@ -56,11 +56,7 @@ const make = Effect.gen(function* () {
     (admin: Admin, name: string, uploads: Readonly<Record<GradeLetter, EdgePictures>>) =>
       draft.change(
         Effect.gen(function* () {
-          const [last] = yield* db
-            .select({ code: max(cardEdges.code) })
-            .from(cardEdges)
-            .pipe(Effect.orDie);
-          const code = Math.max((last?.code ?? 0) + 1, FIRST_NEW_EDGES);
+          const code = yield* draft.nextCode(cardEdges, cardEdges.code, FIRST_NEW_EDGES);
           yield* db
             .insert(cardEdges)
             .values({
@@ -73,12 +69,7 @@ const make = Effect.gen(function* () {
               gradeR: yield* pictures.saveEdge(uploads.R),
             })
             .pipe(Effect.orDie);
-          yield* log.record(admin, {
-            kind: "catalog_changed",
-            subject: "card_edges",
-            change: "created",
-            name,
-          });
+          yield* log.recordChange(admin, "card_edges", "created", name);
           return code;
         }),
       ),
@@ -95,12 +86,7 @@ const make = Effect.gen(function* () {
             .returning({ name: cardEdges.name })
             .pipe(Effect.orDie);
           if (changed === undefined) return yield* Effect.die("there are no such edges");
-          yield* log.record(admin, {
-            kind: "catalog_changed",
-            subject: "card_edges",
-            change: "changed",
-            name: changed.name,
-          });
+          yield* log.recordChange(admin, "card_edges", "changed", changed.name);
         }),
       ),
   );
@@ -118,13 +104,8 @@ const make = Effect.gen(function* () {
           .where(eq(cardEdges.code, code))
           .returning({ name: cardEdges.name })
           .pipe(Effect.orDie);
-        if (removed === undefined) return;
-        yield* log.record(admin, {
-          kind: "catalog_changed",
-          subject: "card_edges",
-          change: "deleted",
-          name: removed.name,
-        });
+        if (removed !== undefined)
+          yield* log.recordChange(admin, "card_edges", "deleted", removed.name);
       }),
     ),
   );

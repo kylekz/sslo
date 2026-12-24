@@ -25,7 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
-import { formatDay, formatLastDay } from "@/lib/format";
+import { describeDates } from "@/lib/describe";
 import { $removeTheme } from "@/lib/functions/content";
 import { contentQuery, themesQuery } from "@/lib/queries/content";
 import { MoreHorizontalIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -142,7 +142,7 @@ function Schedule() {
                       </div>
                     </TableCell>
                     <TableCell className="max-sm:whitespace-normal">
-                      {formatDay(theme.startsOn)} to {formatLastDay(theme.endsOn)}
+                      {describeDates(theme)}
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>

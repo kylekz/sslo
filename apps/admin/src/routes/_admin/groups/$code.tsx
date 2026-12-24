@@ -1,4 +1,6 @@
 import { ConfirmButton } from "@/components/confirm-button";
+import { EmptyRow } from "@/components/empty-row";
+import { NameField } from "@/components/name-field";
 import { Page } from "@/components/page";
 import { PictureInput } from "@/components/picture-input";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +28,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import {
   Table,
@@ -38,6 +39,7 @@ import {
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
 import { plural } from "@/lib/format";
+import { type Fields, formOf } from "@/lib/forms";
 import {
   $addMember,
   $changeGroup,
@@ -47,6 +49,7 @@ import {
   $putMemberPictures,
   $removeMember,
 } from "@/lib/functions/groups";
+import { numberParam } from "@/lib/number-param";
 import {
   backgroundPicture,
   coverPicture,
@@ -62,15 +65,12 @@ import { MoreHorizontalIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { GROUP_SIZE } from "@sslo/content/catalog";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 
 export const Route = createFileRoute("/_admin/groups/$code")({
   params: {
-    parse: ({ code }) => {
-      if (!/^\d{1,9}$/.test(code)) throw notFound();
-      return { code: Number(code) };
-    },
+    parse: ({ code }) => ({ code: numberParam(code) }),
     stringify: ({ code }) => ({ code: `${code}` }),
   },
   loader: ({ context: { queryClient }, params: { code } }) =>
@@ -108,25 +108,36 @@ function GroupPage() {
   );
 }
 
+/** The pictures of a group, and how each of them is drawn from a photo. */
+const PICTURES = [
+  {
+    kind: "emblem",
+    label: "Emblem",
+    draw: emblemPicture,
+    className: "size-24! rounded-full bg-neutral-700",
+  },
+  {
+    kind: "cover",
+    label: "Picture in the card book",
+    draw: coverPicture,
+    className: "aspect-[480/264] h-24 w-auto!",
+  },
+  {
+    kind: "background",
+    label: "Background of its songs",
+    draw: backgroundPicture,
+    className: "aspect-video h-24 w-auto!",
+  },
+] as const;
+
 function Look({ group }: { group: GroupDetails }) {
-  const id = useId();
   const navigate = Route.useNavigate();
   const [name, setName] = useState(group.name);
   const change = useChange({
-    change: async (pictures: {
-      readonly emblem?: File;
-      readonly cover?: File;
-      readonly background?: File;
-    }) => {
-      const data = new FormData();
-      data.set("code", `${group.code}`);
-      data.set("name", name.trim());
-      if (pictures.emblem) data.set("emblem", await emblemPicture(name, pictures.emblem));
-      if (pictures.cover) data.set("cover", await coverPicture(name, pictures.cover));
-      if (pictures.background)
-        data.set("background", await backgroundPicture(name, pictures.background));
-      return $changeGroup({ data });
-    },
+    change: async (draw?: () => Promise<Fields>) =>
+      $changeGroup({
+        data: formOf({ code: `${group.code}`, name: name.trim(), ...(await draw?.()) }),
+      }),
     onSuccess: (result) => report(result, "Saved to the draft."),
   });
   const remove = useChange({
@@ -145,53 +156,24 @@ function Look({ group }: { group: GroupDetails }) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            change.mutate({});
+            change.mutate();
           }}
         >
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
-              <Input
-                id={`${id}-name`}
-                required
-                maxLength={30}
-                pattern="[^<>]*\S[^<>]*"
-                title="Without < and >"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </Field>
+            <NameField value={name} onChange={setName} />
             <div className="flex flex-wrap gap-4">
-              <Field className="w-auto">
-                <FieldLabel>Emblem</FieldLabel>
-                <PictureInput
-                  label="Emblem"
-                  picture={group.emblem}
-                  isPending={change.isPending}
-                  className="size-24! rounded-full bg-neutral-700"
-                  onPick={(emblem) => change.mutate({ emblem })}
-                />
-              </Field>
-              <Field className="w-auto">
-                <FieldLabel>Picture in the card book</FieldLabel>
-                <PictureInput
-                  label="Picture in the card book"
-                  picture={group.cover}
-                  isPending={change.isPending}
-                  className="aspect-[480/264] h-24 w-auto!"
-                  onPick={(cover) => change.mutate({ cover })}
-                />
-              </Field>
-              <Field className="w-auto">
-                <FieldLabel>Background of its songs</FieldLabel>
-                <PictureInput
-                  label="Background of its songs"
-                  picture={group.background}
-                  isPending={change.isPending}
-                  className="aspect-video h-24 w-auto!"
-                  onPick={(background) => change.mutate({ background })}
-                />
-              </Field>
+              {PICTURES.map(({ kind, label, draw, className }) => (
+                <Field key={kind} className="w-auto">
+                  <FieldLabel>{label}</FieldLabel>
+                  <PictureInput
+                    label={label}
+                    picture={group[kind]}
+                    isPending={change.isPending}
+                    className={className}
+                    onPick={(photo) => change.mutate(async () => ({ [kind]: await draw(photo) }))}
+                  />
+                </Field>
+              ))}
             </div>
             <div className="flex gap-2">
               <Button type="submit" disabled={change.isPending}>
@@ -203,7 +185,7 @@ function Look({ group }: { group: GroupDetails }) {
                   title={`Delete ${group.name}?`}
                   description="This only works while it has no themes. It cannot be undone."
                   isPending={remove.isPending}
-                  onConfirm={() => remove.mutate(undefined)}
+                  onConfirm={() => remove.mutate()}
                 />
               )}
             </div>
@@ -267,24 +249,17 @@ function Member({
 }) {
   const { code, name, artistName, position } = member;
   const upload = useChange({
-    change: async (photo: { readonly portrait?: File; readonly placeholder?: File }) => {
-      const data = new FormData();
-      data.set("code", `${code}`);
-      if (photo.portrait) data.set("portrait", await portraitPicture(photo.portrait));
-      if (photo.placeholder) {
-        const { small, large } = await placeholderPictures(
-          photo.placeholder,
-          artistName,
-          emblem,
-          position,
-        );
-        data.set("smallPlaceholder", small);
-        data.set("largePlaceholder", large);
-      }
-      if (position !== undefined && member.hasPlainName)
-        data.set("lettering", await letteringPicture(artistName, position));
-      return $putMemberPictures({ data });
-    },
+    change: async (draw: () => Promise<Fields>) =>
+      $putMemberPictures({
+        data: formOf({
+          code: `${code}`,
+          ...(await draw()),
+          lettering:
+            position !== undefined && member.hasPlainName
+              ? await letteringPicture(artistName, position)
+              : undefined,
+        }),
+      }),
     onSuccess: (result) => report(result),
   });
   const move = useChange({
@@ -323,7 +298,7 @@ function Member({
                 Move back
               </DropdownMenuItem>
               {!member.isLive && (
-                <DropdownMenuItem variant="destructive" onClick={() => remove.mutate(undefined)}>
+                <DropdownMenuItem variant="destructive" onClick={() => remove.mutate()}>
                   Remove with all cards
                 </DropdownMenuItem>
               )}
@@ -337,14 +312,20 @@ function Member({
           picture={member.placeholder}
           isPending={upload.isPending}
           className="aspect-[226/318] w-24"
-          onPick={(placeholder) => upload.mutate({ placeholder })}
+          onPick={(photo) =>
+            upload.mutate(async () => ({
+              placeholder: await placeholderPictures(photo, artistName, emblem, position),
+            }))
+          }
         />
         <PictureInput
           label={`Headshot of ${name}`}
           picture={member.portrait}
           isPending={upload.isPending}
           className="size-14 rounded-full"
-          onPick={(portrait) => upload.mutate({ portrait })}
+          onPick={(photo) =>
+            upload.mutate(async () => ({ portrait: await portraitPicture(photo) }))
+          }
         />
       </div>
     </section>
@@ -474,11 +455,9 @@ function Themes({ group }: { group: GroupDetails }) {
               </TableRow>
             ))}
             {group.themes.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                  This group has no themes yet. Make one on the page Themes.
-                </TableCell>
-              </TableRow>
+              <EmptyRow columns={4}>
+                This group has no themes yet. Make one on the page Themes.
+              </EmptyRow>
             )}
           </TableBody>
         </Table>
@@ -535,11 +514,7 @@ function Songs({ group }: { group: GroupDetails }) {
               </TableRow>
             ))}
             {group.songs.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={2} className="h-24 text-center text-muted-foreground">
-                  No song belongs to this group yet.
-                </TableCell>
-              </TableRow>
+              <EmptyRow columns={2}>No song belongs to this group yet.</EmptyRow>
             )}
           </TableBody>
         </Table>

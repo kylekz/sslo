@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useChange } from "@/hooks/use-change";
+import { type Fields, formOf } from "@/lib/forms";
 import {
   $changeTheme,
   $deleteTheme,
@@ -23,19 +24,17 @@ import {
   $releaseTheme,
   $undoCards,
 } from "@/lib/functions/themes";
+import { numberParam } from "@/lib/number-param";
 import { cardPictures, namePictures, ownNamePicture, prismPictures } from "@/lib/pictures";
 import { edgesQuery, groupsQuery, themeQuery } from "@/lib/queries/content";
 import { report } from "@/lib/refusals";
 import type { ThemeDetails } from "@/lib/server/themeLibrary.server";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_admin/themes/$code")({
   params: {
-    parse: ({ code }) => {
-      if (!/^\d{1,9}$/.test(code)) throw notFound();
-      return { code: Number(code) };
-    },
+    parse: ({ code }) => ({ code: numberParam(code) }),
     stringify: ({ code }) => ({ code: `${code}` }),
   },
   loader: ({ context: { queryClient }, params: { code } }) =>
@@ -131,7 +130,7 @@ function ThemePage() {
                   title={`Delete ${theme.name}?`}
                   description="Its card pictures are deleted too. This cannot be undone."
                   isPending={remove.isPending}
-                  onConfirm={() => remove.mutate(undefined)}
+                  onConfirm={() => remove.mutate()}
                 />
               </>
             )}
@@ -167,12 +166,8 @@ function Lettering({
   theme: ThemeDetails;
 }) {
   const put = useChange({
-    change: async (draw: () => Promise<Partial<Awaited<ReturnType<typeof namePictures>>>>) => {
-      const data = new FormData();
-      data.set("code", `${code}`);
-      for (const [kind, picture] of Object.entries(await draw())) data.set(kind, picture);
-      return $putLettering({ data });
-    },
+    change: async (draw: () => Promise<Fields>) =>
+      $putLettering({ data: formOf({ code: `${code}`, ...(await draw()) }) }),
     onSuccess: (result) => report(result, "Saved to the draft."),
   });
 
@@ -220,8 +215,6 @@ function Lettering({
 
 type MemberCards = ThemeDetails["members"][number];
 
-type CardFiles = Awaited<ReturnType<typeof cardPictures>>;
-
 const KINDS = { normal: "Normal", prism: "Prism" } as const;
 
 function Member({ theme, member }: { theme: number; member: MemberCards }) {
@@ -238,12 +231,7 @@ function Member({ theme, member }: { theme: number; member: MemberCards }) {
       <div className="flex h-6 items-center justify-between gap-2">
         <h2 className="font-medium">{member.name}</h2>
         {isChanged && (
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={undo.isPending}
-            onClick={() => undo.mutate(undefined)}
-          >
+          <Button variant="ghost" size="sm" disabled={undo.isPending} onClick={() => undo.mutate()}>
             {member.normal?.state === "new" ? "Remove" : "Undo"}
           </Button>
         )}
@@ -268,19 +256,16 @@ function CardSlot({
 }) {
   const slot = member[kind];
   const upload = useChange({
-    change: async (file: File) => {
-      const data = new FormData();
-      data.set("theme", `${theme}`);
-      data.set("member", `${member.code}`);
-      const put = (card: "normal" | "prism", { small, large }: CardFiles) => {
-        data.set(`${card}[small]`, small);
-        data.set(`${card}[large]`, large);
-      };
-      put(kind, await cardPictures(file));
-      // A new photo also makes a new prism card
-      if (kind === "normal") put("prism", await prismPictures(file));
-      return $putCard({ data });
-    },
+    change: async (file: File) =>
+      $putCard({
+        data: formOf({
+          theme: `${theme}`,
+          member: `${member.code}`,
+          [kind]: await cardPictures(file),
+          // A new photo also makes a new prism card
+          ...(kind === "normal" && { prism: await prismPictures(file) }),
+        }),
+      }),
     onSuccess: (result) => report(result),
   });
 

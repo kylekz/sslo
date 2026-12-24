@@ -16,6 +16,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useChange } from "@/hooks/use-change";
 import { albumLook, textColourOn } from "@/lib/album-look";
+import { formOf } from "@/lib/forms";
 import {
   $changeSong,
   $deleteSong,
@@ -24,21 +25,19 @@ import {
   $putCharts,
   $putRecording,
 } from "@/lib/functions/songs";
+import { numberParam } from "@/lib/number-param";
 import { recordingQuery, songQuery } from "@/lib/queries/content";
 import { report } from "@/lib/refusals";
 import type { SongPage } from "@/lib/server/songLibrary.server";
 import { chartsForm, type sortFiles } from "@/lib/song-files";
 import type { SongDetails } from "@sslo/content/catalog";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 
 export const Route = createFileRoute("/_admin/songs/$code")({
   params: {
-    parse: ({ code }) => {
-      if (!/^\d{1,5}$/.test(code)) throw notFound();
-      return { code: Number(code) };
-    },
+    parse: ({ code }) => ({ code: numberParam(code, 5) }),
     stringify: ({ code }) => ({ code: `${code}` }),
   },
   loader: ({ context, params }) => context.queryClient.query(songQuery(params.code)),
@@ -83,7 +82,7 @@ function SongDetailsPage() {
             title={`Delete ${song.name}?`}
             description="Its audio and beatmaps go with it. Players never had this song."
             isPending={remove.isPending}
-            onConfirm={() => remove.mutate(undefined)}
+            onConfirm={() => remove.mutate()}
           />
         )
       }
@@ -184,25 +183,18 @@ function Facts({ song }: { song: SongPage }) {
 
 function Album({ group }: { group: SongPage["group"] }) {
   const upload = useChange({
-    change: async (file: File) => {
-      const form = new FormData();
-      form.set("group", `${group.code}`);
-      for (const [name, value] of Object.entries(await albumLook(file))) form.set(name, value);
-      return $putAlbumLook({ data: form });
-    },
+    change: async (file: File) =>
+      $putAlbumLook({ data: formOf({ group: `${group.code}`, ...(await albumLook(file)) }) }),
     onSuccess: (result) => report(result, "Saved to the draft."),
   });
   const { look } = group;
   const id = useId();
   const [colour, setColour] = useState(look?.colour ?? "#000000");
   const paint = useChange({
-    change: () => {
-      const form = new FormData();
-      form.set("group", `${group.code}`);
-      form.set("colour", colour);
-      form.set("textColour", textColourOn(colour));
-      return $putAlbumLook({ data: form });
-    },
+    change: () =>
+      $putAlbumLook({
+        data: formOf({ group: `${group.code}`, colour, textColour: textColourOn(colour) }),
+      }),
     onSuccess: (result) => report(result, "Saved to the draft."),
   });
   return (
@@ -244,7 +236,7 @@ function Album({ group }: { group: SongPage["group"] }) {
           <Button
             variant="outline"
             disabled={colour === look.colour || paint.isPending}
-            onClick={() => paint.mutate(undefined)}
+            onClick={() => paint.mutate()}
           >
             Use this colour
           </Button>
@@ -274,10 +266,9 @@ function Recording({ song }: { song: SongPage }) {
         className="contents"
         onSubmit={(event) => {
           event.preventDefault();
-          const form = new FormData();
-          form.set("code", `${song.code}`);
-          for (const [kind, file] of files?.found ?? []) form.set(kind, file);
-          replace.mutate(form);
+          replace.mutate(
+            formOf({ code: `${song.code}`, ...Object.fromEntries(files?.found ?? []) }),
+          );
         }}
       >
         <CardContent>

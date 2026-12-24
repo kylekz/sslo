@@ -1,5 +1,5 @@
 import { ActivityTable } from "@/components/activity-table";
-import { type GiftDraft, GiftForm } from "@/components/gift-form";
+import { GiftForm } from "@/components/gift-form";
 import { Page } from "@/components/page";
 import {
   AlertDialog,
@@ -19,6 +19,7 @@ import { describeItems } from "@/lib/describe";
 import { plural } from "@/lib/format";
 import { $sendGiftToEveryone } from "@/lib/functions/players";
 import { activityQuery, playerCountQuery } from "@/lib/queries/players";
+import type { GiftRequest } from "@/lib/server/gifts.server";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useId, useState } from "react";
@@ -37,11 +38,11 @@ export const Route = createFileRoute("/_admin/gifts")({
 
 function Gifts() {
   const count = useSuspenseQuery(playerCountQuery).data;
-  const [gift, setGift] = useState<GiftDraft>();
+  const [gift, setGift] = useState<GiftRequest>();
   /** A new number empties the form and gives the next gift its own ID. */
   const [formNumber, setFormNumber] = useState(0);
   const send = useChange({
-    change: (data: GiftDraft) => $sendGiftToEveryone({ data: { players: count, gift: data } }),
+    change: (data: GiftRequest) => $sendGiftToEveryone({ data: { players: count, gift: data } }),
     onSuccess: (result) => {
       setGift(undefined);
       if (result === "sent") {
@@ -95,7 +96,7 @@ function Confirmation({
   onCancel,
   onConfirm,
 }: {
-  gift: GiftDraft;
+  gift: GiftRequest;
   players: number;
   isPending: boolean;
   onCancel: () => void;
