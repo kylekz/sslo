@@ -125,6 +125,15 @@
       "edges_code": 1016,
       "small_name": "/custom/71a23ed05a9109e8e5c769a70ff18d308a2ab692b45bc2739817860a97f77a98.png",
       "large_name": "/custom/4fcb04efa36ffac83847096fe045d350f1d6a1f1c6f5efe03770467e3d14e7b5.png"
+    },
+    {
+      "code": 50015,
+      "release_id": 50015,
+      "name": "Plastic Candy",
+      "group_code": 50016,
+      "edges_code": 1017,
+      "small_name": "/custom/da43f6197a65e1c1f4e2e8b4cc324ea63dc01a44c99e260320193b93d0f11330.png",
+      "large_name": "/custom/ae1df8a5286e5e604c032c791ec2dacff32369ca7756c1eb2e48691e5a0def78.png"
     }
   ],
   "changed": [

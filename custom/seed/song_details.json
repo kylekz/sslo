@@ -335,6 +335,22 @@
       "easy_notes": 168,
       "normal_notes": 321,
       "hard_notes": 515
+    },
+    {
+      "//": "Plastic Candy",
+      "song_code": 30020,
+      "track_number": 1,
+      "released_on": "2023-10-26",
+      "genre": 3,
+      "audio": "/custom/6711adc8d73cdf76cc3563e987c5d77d32e94b88fae04cf098a8688d9210038f.ogg",
+      "preview": "/custom/c8be6ff296945fe8b0e0605763d962ff05602c4fc47b8aa6ca549823cfeccaa4.ogg",
+      "easy": "/custom/413bd4e7f811233600463d9e0be069ffc22e1b7c58220dbb955f405ad1536a1d.seq",
+      "normal": "/custom/d2f50218ed0b991a5dd7d9a878297f6c21cb709082d36c770ef9d749fffeae00.seq",
+      "hard": "/custom/164e7694245c042a08da2244f65d9e6d34b62820780968d29ea2888181eafd54.seq",
+      "seconds": 86.58376186708861,
+      "easy_notes": 171,
+      "normal_notes": 367,
+      "hard_notes": 606
     }
   ],
   "changed": [],

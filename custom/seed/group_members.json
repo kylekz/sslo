@@ -670,6 +670,39 @@
       "portrait": "/custom/ff2fe416bf122a8bda185c4505ee554b656c3b385828aa81505f05652221cbf5.png",
       "small_placeholder": "/custom/6bce30f3b67528a449acc400d4335eef77154600acf8e5074578915f8cc90a2a.png",
       "large_placeholder": "/custom/d983e53535356a9c0804094c7f0de454d9f2d35dd28ab45f8b41831c54eb15f9.png"
+    },
+    {
+      "//": "Plastic Candy, HaSeul",
+      "code": 50062,
+      "group_code": 50016,
+      "artist_code": 3,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_haseul_v.png",
+      "portrait": "/custom/903ad97dd75c26a44e8d8f9235bbcd5a4da7a452ec3434132eca957d1697e02a.png",
+      "small_placeholder": "/custom/7846235fed8eafb5db84ac0eeb580911cf12bcf51ca3061344390a1a699d8852.png",
+      "large_placeholder": "/custom/3acbcbeb805eca87d20a09410701082de809400fa4daf3dd2829619e1156aebb.png"
+    },
+    {
+      "//": "Plastic Candy, HaSeul",
+      "code": 50063,
+      "group_code": 50016,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul_d.png",
+      "portrait": "/custom/3953879c28d5e545f64cb7a33d589a0ed868084c7c95d583134224086e517fa3.png",
+      "small_placeholder": "/custom/2d55aa6b570cc2ec1b10bcb3ae9a6de77f02a7797e3650cc4fe59e7802dd69b1.png",
+      "large_placeholder": "/custom/bf8d1dd58df3cb4db8f91c9c9d02a9956805f70e7510aab92e96f460dc2464d8.png"
+    },
+    {
+      "//": "Plastic Candy, HaSeul",
+      "code": 50064,
+      "group_code": 50016,
+      "artist_code": 3,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_haseul_r.png",
+      "portrait": "/custom/5cadb15787b99909db90cf8c329283a45279c939e821505556879651c6328ed6.png",
+      "small_placeholder": "/custom/d6f3cfd648629f519e3accad0d4cf4007c70834f95dc1038b99134c81a9c83a6.png",
+      "large_placeholder": "/custom/d4afbe58dd2a754a86515fa399c0be61942c1c8faaa97dac5b7549ee79de38ef.png"
     }
   ],
   "changed": [

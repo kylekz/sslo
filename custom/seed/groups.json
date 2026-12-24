@@ -149,6 +149,16 @@
       "album_picture": "/custom/364173e4abd2cd67809b58a8932ce41c15dbdc0e0f2888415c7b81ba839c27d2.png",
       "album_colour": "#0a8857",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50016,
+      "name": "Plastic Candy",
+      "emblem": "/custom/72fb5957604dfbd9f89ee5f87eee753c23d44d99e2084ac1e7d728c833f7df52.png",
+      "cover": "/custom/f251bb48be04c6703bdae172d2cb957b21bec34c1f92cde85faf9441892fdc6c.png",
+      "background": "/custom/e46d4963e10dfc76b3d7110e5043f23af0383bfe52344c40b286434296853eb5.png",
+      "album_picture": "/custom/2df19e0bc0dea4f374d78da0803f14ff58300159189133bc451373c9b4608392.png",
+      "album_colour": "#0a8857",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

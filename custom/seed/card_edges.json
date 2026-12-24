@@ -143,6 +143,15 @@
       "grade_a": "/custom/c9b44c5b14fe5110015bb53a24598d880d12f91eb6bd11e10adb1cb940ae5a1f.png",
       "grade_s": "/custom/9ec0fb664412472e90ddbe24b61d16ab5e64e98571f32b5d6541f1007025508f.png",
       "grade_r": "/custom/a2a672b9ee0b3de837ab21ffdc11c31a194727d234fa458683fc538d0482d0e4.png"
+    },
+    {
+      "code": 1017,
+      "name": "Plastic Candy",
+      "grade_c": "/custom/afd904635247835c7140948ba9267692375b58fab9bb9a4db2a47776f7b9c2fe.png",
+      "grade_b": "/custom/fc58794d8d72024bce4a0f1b1624f01e938241739144f975b506963229d31d95.png",
+      "grade_a": "/custom/dd82f22b11229081f6ea16cc9daccc3fc8eca58f4cd749f8456977acf4e1e3b8.png",
+      "grade_s": "/custom/07b086d20e0013bd93c6053859476ad6da6fece9b647dc1b02e4e3d4428d3357.png",
+      "grade_r": "/custom/de62db8e0f8b55f7d4570e2c828b44c1847f96b611963760f715c905230c2222.png"
     }
   ],
   "changed": [],

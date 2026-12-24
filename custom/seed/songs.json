@@ -113,6 +113,12 @@
       "name": "Fragile Eyes",
       "group_code": 50015,
       "is_hidden": false
+    },
+    {
+      "code": 30020,
+      "name": "Plastic Candy",
+      "group_code": 50016,
+      "is_hidden": false
     }
   ],
   "changed": [
