@@ -20,9 +20,12 @@ export const REASONS = [
   "owned_cards",
   "schedule_not_ready",
   "solo_group",
+  "stays_free",
   "unusable_audio",
   "unusable_chart",
+  "unusable_clip",
   "unusable_picture",
+  "was_on_sale",
 ] as const;
 export type Reason = (typeof REASONS)[number];
 

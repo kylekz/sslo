@@ -13,7 +13,16 @@ import {
   themesIn,
 } from "@sslo/content/catalog";
 import { Database } from "@sslo/database/Database";
-import { artists, groupMembers, groups, songs, themes } from "@sslo/database/schema";
+import {
+  artistPacks,
+  artists,
+  groupMembers,
+  groups,
+  profileSets,
+  songs,
+  themes,
+  wallpapers,
+} from "@sslo/database/schema";
 import { asc, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
@@ -242,8 +251,11 @@ const make = Effect.gen(function* () {
   const removeArtist = Effect.fn("GroupLibrary.removeArtist")((admin: Admin, code: number) =>
     draft.change(
       Effect.gen(function* () {
-        const places = db.$count(groupMembers, eq(groupMembers.artistCode, code));
-        if ((yield* Effect.orDie(places)) > 0)
+        const uses = yield* Effect.all([
+          db.$count(groupMembers, eq(groupMembers.artistCode, code)),
+          db.$count(artistPacks, eq(artistPacks.artistCode, code)),
+        ]).pipe(Effect.orDie);
+        if (uses.some((count) => count > 0))
           return yield* new Refused({ reason: "artist_is_used" });
         const [removed] = yield* db
           .delete(artists)
@@ -382,6 +394,8 @@ const make = Effect.gen(function* () {
         const uses = yield* Effect.all([
           db.$count(themes, eq(themes.groupCode, code)),
           db.$count(songs, eq(songs.groupCode, code)),
+          db.$count(wallpapers, eq(wallpapers.groupCode, code)),
+          db.$count(profileSets, eq(profileSets.groupCode, code)),
         ]).pipe(Effect.orDie);
         if (uses.some((count) => count > 0)) return yield* new Refused({ reason: "group_is_used" });
         const name = yield* nameOf(code);

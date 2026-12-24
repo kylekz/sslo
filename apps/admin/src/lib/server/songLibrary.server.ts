@@ -9,9 +9,8 @@ import {
   SONG_CODES,
   type SongDetails,
 } from "@sslo/content/catalog";
-import { songFileName, songFilePath } from "@sslo/content/songFiles";
 import { Database } from "@sslo/database/Database";
-import { groups, songDetails, songFiles, songs } from "@sslo/database/schema";
+import { groups, songDetails, songs } from "@sslo/database/schema";
 import { eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { ActivityLog } from "./activityLog.server";
@@ -19,6 +18,7 @@ import { Draft } from "./draft.server";
 import { GameTables } from "./gameTables.server";
 import { Pictures } from "./pictures.server";
 import { Refused } from "./refused.server";
+import { SongFiles } from "./songFiles.server";
 
 export type SongFacts = {
   readonly name: string;
@@ -44,7 +44,8 @@ const make = Effect.gen(function* () {
   const draft = yield* Draft;
   const log = yield* ActivityLog;
   const pictures = yield* Pictures;
-  const { originalSongs, gameFile } = yield* GameTables;
+  const files = yield* SongFiles;
+  const { originalSongs } = yield* GameTables;
 
   /** What is known about a song now, from the panel or from the game's files. */
   const detailsOf = ({ code, details }: Pick<Song, "code" | "details">): SongDetails | undefined =>
@@ -115,21 +116,11 @@ const make = Effect.gen(function* () {
     };
   });
 
-  const store = Effect.fnUntraced(function* (content: Uint8Array, ending: "ogg" | "seq") {
-    const name = `${new Bun.CryptoHasher("sha256").update(content).digest("hex")}.${ending}`;
-    yield* db
-      .insert(songFiles)
-      .values({ name, content: Buffer.from(content) })
-      .onConflictDoNothing()
-      .pipe(Effect.orDie);
-    return songFilePath(name);
-  });
-
   const storeCharts = (charts: ChartFiles) =>
     Effect.all({
-      easy: store(charts.easy, "seq"),
-      normal: store(charts.normal, "seq"),
-      hard: store(charts.hard, "seq"),
+      easy: files.save(charts.easy, "seq"),
+      normal: files.save(charts.normal, "seq"),
+      hard: files.save(charts.hard, "seq"),
     });
 
   const storeRecording = Effect.fnUntraced(function* (upload: SongUpload) {
@@ -145,8 +136,8 @@ const make = Effect.gen(function* () {
       return yield* new Refused({ reason: "unusable_audio" });
     const counted = yield* inspect(upload, seconds);
     return {
-      audio: yield* store(upload.audio, "ogg"),
-      preview: yield* store(upload.preview, "ogg"),
+      audio: yield* files.save(upload.audio, "ogg"),
+      preview: yield* files.save(upload.preview, "ogg"),
       ...(yield* storeCharts(upload)),
       ...counted,
     } satisfies Recording;
@@ -210,28 +201,13 @@ const make = Effect.gen(function* () {
       ),
   );
 
-  /** A file of a song for the panel, from an upload or from the original game. */
-  const readFile = Effect.fn("SongLibrary.readFile")(function* (path: string) {
-    const name = songFileName(path);
-    if (name === undefined) {
-      const file = gameFile(path);
-      return file === undefined ? undefined : yield* Effect.promise(() => Bun.file(file).bytes());
-    }
-    const [row] = yield* db
-      .select()
-      .from(songFiles)
-      .where(eq(songFiles.name, name))
-      .pipe(Effect.orDie);
-    return row && new Uint8Array(row.content);
-  });
-
   /** Replaces the charts and keeps the audio. */
   const putCharts = Effect.fn("SongLibrary.putCharts")(
     (admin: Admin, code: number, charts: ChartFiles) =>
       draft.change(
         Effect.gen(function* () {
           const { song, details } = yield* load(code);
-          const audio = yield* readFile(details.audio);
+          const audio = yield* files.read(details.audio);
           const seconds = audio && secondsOfAudio(audio);
           if (seconds === undefined) return yield* new Refused({ reason: "unusable_audio" });
           const counted = yield* inspect(charts, seconds);
@@ -313,7 +289,6 @@ const make = Effect.gen(function* () {
     setHidden,
     remove,
     putLook,
-    readFile,
   };
 });
 

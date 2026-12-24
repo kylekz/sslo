@@ -1,6 +1,6 @@
 import { sessionMiddleware } from "@/lib/server/middlewares";
 import { run } from "@/lib/server/runtime.server";
-import { SongLibrary } from "@/lib/server/songLibrary.server";
+import { SongFiles } from "@/lib/server/songFiles.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 
@@ -12,9 +12,9 @@ export const Route = createFileRoute("/recordings/$")({
       GET: async ({ params, context }) => {
         if ((await context.getAdmin()) === null) return new Response(null, { status: 403 });
         const path = `/${params._splat}`;
-        // The library reads any file of the game, and this address is only for these two kinds
+        // The service reads any file of the game, and this address is only for these two kinds
         const file = /\.(?:ogg|seq)$/.test(path)
-          ? await run(Effect.flatMap(SongLibrary, (library) => library.readFile(path)))
+          ? await run(Effect.flatMap(SongFiles, (files) => files.read(path)))
           : undefined;
         if (file === undefined) return new Response(null, { status: 404 });
         return new Response(new Blob([new Uint8Array(file)]), {

@@ -3,6 +3,7 @@ import { Draft } from "@/lib/server/draft.server";
 import { runChange } from "@/lib/server/forms.server";
 import { GameTables } from "@/lib/server/gameTables.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
+import { collectiblesIn, named } from "@/lib/server/prizeOptions.server";
 import { run } from "@/lib/server/runtime.server";
 import { themesIn } from "@sslo/content/catalog";
 import {
@@ -21,11 +22,6 @@ export const $fetchGame = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
   .handler(() => run(Effect.map(GameTables, ({ products }) => ({ products }))));
 
-const named = ({ code, name }: { readonly code: number; readonly name: string }) => ({
-  code,
-  name,
-});
-
 /** Everything that a gift can name. New themes are in it once they are published. */
 export const $fetchPrizeOptions = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
@@ -33,13 +29,11 @@ export const $fetchPrizeOptions = createServerFn({ method: "GET" })
     run(
       Effect.gen(function* () {
         const { catalog } = yield* (yield* Draft).live;
-        const { backgrounds, profileSets } = yield* GameTables;
         return {
           themes: themesIn(catalog).map(named),
           groups: catalog.groups.map(named),
           artists: catalog.artists.map(named),
-          backgrounds,
-          profileSets,
+          ...collectiblesIn(catalog),
         };
       }),
     ),

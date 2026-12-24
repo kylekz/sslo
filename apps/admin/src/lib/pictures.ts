@@ -498,10 +498,7 @@ const fit = (context: CanvasRenderingContext2D, picture: ImageBitmap) => {
   );
 };
 
-/**
- * The pictures of an event with missions: its banners, the one behind everything, and the one behind a tab. Star passes
- * also show their best rewards, and the premium pass in the shop.
- */
+/** Pictures that are uploaded one by one, before what they are for is saved. */
 export const uploadedPictures = {
   eventBanner: (file: File) =>
     withPicture(file, (picture) => draw("eventBanner", (context) => fill(context, picture))),
@@ -513,6 +510,26 @@ export const uploadedPictures = {
     withPicture(file, (picture) => draw("passPreview", (context) => fit(context, picture))),
   shopPack: (file: File) =>
     withPicture(file, (picture) => draw("shopPack", (context) => fit(context, picture))),
+  smallWallpaper: (file: File) =>
+    withPicture(file, (picture) => draw("smallWallpaper", (context) => fill(context, picture))),
+  largeWallpaper: (file: File) =>
+    withPicture(file, (picture) => draw("largeWallpaper", (context) => fill(context, picture))),
+  profilePicture: (file: File) =>
+    withPicture(file, (picture) =>
+      draw("profilePicture", (context) => {
+        clipToCircle(context);
+        fill(context, picture, FACE);
+      }),
+    ),
+  /** The game draws the button itself, so these only have the letters. */
+  handwriting: (file: File) =>
+    withPicture(file, (picture) => draw("handwriting", (context) => fit(context, picture))),
+  artistPack: (file: File) =>
+    withPicture(file, (picture) => draw("artistPack", (context) => fill(context, picture, FACE))),
+  artistPackDetails: (file: File) =>
+    withPicture(file, (picture) =>
+      draw("artistPackDetails", (context) => fill(context, picture, FACE)),
+    ),
 };
 
 /** What players collect in an event, the picture behind its boxes, and the one in the list of events. */
@@ -581,6 +598,40 @@ const drawBackdrop = (card: ImageBitmap) => {
     context.drawImage(tiny, 0, 0, width, height);
     context.fillStyle = "rgb(0 0 0 / 40%)";
     context.fillRect(0, 0, width, height);
+  });
+};
+
+/** As many as fit next to each other. The original offers had eleven in two rows. */
+const FACES_IN_ROW = 6;
+
+/** What the shop shows for an offer: its first wallpaper, with the faces of its profile pictures in front. */
+export const bundlePicture = async (
+  wallpaper: string | undefined,
+  faces: ReadonlyArray<string>,
+): Promise<File> => {
+  const load = async (address: string) => createImageBitmap(await (await fetch(address)).blob());
+  const behind = wallpaper === undefined ? undefined : await load(wallpaper);
+  const shown = await Promise.all(faces.slice(0, 2 * FACES_IN_ROW).map(load));
+  return draw("shopPack", (context, width, height) => {
+    context.imageSmoothingQuality = "high";
+    if (behind !== undefined) {
+      context.save();
+      context.beginPath();
+      context.roundRect(0, 0, width, height, 12);
+      context.clip();
+      fill(context, behind);
+      context.restore();
+    }
+    const inRow = shown.length > FACES_IN_ROW ? Math.ceil(shown.length / 2) : shown.length;
+    const size = Math.min(90, (width - 10) / (inRow * 0.82 + 0.18));
+    const rows = Math.ceil(shown.length / Math.max(inRow, 1));
+    for (const [index, face] of shown.entries()) {
+      const row = Math.floor(index / inRow);
+      const inThisRow = Math.min(inRow, shown.length - row * inRow);
+      const left = width / 2 + ((index % inRow) - (inThisRow - 1) / 2) * size * 0.82 - size / 2;
+      const top = height / 2 + (row - rows / 2) * size * 0.9;
+      context.drawImage(face, left, top, size, size);
+    }
   });
 };
 

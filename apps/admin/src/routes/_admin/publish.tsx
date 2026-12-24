@@ -120,7 +120,7 @@ function Publish() {
               </p>
             )}
             <p className="text-muted-foreground">
-              Cards that are published stay in the game, because players can own them.
+              What players can own stays in the game once it is published.
             </p>
           </CardContent>
           <CardFooter className="gap-2">

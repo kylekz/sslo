@@ -11,6 +11,7 @@ import { $fetchArtists, $fetchGroup, $fetchGroups } from "@/lib/functions/groups
 import { $fetchMissionEvent, $fetchMissionOptions, $fetchMissions } from "@/lib/functions/missions";
 import { $fetchStarPass } from "@/lib/functions/passes";
 import { $fetchSong, $fetchSongs } from "@/lib/functions/songs";
+import { $fetchStoreItems } from "@/lib/functions/store";
 import { $fetchTheme, $fetchThemes } from "@/lib/functions/themes";
 import { loadRecording } from "@/lib/song-files";
 import type { SongDetails } from "@sslo/content/catalog";
@@ -124,6 +125,12 @@ export const lettersQuery = (edges: ReadonlyArray<EdgeSource>) => {
     staleTime: Number.POSITIVE_INFINITY,
   });
 };
+
+/** Wallpapers, profile pictures, artist packs and offers. */
+export const storeQuery = queryOptions({
+  queryKey: ["catalog", "store"],
+  queryFn: ({ signal }) => $fetchStoreItems({ signal }),
+});
 
 export const songsQuery = queryOptions({
   queryKey: ["catalog", "songs"],

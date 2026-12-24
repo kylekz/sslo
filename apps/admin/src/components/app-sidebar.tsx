@@ -22,14 +22,18 @@ import {
   FrameIcon,
   GiftIcon,
   Image01Icon,
+  ImageCompositionIcon,
   Logout01Icon,
   MicIcon,
   MusicNote01Icon,
   MusicNote02Icon,
+  PackageIcon,
   PartyIcon,
   ShoppingBag01Icon,
+  UserCircleIcon,
   UserGroupIcon,
   UserMultipleIcon,
+  VoiceIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -44,6 +48,9 @@ const SECTIONS = [
       { to: "/artists", title: "Artists", icon: MicIcon },
       { to: "/songs", title: "Songs", icon: MusicNote02Icon },
       { to: "/edges", title: "Card edges", icon: FrameIcon },
+      { to: "/wallpapers", title: "Wallpapers", icon: ImageCompositionIcon },
+      { to: "/profiles", title: "Profile pictures", icon: UserCircleIcon },
+      { to: "/artist-packs", title: "Artist packs", icon: VoiceIcon },
     ],
   },
   {
@@ -53,6 +60,7 @@ const SECTIONS = [
       { to: "/events", title: "Events", icon: PartyIcon },
       { to: "/missions", title: "Daily missions", icon: CheckListIcon },
       { to: "/shop", title: "Shop", icon: ShoppingBag01Icon },
+      { to: "/offers", title: "Offers", icon: PackageIcon },
       { to: "/rewards", title: "Song rewards", icon: MusicNote01Icon },
       { to: "/publish", title: "Publish", icon: CloudUploadIcon },
     ],

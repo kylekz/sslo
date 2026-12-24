@@ -1,4 +1,5 @@
 import { ContentEditor } from "@/lib/server/contentEditor.server";
+import { SongFiles } from "@/lib/server/songFiles.server";
 import { type SongFacts, SongLibrary, type SongUpload } from "@/lib/server/songLibrary.server";
 import { assert, layer } from "@effect/vitest";
 import { BOARDS, type Level, toSeq } from "@sslo/beatmaps/chart";
@@ -6,26 +7,10 @@ import { encodeSeq, TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
 import { Database } from "@sslo/database/Database";
 import { groups, songFiles } from "@sslo/database/schema";
 import { Effect } from "effect";
-import { addAdmin, PLUS, png, reasonOf, TestPanel } from "./TestPanel.ts";
+import { addAdmin, ogg, PLUS, png, reasonOf, TestPanel } from "./TestPanel.ts";
 
 const HI_HIGH = 1;
 const SECONDS = 60;
-
-/** The first and the last page of an Ogg Vorbis file, without any sound. */
-const ogg = (seconds: number, content = 0): Uint8Array => {
-  const file = new Uint8Array(200);
-  const view = new DataView(file.buffer);
-  const write = (text: string, at: number) => file.set(new TextEncoder().encode(text), at);
-  write("OggS", 0);
-  file[26] = 1;
-  write("\u0001vorbis", 28);
-  file[39] = 2;
-  view.setUint32(40, 44_100, true);
-  write("OggS", 120);
-  view.setBigInt64(126, BigInt(seconds * 44_100), true);
-  file[199] = content;
-  return file;
-};
 
 /** A chart with some taps, one for each beat from the second bar on. */
 const chart = (level: Level, notes: number, seconds = SECONDS): Uint8Array =>
@@ -137,9 +122,9 @@ layer(TestPanel)("Song library", (it) => {
       assert.strictEqual(after.audio, before.audio);
       assert.strictEqual(after.hard, before.hard);
       assert.notStrictEqual(after.easy, before.easy);
-      assert.deepStrictEqual(yield* library.readFile(after.easy), chart("easy", 11));
+      assert.deepStrictEqual(yield* (yield* SongFiles).read(after.easy), chart("easy", 11));
       // The old one is still there, because an earlier publication could show it
-      assert.isDefined(yield* library.readFile(before.easy));
+      assert.isDefined(yield* (yield* SongFiles).read(before.easy));
       yield* library.remove(admin, code);
       assert.isUndefined(yield* library.find(code));
     }),

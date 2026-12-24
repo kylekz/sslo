@@ -11,8 +11,10 @@ import { MissionLibrary } from "@/lib/server/missionLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
 import { PlayerDirectory } from "@/lib/server/playerDirectory.server";
 import type { Refused } from "@/lib/server/refused.server";
+import { SongFiles } from "@/lib/server/songFiles.server";
 import { SongLibrary } from "@/lib/server/songLibrary.server";
 import { StarPassLibrary } from "@/lib/server/starPassLibrary.server";
+import { StoreLibrary } from "@/lib/server/storeLibrary.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { BunCrypto, BunServices } from "@effect/platform-bun";
 import { ORIGINAL_CONTENT } from "@sslo/content/GameContent";
@@ -46,8 +48,6 @@ export const LIMITED = [2002, 1002, 3003, 4002];
 /** The game's files are not in the repository, so tests only know one song. */
 const GameTablesTest = Layer.succeed(GameTables, {
   products: [],
-  backgrounds: [{ code: 1012, name: "[&] 'Be Honest'" }],
-  profileSets: [{ code: 25_005, name: "HEAT" }],
   songNames: new Map([[1001, "Hi High"]]),
   originalSongs: new Map([
     [
@@ -174,9 +174,10 @@ export const TestPanel = Layer.mergeAll(
   PlayerDirectory.layer,
   SongLibrary.layer,
   StarPassLibrary.layer,
+  StoreLibrary.layer,
   ThemeLibrary.layer,
 ).pipe(
-  Layer.provideMerge(Pictures.layer),
+  Layer.provideMerge(Layer.mergeAll(Pictures.layer, SongFiles.layer)),
   Layer.provideMerge(Layer.mergeAll(ActivityLog.layer, Draft.layer, GameTablesTest)),
   Layer.provideMerge(Layer.effectDiscard(Effect.andThen(Database.migrate, addOriginalGame))),
   Layer.provideMerge(Layer.mergeAll(DatabaseTest, BunCrypto.layer, BunServices.layer)),
@@ -215,6 +216,22 @@ export const png = (
   header.setUint32(16, size.width);
   header.setUint32(20, size.height);
   file[39] = content;
+  return file;
+};
+
+/** The first and the last page of an Ogg Vorbis file, without any sound. */
+export const ogg = (seconds: number, content = 0): Uint8Array => {
+  const file = new Uint8Array(200);
+  const view = new DataView(file.buffer);
+  const write = (text: string, at: number) => file.set(new TextEncoder().encode(text), at);
+  write("OggS", 0);
+  file[26] = 1;
+  write("\u0001vorbis", 28);
+  file[39] = 2;
+  view.setUint32(40, 44_100, true);
+  write("OggS", 120);
+  view.setBigInt64(126, BigInt(seconds * 44_100), true);
+  file[199] = content;
   return file;
 };
 

@@ -1,11 +1,11 @@
 import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { Draft } from "@/lib/server/draft.server";
 import { Code, runChange, runFind, Upload } from "@/lib/server/forms.server";
-import { GameTables } from "@/lib/server/gameTables.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { MissionEventLibrary } from "@/lib/server/missionEventLibrary.server";
 import { MissionLibrary } from "@/lib/server/missionLibrary.server";
 import { Pictures } from "@/lib/server/pictures.server";
+import { collectiblesIn } from "@/lib/server/prizeOptions.server";
 import { run } from "@/lib/server/runtime.server";
 import { PicturePath, words } from "@/lib/server/words.server";
 import { memberNames } from "@sslo/content/catalog";
@@ -33,7 +33,6 @@ export const $fetchMissionOptions = createServerFn({ method: "GET" })
     run(
       Effect.gen(function* () {
         const { catalog } = (yield* (yield* Draft).catalogs).next;
-        const { backgrounds, profileSets } = yield* GameTables;
         const artists = new Map(catalog.artists.map((artist) => [artist.code, artist]));
         const groups = catalog.groups.map((group) => {
           const names = memberNames(group, artists);
@@ -63,8 +62,7 @@ export const $fetchMissionOptions = createServerFn({ method: "GET" })
           groups,
           themes,
           artists: catalog.artists.map(({ code, name }) => ({ code, name })),
-          backgrounds,
-          profileSets,
+          ...collectiblesIn(catalog),
         };
       }),
     ),
@@ -134,8 +132,8 @@ export const $deleteMissionEvent = createServerFn({ method: "POST" })
     ),
   );
 
-/** Keeps a picture for an event, before the event itself is saved. Returns its path. */
-export const $uploadEventPicture = createServerFn({ method: "POST" })
+/** Keeps a picture before the event or the item in the shop that it is for is saved. Returns its path. */
+export const $uploadPicture = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(
     Schema.toStandardSchemaV1(
@@ -147,6 +145,12 @@ export const $uploadEventPicture = createServerFn({ method: "POST" })
             "eventTab",
             "passPreview",
             "shopPack",
+            "smallWallpaper",
+            "largeWallpaper",
+            "profilePicture",
+            "handwriting",
+            "artistPack",
+            "artistPackDetails",
           ]),
           file: Upload,
         }),

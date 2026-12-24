@@ -18,8 +18,10 @@ import { MissionEventLibrary } from "./missionEventLibrary.server";
 import { MissionLibrary } from "./missionLibrary.server";
 import { Pictures } from "./pictures.server";
 import { PlayerDirectory } from "./playerDirectory.server";
+import { SongFiles } from "./songFiles.server";
 import { SongLibrary } from "./songLibrary.server";
 import { StarPassLibrary } from "./starPassLibrary.server";
+import { StoreLibrary } from "./storeLibrary.server";
 import { ThemeLibrary } from "./themeLibrary.server";
 
 const AppLayer = Layer.mergeAll(
@@ -34,9 +36,10 @@ const AppLayer = Layer.mergeAll(
   PlayerDirectory.layer,
   SongLibrary.layer,
   StarPassLibrary.layer,
+  StoreLibrary.layer,
   ThemeLibrary.layer,
 ).pipe(
-  Layer.provideMerge(Pictures.layer),
+  Layer.provideMerge(Layer.mergeAll(Pictures.layer, SongFiles.layer)),
   Layer.provideMerge(Layer.mergeAll(AuthLayer, ActivityLog.layer, Draft.layer, GameTables.layer)),
   Layer.provideMerge(
     Layer.mergeAll(

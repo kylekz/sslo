@@ -74,14 +74,6 @@ const Special = Schema.Struct({
   price1: Schema.Int,
 });
 
-/** A wallpaper for the lobby, as the shop listed it. Its own name is wrong in some rows. */
-const Background = Schema.Struct({ lobbyBgID: Schema.Int, analyticsData: Schema.String });
-
-const ProfilePicture = Schema.Struct({ code: Schema.Int, eventType: Schema.Int });
-
-/** Names of things that were sold together, such as sets of profile pictures. */
-const Bundle = Schema.Struct({ code: Schema.Int, name: Schema.NumberFromString });
-
 export type ProductInfo = ProductKey & {
   readonly name: string;
   readonly price: number;
@@ -112,9 +104,6 @@ const make = Effect.gen(function* () {
       headphones: table("hps", Product),
       points: table("rps", Product),
       specials: table("dcs", Special),
-      backgrounds: table("lbs", Background),
-      pictures: table("prd", ProfilePicture),
-      bundles: table("cpy", Bundle),
       index: read("cdn/index.json", Schema.Record(Schema.String, Schema.String)),
     },
     { concurrency: "unbounded" },
@@ -158,23 +147,6 @@ const make = Effect.gen(function* () {
       .map((row) => productOf("special", { ...row, price: row.price1 })),
   ];
 
-  /** Wallpapers that not everyone has, such as "HeeJin 'Oh my god yes'". */
-  const backgrounds = tables.backgrounds
-    .filter(({ analyticsData }) => !analyticsData.startsWith("[Free]"))
-    .map(({ lobbyBgID, analyticsData }) => ({
-      code: lobbyBgID,
-      name: analyticsData.replace(/^\[Event\] /, "").replace(/ Wallpapa?er$/, ""),
-    }));
-
-  const bundleNames = new Map(tables.bundles.map(({ code, name }) => [code, english.get(name)]));
-  /** Sets of profile pictures that not everyone has. */
-  const profileSets = [...new Set(tables.pictures.map(({ eventType }) => eventType))]
-    .filter((code) => code !== 0)
-    .map((code) => ({
-      code,
-      name: (bundleNames.get(code) ?? `Set ${code}`).replace(/ Profile (Set|Package) Offer$/, ""),
-    }));
-
   /** Where a file the game downloads is on this computer. */
   const gameFile = (path: string): string | undefined => {
     const file = index[path];
@@ -183,8 +155,6 @@ const make = Effect.gen(function* () {
 
   return {
     products,
-    backgrounds,
-    profileSets,
     songNames: new Map(songs.map((song) => [song.code, nameOf(song)])),
     originalSongs: new Map(
       songs.map((song) => [song.code, originalSong(song, secondsOf.get(song.code) ?? 0)]),

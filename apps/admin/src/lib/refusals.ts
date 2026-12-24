@@ -6,7 +6,7 @@ import { toast } from "sonner";
 /** Why a change was refused, in words. */
 export const REFUSALS = {
   already_scheduled: "This theme is already on during some of these days.",
-  artist_is_used: "This artist is still in a group.",
+  artist_is_used: "This artist is still in a group, or has an artist pack.",
   cannot_be_sold: "This theme has no cards yet, or is not a limited one.",
   draft_changed: "Someone changed the draft just now. Check it again.",
   edges_are_used: "A theme still uses these card edges.",
@@ -14,7 +14,8 @@ export const REFUSALS = {
     "Another collecting event is on during some of this time. The game only finds one.",
   event_is_on: "This event is already on during some of this time.",
   event_is_used: "This event is on the schedule, or in the live game.",
-  group_is_used: "This group still has themes. Delete those first.",
+  group_is_used:
+    "This group still has themes, songs, wallpapers or profile pictures. Delete those first.",
   group_size: `A group has ${GROUP_SIZE.smallest} to ${GROUP_SIZE.largest} members.`,
   is_live: "Players already have this, so it has to stay.",
   is_scheduled: "Take the theme off the schedule first.",
@@ -27,10 +28,14 @@ export const REFUSALS = {
   schedule_not_ready:
     "Players could not get the cards of a theme on the schedule. Nothing was published.",
   solo_group: "Themes cannot move to or from a solo artist.",
+  stays_free: "Everyone has this wallpaper already, so it has to stay free.",
   unusable_audio:
     "The game cannot play this audio. It needs the .ogg files that `sslo song make` wrote.",
   unusable_chart: "The game cannot play one of these beatmaps. Each level needs its own file.",
+  unusable_clip:
+    "The game cannot play this. It needs Ogg Vorbis in stereo with 44.1 kHz, 15 seconds at most.",
   unusable_picture: "The game cannot show this picture. Try another one.",
+  was_on_sale: "This was in the shop already. Let it end instead.",
 } satisfies Record<Reason, string>;
 
 /** Tells the admin why a change was refused, or that it was saved. Without a text, only refusals show up. */

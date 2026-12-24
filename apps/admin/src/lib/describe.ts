@@ -3,12 +3,14 @@ import type { ProductInfo } from "@/lib/server/gameTables.server";
 import type { LedgerCause } from "@/lib/server/playerDirectory.server";
 import { LEVELS } from "@sslo/beatmaps/chart";
 import type { AdminAction, GiftItems } from "@sslo/content/adminActions";
+import type { StoreItem } from "@sslo/content/catalogChanges";
 import type { ContentChange } from "@sslo/content/changes";
 import { type EventRun, isRunOf } from "@sslo/content/events";
 import type { ProductKey, ProductTerms, ScheduledTheme } from "@sslo/content/GameContent";
 import { momentOf } from "@sslo/content/koreanDays";
 import type { Waiting } from "@sslo/content/nextCatalog";
 import { describePrize, type PrizeNames } from "@sslo/content/prizes";
+import type { Price } from "@sslo/content/storeItems";
 import { formatDay, formatLastDay, formatNumber, formatTime, plural } from "./format";
 
 export type GameInfo = {
@@ -41,6 +43,24 @@ export const describeTimes = ({
   endsAt,
 }: Pick<EventRun, "startsAt" | "endsAt">): string =>
   `${formatTime(momentOf(startsAt))} to ${formatTime(momentOf(endsAt))}`;
+
+export const describePrice = ({ currency, amount }: Price): string =>
+  `${formatNumber(amount)} ${currency === "diamond" ? "diamonds" : "rhythm points"}`;
+
+/** Such as "until 5 Jan 2027, 14:00", or nothing for something that is always on sale. */
+export const describeSale = ({
+  startsAt,
+  endsAt,
+}: {
+  readonly startsAt: string | null;
+  readonly endsAt: string | null;
+}): string =>
+  [
+    startsAt !== null && `from ${formatTime(momentOf(startsAt))}`,
+    endsAt !== null && `until ${formatTime(momentOf(endsAt))}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 /** One change in words. `from` and `to` are left out where there is nothing to compare. */
 export type ChangeText = {
@@ -172,10 +192,27 @@ export const describeChange = (game: GameInfo, change: ContentChange): ChangeTex
       return { title: change.theme, to: `Other pictures of ${change.members.join(", ")}` };
     case "artist_changed":
       return { title: change.name, to: "New name or dates" };
+    case "item_added":
+      return { title: itemTitle(change.item, change.name), to: "New" };
+    case "item_changed":
+      return { title: itemTitle(change.item, change.name), to: "Changed" };
+    case "item_removed":
+      return { title: itemTitle(change.item, change.name), to: "No longer in the shop" };
     case "edges_changed":
       return { title: `Card edges ${change.name}`, to: "Other pictures" };
   }
 };
+
+/** Wallpapers, and sets of profile pictures and offers, have the name of a theme or an event too. */
+const ITEMS = {
+  wallpaper: "wallpaper",
+  profile_set: "profile pictures",
+  artist_pack: "artist pack",
+  bundle: "offer",
+} satisfies Record<StoreItem, string>;
+
+const itemTitle = (item: StoreItem, name: string): string =>
+  `${ITEMS[item].slice(0, 1).toUpperCase()}${ITEMS[item].slice(1)} ${name}`;
 
 type WaitingText = { readonly title: string; readonly reason: string };
 
@@ -211,6 +248,19 @@ export const describeWaiting = (item: Waiting): WaitingText => {
       };
     case "song":
       return { title: item.name, reason: SONG_REASONS[item.reason] };
+    case "wallpaper":
+    case "profile_set":
+      return { title: itemTitle(item.kind, item.name), reason: "Its album is not ready yet" };
+    case "artist_pack":
+      return {
+        title: itemTitle(item.kind, item.name),
+        reason: "Its artist is not in the game yet",
+      };
+    case "bundle":
+      return {
+        title: itemTitle(item.kind, item.name),
+        reason: "Something in it is not in the game yet, or free for everyone",
+      };
     case "event":
     case "mission":
       return {
@@ -269,6 +319,7 @@ const SUBJECTS = {
   song: "song",
   event: "event",
   mission: "mission",
+  ...ITEMS,
 } satisfies Record<CatalogAction["subject"], string>;
 
 export const describeAction = (action: AdminAction, nickname: string | null): string => {
@@ -296,6 +347,7 @@ const causes = new Map(
     buyHeadphone: "Bought headphones",
     buyRhythmPoint: "Bought rhythm points",
     buySpecialItem: "Bought a theme exchanger",
+    bundle: "Bought an offer in the shop",
     event: "Opened a box in an event",
     grade: "Merged two cards",
     league: "Weekly league",
@@ -313,6 +365,7 @@ const causes = new Map(
     slots: "Bought room for cards",
     starter: "Welcome gift",
     upgrade: "Powered up a card",
+    wallpaper: "Bought a wallpaper",
   }),
 );
 
