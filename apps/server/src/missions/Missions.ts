@@ -19,7 +19,7 @@ import { LiveContent, type Revision } from "../content/LiveContent.ts";
 import { numberedPasses, numberedRuns } from "../content/missionNumbers.ts";
 import { Rewards } from "../economy/Rewards.ts";
 import { CLOCK_TOLERANCE, isStillOn } from "../events/runs.ts";
-import { GameCode, GameError, refuse } from "../game/GameError.ts";
+import { GameCode, GameError } from "../game/GameError.ts";
 import { push } from "../game/Pushes.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import type { Player } from "../players/Players.ts";
@@ -69,7 +69,9 @@ const Status = { InProgress: 0, Complete: 1, Claimed: 2 } as const;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-const isDone = ({ row, needed }: Tracked): boolean => row.progress >= needed;
+/** One that was claimed stays done, also if it asks for more since then. */
+const isDone = ({ row, needed }: Tracked): boolean =>
+  row.claimedAt !== null || row.progress >= needed;
 
 const withTally = <Mission extends Tracked>(
   mission: Mission,
@@ -129,10 +131,10 @@ const settlePeriods = (
             ),
           )
         : tracked;
+  const setsIn = (all: ReadonlyArray<Tracked<OfPeriod>>) =>
+    all.filter(({ mission }) => mission.period === "daily" && mission.goal.kind === "missions");
   const isSetDone = (all: ReadonlyArray<Tracked<OfPeriod>>): boolean => {
-    const sets = all.filter(
-      ({ mission }) => mission.period === "daily" && mission.goal.kind === "missions",
-    );
+    const sets = setsIn(all);
     return sets.length > 0 && sets.every(isDone);
   };
   const daily = missions
@@ -143,10 +145,18 @@ const settlePeriods = (
     )
     .map(countOthers("daily"));
   const isNewSet = isSetDone(daily) && !isSetDone(missions);
+  // Such as 20261224. Staff can change the missions of a day after somebody has finished them, but it only counts once
+  const [day] = setsIn(daily).map(({ period }) => Number(period.replaceAll("-", "")));
   return daily
     .map((tracked) =>
-      isNewSet && tracked.mission.goal.kind === "daily_sets"
-        ? withTally(tracked, { progress: tracked.row.progress + 1, counted: [] })
+      isNewSet &&
+      day !== undefined &&
+      tracked.mission.goal.kind === "daily_sets" &&
+      !tracked.row.counted.includes(day)
+        ? withTally(tracked, {
+            progress: tracked.row.progress + 1,
+            counted: [...tracked.row.counted, day],
+          })
         : tracked,
     )
     .map(countOthers("weekly"));
@@ -460,18 +470,6 @@ const make = Effect.gen(function* () {
       yield* push("updateMissionProgress", ...changed.map((tracked) => view(tracked, facts.today)));
   });
 
-  /** The daily and weekly missions. */
-  const list = Effect.fn("Missions.list")(function* (playerId: number) {
-    const picked = yield* today;
-    return (yield* current(playerId)).periods.map((tracked) => view(tracked, picked));
-  });
-
-  /** The missions of all events that are on. */
-  const listEvents = Effect.fn("Missions.listEvents")(function* (playerId: number) {
-    const picked = yield* today;
-    return (yield* current(playerId)).events.map((tracked) => view(tracked, picked));
-  });
-
   /** The missions as they are published now, among those that a mission can be. */
   const newestLike = (
     { catalog }: Revision,
@@ -488,6 +486,32 @@ const make = Effect.gen(function* () {
               : [];
           });
 
+  /** Whether a mission still asks for and promises what the player's game says. */
+  const isUpToDate = (newest: Revision, tracked: Tracked): boolean => {
+    const published = newestLike(newest, tracked).find(({ code }) => code === tracked.mission.code);
+    return published !== undefined && Equal.equals(termsOf(tracked.mission), termsOf(published));
+  };
+
+  /** Without those that changed since the login. The game would offer their old reward again and again. */
+  const listOf = Effect.fnUntraced(function* (missions: ReadonlyArray<Tracked>, newest: Revision) {
+    const picked = yield* today;
+    return missions
+      .filter((tracked) => tracked.row.claimedAt !== null || isUpToDate(newest, tracked))
+      .map((tracked) => view(tracked, picked));
+  });
+
+  /** The daily and weekly missions. */
+  const list = Effect.fn("Missions.list")(function* (playerId: number) {
+    const { periods, newest } = yield* current(playerId);
+    return yield* listOf(periods, newest);
+  });
+
+  /** The missions of all events that are on. */
+  const listEvents = Effect.fn("Missions.listEvents")(function* (playerId: number) {
+    const { events, newest } = yield* current(playerId);
+    return yield* listOf(events, newest);
+  });
+
   /** Marks a mission as claimed, which has to be finished and still ask for the same as when the player logged in. */
   const take = Effect.fnUntraced(function* <Mission extends AnyMission>(
     missions: ReadonlyArray<Tracked<Mission>>,
@@ -496,16 +520,16 @@ const make = Effect.gen(function* () {
   ) {
     const found = missions.find(({ row }) => row.id === progressId);
     const picked = yield* today;
-    if (found === undefined || view(found, picked).status !== Status.Complete) {
+    if (
+      found === undefined ||
+      view(found, picked).status !== Status.Complete ||
+      !isUpToDate(newest, found)
+    ) {
       return yield* new GameError({
         code: GameCode.MissionUnavailable,
         reason: `mission ${progressId} cannot be claimed`,
       });
     }
-    const published = newestLike(newest, found).find(({ code }) => code === found.mission.code);
-    // A restart brings the game what is asked and promised now
-    if (published === undefined || !Equal.equals(termsOf(found.mission), termsOf(published)))
-      return yield* refuse(`mission ${progressId} has changed`);
     const claimedAt = DateTime.toDateUtc(yield* DateTime.now);
     yield* db
       .update(missionProgress)

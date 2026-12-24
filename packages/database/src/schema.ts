@@ -456,7 +456,7 @@ export const missionProgress = snakeCase.table(
     /** The ID of the run in GameContent. */
     runId: integer(),
     progress: integer().notNull().default(0),
-    /** The songs or cards that were counted, for missions that count each one once. */
+    /** The songs, cards or days that were counted, for missions that count each one once. */
     counted: integer().array().notNull().default([]),
     claimedAt: timestamp({ withTimezone: true }),
     createdAt,

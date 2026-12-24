@@ -410,7 +410,7 @@ layer(TestApp)("Event missions", (it) => {
     ),
   );
 
-  it.effect("that changed bring the player's game the new ones before they pay", () =>
+  it.effect("that changed are gone until the player's game brings the new ones", () =>
     fromTheStart(
       Effect.gen(function* () {
         yield* run([RUN]);
@@ -437,12 +437,15 @@ layer(TestApp)("Event missions", (it) => {
           ],
         };
         yield* run([RUN], { events: [changed] });
-        // The mission that is gone is not in the list any more, and the others keep their numbers
+        assert.strictEqual(
+          yield* codeOf(claim(player, collected?.progressId)),
+          GameCode.MissionUnavailable,
+        );
+        // Neither the one that was removed nor the one with another reward. The others keep their numbers
         assert.deepStrictEqual(
           (yield* eventMissions(player)).map(({ code }) => code),
-          [10_002, 10_003, 10_004, 10_005],
+          [10_002, 10_003, 10_005],
         );
-        assert.strictEqual(yield* codeOf(claim(player, collected?.progressId)), GameCode.Generic);
 
         const again = yield* player.relogin;
         const list = yield* eventMissions(again);
@@ -656,6 +659,42 @@ layer(TestApp)("Daily and weekly missions", (it) => {
 
         yield* at(0, 17.1);
         assert.include(yield* codesOf(player), 20_002);
+      }),
+    ),
+  );
+
+  it.effect("that get harder stay done once claimed, and a week counts each day once", () =>
+    fromTheStart(
+      Effect.gen(function* () {
+        const asking = (goals: Readonly<Record<number, number>>) =>
+          ORIGINAL_MISSIONS.map((mission): RegularMission => {
+            const count = goals[mission.code];
+            return count === undefined || mission.period === "weekly"
+              ? mission
+              : { ...mission, goal: { ...mission.goal, count } };
+          });
+        const PURCHASE = 4;
+        const SET = 5;
+        const DAYS = 14;
+        const find = (player: TestPlayer, wanted: number) =>
+          Effect.map(dailyMissions(player), (list) => list.find(({ code }) => code === wanted));
+
+        yield* TestClock.adjust("1 minute");
+        yield* run([], { missions: asking({ [SET]: 1 }) });
+        const player = yield* newPlayer("HaSeul");
+        yield* player.call("Store.buyCardPack", 5);
+        yield* rewardOf(player, (yield* find(player, PURCHASE))?.progressId);
+        assert.strictEqual((yield* find(player, DAYS))?.progress, 1);
+
+        yield* TestClock.adjust("1 minute");
+        const added: RegularMission = { ...inPool(20_001, "daily"), use: "always" };
+        yield* run([], { missions: [...asking({ [PURCHASE]: 1000, [SET]: 2 }), added] });
+        const again = yield* player.relogin;
+        assert.strictEqual((yield* find(again, SET))?.status, 0);
+        yield* again.call("Store.buyCardPack", 5);
+        assert.strictEqual((yield* find(again, PURCHASE))?.status, 2);
+        assert.strictEqual((yield* find(again, SET))?.status, 1);
+        assert.strictEqual((yield* find(again, DAYS))?.progress, 1);
       }),
     ),
   );
