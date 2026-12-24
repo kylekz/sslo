@@ -1,4 +1,5 @@
-import { type EventRun, gameCodeOf } from "@sslo/content/events";
+import { type EventRun, gameCodeOf, isRunning } from "@sslo/content/events";
+import { momentOf } from "@sslo/content/koreanDays";
 import { type PassOffer, passOffers } from "@sslo/content/offers";
 import {
   allPoints,
@@ -10,20 +11,23 @@ import {
 } from "@sslo/content/passes";
 import type { Prize } from "@sslo/content/prizes";
 import { Database } from "@sslo/database/Database";
-import { passProgress, passRewards } from "@sslo/database/schema";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { missionProgress, passProgress, passRewards } from "@sslo/database/schema";
+import { and, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Equal, Layer } from "effect";
 import { LiveContent } from "../content/LiveContent.ts";
 import { numberedPasses } from "../content/missionNumbers.ts";
 import { Rewards } from "../economy/Rewards.ts";
-import { passPointsView } from "../economy/rewardView.ts";
+import { passPointsView, RewardItem, rewardView } from "../economy/rewardView.ts";
 import { Wallet } from "../economy/Wallet.ts";
-import { isStillOn } from "../events/runs.ts";
+import { CLOCK_TOLERANCE, isOn, isStillOn } from "../events/runs.ts";
 import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import { Missions } from "../missions/Missions.ts";
 import type { Player } from "../players/Players.ts";
 
 const TAG = "starPass";
+
+/** For a reply without anything to show. The game does not go on after an empty list, and skips a reward of nothing. */
+const NOTHING = rewardView(TAG, RewardItem.RhythmPoints, 0);
 
 type Progress = Pick<
   typeof passProgress.$inferSelect,
@@ -31,11 +35,12 @@ type Progress = Pick<
 >;
 type Taken = Pick<typeof passRewards.$inferSelect, "runId" | "level" | "isPremium">;
 
-/** A pass that is on, as the player's game shows it, and as it is published now. */
+/** A pass that is on, as the player's game shows it. */
 type RunningPass = {
   readonly run: EventRun;
   readonly pass: StarPass;
-  readonly newest: StarPass;
+  /** As it is published now, or null if staff ended it since the login. */
+  readonly newest: StarPass | null;
 };
 
 /** What the player has in one run of a pass. */
@@ -94,19 +99,21 @@ const make = Effect.gen(function* () {
   const rewards = yield* Rewards;
   const wallet = yield* Wallet;
 
-  /** The passes that are on for the player. */
+  /**
+   * The passes that the player's game shows. It goes by its own tables, also if staff ended one since the login, and
+   * cannot do without the state of a pass that is open.
+   */
   const running = Effect.gen(function* () {
     const { epochMilliseconds: time } = yield* DateTime.now;
     const newest = yield* live.current;
     const published = new Map(numberedPasses(newest).map(({ run, pass }) => [run.id, pass]));
-    return numberedPasses(yield* live.atLogin).flatMap(
-      ({ run, pass }): ReadonlyArray<RunningPass> => {
-        const now = published.get(run.id);
-        return now !== undefined && isStillOn(run, newest, time)
-          ? [{ run, pass, newest: now }]
-          : [];
-      },
-    );
+    return numberedPasses(yield* live.atLogin)
+      .filter(({ run }) => isOn(run, time))
+      .map(({ run, pass }): RunningPass => ({
+        run,
+        pass,
+        newest: isStillOn(run, newest, time) ? (published.get(run.id) ?? null) : null,
+      }));
   });
 
   /** What the player has in a pass. Their first look at it is where it begins. */
@@ -133,7 +140,8 @@ const make = Effect.gen(function* () {
   /** The pass that a call is about. Fails if it is over, or if a restart would bring the player's game another one. */
   const find = Effect.fnUntraced(function* (playerId: number, gameCode: number) {
     const found = (yield* running).find(({ run }) => gameCodeOf(run) === gameCode);
-    if (found === undefined) return yield* over(`star pass ${gameCode} is not on`);
+    if (found === undefined || found.newest === null)
+      return yield* over(`star pass ${gameCode} is not on`);
     const { pass, newest } = found;
     if (!Equal.equals([pass.levels, pass.levelPrice], [newest.levels, newest.levelPrice]))
       return yield* refuse(`star pass ${gameCode} has changed`);
@@ -172,9 +180,11 @@ const make = Effect.gen(function* () {
   ) {
     const found = yield* running;
     if (found.length === 0) return yield* over("no pass is running");
-    const { points, run } = yield* missions.claimPoints(player.id, progressId);
-    const pass = found.find((candidate) => candidate.run.id === run.id);
-    if (pass === undefined) return yield* over(`star pass ${gameCodeOf(run)} is not on`);
+    const claimed = yield* missions.claimPoints(player.id, progressId);
+    const pass = found.find(({ run }) => run.id === claimed?.run.id);
+    if (claimed === undefined || pass === undefined)
+      return yield* over(`the star pass of mission ${progressId} is not on`);
+    const { points, run } = claimed;
     const before = yield* read(player.id, pass);
     const progress = yield* addPoints(player.id, before, points);
     return {
@@ -208,9 +218,8 @@ const make = Effect.gen(function* () {
       open.map(({ prize }) => prize),
       `pass:${gameCodeOf(run)}`,
     );
-    // The game does not mark anything as taken if the list is empty, because all cards are in the mailbox. No points at
-    // all make it ask for the state of the pass again, without showing them
-    return given.length === 0 ? [passPointsView(TAG, 0, gameCodeOf(run))] : given;
+    // The game does not mark anything as taken if the list is empty, because all cards are in the mailbox
+    return given.length === 0 ? [NOTHING] : given;
   });
 
   const claimLevel = Effect.fn("StarPasses.claimLevel")(function* (
@@ -290,9 +299,29 @@ const make = Effect.gen(function* () {
   });
 
   /**
+   * Whether the game can take points that do not come from a mission. It compares the levels before and after, and only
+   * knows them for a pass that had a mission claimed since the game started, until any pass begins or ends. Without
+   * them, it never makes another call. It looks at the pass that was opened last, so every pass needs a claimed one.
+   */
+  const canTakePoints = Effect.fnUntraced(function* ({ id, lastLoginAt }: Player) {
+    const { epochMilliseconds: time } = yield* DateTime.now;
+    const [login, soon] = [lastLoginAt.getTime(), time + CLOCK_TOLERANCE];
+    const runs = numberedPasses(yield* live.atLogin)
+      .map(({ run }) => run)
+      .filter((run) => momentOf(run.startsAt) <= soon && login < momentOf(run.endsAt));
+    if (!runs.every((run) => isRunning(run, login) && isRunning(run, soon))) return false;
+    const claimed = yield* db
+      .selectDistinct({ runId: missionProgress.runId })
+      .from(missionProgress)
+      .where(and(eq(missionProgress.playerId, id), gte(missionProgress.claimedAt, lastLoginAt)))
+      .pipe(Effect.orDie);
+    return runs.every((run) => claimed.some(({ runId }) => runId === run.id));
+  });
+
+  /**
    * Opens the premium side of a pass. As in the original game, the player is on level 10 at least, and stays where they
-   * are if they are further. The reward are the points for that. They make the game ask for the state of the pass again,
-   * which opens the premium rewards at once, but only if the player has looked into a pass since the game started.
+   * are if they are further. Points make the game ask for the state of the pass again, which opens the premium rewards
+   * at once. If it cannot take any, it only notices with the next mission or level, or when it starts again.
    */
   const buyPremium = Effect.fn("StarPasses.buyPremium")(function* (player: Player, code: number) {
     const { run, price } = yield* findOffer(code);
@@ -309,7 +338,7 @@ const make = Effect.gen(function* () {
     const points = Math.max(threshold - state.progress.points, 0);
     const premiumAt = DateTime.toDateUtc(yield* DateTime.now);
     yield* addPoints(player.id, state, points, { premiumAt });
-    return [passPointsView(TAG, points, gameCode)];
+    return [(yield* canTakePoints(player)) ? passPointsView(TAG, points, gameCode) : NOTHING];
   });
 
   /** The offers for premium passes that the player bought, which the shop shows as sold out. */

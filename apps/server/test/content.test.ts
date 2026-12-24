@@ -1197,6 +1197,7 @@ layer(TablesTest)("Published tables", (it) => {
         sellEndAt: Date.UTC(2027, 0, 8, 5),
         productImage: urlOf("/pass_shop.png"),
       });
+      assert.strictEqual(textOf(offer?.productName), "Play Star Pass");
       assert.strictEqual(textOf(offer?.productDescription), "Premium Pass\n'Play Star Pass'");
       assert.include(textOf(offer?.description), "Dec 25 (Fri) ~ Jan 8 (Fri) 2 PM KST");
       assert.deepStrictEqual(yield* changedRows(revision, "smp"), [

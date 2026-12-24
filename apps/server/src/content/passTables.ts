@@ -22,7 +22,7 @@ import { fill, fillPeriod } from "./textBook.ts";
 export const STAR_PASS = 3;
 
 /** The texts of one run, by their place among the ten that it has room for. */
-const TEXTS = { name: 0, help: 1, offerName: 2, offerBanner: 3, offerDetails: 4 };
+const TEXTS = { name: 0, help: 1, offerBanner: 2, offerDetails: 3 };
 
 const textOf = (run: EventRun, text: keyof typeof TEXTS): number =>
   textCode("event", gameCodeOf(run), TEXTS[text]);
@@ -58,7 +58,7 @@ const offerDetails = ({ levels }: StarPass): EventText => {
       `2. Takes you to Tier ${tier} at once\n(Your Tier stays the same if it is ${tier} or higher.)`,
       "",
       "※ You can buy it any time during the event, and only once.",
-      "※ Look into the Star Pass before you buy it here. If the premium\nrewards are still locked afterwards, start the game again.",
+      "※ If the premium rewards still look locked, claim a mission\nof this Star Pass, or start the game again.",
       "※ Rewards that you do not take before the event ends are lost.",
     ].join("\n"),
     korean: [
@@ -70,7 +70,7 @@ const offerDetails = ({ levels }: StarPass): EventText => {
       `2. 구매 즉시 Tier ${tier} 달성\n(이미 Tier ${tier} 이상일 경우 Tier는 그대로 유지됩니다.)`,
       "",
       "※ 이벤트 기간 동안 언제든 1회 구매할 수 있습니다.",
-      "※ 구매 전에 스타 패스를 먼저 열어 주세요. 구매 후에도 프리미엄 보상이\n잠겨 있다면 게임을 다시 시작해 주세요.",
+      "※ 구매 후에도 프리미엄 보상이 잠겨 있다면 스타 패스 미션 보상을\n받거나 게임을 다시 시작해 주세요.",
       "※ 이벤트가 종료되면 받지 않은 보상은 사라집니다.",
     ].join("\n"),
   };
@@ -87,7 +87,6 @@ export const passTexts = (run: EventRun, pass: StarPass): ReadonlyArray<NewText>
   return [
     newText("name", pass.name),
     newText("help", pass.help),
-    newText("offerName", { english: "Premium Pass", korean: "프리미엄 패스" }),
     newText("offerBanner", {
       english: `Premium Pass\n'${english}'`,
       korean: korean && `프리미엄 패스\n'${korean}'`,
@@ -147,7 +146,7 @@ const realMoneyRows = (passes: ReadonlyArray<NumberedPass>, { addressOf }: Tools
         analyticsPrice: 0,
         currencyCode: "KRW",
         analyticsData: "",
-        passName: textOf(run, "offerName"),
+        passName: textOf(run, "name"),
         description: textOf(run, "offerDetails"),
         productImage: addressOf(pass.banner),
         sellStartAt: NEVER,
@@ -245,7 +244,8 @@ export const passOfferColumns = (
   onedaySell: false,
   sellStartAt: startsAt,
   sellEndAt: endsAt,
-  productName: textOf(run, "offerName"),
+  // The window that asks before a purchase only shows this
+  productName: textOf(run, "name"),
   productDescription: textOf(run, "offerBanner"),
   description: textOf(run, "offerDetails"),
   productImage: addressOf(pass.shopPicture ?? pass.preview),

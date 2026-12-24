@@ -110,6 +110,15 @@ const Rewards = Schema.Struct({ reward: RewardList });
 const rewardsOf = (response: ReturnType<TestPlayer["call"]>) =>
   Effect.map(resultOf(response, Rewards), ({ reward }) => reward);
 
+/** For a reply without anything to show, which the game would not survive as an empty list. */
+const NOTHING = {
+  tag: "starPass",
+  item: 10,
+  quantity: 0,
+  context: [],
+  providableItemCode: 0,
+};
+
 /** Puts a player where they would be after enough missions. */
 const setPoints = Effect.fnUntraced(function* (player: TestPlayer, points: number, runId = RUN.id) {
   yield* player.call("StarPass.getPassStatus");
@@ -118,6 +127,14 @@ const setPoints = Effect.fnUntraced(function* (player: TestPlayer, points: numbe
     .update(passProgress)
     .set({ points })
     .where(and(eq(passProgress.playerId, player.id), eq(passProgress.runId, runId)));
+});
+
+const claimAttendance = Effect.fnUntraced(function* (player: TestPlayer, pass = PASS) {
+  yield* player.call("Attendance.checkAttendance");
+  const found = (yield* missionsOf(player)).find(
+    ({ starPassID, category, status }) => starPassID === pass && category === 3 && status === 1,
+  );
+  assert.strictEqual(yield* codeOf(claimMission(player, found?.progressId)), GameCode.Ok);
 });
 
 const fillInventory = Effect.fnUntraced(function* (player: TestPlayer) {
@@ -252,7 +269,9 @@ layer(TestApp)("Star passes", (it) => {
         // The clock of the game can be a bit ahead, so it can already have those of the next day
         yield* TestClock.setTime(midnightAfter(0) - 3_000);
         assert.strictEqual((yield* missionsOf(player)).length, 5);
-        yield* TestClock.setTime(midnightAfter(0));
+        yield* TestClock.setTime(midnightAfter(0) + 3_000);
+        assert.strictEqual((yield* missionsOf(player)).length, 5);
+        yield* TestClock.setTime(midnightAfter(0) + 10_000);
         const friday = yield* missionsOf(player);
         assert.deepStrictEqual(
           friday.map(({ code, progress }) => [code, progress]),
@@ -271,7 +290,7 @@ layer(TestApp)("Star passes", (it) => {
         // The second week begins on the next Thursday, with the missions of the first one still there
         yield* TestClock.setTime(midnightAfter(6) - 10_000);
         assert.strictEqual((yield* missionsOf(player)).length, 3);
-        yield* TestClock.setTime(midnightAfter(6));
+        yield* TestClock.setTime(midnightAfter(6) + 10_000);
         const next = yield* missionsOf(player);
         assert.deepStrictEqual(
           next.map(({ code, progress }) => [code, progress]),
@@ -345,6 +364,8 @@ layer(TestApp)("Star passes", (it) => {
       Effect.gen(function* () {
         yield* run();
         const player = yield* newPlayer("KimLip");
+        // The game can only take points from the shop after a mission
+        yield* claimAttendance(player);
         yield* setPoints(player, 130);
         yield* setPlayer(player.id, { diamonds: 999 });
         assert.strictEqual(yield* codeOf(buyPremium(player)), GameCode.NotEnoughDiamonds);
@@ -384,6 +405,46 @@ layer(TestApp)("Star passes", (it) => {
     ),
   );
 
+  it.effect("only send points for the premium side to a game that can take them", () =>
+    fromTheStart(
+      Effect.gen(function* () {
+        const other: StarPass = { ...PLAY_PASS, code: 5 };
+        const second: EventRun = { ...RUN, id: 2, event: 5 };
+        yield* run([RUN, second], [PLAY_PASS, other]);
+        const buyAs = Effect.fnUntraced(function* (
+          name: string,
+          prepare: (player: TestPlayer) => ReturnType<typeof claimAttendance>,
+        ) {
+          const player = yield* newPlayer(name);
+          yield* setPlayer(player.id, { diamonds: 1_000 });
+          yield* prepare(player);
+          const [reply] = yield* resultOf(buyPremium(player), RewardList);
+          // It opens in any case
+          assert.deepInclude(yield* stateOf(player), { tier: 10, premium: true });
+          return reply?.item;
+        });
+        // The game looks at the pass that was opened last, whichever that is
+        assert.strictEqual(yield* buyAs("None", () => Effect.void), 10);
+        assert.strictEqual(yield* buyAs("One", (player) => claimAttendance(player)), 10);
+        const claimBoth = Effect.fnUntraced(function* (player: TestPlayer) {
+          yield* claimAttendance(player);
+          yield* claimAttendance(player, gameCodeOf(second));
+        });
+        assert.strictEqual(yield* buyAs("Both", claimBoth), 60);
+
+        // It forgets the levels when it starts again
+        const player = yield* newPlayer("Later");
+        yield* setPlayer(player.id, { diamonds: 1_000 });
+        yield* claimBoth(player);
+        yield* TestClock.adjust("1 minute");
+        const again = yield* player.relogin;
+        assert.deepStrictEqual(yield* resultOf(buyPremium(again), RewardList), [
+          { tag: "starPass", item: 10, quantity: 0, context: [] },
+        ]);
+      }),
+    ),
+  );
+
   it.effect("leave players where they are who buy it later", () =>
     fromTheStart(
       Effect.gen(function* () {
@@ -392,6 +453,8 @@ layer(TestApp)("Star passes", (it) => {
         yield* setPoints(player, 1_050);
         yield* setPlayer(player.id, { diamonds: 1_000 });
         yield* claimAll(player);
+        yield* claimAttendance(player);
+        yield* setPoints(player, 1_050);
         // No points, which the game takes as a sign to look at the pass again
         const [nothing] = yield* resultOf(buyPremium(player), RewardList);
         assert.deepInclude(nothing, { item: 60, quantity: 0 });
@@ -429,7 +492,7 @@ layer(TestApp)("Star passes", (it) => {
     ),
   );
 
-  it.effect("send cards to the mailbox if there is no room, and tell the game to look again", () =>
+  it.effect("send cards to the mailbox if there is no room, and still answer with something", () =>
     fromTheStart(
       Effect.gen(function* () {
         yield* run();
@@ -440,15 +503,7 @@ layer(TestApp)("Star passes", (it) => {
         const { code, result, invoke } = yield* claimAll(player);
         assert.strictEqual(code, GameCode.Ok);
         assert.deepStrictEqual(result, {
-          reward: [
-            {
-              tag: "starPass",
-              item: 60,
-              quantity: 0,
-              context: [{ starPassID: PASS }],
-              providableItemCode: 0,
-            },
-          ],
+          reward: [NOTHING],
         });
         assert.include(
           invoke.map(({ method }) => method),
@@ -566,13 +621,93 @@ layer(TestApp)("Star passes", (it) => {
         assert.strictEqual(yield* codeOf(buyPremium(player)), GameCode.ProductUnavailable);
         const again = yield* player.relogin;
         assert.strictEqual((yield* statesOf(again)).length, 1);
+      }),
+    ),
+  );
 
-        // One that is taken off the schedule is gone at once
+  it.effect("stay in the player's game if staff end them early, but give nothing any more", () =>
+    fromTheStart(
+      Effect.gen(function* () {
+        const other: EventRun = { ...RUN, id: 2, event: 5 };
+        const passes = [PLAY_PASS, { ...PLAY_PASS, code: 5 }];
+        yield* run([RUN, other], passes);
+        const player = yield* newPlayer("Orbit");
+        yield* setPlayer(player.id, { diamonds: 5_000 });
+        yield* setPoints(player, 250);
+        yield* player.call("Attendance.checkAttendance");
+        const before = yield* missionsOf(player);
         yield* TestClock.adjust("1 minute");
-        yield* run([]);
-        assert.strictEqual(
-          yield* codeOf(again.call("StarPass.getPassStatus")),
-          GameCode.NoStarPass,
+        yield* run([other], passes);
+
+        // The pass can still be open there, and needs its levels and missions
+        assert.deepStrictEqual(
+          (yield* statesOf(player)).map(({ starPassID, tier }) => [starPassID, tier]),
+          [
+            [PASS, 3],
+            [gameCodeOf(other), 1],
+          ],
+        );
+        yield* playSong(player);
+        const after = yield* missionsOf(player);
+        assert.strictEqual(after.length, before.length);
+        const [song, attended] = after;
+        assert.deepInclude(song, { starPassID: PASS, progress: 0 });
+        assert.deepInclude(attended, { starPassID: PASS, status: 1 });
+        const { diamonds } = yield* getPlayer(player.id);
+        for (const ended of [
+          claimMission(player, attended?.progressId),
+          claimLevel(player, 1),
+          claimAll(player),
+          buyLevel(player, 4),
+        ])
+          assert.strictEqual(yield* codeOf(ended), GameCode.NoStarPass);
+        assert.strictEqual(yield* codeOf(buyPremium(player)), GameCode.ProductUnavailable);
+        assert.strictEqual((yield* getPlayer(player.id)).diamonds, diamonds);
+
+        // The other one is still there, and the next login only knows that
+        assert.include(
+          after.filter(({ progress }) => progress > 0).map(({ starPassID }) => starPassID),
+          gameCodeOf(other),
+        );
+        assert.deepStrictEqual(
+          (yield* statesOf(yield* player.relogin)).map(({ starPassID }) => starPassID),
+          [gameCodeOf(other)],
+        );
+      }),
+    ),
+  );
+
+  it.effect("pay for a mission what the player's game shows, also if staff change it", () =>
+    fromTheStart(
+      Effect.gen(function* () {
+        yield* run();
+        const player = yield* newPlayer("Seoyeon");
+        const [song] = yield* missionsOf(player);
+        yield* TestClock.adjust("1 minute");
+        const [, ...days] = PLAY_PASS.daily;
+        // All songs are gone, and the attendance reward is worth more
+        yield* run(
+          [RUN],
+          [
+            {
+              ...PLAY_PASS,
+              daily: [[], ...days].map((missions) =>
+                missions.slice(1).map((mission) => ({ ...mission, points: 500 })),
+              ),
+            },
+          ],
+        );
+        yield* claimAttendance(player);
+        yield* playSong(player);
+        assert.strictEqual(yield* codeOf(claimMission(player, song?.progressId)), GameCode.Ok);
+        assert.strictEqual((yield* stateOf(player)).experience, 30 + 50);
+        const again = yield* player.relogin;
+        assert.deepStrictEqual(
+          (yield* missionsOf(again)).map(({ category, status }) => [category, status]),
+          [
+            [3, 2],
+            [4, 0],
+          ],
         );
       }),
     ),

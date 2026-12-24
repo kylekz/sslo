@@ -119,7 +119,7 @@ There are four kinds. While a collecting event is on, some notes in every song c
 - **Missions** belong to a weekday or a week of the pass. They give points and no other reward. "Use these for every day" copies those of one weekday to the others, and a new week starts with the missions of the one before.
 - **Points** at the bottom of the page compare what missions give after each week with what the last level needs. When you run a pass, the panel says so for your dates, and warns you if nobody could finish it.
 - **Prices** are in diamonds, for one level and for the premium pass. The premium pass is in the shop for as long as the star pass is on.
-- **Changes while it is on** keep the points of players. If the levels or their prices change, the game restarts for players who then take a reward or buy a level, so that they see the new ones. With another price for the premium pass, the shop tells them that it was updated.
+- **Changes while it is on** keep the points of players. If the levels or their prices change, the game asks players to start it again when they then take a reward or buy a level. Changed missions still pay as before until then. With another price for the premium pass, the shop tells them that it was updated.
 - **A pass waits** if a mission or a reward names something that players do not have. The publish page lists its missions and levels.
 
 ### Attendance calendars

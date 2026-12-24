@@ -60,6 +60,8 @@ type OfPass = {
   /** What the player's game calls it. */
   readonly number: number;
   readonly needed: number;
+  /** Whether staff ended the pass since the login. The game still shows it. */
+  readonly isGone: boolean;
 };
 
 type AnyMission = OfPeriod | OfEvent | OfPass;
@@ -271,24 +273,26 @@ const make = Effect.gen(function* () {
     });
   });
 
-  /** The days and weeks of a pass begin at midnight, and not at two like those of all other missions. */
+  /**
+   * The days and weeks of a pass begin at midnight, and not at two like those of all other missions. If staff change a
+   * mission, players keep the one that their game shows until they open it again. The pass screen could only tell them
+   * to restart it.
+   */
   const missionsOfPasses = Effect.fnUntraced(function* (shown: Revision, newest: Revision) {
     const now = yield* KoreanTime.now;
-    const soon = DateTime.add(now, { milliseconds: CLOCK_TOLERANCE });
-    // The game only shows those of its own weekday, so it can also get the next ones
-    const days = [...new Set([KoreanTime.day(now), KoreanTime.day(soon)])];
-    return numberedPasses(shown).flatMap(({ run, pass, firstMission }) => {
-      if (!isStillOn(run, newest, now.epochMilliseconds)) return [];
-      const kept = new Set(
-        newest.catalog.events.flatMap((other) =>
-          other.kind === "star_pass" && isRunOf(run, other)
-            ? passMissions(other).map(({ mission }) => mission.code)
-            : [],
+    // The game only shows those of its own weekday. Around midnight, that can be the day before or after ours
+    const days = [
+      ...new Set(
+        [-CLOCK_TOLERANCE, 0, CLOCK_TOLERANCE].map((milliseconds) =>
+          KoreanTime.day(DateTime.add(now, { milliseconds })),
         ),
-      );
+      ),
+    ];
+    return numberedPasses(shown).flatMap(({ run, pass, firstMission }) => {
+      if (!isOn(run, now.epochMilliseconds)) return [];
+      const isGone = !isStillOn(run, newest, now.epochMilliseconds);
       const week = Math.max(...days.map((day) => weekOfPass(run, day)));
       return passMissions(pass).flatMap(({ mission, time }, index): ReadonlyArray<OfPass> => {
-        if (!kept.has(mission.code)) return [];
         const periods =
           time.kind === "day"
             ? days.filter((day) => weekdayOf(day) === time.weekday)
@@ -302,6 +306,7 @@ const make = Effect.gen(function* () {
           period,
           number: firstMission + index,
           needed: mission.goal.count,
+          isGone,
         }));
       });
     });
@@ -457,9 +462,11 @@ const make = Effect.gen(function* () {
     const changed = [
       ...settlePeriods(periods, deeds, facts),
       ...[...byRun.values()].flatMap((missions) => settleEvent(missions, deeds, facts)),
-      ...passes.map((tracked) =>
-        withTally(tracked, advance(tracked.mission.goal, tracked.row, deeds, facts)),
-      ),
+      ...passes
+        .filter(({ isGone }) => !isGone)
+        .map((tracked) =>
+          withTally(tracked, advance(tracked.mission.goal, tracked.row, deeds, facts)),
+        ),
     ].filter(({ row }) => {
       const old = before.get(row.id);
       return old?.progress !== row.progress || old.counted.length !== row.counted.length;
@@ -478,22 +485,20 @@ const make = Effect.gen(function* () {
   /** The missions as they are published now, among those that a mission can be. */
   const newestLike = (
     { catalog }: Revision,
-    tracked: Tracked,
-  ): ReadonlyArray<Tracked["mission"]> =>
+    tracked: Tracked<OfPeriod | OfEvent>,
+  ): ReadonlyArray<RegularMission | EventMission> =>
     tracked.kind === "period"
       ? catalog.missions
-      : catalog.events
-          .filter((event) => isRunOf(tracked.run, event))
-          .flatMap((event): ReadonlyArray<EventMission | PassMission> => {
-            if (event.kind === "missions") return missionsIn(event).map(({ mission }) => mission);
-            return event.kind === "star_pass"
-              ? passMissions(event).map(({ mission }) => mission)
-              : [];
-          });
+      : catalog.events.flatMap((event) =>
+          event.kind === "missions" && isRunOf(tracked.run, event)
+            ? missionsIn(event).map(({ mission }) => mission)
+            : [],
+        );
 
   /** Whether a mission still asks for and promises what the player's game says. */
   const isUpToDate = (newest: Revision, tracked: Tracked): boolean => {
-    if (tracked.kind === "event" && tracked.isGone) return false;
+    if (tracked.kind !== "period" && tracked.isGone) return false;
+    if (tracked.kind === "pass") return true;
     const published = newestLike(newest, tracked).find(({ code }) => code === tracked.mission.code);
     return published !== undefined && Equal.equals(termsOf(tracked.mission), termsOf(published));
   };
@@ -561,18 +566,22 @@ const make = Effect.gen(function* () {
     return yield* rewards.give(player, "missionReward", [mission.reward], `mission:${progressId}`);
   });
 
-  /** The missions of all star passes that are on. */
+  /** The missions of all star passes that the player's game shows. It builds their tabs from its own tables. */
   const listPasses = Effect.fn("Missions.listPasses")(function* (playerId: number) {
     const picked = yield* today;
     return (yield* current(playerId)).passes.map((tracked) => view(tracked, picked));
   });
 
-  /** The same as `claim` for a mission of a star pass. Returns the points that it is worth, and for which run. */
+  /**
+   * The same as `claim` for a mission of a star pass. Returns the points that it is worth, and for which run, or nothing
+   * for a pass that is over.
+   */
   const claimPoints = Effect.fn("Missions.claimPoints")(function* (
     playerId: number,
     progressId: number,
   ) {
     const { passes, newest } = yield* current(playerId);
+    if (passes.some(({ row, isGone }) => row.id === progressId && isGone)) return undefined;
     const { mission, run } = yield* take(passes, progressId, newest);
     return { points: mission.points, run };
   });

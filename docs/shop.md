@@ -398,7 +398,7 @@ Only the theme exchanger is on sale, without a limit. The server cannot deliver 
 All rows of `rcs` have ended. The server adds two for each scheduled limited theme that is not over: ten cards, and one card with a daily limit (`content/shopTables.ts`). Buying them works in the game, **seen live**. [cards.md](cards.md#limited-packs) says what is in them.
 
 - Ours are copies of the original offers, with a code from 10,000 on, in tab 101, with new dates and prices. The code has to fit into 16 bits.
-- **Premium [star passes](star-passes.md#the-premium-pass)** are offers as well, with a code from 2,000 on, in tab 102. Each player can buy one once (`buyCount` 1 without `onedaySell`). Nobody has bought one in the game yet.
+- **Premium [star passes](star-passes.md#the-premium-pass)** are offers as well, with a code from 2,000 on, in tab 102. Each player can buy one once (`buyCount` 1 without `onedaySell`). **Seen live** on December 25, 2026.
 - **`sellType` 2, or any row with a `sku`, is a real-money offer.** Ours have `sku` null and `sellType` 0.
 - `paymentType` 1 is diamonds, 3 is RP. The price is `price`, rounded.
 - `buyCount` is the limit per player, 0 for none. `onedaySell` makes it a daily limit.
