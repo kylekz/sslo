@@ -34,7 +34,12 @@ import {
 import { useChange } from "@/hooks/use-change";
 import { plural } from "@/lib/format";
 import { $createGroup } from "@/lib/functions/groups";
-import { backgroundPicture, coverPicture, emblemPicture } from "@/lib/pictures";
+import {
+  backgroundPicture,
+  coverPicture,
+  emblemPicture,
+  soloLetteringPictures,
+} from "@/lib/pictures";
 import { artistsQuery, groupsQuery } from "@/lib/queries/content";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -139,7 +144,14 @@ function NewGroup({ onClose }: { onClose: () => void }) {
       data.set("emblem", await emblemPicture(name.trim(), undefined));
       data.set("cover", await coverPicture(name.trim(), undefined));
       data.set("background", await backgroundPicture(name.trim(), undefined));
-      data.set("artists", JSON.stringify(chosen.map(({ code }) => code)));
+      const [first, ...others] = chosen;
+      if (first !== undefined && others.length === 0) {
+        data.set("artist", `${first.code}`);
+        for (const [field, picture] of Object.entries(await soloLetteringPictures(first.name)))
+          data.set(field, picture);
+      } else {
+        data.set("artists", JSON.stringify(chosen.map(({ code }) => code)));
+      }
       return $createGroup({ data });
     },
     onSuccess: (code) => navigate({ to: "/groups/$code", params: { code } }),

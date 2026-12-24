@@ -5,8 +5,11 @@ import {
   type GameCatalog,
   type Group,
   GROUP_SIZE,
+  isSolo,
   memberNames,
   SOLO_POSITIONS,
+  type SoloPosition,
+  soloPositionOf,
   themesIn,
 } from "@sslo/content/catalog";
 import { Database } from "@sslo/database/Database";
@@ -34,6 +37,14 @@ export type ArtistPictures = {
   readonly placeholder: { readonly small: Uint8Array; readonly large: Uint8Array } | undefined;
 };
 
+/** The name of a solo artist as a picture, once with each position behind it. */
+export type SoloLettering = { readonly [Position in SoloPosition]: Uint8Array };
+
+/** Who gets a place in a new group. A solo artist gets one for each position. */
+export type Lineup =
+  | { readonly kind: "group"; readonly artists: ReadonlyArray<number> }
+  | { readonly kind: "solo"; readonly artist: number; readonly lettering: SoloLettering };
+
 export type GroupLook = {
   readonly name: string;
   readonly emblem: Uint8Array | undefined;
@@ -44,6 +55,10 @@ export type GroupLook = {
 type CatalogChange = Extract<AdminAction, { kind: "catalog_changed" }>;
 
 type ArtistRow = typeof artists.$inferSelect;
+
+/** The groups this artist has alone. */
+const soloGroupsOf = (catalog: GameCatalog, artist: number) =>
+  catalog.groups.filter((group) => isSolo(group) && group.members[0]?.artist === artist);
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
@@ -84,6 +99,9 @@ const make = Effect.gen(function* () {
     const group = catalog.groups.find((candidate) => candidate.code === code);
     if (group === undefined) return undefined;
     const names = namesIn(catalog, group);
+    const people = new Map(
+      (yield* db.select().from(artists).pipe(Effect.orDie)).map((artist) => [artist.code, artist]),
+    );
     const liveGroup = live.groups.find((candidate) => candidate.code === code);
     const liveMembers = new Set(liveGroup?.members.map((member) => member.code));
     const releases = catalog.releases.filter(({ themes: all }) =>
@@ -99,10 +117,15 @@ const make = Effect.gen(function* () {
       songs: catalog.songs
         .filter((song) => song.group === code)
         .map((song) => ({ code: song.code, name: song.name })),
-      members: group.members.map((member) => ({
+      isSolo: isSolo(group),
+      members: group.members.map((member, index) => ({
         code: member.code,
         artist: member.artist,
         name: names.get(member.code) ?? "Unknown",
+        artistName: people.get(member.artist)?.name ?? "Unknown",
+        position: soloPositionOf(group, index),
+        /** Chuu's solo cards came with her plain name. */
+        hasPlainName: member.lettering === people.get(member.artist)?.lettering,
         portrait: addressOf(member.portrait),
         placeholder: addressOf(member.largePlaceholder),
         isLive: liveMembers.has(member.code),
@@ -176,12 +199,16 @@ const make = Effect.gen(function* () {
       ),
   );
 
-  /** A new name shows up in every group. The pictures only count for groups the artist joins later. */
+  /**
+   * A new name shows up in every group, on solo cards together with the position. The pictures only count for groups
+   * the artist joins later.
+   */
   const changeArtist = Effect.fn("GroupLibrary.changeArtist")(
     (
       admin: Admin,
       code: number,
       { lettering, ...profile }: ArtistProfile,
+      soloLettering: SoloLettering,
       uploads: ArtistPictures,
     ) =>
       draft.change(
@@ -206,6 +233,17 @@ const make = Effect.gen(function* () {
               .set({ lettering: name.lettering })
               .where(eq(groupMembers.artistCode, code))
               .pipe(Effect.orDie);
+            const { draft: catalog } = yield* draft.catalogs;
+            for (const [index, position] of SOLO_POSITIONS.entries()) {
+              const places = soloGroupsOf(catalog, code).flatMap(
+                ({ members }) => members[index]?.code ?? [],
+              );
+              yield* db
+                .update(groupMembers)
+                .set({ lettering: yield* pictures.save("lettering", soloLettering[position]) })
+                .where(inArray(groupMembers.code, places))
+                .pipe(Effect.orDie);
+            }
           }
           yield* record(admin, "artist", "changed", profile.name);
         }),
@@ -245,27 +283,55 @@ const make = Effect.gen(function* () {
     largePlaceholder: artist.largePlaceholder,
   });
 
-  /** One artist alone makes a solo group, which has the same artist once for each position. */
+  const findArtists = (codes: ReadonlyArray<number>) =>
+    db
+      .select()
+      .from(artists)
+      .where(inArray(artists.code, [...codes]))
+      .pipe(Effect.orDie);
+
+  /**
+   * The places of a solo artist start with the pictures of an earlier solo album. The original game has names with
+   * positions for almost everyone, and they look better than ours.
+   */
+  const soloPlacesOf = Effect.fnUntraced(function* (code: number, lettering: SoloLettering) {
+    const [artist] = yield* findArtists([code]);
+    if (artist === undefined) return yield* Effect.die("there is no such artist");
+    const { draft: catalog } = yield* draft.catalogs;
+    const [earlier] = soloGroupsOf(catalog, code);
+    return yield* Effect.forEach(SOLO_POSITIONS, (position, index) =>
+      Effect.gen(function* () {
+        const before = { ...placeOf(artist), ...earlier?.members[index] };
+        return {
+          artistCode: code,
+          lettering:
+            before.lettering === artist.lettering
+              ? yield* pictures.save("lettering", lettering[position])
+              : before.lettering,
+          portrait: before.portrait,
+          smallPlaceholder: before.smallPlaceholder,
+          largePlaceholder: before.largePlaceholder,
+        };
+      }),
+    );
+  });
+
+  const placesFor = Effect.fnUntraced(function* (lineup: Lineup) {
+    if (lineup.kind === "solo") return yield* soloPlacesOf(lineup.artist, lineup.lettering);
+    const byCode = new Map(
+      (yield* findArtists(lineup.artists)).map((artist) => [artist.code, artist]),
+    );
+    const chosen = lineup.artists.flatMap((code) => byCode.get(code) ?? []);
+    if (chosen.length < GROUP_SIZE.smallest || chosen.length > GROUP_SIZE.largest)
+      return yield* new Refused({ reason: "group_size" });
+    return chosen.map(placeOf);
+  });
+
   const create = Effect.fn("GroupLibrary.create")(
-    (
-      admin: Admin,
-      look: { [K in keyof GroupLook]: NonNullable<GroupLook[K]> },
-      artistCodes: ReadonlyArray<number>,
-    ) =>
+    (admin: Admin, look: { [K in keyof GroupLook]: NonNullable<GroupLook[K]> }, lineup: Lineup) =>
       draft.change(
         Effect.gen(function* () {
-          const found = yield* db
-            .select()
-            .from(artists)
-            .where(inArray(artists.code, [...artistCodes]))
-            .pipe(Effect.orDie);
-          const byCode = new Map(found.map((artist) => [artist.code, artist]));
-          const chosen = artistCodes.flatMap((code) => byCode.get(code) ?? []);
-          const [first] = chosen;
-          const members =
-            chosen.length === 1 && first !== undefined ? SOLO_POSITIONS.map(() => first) : chosen;
-          if (members.length < GROUP_SIZE.smallest || members.length > GROUP_SIZE.largest)
-            return yield* new Refused({ reason: "group_size" });
+          const places = yield* placesFor(lineup);
           const [last] = yield* db
             .select({ code: max(groups.code) })
             .from(groups)
@@ -285,11 +351,11 @@ const make = Effect.gen(function* () {
           yield* db
             .insert(groupMembers)
             .values(
-              members.map((artist, position) => ({
+              places.map((place, position) => ({
                 code: firstMember + position,
                 groupCode: code,
                 position,
-                ...placeOf(artist),
+                ...place,
               })),
             )
             .pipe(Effect.orDie);
@@ -421,13 +487,20 @@ const make = Effect.gen(function* () {
 
   /** Pictures for this group only, such as the ones of a new album. */
   const putMemberPictures = Effect.fn("GroupLibrary.putMemberPictures")(
-    (admin: Admin, code: number, uploads: ArtistPictures) =>
+    (
+      admin: Admin,
+      code: number,
+      { lettering, ...uploads }: ArtistPictures & { readonly lettering: Uint8Array | undefined },
+    ) =>
       draft.change(
         Effect.gen(function* () {
           const member = yield* locateMember(code);
           yield* db
             .update(groupMembers)
-            .set(yield* savePictures(uploads))
+            .set({
+              ...(yield* savePictures(uploads)),
+              ...(lettering && { lettering: yield* pictures.save("lettering", lettering) }),
+            })
             .where(eq(groupMembers.code, code))
             .pipe(Effect.orDie);
           yield* record(admin, "group", "changed", yield* nameOf(member.groupCode));

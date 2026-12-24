@@ -21,7 +21,12 @@ import {
 } from "@/components/ui/table";
 import { useChange } from "@/hooks/use-change";
 import { $changeArtist, $createArtist, $deleteArtist } from "@/lib/functions/groups";
-import { letteringPicture, placeholderPictures, portraitPicture } from "@/lib/pictures";
+import {
+  letteringPicture,
+  placeholderPictures,
+  portraitPicture,
+  soloLetteringPictures,
+} from "@/lib/pictures";
 import { artistsQuery } from "@/lib/queries/content";
 import { report } from "@/lib/refusals";
 import type { ArtistDetails } from "@/lib/server/groupLibrary.server";
@@ -129,6 +134,8 @@ function ArtistDialog({ artist, onClose }: { artist?: ArtistDetails; onClose: ()
       }
       if (artist === undefined) return $createArtist({ data: form });
       form.set("code", `${artist.code}`);
+      for (const [field, picture] of Object.entries(await soloLetteringPictures(name.trim())))
+        form.set(field, picture);
       return $changeArtist({ data: form });
     },
     onSuccess: finish("Saved to the draft."),

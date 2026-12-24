@@ -80,12 +80,12 @@ A darkened, almost grey card stands for each one that is missing. [asset-tables.
 
 - **One for each member and album,** not for each theme. All themes of an album share it, and there is no prism version.
 - **The photo** is the member's card from the first theme of the album, so use the same `card.jpg`.
-- **What is on it:** the sign of the album at the top left and the name at the bottom. On solo albums, the name has its label, such as "HeeJin Vocal".
+- **What is on it:** the sign of the album at the top left and the name at the bottom. On solo albums, the label follows the name on the large picture, and is below it on the small one.
 - **In the panel:** open the album under "Groups" and click on the empty place of the member. The panel draws both sizes from the photo.
 - **Upload the emblem first,** because it is drawn into the picture. After a new emblem, upload the photos again.
 - **Do not skip it.** A member who joins an album brings along the picture of an older one, with the wrong photo and the wrong sign.
 
-**Still to do:** the pictures for Hyper-Ego, yyxy and Chuu's six LOONA albums are made and were tried in the game, but only with a test database. They have to be uploaded in the real panel, like those for DALL, Club Icarus and BURN. On new solo albums, the panel writes "HeeJin (Vocal)" instead of "HeeJin Vocal".
+**Still to do:** the pictures for Hyper-Ego, yyxy and Chuu's six LOONA albums are made and were tried in the game, but only with a test database. They have to be uploaded in the real panel, like those for DALL, Club Icarus and BURN.
 
 ### Vocal, Dance and Rhythm
 
@@ -100,8 +100,11 @@ These labels are only for solo artists. A deck needs at least three cards, so a 
 | `position` in `atd` | Empty               | 0 vocal, 1 dance, 2 rhythm                       |
 
 - **Never on group albums,** also not on those of a unit such as yyxy or ARTMS. The fan build got that wrong.
-- **In the panel,** a group with a single artist becomes a solo group with three places.
-- **The label is part of the picture with the name,** `nameImage` in `atd`. The panel still copies the plain name to all three places, so a new solo would have no labels. The original game has the right pictures for all twelve members but Chuu, such as `artistname_heejin_v.png`. Chuu's cards from the fan build lack the labels as well.
+- **In the panel,** a group with a single artist becomes a solo group with three places, always in this order.
+- **The label is part of the picture with the name,** `nameImage` in `atd`. The original game has them for all twelve members but Chuu, such as `artistname_heejin_v.png`. A new solo album takes over the pictures of an earlier one, so it has these too. For everyone else, the panel draws the name with its label.
+- **Upload the grey cards of all three places.** Until then, they show the photos and the sign of the earlier album.
+- **Chuu's own album** came from the fan build without labels. Each of her three places gets one when you upload its grey card.
+- **After a new name for an artist,** the panel draws the labels again as well.
 - **In `custom/`,** the position takes the place of the member: `custom/heejin_savior/vocal/card.jpg`. This is our own suggestion.
 
 The next ones would be the ARTMS solos of 2025: HeeJin's Savior, Kim Lip's Can You Entertain, JinSoul's Ring of Chaos and Choerry's Pressure. Each is an album of its own with 3 cards, an emblem, a cover, a background and at least one song.

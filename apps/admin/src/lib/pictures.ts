@@ -1,4 +1,5 @@
 import prismLayer from "@/assets/prism-layer.png";
+import type { SoloPosition } from "@sslo/content/catalog";
 import { PICTURE_SIZES, type PictureKind } from "@sslo/content/pictures";
 
 /** Draws a picture in one of the exact sizes the game needs. */
@@ -157,6 +158,31 @@ const fitFont = (
   context.font = `${style} ${size}px ${FONT}`;
 };
 
+/** Writes a solo artist's name and position in one line that ends at the right, smaller if it does not fit. */
+const drawSoloName = (
+  context: CanvasRenderingContext2D,
+  name: string,
+  position: SoloPosition,
+  place: { nameSize: number; positionSize: number; width: number; right: number; baseline: number },
+) => {
+  const [bold, thin] = [`700 ${place.nameSize}px ${FONT}`, `300 ${place.positionSize}px ${FONT}`];
+  context.save();
+  context.letterSpacing = "-0.5px";
+  context.font = bold;
+  const nameWidth = context.measureText(name).width;
+  context.font = thin;
+  const start = context.measureText(position).width + 4;
+  const scale = Math.min(1, place.width / (nameWidth + start));
+  context.translate(place.right, place.baseline);
+  context.scale(scale, scale);
+  context.fillStyle = "white";
+  context.textAlign = "right";
+  context.fillText(position, 0, 0);
+  context.font = bold;
+  context.fillText(name, -start, 0);
+  context.restore();
+};
+
 /** The game shows theme names as pictures. These look like the original ones: white, with a soft edge. */
 export const namePictures = async (name: string) => {
   await document.fonts.load(`700 28px ${FONT}`, name);
@@ -249,10 +275,16 @@ const drawGrey = (context: CanvasRenderingContext2D, picture: ImageBitmap) => {
 };
 
 /**
- * The grey and dark version of a card, which stands for one the player does not have. It shows the artist's name and
- * the sign of the album, if there is one yet. The rim of the small one is empty, like in the original game.
+ * The grey and dark version of a card, which stands for one the player does not have. It shows the artist's name, the
+ * position of solo artists, and the sign of the album, if there is one yet. The rim of the small one is empty, like in
+ * the original game.
  */
-export const placeholderPictures = async (file: File, name: string, emblem?: string) => {
+export const placeholderPictures = async (
+  file: File,
+  name: string,
+  emblem?: string,
+  position?: SoloPosition,
+) => {
   await document.fonts.load(`700 26px ${FONT}`, name);
   const sign =
     emblem === undefined ? undefined : await createImageBitmap(await (await fetch(emblem)).blob());
@@ -263,16 +295,28 @@ export const placeholderPictures = async (file: File, name: string, emblem?: str
         paintCloser(context, () => drawGrey(context, picture));
         sharpen(context);
         if (sign !== undefined) drawSign(context, sign, SIGN_PLACES.smallCard);
-        fitFont(context, name, "700", 15, width * 0.88);
+        fitFont(context, name, position === undefined ? "700" : "500", 15, width * 0.88);
         context.letterSpacing = "-0.3px";
         context.fillStyle = "white";
         context.textAlign = "center";
-        context.fillText(name, width / 2, height * 0.93);
+        if (position === undefined) return context.fillText(name, width / 2, height * 0.93);
+        context.fillText(name, width / 2, height * 0.8);
+        context.font = `italic 300 16px ${FONT}`;
+        context.fillText(position, width / 2, height * 0.94);
       }),
       draw("largeCard", (context, width, height) => {
         context.clip(cardOutline(context));
         drawGrey(context, picture);
         if (sign !== undefined) drawSign(context, sign, SIGN_PLACES.largeCard);
+        if (position !== undefined) {
+          return drawSoloName(context, name, position, {
+            nameSize: 18,
+            positionSize: 17,
+            width: 200,
+            right: 214,
+            baseline: 295,
+          });
+        }
         fitFont(context, name, "700", 24, width * 0.8);
         context.letterSpacing = "-0.5px";
         context.fillStyle = "white";
@@ -284,16 +328,35 @@ export const placeholderPictures = async (file: File, name: string, emblem?: str
   });
 };
 
-/** The name of an artist, which the game puts on their cards. */
-export const letteringPicture = async (name: string) => {
+/** The name of an artist, which the game puts on their cards. Solo artists have their position behind it. */
+export const letteringPicture = async (name: string, position?: SoloPosition) => {
   await document.fonts.load(`700 22px ${FONT}`, name);
   return draw("lettering", (context, width, height) => {
+    if (position !== undefined) {
+      return drawSoloName(context, name, position, {
+        nameSize: 22,
+        positionSize: 17,
+        width: width - 4,
+        right: width - 1,
+        baseline: 21,
+      });
+    }
     fitFont(context, name, "700", 22, width - 4);
     context.fillStyle = "white";
     context.textAlign = "right";
     context.textBaseline = "middle";
     context.fillText(name, width - 2, height / 2);
   });
+};
+
+/** The name with each position, as forms send it. */
+export const soloLetteringPictures = async (name: string) => {
+  const [vocal, dance, rhythm] = await Promise.all([
+    letteringPicture(name, "Vocal"),
+    letteringPicture(name, "Dance"),
+    letteringPicture(name, "Rhythm"),
+  ]);
+  return { vocal, dance, rhythm };
 };
 
 /** A group's round sign. Without a picture, it is the name in a circle, like the one of [+ +]. */

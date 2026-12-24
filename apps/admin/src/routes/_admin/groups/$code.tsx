@@ -51,6 +51,7 @@ import {
   backgroundPicture,
   coverPicture,
   emblemPicture,
+  letteringPicture,
   placeholderPictures,
   portraitPicture,
 } from "@/lib/pictures";
@@ -233,10 +234,11 @@ function Members({ group }: { group: GroupDetails }) {
             emblem={group.emblem}
             index={index}
             isLast={index === group.members.length - 1}
+            canMove={!group.isSolo}
           />
         ))}
       </CardContent>
-      {group.members.length < GROUP_SIZE.largest && (
+      {!group.isSolo && group.members.length < GROUP_SIZE.largest && (
         <CardFooter>
           <Button variant="outline" onClick={() => setIsAdding(true)}>
             <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />
@@ -254,23 +256,33 @@ function Member({
   emblem,
   index,
   isLast,
+  canMove,
 }: {
   member: GroupDetails["members"][number];
   emblem: string;
   index: number;
   isLast: boolean;
+  /** Solo artists always have the same three places. */
+  canMove: boolean;
 }) {
-  const { code, name } = member;
+  const { code, name, artistName, position } = member;
   const upload = useChange({
     change: async (photo: { readonly portrait?: File; readonly placeholder?: File }) => {
       const data = new FormData();
       data.set("code", `${code}`);
       if (photo.portrait) data.set("portrait", await portraitPicture(photo.portrait));
       if (photo.placeholder) {
-        const { small, large } = await placeholderPictures(photo.placeholder, name, emblem);
+        const { small, large } = await placeholderPictures(
+          photo.placeholder,
+          artistName,
+          emblem,
+          position,
+        );
         data.set("smallPlaceholder", small);
         data.set("largePlaceholder", large);
       }
+      if (position !== undefined && member.hasPlainName)
+        data.set("lettering", await letteringPicture(artistName, position));
       return $putMemberPictures({ data });
     },
     onSuccess: (result) => report(result),
@@ -289,33 +301,35 @@ function Member({
       <div className="flex h-6 items-center gap-2">
         <h2 className="truncate font-medium">{name}</h2>
         {!member.isLive && <Badge variant="outline">New</Badge>}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="ml-auto"
-                aria-label={`Actions for ${name}`}
-              />
-            }
-          >
-            <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem disabled={index === 0} onClick={() => move.mutate(index - 1)}>
-              Move forward
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={isLast} onClick={() => move.mutate(index + 1)}>
-              Move back
-            </DropdownMenuItem>
-            {!member.isLive && (
-              <DropdownMenuItem variant="destructive" onClick={() => remove.mutate(undefined)}>
-                Remove with all cards
+        {canMove && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="ml-auto"
+                  aria-label={`Actions for ${name}`}
+                />
+              }
+            >
+              <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem disabled={index === 0} onClick={() => move.mutate(index - 1)}>
+                Move forward
               </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+              <DropdownMenuItem disabled={isLast} onClick={() => move.mutate(index + 1)}>
+                Move back
+              </DropdownMenuItem>
+              {!member.isLive && (
+                <DropdownMenuItem variant="destructive" onClick={() => remove.mutate(undefined)}>
+                  Remove with all cards
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
       <div className="flex items-end gap-2">
         <PictureInput

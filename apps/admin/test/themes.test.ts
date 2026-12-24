@@ -1,7 +1,7 @@
 import { ContentEditor } from "@/lib/server/contentEditor.server";
 import { EdgeLibrary } from "@/lib/server/edgeLibrary.server";
 import { GroupLibrary } from "@/lib/server/groupLibrary.server";
-import type { EdgePictures } from "@/lib/server/pictures.server";
+import { type EdgePictures, Pictures } from "@/lib/server/pictures.server";
 import type { Refused } from "@/lib/server/refused.server";
 import { ThemeLibrary } from "@/lib/server/themeLibrary.server";
 import { assert, layer } from "@effect/vitest";
@@ -12,6 +12,7 @@ import {
   cardDesigns,
   cards,
   contentRevisions,
+  groupMembers,
   mail,
   pictures,
 } from "@sslo/database/schema";
@@ -55,6 +56,25 @@ const edge = (content: number): EdgePictures => ({
   Large: png("largeEdge", content),
   Small: png("smallEdge", content),
   Collection: png("smallEdge", content + 1),
+});
+
+const band = (artists: ReadonlyArray<number>) => ({ kind: "group", artists }) as const;
+
+const soloLettering = (content: number) => ({
+  Vocal: png("lettering", content),
+  Dance: png("lettering", content + 1),
+  Rhythm: png("lettering", content + 2),
+});
+
+/** What the members of a group look like in the draft, without what is their own in each group. */
+const placesIn = Effect.fnUntraced(function* (group: number) {
+  const { db } = yield* Database;
+  const places = yield* db
+    .select()
+    .from(groupMembers)
+    .where(eq(groupMembers.groupCode, group))
+    .orderBy(asc(groupMembers.position));
+  return places.map(({ code: _, groupCode: __, ...place }) => place);
 });
 
 const HYUNJIN = HEEJIN + 1;
@@ -275,8 +295,8 @@ layer(TestPanel)("Groups", (it) => {
         cover: png("cover", 1),
         background: png("background", 1),
       };
-      assert.strictEqual(yield* reasonOf(groups.create(admin, look3, [1, 2])), "group_size");
-      const group = yield* groups.create(admin, look3, [3, 1, 2]);
+      assert.strictEqual(yield* reasonOf(groups.create(admin, look3, band([1, 2]))), "group_size");
+      const group = yield* groups.create(admin, look3, band([3, 1, 2]));
       const members = (yield* groups.find(group))?.members ?? [];
       assert.deepStrictEqual(
         members.map(({ name }) => name),
@@ -365,7 +385,7 @@ layer(TestPanel)("Groups", (it) => {
           cover: png("cover", 1),
           background: png("background", 1),
         };
-        const group = yield* groups.create(admin, emblem, others);
+        const group = yield* groups.create(admin, emblem, band(others));
         yield* library.change(admin, second, look("Blue Blood", 0, group));
         yield* groups.moveSong(admin, 1, group);
         assert.deepStrictEqual(yield* changesNow, [
@@ -414,9 +434,49 @@ layer(TestPanel)("Groups", (it) => {
         cover: png("cover", 1),
         background: png("background", 1),
       };
-      const code = yield* groups.create(admin, solo, [CHUU]);
-      const names = (yield* groups.find(code))?.members.map(({ name }) => name);
-      assert.deepStrictEqual(names, ["Chuu (Vocal)", "Chuu (Dance)", "Chuu (Rhythm)"]);
+      const lineup = { kind: "solo", artist: CHUU, lettering: soloLettering(10) } as const;
+      const code = yield* groups.create(admin, solo, lineup);
+      const members = (yield* groups.find(code))?.members;
+      assert.deepStrictEqual(
+        members?.map(({ name, position, hasPlainName }) => ({ name, position, hasPlainName })),
+        [
+          { name: "Chuu Vocal", position: "Vocal", hasPlainName: false },
+          { name: "Chuu Dance", position: "Dance", hasPlainName: false },
+          { name: "Chuu Rhythm", position: "Rhythm", hasPlainName: false },
+        ],
+      );
+
+      // The next solo album starts with the pictures of this one
+      const [vocal] = members ?? [];
+      yield* groups.putMemberPictures(admin, vocal?.code ?? 0, {
+        portrait: png("portrait", 7),
+        placeholder: undefined,
+        lettering: undefined,
+      });
+      const first = yield* placesIn(code);
+      const next = yield* groups.create(admin, solo, { ...lineup, lettering: soloLettering(20) });
+      assert.deepStrictEqual(yield* placesIn(next), first);
+
+      // A new name keeps the positions
+      const profile = {
+        name: "Kim Jiwoo",
+        birthday: null,
+        debutedOn: null,
+        debutAlbum: null,
+        lettering: png("lettering", 30),
+      };
+      const unchanged = { portrait: undefined, placeholder: undefined };
+      yield* groups.changeArtist(admin, CHUU, profile, soloLettering(40), unchanged);
+      const renamed = yield* placesIn(next);
+      const { Vocal, Dance, Rhythm } = soloLettering(40);
+      const { save } = yield* Pictures;
+      assert.deepStrictEqual(
+        renamed.map(({ lettering }) => lettering),
+        yield* Effect.forEach([Vocal, Dance, Rhythm], (picture) => save("lettering", picture)),
+      );
+      assert.deepStrictEqual(yield* placesIn(code), renamed);
+
+      yield* groups.remove(admin, next);
       yield* groups.remove(admin, code);
       assert.isUndefined(yield* groups.find(code));
     }),
@@ -436,7 +496,7 @@ layer(TestPanel)("Artists", (it) => {
         lettering: png("lettering", 1),
       };
       const unchanged = { portrait: undefined, placeholder: undefined };
-      yield* groups.changeArtist(admin, 1, profile, unchanged);
+      yield* groups.changeArtist(admin, 1, profile, soloLettering(50), unchanged);
       assert.deepStrictEqual(yield* changesNow, ["group_changed", "artist_changed"]);
       assert.strictEqual((yield* groups.find(PLUS))?.members[0]?.name, "Heejin");
       assert.strictEqual(yield* reasonOf(groups.removeArtist(admin, 1)), "artist_is_used");

@@ -189,6 +189,7 @@ export const GROUP_SIZE = { smallest: 3, largest: 12 };
 
 /** A solo artist has one card for each of these. */
 export const SOLO_POSITIONS = ["Vocal", "Dance", "Rhythm"] as const;
+export type SoloPosition = (typeof SOLO_POSITIONS)[number];
 
 export const isSolo = ({ members }: Pick<Group, "members">): boolean =>
   new Set(members.map(({ artist }) => artist)).size === 1;
@@ -210,16 +211,21 @@ export const firstRegularCards = (
   return found;
 };
 
-/** The names of a group's members. A solo artist is told apart by position. */
+/** What the game writes behind the name of a solo artist, to tell their cards apart. */
+export const soloPositionOf = (
+  group: Pick<Group, "members">,
+  index: number,
+): SoloPosition | undefined => (isSolo(group) ? SOLO_POSITIONS[index] : undefined);
+
+/** The names of a group's members, as on their cards. */
 export const memberNames = (
   group: Pick<Group, "members">,
   artists: ReadonlyMap<number, Artist>,
-): ReadonlyMap<number, string> => {
-  const solo = isSolo(group);
-  return new Map(
+): ReadonlyMap<number, string> =>
+  new Map(
     group.members.map(({ code, artist }, index) => {
       const name = artists.get(artist)?.name ?? "Unknown";
-      return [code, solo ? `${name} (${SOLO_POSITIONS[index] ?? index + 1})` : name];
+      const position = soloPositionOf(group, index);
+      return [code, position === undefined ? name : `${name} ${position}`];
     }),
   );
-};

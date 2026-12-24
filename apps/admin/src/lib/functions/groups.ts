@@ -1,5 +1,5 @@
 import { bytesOf, Code, Name, NumberText, runChange, Upload } from "@/lib/server/forms.server";
-import { GroupLibrary } from "@/lib/server/groupLibrary.server";
+import { GroupLibrary, type Lineup } from "@/lib/server/groupLibrary.server";
 import { adminMiddleware } from "@/lib/server/middlewares";
 import { run } from "@/lib/server/runtime.server";
 import { KoreanDay } from "@sslo/content/koreanDays";
@@ -24,18 +24,32 @@ export const $fetchArtists = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
   .handler(() => run(Effect.flatMap(GroupLibrary, (library) => library.listArtists())));
 
+/** A solo artist's name with each position behind it. */
+const SoloLettering = Schema.Struct({ vocal: Upload, dance: Upload, rhythm: Upload });
+
+const soloLetteringOf = async ({ vocal, dance, rhythm }: typeof SoloLettering.Type) => {
+  const [Vocal, Dance, Rhythm] = await Promise.all([
+    bytesOf(vocal),
+    bytesOf(dance),
+    bytesOf(rhythm),
+  ]);
+  return { Vocal, Dance, Rhythm };
+};
+
+const NewLook = Schema.Struct({ name: Name, emblem: Upload, cover: Upload, background: Upload });
+
 export const $createGroup = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(
     Schema.toStandardSchemaV1(
       Schema.fromFormData(
-        Schema.Struct({
-          name: Name,
-          emblem: Upload,
-          cover: Upload,
-          background: Upload,
-          artists: Schema.fromJsonString(Schema.Array(Schema.Int)),
-        }),
+        Schema.Union([
+          Schema.Struct({
+            ...NewLook.fields,
+            artists: Schema.fromJsonString(Schema.Array(Schema.Int)),
+          }),
+          Schema.Struct({ ...NewLook.fields, artist: NumberText, ...SoloLettering.fields }),
+        ]),
       ),
     ),
   )
@@ -45,9 +59,13 @@ export const $createGroup = createServerFn({ method: "POST" })
       bytesOf(data.cover),
       bytesOf(data.background),
     ]);
+    const lineup: Lineup =
+      "artists" in data
+        ? { kind: "group", artists: data.artists }
+        : { kind: "solo", artist: data.artist, lettering: await soloLetteringOf(data) };
     return run(
       Effect.flatMap(GroupLibrary, (library) =>
-        library.create(context.admin, { name: data.name, emblem, cover, background }, data.artists),
+        library.create(context.admin, { name: data.name, emblem, cover, background }, lineup),
       ),
     );
   });
@@ -140,11 +158,20 @@ export const $putMemberPictures = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(
     Schema.toStandardSchemaV1(
-      Schema.fromFormData(Schema.Struct({ code: NumberText, ...Faces.fields })),
+      Schema.fromFormData(
+        Schema.Struct({
+          code: NumberText,
+          ...Faces.fields,
+          lettering: Schema.optionalKey(Upload),
+        }),
+      ),
     ),
   )
   .handler(async ({ data, context }) => {
-    const pictures = await facesOf(data);
+    const pictures = {
+      ...(await facesOf(data)),
+      lettering: data.lettering && (await bytesOf(data.lettering)),
+    };
     return runChange(
       Effect.flatMap(GroupLibrary, (library) =>
         library.putMemberPictures(context.admin, data.code, pictures),
@@ -220,14 +247,25 @@ export const $changeArtist = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .validator(
     Schema.toStandardSchemaV1(
-      Schema.fromFormData(Schema.Struct({ code: NumberText, ...Profile.fields, ...Faces.fields })),
+      Schema.fromFormData(
+        Schema.Struct({
+          code: NumberText,
+          ...Profile.fields,
+          ...SoloLettering.fields,
+          ...Faces.fields,
+        }),
+      ),
     ),
   )
   .handler(async ({ data, context }) => {
-    const [profile, pictures] = await Promise.all([profileOf(data), facesOf(data)]);
+    const [profile, soloLettering, pictures] = await Promise.all([
+      profileOf(data),
+      soloLetteringOf(data),
+      facesOf(data),
+    ]);
     return runChange(
       Effect.flatMap(GroupLibrary, (library) =>
-        library.changeArtist(context.admin, data.code, profile, pictures),
+        library.changeArtist(context.admin, data.code, profile, soloLettering, pictures),
       ),
     );
   });
