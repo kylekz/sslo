@@ -215,6 +215,36 @@
       "name": "Verified Beauty",
       "group_code": 50004,
       "is_hidden": false
+    },
+    {
+      "code": 30037,
+      "name": "Did You Wait?",
+      "group_code": 50005,
+      "is_hidden": false
+    },
+    {
+      "code": 30038,
+      "name": "Je Ne Sais Quoi",
+      "group_code": 50005,
+      "is_hidden": false
+    },
+    {
+      "code": 30039,
+      "name": "Lucid",
+      "group_code": 50005,
+      "is_hidden": false
+    },
+    {
+      "code": 30040,
+      "name": "Love Me Like",
+      "group_code": 50005,
+      "is_hidden": false
+    },
+    {
+      "code": 30041,
+      "name": "My Secret Playlist",
+      "group_code": 50005,
+      "is_hidden": false
     }
   ],
   "changed": [
