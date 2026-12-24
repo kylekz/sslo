@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": ["Bash(npm:*)", "Bash(pnpm:*)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path'); cd \"$CLAUDE_PROJECT_DIR\" && case \"$f\" in \"$CLAUDE_PROJECT_DIR\"/*.ts|\"$CLAUDE_PROJECT_DIR\"/*.tsx) bun fmt \"$f\" >/dev/null && bun lint --no-script --type-aware --fix \"$f\" 1>&2 || exit 2;; esac"
+          }
+        ]
+      }
+    ]
+  }
+}
