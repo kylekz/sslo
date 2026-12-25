@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Film Roll Collecting, behind the boxes</title>
+<!--
+  A darkroom with red light. The game puts the boxes in the middle and a blue cross at the upper right.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1100px;
+    height: 590px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #a3201a, #5e0d0c 48%, #1c0303);
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="1100" height="590" viewBox="0 0 1100 590" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { add, loaded, prepare, prints, redLight, roll, strip } from "./darkroom.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  const room = add(page, "g");
+  prints(room, "M-20 40Q250 92 550 60T1120 34", [
+    [78, 66, -4, 1.02],
+    [212, 78, 3, 0.94],
+    [850, 58, -3, 0.94],
+    [978, 49, 4, 1.02],
+  ]);
+  strip(room, "translate(-30 520) rotate(-14)", 4);
+  strip(room, "translate(1140 600) rotate(192)", 4, 1);
+  redLight(room, 1100, 590);
+  // The rolls keep their colour, because they are what players look for
+  roll(page, "translate(64 366) rotate(-16) scale(0.72)");
+  roll(page, "translate(212 500) rotate(16) scale(0.78)", false);
+  roll(page, "translate(70 516) rotate(-8) scale(0.92)", false);
+  roll(page, "translate(1034 386) rotate(14) scale(0.72)", false);
+  roll(page, "translate(904 516) rotate(-11) scale(0.78)", false);
+  roll(page, "translate(1026 520) rotate(8) scale(0.92)", false);
+  await loaded(page);
+</script>

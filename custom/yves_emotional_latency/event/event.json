@@ -1,0 +1,23 @@
+{
+  "name": {
+    "english": "Film Roll Collecting",
+    "korean": "필름 모으기"
+  },
+  "item": {
+    "english": "Film Roll",
+    "korean": "필름"
+  },
+  "description": {
+    "english": "Collect Film Rolls and open boxes!\nCards of 'Emotional Latency' are waiting for you!\nEvent Period : {period}\nTIP! Use the Magnifier icon to see what items might appear!",
+    "korean": "필름을 모아 상자를 오픈하세요!\n특별한 보상이 기다리고 있어요!\n이벤트 기간 : {period}\nTIP! 돋보기 아이콘을 통해 등장 아이템 종류를 확인하세요!"
+  },
+  "help": {
+    "english": "Event Period : {period}\n\nPlay songs and collect Film Rolls!\nYou can exchange the Normal Box with no limits on opening\nand Premium Box openable 5 times a day for various items!",
+    "korean": "이벤트 기간 : {period}\n\n곡을 플레이하고 필름을 모아보세요!\n상시 오픈 가능한 노말 상자와 하루에 5번 오픈할 수 있는\n프리미엄 상자를 통해 아이템으로 교환할 수 있어요!"
+  },
+  "theme": "Emotional Latency",
+  "times": {
+    "startsAt": "2027-03-04T14:00",
+    "endsAt": "2027-03-18T14:00"
+  }
+}

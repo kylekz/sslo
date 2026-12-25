@@ -1,0 +1,132 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Emotional Latency, lobby banner</title>
+<!--
+  The banner in the lobby, four times as large as in the game. The lowest 18 pixels there belong to the dots of the lobby.
+  The cards are those of the theme with their border, in front of a white wall as in the photos, and a strip of film. The
+  README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1320px;
+    height: 480px;
+    overflow: hidden;
+    position: relative;
+    background: radial-gradient(circle at 34% 24%, #ffffff, #e3e6ea 46%, #a9b0ba);
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    filter: drop-shadow(0 10px 14px rgb(10 12 18 / 60%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .photo {
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    border-radius: 9px;
+  }
+  .card .emblem {
+    left: 179px;
+    top: 36px;
+    width: 51px;
+  }
+  svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  text {
+    font-family: "Helvetica Neue";
+    font-stretch: condensed;
+    font-weight: 900;
+  }
+</style>
+<svg id="wall" width="1320" height="480" xmlns="http://www.w3.org/2000/svg">
+  <g id="film" transform="translate(560 392) rotate(-17)"></g>
+</svg>
+<div id="cards"></div>
+<svg width="1320" height="480" xmlns="http://www.w3.org/2000/svg">
+  <g font-size="138">
+    <g fill="#12cdea">
+      <text x="34" y="184">EMOTIONAL</text>
+      <text x="34" y="310">LATENCY</text>
+    </g>
+    <g fill="#ff2d78">
+      <text x="62" y="184">EMOTIONAL</text>
+      <text x="62" y="310">LATENCY</text>
+    </g>
+    <g
+      fill="#14161b"
+      stroke="#f4f6f8"
+      stroke-width="7"
+      stroke-linejoin="round"
+      paint-order="stroke"
+    >
+      <text x="48" y="184">EMOTIONAL</text>
+      <text x="48" y="310">LATENCY</text>
+    </g>
+  </g>
+  <text
+    x="52"
+    y="380"
+    font-size="46"
+    fill="#ff6a13"
+    style="font-family: Menlo; font-stretch: normal; font-weight: 700"
+  >
+    '25 8 7
+  </text>
+</svg>
+<script type="module">
+  const film = document.getElementById("film");
+  const add = (name, attributes) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    film.append(element);
+  };
+  add("rect", { x: -200, y: -92, width: 1400, height: 200, fill: "#17120f" });
+  for (let x = -190; x < 1200; x += 34)
+    for (const y of [-80, 76]) add("rect", { x, y, width: 18, height: 22, rx: 4, fill: "#dfe3e7" });
+
+  const PLACES = ["vocal", "rhythm", "dance"];
+  // The faces on the film are negatives
+  for (let index = 0; index < 8; index += 1)
+    add("image", {
+      href: `../${PLACES[index % 3]}/portrait.jpg`,
+      x: index * 170 - 190,
+      y: -46,
+      width: 154,
+      height: 108,
+      preserveAspectRatio: "xMidYMid slice",
+      style:
+        "filter: grayscale(1) invert(1) sepia(1) saturate(2.4) hue-rotate(-18deg) brightness(0.72)",
+    });
+  // The middle one last, so that it lies on top
+  for (const place of [0, 2, 1]) {
+    const card = document.createElement("div");
+    const away = place - 1;
+    card.className = "card";
+    card.style.left = `${890 + away * 182}px`;
+    card.style.top = `${38 + Math.abs(away) * 14}px`;
+    card.style.transform = `rotate(${away * 7}deg) scale(${1.04 - Math.abs(away) * 0.06})`;
+    for (const [source, name] of [
+      [`../${PLACES[place]}/card.jpg`, "photo"],
+      ["../border/border.png", "border"],
+      ["../../yves_soft_error/group/emblem.png", "emblem"],
+    ]) {
+      const picture = new Image();
+      picture.src = source;
+      picture.className = name;
+      card.append(picture);
+    }
+    document.getElementById("cards").append(card);
+  }
+  await Promise.all([...document.images].map((picture) => picture.decode()));
+</script>

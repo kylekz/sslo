@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Emotional Latency, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  They are set like the headline of the newspaper in the photo, and their colours arrive late. The letters are Helvetica Neue
+  Condensed Black, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: "Helvetica Neue";
+    font-stretch: condensed;
+    font-weight: 900;
+    font-size: 64px;
+    text-anchor: end;
+  }
+</style>
+<svg width="596" height="88" viewBox="0 0 596 88" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+  </defs>
+  <g filter="url(#soft)" opacity="0.9">
+    <text x="577" y="67" stroke="#000" stroke-width="12">EMOTIONAL LATENCY</text>
+  </g>
+  <text x="569" y="67" fill="#23e0ff">EMOTIONAL LATENCY</text>
+  <text x="584" y="67" fill="#ff2d78">EMOTIONAL LATENCY</text>
+  <text
+    x="577"
+    y="67"
+    fill="#fff"
+    stroke="#14161b"
+    stroke-width="3"
+    stroke-linejoin="round"
+    paint-order="stroke"
+  >
+    EMOTIONAL LATENCY
+  </text>
+</svg>

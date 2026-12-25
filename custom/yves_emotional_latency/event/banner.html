@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Film Roll Collecting, banner</title>
+<!--
+  In the list of events. The game cuts off about 60 pixels at the left and at the right.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1136px;
+    height: 260px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 50%, #a3201a, #5e0d0c 55%, #1c0303);
+  }
+  svg {
+    display: block;
+  }
+  .title {
+    font-family: "Helvetica Neue";
+    font-stretch: condensed;
+    font-weight: 900;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #2b0504;
+    stroke-linejoin: round;
+  }
+</style>
+<svg width="1136" height="260" viewBox="0 0 1136 260" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { add, loaded, prepare, prints, redLight, roll, strip } from "./darkroom.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  const room = add(page, "g");
+  prints(room, "M-20 8Q280 36 568 22T1156 4", [
+    [118, 16, -4, 0.86],
+    [232, 24, 3, 0.8],
+    [906, 14, -3, 0.8],
+    [1018, 8, 4, 0.86],
+  ]);
+  strip(room, "translate(-20 286) rotate(-4)", 13);
+  redLight(room, 1136, 260);
+  roll(page, "translate(128 184) rotate(-14) scale(0.66)");
+  roll(page, "translate(236 206) rotate(8) scale(0.56)", false);
+  roll(page, "translate(902 206) rotate(-9) scale(0.56)", false);
+  roll(page, "translate(1008 184) rotate(10) scale(0.66)", false);
+  add(
+    page,
+    "text",
+    { class: "title", x: 568, y: 142, "font-size": 86, "stroke-width": 14, fill: "#fff" },
+    "Film Roll Collecting",
+  );
+  add(
+    page,
+    "text",
+    { class: "title", x: 568, y: 190, "font-size": 31, "stroke-width": 9, fill: "#ffc59a" },
+    "Collect rolls of film and open boxes!",
+  );
+  await loaded(page);
+</script>
