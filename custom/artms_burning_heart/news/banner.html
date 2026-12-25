@@ -1,0 +1,105 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Burning Heart, lobby banner</title>
+<!--
+  The banner in the lobby, four times as large as in the game. The lowest 18 pixels there belong to the dots of the lobby.
+  The cards are those of the theme with their border. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1320px;
+    height: 480px;
+    overflow: hidden;
+    position: relative;
+    background: radial-gradient(ellipse at 64% 116%, #a83210, #48140a 36%, #100807 76%);
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 75%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .photo {
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    border-radius: 9px;
+  }
+  .card .emblem {
+    left: 179px;
+    top: 36px;
+    width: 51px;
+  }
+  svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  text {
+    font-family: Didot;
+    font-weight: 700;
+    font-size: 130px;
+  }
+</style>
+<div id="cards"></div>
+<div id="prints"></div>
+<svg width="1320" height="480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="letters" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.3" stop-color="#fff8ea" />
+      <stop offset="0.65" stop-color="#ffd9a0" />
+      <stop offset="0.94" stop-color="#ff8230" />
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <filter id="close" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+  </defs>
+  <g filter="url(#soft)" stroke="#0c0302" stroke-width="34">
+    <text x="34" y="190">Burning</text>
+    <text x="74" y="316">Heart</text>
+  </g>
+  <g filter="url(#close)" stroke="#ff4a0c" stroke-width="13">
+    <text x="34" y="190">Burning</text>
+    <text x="74" y="316">Heart</text>
+  </g>
+  <g fill="url(#letters)" stroke="url(#letters)" stroke-width="3">
+    <text x="34" y="190">Burning</text>
+    <text x="74" y="316">Heart</text>
+  </g>
+</svg>
+<script type="module">
+  import { sparks } from "../event/burnt.js";
+  const PEOPLE = ["haseul", "kimlip", "heejin", "choerry", "jinsoul"];
+  // The outer ones first, so that the middle one lies on top
+  for (const place of [0, 4, 1, 3, 2]) {
+    const card = document.createElement("div");
+    const away = place - 2;
+    card.className = "card";
+    card.style.left = `${806 + away * 130}px`;
+    card.style.top = `${36 + Math.abs(away) ** 1.7 * 9}px`;
+    card.style.transform = `rotate(${away * 5}deg) scale(${0.96 - Math.abs(away) * 0.02})`;
+    for (const [source, name] of [
+      [`../${PEOPLE[place]}/card.jpg`, "photo"],
+      ["../border/border.png", "border"],
+      ["../../artms_burn/group/emblem.png", "emblem"],
+    ]) {
+      const picture = new Image();
+      picture.src = source;
+      picture.className = name;
+      card.append(picture);
+    }
+    document.getElementById("cards").append(card);
+  }
+  sparks(60, 1320, 480, 3);
+  await Promise.all([...document.images].map((picture) => picture.decode()));
+</script>

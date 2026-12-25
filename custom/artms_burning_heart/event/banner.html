@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>BURN 2nd Anniversary, banner</title>
+<!--
+  In the list of events and above the missions. The game cuts off about 60 pixels at the left and at the right. BURN is the
+  lettering of the album, the rest is Didot, which comes with macOS.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1136px;
+    height: 260px;
+    overflow: hidden;
+    position: relative;
+    background: radial-gradient(ellipse at 50% 118%, #7a1f08, #2b0d08 38%, #0c0707 72%);
+  }
+  img {
+    position: absolute;
+    left: 368px;
+    top: -96px;
+    width: 400px;
+    filter: drop-shadow(0 0 16px rgb(255 80 16 / 90%)) drop-shadow(0 3px 5px rgb(0 0 0 / 90%));
+  }
+  p {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 164px;
+    margin: 0;
+    text-align: center;
+    font: 700 38px Didot;
+    color: #ffe9cf;
+    text-shadow:
+      0 0 14px rgb(255 80 16 / 90%),
+      0 2px 5px #000;
+  }
+</style>
+<div id="prints"></div>
+<img src="../../artms_burn/group/emblem.png" alt="" />
+<p>2nd Anniversary Mission Event</p>
+<script type="module">
+  import { scatter, sparks } from "./burnt.js";
+  await scatter([
+    ["artms_the_carol_3_0/group/cover.jpg", 176, 118, -8, 244, 176, [[1.02, 0.72, 0.36]], 4],
+    ["artms_va/group/cover.jpg", 962, 118, 8, 244, 176, [[-0.02, 0.72, 0.36]], 9],
+  ]);
+  sparks(46, 1136, 260, 2);
+  await Promise.all([...document.images].map((picture) => picture.decode()));
+</script>

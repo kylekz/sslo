@@ -1,0 +1,264 @@
+{
+  "kind": "missions",
+  "name": {
+    "english": "BURN 2nd Anniversary Mission Event",
+    "korean": "BURN 2주년 미션 이벤트"
+  },
+  "help": {
+    "english": "BURN turns two! Look back at the songs before it, then let it burn.\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'Burning Heart'.",
+    "korean": "BURN 2주년! 지난 곡들을 돌아보고 BURN을 플레이하세요.\n\n이벤트 기간 : {period}\n\n※ 아이템 보상은 이벤트 기간에만 받을 수 있어요."
+  },
+  "footerTitle": {
+    "english": "Event Reward",
+    "korean": "이벤트 보상"
+  },
+  "tabs": [
+    {
+      "title": {
+        "english": "Memories",
+        "korean": "추억"
+      },
+      "description": {
+        "english": "Play the songs from before BURN!",
+        "korean": "BURN 이전의 곡들을 플레이하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "The Carol 3.0",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 2000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Birth",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 2000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Virtual Angel",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Flower Rhythm",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Candy Crush",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 4000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Butterfly Effect",
+            "count": 2
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 5
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "tab"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "Burning Heart",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "BURN",
+        "korean": "BURN"
+      },
+      "description": {
+        "english": "Play BURN on every level!",
+        "korean": "모든 난이도로 BURN을 플레이하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "BURN",
+            "difficulty": "easy",
+            "count": 1
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "BURN",
+            "difficulty": "normal",
+            "count": 1
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 5000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "BURN",
+            "difficulty": "hard",
+            "count": 1
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 5
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "BURN",
+            "isWithoutMiss": true,
+            "count": 3
+          },
+          "reward": {
+            "kind": "power_ups",
+            "percent": 50,
+            "quantity": 1
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "BURN",
+            "count": 10
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 10
+          }
+        },
+        {
+          "goal": {
+            "kind": "power_ups",
+            "album": "BURN",
+            "count": 5
+          },
+          "reward": {
+            "kind": "power_ups",
+            "percent": 30,
+            "quantity": 1
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "tab"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "Burning Heart",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "Start Anew",
+        "korean": "새로운 시작"
+      },
+      "description": {
+        "english": "Clear all missions!",
+        "korean": "모든 미션을 완료하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "all",
+            "of": "event"
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "diamond",
+            "quantity": 50
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "event"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "Burning Heart",
+            "grade": "S",
+            "isPrism": true,
+            "quantity": 1
+          }
+        }
+      ]
+    }
+  ],
+  "times": {
+    "startsAt": "2027-04-04T00:00",
+    "endsAt": "2027-04-15T14:00"
+  }
+}

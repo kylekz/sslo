@@ -1,0 +1,7 @@
+{
+  "name": "Burning Heart",
+  "album": "BURN",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "days": { "first": "2027-04-04", "last": "2027-04-15" },
+  "hasBanner": true
+}

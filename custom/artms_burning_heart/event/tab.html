@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>BURN 2nd Anniversary, behind the missions</title>
+<!--
+  Charred paper with a glowing edge. The game writes the missions on it in white.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1136px;
+    height: 1134px;
+    overflow: hidden;
+    position: relative;
+    background: #120c0b;
+  }
+</style>
+<div id="prints"></div>
+<script type="module">
+  import { charred, sparks } from "./burnt.js";
+  document.getElementById("prints").append(charred(1136, 1134, 7));
+  sparks(40, 1136, 1134, 12);
+</script>

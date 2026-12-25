@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Burning Heart, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  The letters are Didot, which comes with macOS and is close to the title of BURN. The README of the border explains how to
+  export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: Didot;
+    font-weight: 700;
+    font-size: 74px;
+    text-anchor: end;
+  }
+</style>
+<svg width="596" height="88" viewBox="0 0 596 88" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="letters" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.3" stop-color="#fff8ea" />
+      <stop offset="0.65" stop-color="#ffd9a0" />
+      <stop offset="0.94" stop-color="#ff8230" />
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <filter id="close" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="1.8" />
+    </filter>
+  </defs>
+  <g filter="url(#soft)">
+    <text x="576" y="58" stroke="#1a0503" stroke-width="13">Burning Heart</text>
+  </g>
+  <g filter="url(#close)">
+    <text x="576" y="58" stroke="#ff4a0c" stroke-width="6">Burning Heart</text>
+  </g>
+  <text x="576" y="58" stroke="url(#letters)" stroke-width="1.6" fill="url(#letters)">
+    Burning Heart
+  </text>
+</svg>
