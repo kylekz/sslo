@@ -36,10 +36,11 @@ The preview needs Google Chrome and the `work` folder. Set `CHROME` if Chrome is
   | Gold star of grade R    | x 34–81, y 239–288 |
   | Dark band with the name | from y 255 down    |
   | Level at grade R        | x 44–62, y 292–320 |
-  | Emblem of the album     | x 180–232, y 38–90 |
+  | Emblem of the album     | x 179–231, y 36–88 |
 
   The name of the theme is above the name of the artist, at the bottom right.
 
+- **If the white emblem cannot be read** on pale photos, put something dark behind it that belongs to the idea, such as the glass ball of `artms_the_carol_3_0`, or darken the corner softly, as `artms_born_stunner` does. Small cards have no emblem, so what is behind it has to look right without one.
 - **Small cards** are 85 × 120 pixels, and players see them most. Thin lines, small patterns and text disappear there. Large shapes and strong contrasts stay.
 - **Light and dark photos** both have to work. A soft shadow below the frame helps on light ones.
 - **No rainbow colours,** because prism cards already have them.
