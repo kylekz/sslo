@@ -1,6 +1,10 @@
 /** Points the game at another server. Both patchers use this. */
 import { BUILD_DATE } from "./packages.ts";
 
+/** This computer, as the Android emulator and the iPhone simulator know it. */
+export const EMULATOR_SERVER = "http://10.0.2.2:8080";
+export const SIMULATOR_SERVER = "http://127.0.0.1:8080";
+
 /** Original address -> path on the replacement server. */
 const SERVED = new Map([
   ["https://s3.ap-northeast-2.amazonaws.com/superstar-loona/version/", "/version/"],

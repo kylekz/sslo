@@ -5,14 +5,13 @@
 import { SQL } from "bun";
 import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
+import { EMULATOR_SERVER, SIMULATOR_SERVER } from "./game/addresses.ts";
 
 const REPOSITORY = join(import.meta.dirname, "../..");
 const FILES = join(REPOSITORY, "work/sandbox");
-const GAME = "http://127.0.0.1:8080";
+const GAME = SIMULATOR_SERVER;
 const PANEL = "http://localhost:3100";
 const POSTGRES = "postgres://sslo:sslo@127.0.0.1:5442";
-/** The emulator's name for this computer. The patched game was built with it. */
-const PUBLIC_URL = "http://10.0.2.2:8080";
 const PATIENCE = 60_000;
 
 const sandboxOf = (name: string) => {
@@ -34,8 +33,18 @@ export const deleteSandbox = async (name: string): Promise<void> => {
   console.warn(`Deleted ${database}`);
 };
 
-/** Runs until it gets stopped, and everything is still there the next time. Only a new one needs to know the seed. */
-export const runSandbox = async (name: string, seed?: "custom" | "retail"): Promise<void> => {
+interface SandboxOptions {
+  /** Only a new one needs to know it. */
+  readonly seed: "custom" | "retail" | undefined;
+  /** Which game can reach it. The files for the game contain the address, so it is one or the other. */
+  readonly isForSimulator: boolean;
+}
+
+/** Runs until it gets stopped, and everything is still there the next time. */
+export const runSandbox = async (
+  name: string,
+  { seed, isForSimulator }: SandboxOptions,
+): Promise<void> => {
   const { database, loginFile, logFile } = sandboxOf(name);
   const postgres = new SQL(`${POSTGRES}/postgres`);
   const [existing] = await postgres`select 1 from pg_database where datname = ${database}`;
@@ -64,7 +73,7 @@ export const runSandbox = async (name: string, seed?: "custom" | "retail"): Prom
     DATABASE_URL: `${POSTGRES}/${database}`,
     CONTENT_ROOT: FILES,
     GAME_FILES: join(FILES, "work"),
-    PUBLIC_URL,
+    PUBLIC_URL: isForSimulator ? SIMULATOR_SERVER : EMULATOR_SERVER,
     HOST: "127.0.0.1",
   };
 

@@ -16,6 +16,7 @@ It is a game server and an admin panel with a database (`sandbox_<name>`) and ga
 
 - Run it in the background if you are an agent, and stop it with `kill` or Ctrl+C. The same name continues where you stopped.
 - `sslo sandbox <name> --delete` removes the database. Stop the sandbox first.
+- `--simulator` makes it one for [the iPhone game](mod.md#the-simulator) instead. The files for the game contain the address of the server, which is another one there.
 - Only one can run at a time, because the patched game always uses port 8080. If something answers there, find out whose it is before you stop it.
 - `sslo album add` starts a panel of its own, so stop the sandbox while it runs.
 - The panel reads the login file's ID and password. You rarely need them, because `sslo album add` signs in by itself.

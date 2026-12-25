@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { ZipEntry } from "node:zlib";
-import { changeAddresses } from "./addresses.ts";
+import { changeAddresses, EMULATOR_SERVER } from "./addresses.ts";
 import { type BuildOptions, changeCode, IPHONE_CODE } from "./code.ts";
 import { OUTPUT, REPOSITORY } from "./folders.ts";
 import { findSources } from "./mod.ts";
@@ -80,28 +80,47 @@ const useWholeScreen = (original: Buffer): Buffer => {
   return program;
 };
 
+/** What differs in the simulator on a Mac: programs have another kind, and the graphics driver can do less. */
+const DESTINATIONS = {
+  iphone: {
+    sdk: "iphoneos",
+    target: "arm64-apple-ios13.0",
+    frameworks: ["UIKit", "Foundation"],
+    sources: ["SceneAdapter.m"],
+  },
+  simulator: {
+    sdk: "iphonesimulator",
+    target: "arm64-apple-ios14.0-simulator",
+    frameworks: ["UIKit", "Foundation", "Metal"],
+    sources: ["SceneAdapter.m", "SimulatorGraphics.m"],
+  },
+};
+type Destination = keyof typeof DESTINATIONS;
+
 /** Our test tools need no library of their own, because the game already loads this one. */
-const buildAdapter = async ({ hasTestTools }: BuildOptions): Promise<Buffer> => {
+const buildAdapter = async (
+  { hasTestTools }: BuildOptions,
+  destination: Destination,
+): Promise<Buffer> => {
+  const { sdk, target, frameworks, sources } = DESTINATIONS[destination];
   const folder = await mkdtemp(join(tmpdir(), "sslo-adapter-"));
   const library = join(folder, "SceneAdapter.dylib");
   try {
-    await Bun.$`xcrun --sdk iphoneos clang -fobjc-arc -dynamiclib -target arm64-apple-ios13.0 -framework UIKit -framework Foundation -install_name @rpath/SceneAdapter.dylib -Wno-incompatible-library-redeclaration -o ${library} ${join(import.meta.dirname, "../iphone/SceneAdapter.m")} ${hasTestTools ? await findSources() : []}`.quiet();
+    await Bun.$`xcrun --sdk ${sdk} clang -fobjc-arc -dynamiclib -target ${target} ${frameworks.flatMap((name) => ["-framework", name])} -install_name @rpath/SceneAdapter.dylib -Wno-incompatible-library-redeclaration -o ${library} ${sources.map((name) => join(import.meta.dirname, "../iphone", name))} ${hasTestTools ? await findSources() : []}`.quiet();
     return Buffer.from(await Bun.file(library).arrayBuffer());
   } finally {
     await rm(folder, { recursive: true });
   }
 };
 
-export const buildIphone = async (options: BuildOptions): Promise<void> => {
-  if (options.server.includes("//10.0.2.2"))
-    throw new Error(
-      "Only the Android emulator knows 10.0.2.2. Set PUBLIC_URL to an address the iPhone can reach",
-    );
+/** Writes the patched game into a file. It is not signed yet. */
+export const writeIphoneGame = async (
+  options: BuildOptions,
+  destination: Destination,
+  patched: string,
+): Promise<void> => {
   const game = await findIphoneGame();
   console.warn(`The iPhone game is ${relative(REPOSITORY, game)}`);
-  const patched = join(OUTPUT, "patched/SuperStarLOONA.ipa");
-  await mkdir(join(OUTPUT, "patched"), { recursive: true });
-
   const addresses = changeAddresses(options.server);
   const change: Change = async (name, read) => {
     // The App Store's own metadata says which country the game was bought in
@@ -116,10 +135,20 @@ export const buildIphone = async (options: BuildOptions): Promise<void> => {
   };
   const adapter = await ZipEntry.create(
     `${IPHONE_APP}Frameworks/SceneAdapter.dylib`,
-    await buildAdapter(options),
+    await buildAdapter(options, destination),
     { mode: 0o755 },
   );
   await changeZip(game, patched, change, [adapter]);
   addresses.finish();
+};
+
+export const buildIphone = async (options: BuildOptions): Promise<void> => {
+  if (options.server === EMULATOR_SERVER)
+    throw new Error(
+      "Only the Android emulator knows 10.0.2.2. Set PUBLIC_URL to an address the iPhone can reach",
+    );
+  const patched = join(OUTPUT, "patched/SuperStarLOONA.ipa");
+  await mkdir(join(OUTPUT, "patched"), { recursive: true });
+  await writeIphoneGame(options, "iphone", patched);
   console.warn(relative(REPOSITORY, patched));
 };

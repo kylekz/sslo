@@ -68,8 +68,17 @@ To try it on a phone, the server has to run with `TEST_TOOLS=true`, so it cannot
 
 ### The simulator
 
-The game is made for real iPhones, but a changed copy runs in the simulator of a Mac with Apple silicon (**seen live** with iOS 27.0). There is no command for it yet. What it took:
+```bash
+TEST_TOOLS=true sslo sandbox <name> --simulator
+sslo simulator --test-tools
+```
 
-- **Every program in the app says that it is for the simulator:** `vtool -set-build-version iossim 14.0 14.0 -replace`, and for the main one `14.0 27.1`. With a new SDK version everywhere, iOS refuses the frameworks because they list a folder twice. In `Info.plist`, `CFBundleSupportedPlatforms` is `iPhoneSimulator`. Then everything is signed again with `codesign --sign -`.
-- **`SceneAdapter.dylib` is compiled for the simulator,** with two additions for its graphics driver. `newTextureWithDescriptor:` has to use private memory instead of memoryless, for depth and for more than one sample. `presentDrawable:afterMinimumDuration:` is missing, and `presentDrawable:` does the same.
-- **The server is at `http://127.0.0.1:8080`,** for the game and for the tables. `sslo sandbox` only gives out the address for the Android emulator.
+The second command builds the iPhone game for the simulator of this Mac, installs it and opens it, which takes a few seconds. It uses the simulator that runs, or `--device "iPhone 18 Pro"`. Without `--test-tools`, it is the normal game, so other changes for the iPhone can be tried there too. It needs a Mac with Apple silicon.
+
+The game is only made for real iPhones, so `game/simulator.ts` changes a copy (**seen live** with iOS 27.0):
+
+- **Every program in the app says that it is for the simulator.** The code itself stays the same.
+- **The frameworks say that they were made with an old SDK.** With a new one, iOS refuses them, because they name some folders twice.
+- **`iphone/SimulatorGraphics.m` makes up for the graphics driver,** which can do less than the one of a real iPhone.
+
+**What it cannot tell:** how fast the game is, whether songs are in time, and whether iOS on a real iPhone accepts a change.

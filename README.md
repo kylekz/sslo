@@ -75,7 +75,7 @@ The game reaches the server at `http://10.0.2.2:8080`, which is the host machine
 
 Only this computer can connect. [A server of your own](docs/deployment.md) is for playing on real phones, also next to the one for development on the same computer.
 
-[emulator.md](docs/emulator.md) shows how to get around in the game, and how to try something with a database of its own.
+[emulator.md](docs/emulator.md) shows how to get around in the game, and how to try something with a database of its own. The iPhone game runs [in the simulator](docs/mod.md#the-simulator) of a Mac.
 
 ## iPhone
 

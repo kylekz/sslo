@@ -44,17 +44,21 @@ export const sandbox = Command.make(
   {
     name: Argument.String("name"),
     seed,
+    isForSimulator: Flag.Boolean("simulator").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("For the iPhone simulator instead of the Android emulator"),
+    ),
     isDeleting: Flag.Boolean("delete").pipe(
       Flag.withDefault(false),
       Flag.withDescription("Remove its database instead"),
     ),
   },
-  ({ name, isDeleting, ...options }) =>
+  ({ name, isDeleting, isForSimulator, ...options }) =>
     attempt(async () => {
       const { deleteSandbox, runSandbox } = await import("@sslo/toolkit/sandbox");
       await (isDeleting
         ? deleteSandbox(name)
-        : runSandbox(name, Option.getOrUndefined(options.seed)));
+        : runSandbox(name, { seed: Option.getOrUndefined(options.seed), isForSimulator }));
     }),
 ).pipe(
   Command.withDescription("Run a server and a panel for an experiment, with their own database"),

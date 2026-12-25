@@ -1,4 +1,4 @@
-import { Config, Console, Effect } from "effect";
+import { Config, Console, Effect, Option } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -139,6 +139,30 @@ export const emulator = Command.make("emulator").pipe(
     type,
     play,
     log,
+  ]),
+);
+
+export const simulator = Command.make(
+  "simulator",
+  {
+    device: Flag.String("device").pipe(
+      Flag.optional,
+      Flag.withDescription('Its name, such as "iPhone 18 Pro". Otherwise the one that runs'),
+    ),
+    isSkippingTutorial: skipTutorial,
+    hasTestTools: testTools,
+  },
+  ({ device, ...options }) =>
+    attempt(async () =>
+      (await import("@sslo/toolkit/game/simulator")).startInSimulator(
+        options,
+        Option.getOrUndefined(device),
+      ),
+    ),
+).pipe(
+  Command.withDescription("Build the iPhone game for the simulator of this Mac, and open it"),
+  Command.withExamples([
+    { command: "sslo simulator --test-tools", description: "Next to sslo sandbox … --simulator" },
   ]),
 );
 
