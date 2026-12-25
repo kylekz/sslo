@@ -1,0 +1,409 @@
+{
+  "kind": "star_pass",
+  "name": {
+    "english": "Hyper-Ego 1st Anniversary Star Pass",
+    "korean": "Hyper-Ego 1주년 스타 패스"
+  },
+  "help": {
+    "english": "Event Period : {period}\n\n※ Hyper-Ego turns one! Clear missions to get points.\nPoints raise your Tier, and each Tier has rewards.\n※ The Premium Pass opens one more reward for each Tier.\n※ Reach the final Tier 50 for a Prism R Grade Card of 'City Glow'.\n※ Rewards of Tiers you reached go to your inbox\nif you do not take them before the event ends.",
+    "korean": null
+  },
+  "like": "ARTMS 3rd Anniversary Star Pass",
+  "levels": [
+    {
+      "level": 5,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "artist": "HeeJin",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 10,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "artist": "HeeJin",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 15,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "artist": "Kim Lip",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 18,
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "grade": "B",
+        "isPrism": true,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 20,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "artist": "Kim Lip",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "grade": "B",
+        "isPrism": true,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 25,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "artist": "JinSoul",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 27,
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "grade": "A",
+        "isPrism": true,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 30,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "artist": "JinSoul",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 33,
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "grade": "A",
+        "isPrism": true,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 35,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "artist": "Choerry",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "grade": "S",
+        "isPrism": true,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 39,
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "grade": "S",
+        "isPrism": true,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 45,
+      "free": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "artist": "Choerry",
+        "grade": "B",
+        "isPrism": false,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 47,
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "Call Me Stunner",
+        "grade": "R",
+        "isPrism": true,
+        "quantity": 1
+      }
+    },
+    {
+      "level": 50,
+      "premium": {
+        "kind": "theme_cards",
+        "theme": "City Glow",
+        "grade": "R",
+        "isPrism": true,
+        "quantity": 1
+      },
+      "free": {
+        "kind": "album_pack",
+        "album": "Hyper-Ego",
+        "pack": "premium",
+        "size": 10
+      },
+      "hasPreview": true
+    }
+  ],
+  "daily": [
+    {
+      "kind": "songs",
+      "song": "Born Stunner",
+      "count": 3
+    },
+    {
+      "kind": "songs",
+      "song": "Blue Blood",
+      "count": 3
+    },
+    {
+      "kind": "songs",
+      "song": "Pixel Memory",
+      "count": 3
+    },
+    {
+      "kind": "songs",
+      "song": "From Wings To Soul",
+      "count": 3
+    },
+    {
+      "kind": "songs",
+      "song": "Icarus Gang",
+      "count": 3
+    },
+    {
+      "kind": "songs",
+      "song": "Hyper Crush",
+      "count": 3
+    },
+    {
+      "kind": "songs",
+      "song": "Blue Blood (DEMO Ver.)",
+      "count": 3
+    }
+  ],
+  "weekly": [
+    [
+      {
+        "goal": {
+          "kind": "songs",
+          "song": "Born Stunner",
+          "count": 20
+        },
+        "points": 100
+      },
+      {
+        "goal": {
+          "kind": "songs",
+          "count": 50
+        },
+        "points": 250
+      },
+      {
+        "goal": {
+          "kind": "songs",
+          "song": "Born Stunner",
+          "difficulty": "hard",
+          "isWithoutMiss": true,
+          "count": 5
+        },
+        "points": 150
+      },
+      {
+        "goal": {
+          "kind": "cards",
+          "isWithoutUpgrades": true,
+          "count": 200
+        },
+        "points": 200
+      },
+      {
+        "goal": {
+          "kind": "cards",
+          "grade": "S",
+          "count": 10
+        },
+        "points": 100
+      },
+      {
+        "goal": {
+          "kind": "power_ups",
+          "grade": "B",
+          "count": 40
+        },
+        "points": 150
+      },
+      {
+        "goal": {
+          "kind": "power_ups",
+          "grade": "R",
+          "count": 20
+        },
+        "points": 300
+      }
+    ],
+    [
+      {
+        "goal": {
+          "kind": "songs",
+          "album": "Hyper-Ego",
+          "count": 20
+        },
+        "points": 100
+      },
+      {
+        "goal": {
+          "kind": "songs",
+          "count": 50
+        },
+        "points": 250
+      },
+      {
+        "goal": {
+          "kind": "songs",
+          "album": "Hyper-Ego",
+          "difficulty": "hard",
+          "isWithoutMiss": true,
+          "count": 15
+        },
+        "points": 150
+      },
+      {
+        "goal": {
+          "kind": "cards",
+          "isWithoutUpgrades": true,
+          "count": 200
+        },
+        "points": 200
+      },
+      {
+        "goal": {
+          "kind": "cards",
+          "grade": "S",
+          "count": 10
+        },
+        "points": 100
+      },
+      {
+        "goal": {
+          "kind": "power_ups",
+          "grade": "B",
+          "count": 40
+        },
+        "points": 150
+      },
+      {
+        "goal": {
+          "kind": "power_ups",
+          "grade": "R",
+          "count": 20
+        },
+        "points": 300
+      }
+    ],
+    [
+      {
+        "goal": {
+          "kind": "songs",
+          "song": "Blue Blood",
+          "count": 10
+        },
+        "points": 100
+      },
+      {
+        "goal": {
+          "kind": "songs",
+          "song": "Born Stunner",
+          "count": 10
+        },
+        "points": 100
+      },
+      {
+        "goal": {
+          "kind": "songs",
+          "count": 50
+        },
+        "points": 250
+      },
+      {
+        "goal": {
+          "kind": "cards",
+          "theme": "Call Me Stunner",
+          "count": 3
+        },
+        "points": 75
+      },
+      {
+        "goal": {
+          "kind": "cards",
+          "theme": "City Glow",
+          "count": 3
+        },
+        "points": 75
+      },
+      {
+        "goal": {
+          "kind": "cards",
+          "isWithoutUpgrades": true,
+          "count": 200
+        },
+        "points": 200
+      },
+      {
+        "goal": {
+          "kind": "power_ups",
+          "grade": "B",
+          "count": 40
+        },
+        "points": 150
+      },
+      {
+        "goal": {
+          "kind": "power_ups",
+          "grade": "R",
+          "count": 20
+        },
+        "points": 300
+      }
+    ]
+  ],
+  "times": {
+    "startsAt": "2027-07-24T00:00",
+    "endsAt": "2027-08-14T14:00"
+  }
+}

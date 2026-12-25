@@ -1,0 +1,113 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>City Glow, lobby banner</title>
+<!--
+  The banner in the lobby, four times as large as in the game. The lowest 18 pixels there belong to the dots of the lobby.
+  The cards are those of the theme, above the city of the border: city.js draws it, and letters.js draws the name. The README
+  of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1320px;
+    height: 480px;
+    overflow: hidden;
+    position: relative;
+    background: #0d0916;
+  }
+  svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    filter: drop-shadow(0 10px 16px rgb(5 2 12 / 85%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .photo {
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    border-radius: 9px;
+  }
+  .card .emblem {
+    left: 179px;
+    top: 36px;
+    width: 51px;
+  }
+</style>
+<svg id="city" width="1320" height="480" viewBox="0 0 1320 480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="haze" gradientUnits="userSpaceOnUse" cx="900" cy="240" r="760">
+      <stop offset="0" stop-color="#c04a9a" stop-opacity="0.34" />
+      <stop offset="0.45" stop-color="#5a2a8c" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#08040f" stop-opacity="0.72" />
+    </radialGradient>
+  </defs>
+</svg>
+<div id="cards"></div>
+<svg id="name" width="1320" height="480" viewBox="0 0 1320 480" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  import { add, glowing } from "../lettering/letters.js";
+  import { blocks, motorway } from "./city.js";
+  const city = document.getElementById("city");
+  blocks(city, { width: 1320, height: 480 });
+  add(city, "rect", { width: 1320, height: 480, fill: "url(#haze)" });
+  const ROAD = [
+    [-40, 404],
+    [330, 404],
+    [360, 432],
+    [820, 432],
+    [838, 392],
+    [1360, 392],
+  ];
+  motorway(city, "low", ROAD, 1, [0, 0, 1320, 0]);
+  const HIGH = [
+    [470, -30],
+    [446, 26],
+    [560, 26],
+    [586, 50],
+    [1360, 50],
+  ];
+  motorway(city, "high", HIGH, 0.72, [1320, 0, 400, 0]);
+  glowing(
+    document.getElementById("name"),
+    "name",
+    [
+      ["City", 58, 172, 0.92],
+      ["Glow", 34, 344, 0.92],
+    ],
+    { rim: 6, wide: 1.2, across: [40, 60, 560, 380] },
+  );
+  // From left to right, next to each other, because the faces fill the photos
+  for (const [place, artist] of ["heejin", "kimlip", "jinsoul", "choerry"].entries()) {
+    const away = place - 1.5;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.left = `${800 + away * 179}px`;
+    card.style.top = `${34 + Math.abs(away) ** 1.7 * 10}px`;
+    card.style.transform = `rotate(${away * 3.4}deg) scale(0.89)`;
+    for (const [source, part] of [
+      [`../${artist}/card.jpg`, "photo"],
+      ["../border/border.png", "border"],
+      ["../../artms_blue_blood/group/emblem.png", "emblem"],
+    ]) {
+      const image = new Image();
+      image.src = source;
+      image.className = part;
+      card.append(image);
+    }
+    document.getElementById("cards").append(card);
+  }
+  await Promise.all([...document.images].map((image) => image.decode()));
+</script>

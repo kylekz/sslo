@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>City Glow, lettering below decks</title>
+<!--
+  Below decks and in the card book, four times as large as in the game. It is only white, because the game colours it itself.
+  On both sides are lit windows like those of the border. The letters are drawn in letters.js. The README of the border
+  explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="932" height="180" viewBox="0 0 932 180" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  import { add, LEAN, widthOf, write } from "./letters.js";
+  const page = document.querySelector("svg");
+  const [size, wide] = [0.6, 1.24];
+  const width = widthOf("City Glow") * size * wide;
+  write(page, "City Glow", 466 - width / 2 - 22, 124, size, { wide, stroke: "#fff" });
+  const windows = [
+    [1, 0],
+    [1, 1],
+    [0, 1],
+    [1, 1],
+  ];
+  for (const middle of [84, 868])
+    windows.forEach((row, down) =>
+      row.forEach((isLit, across) => {
+        const [x, y] = [middle - 30 + across * 27 - down * 25 * LEAN + 18, 40 + down * 25];
+        add(page, "path", {
+          d: `M${x + 17 * LEAN} ${y}h18l${-17 * LEAN} 17h-18Z`,
+          ...(isLit ? {} : { fill: "none", stroke: "#fff", "stroke-width": 2.4 }),
+        });
+      }),
+    );
+</script>

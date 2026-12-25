@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Call Me Stunner, lettering below decks</title>
+<!--
+  Below decks and in the card book, four times as large as in the game. It is only white, because the game colours it itself.
+  The letters are drawn by hand in the style of the title of Born Stunner, and on both sides is the cut stone of the border.
+  The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="932" height="180" viewBox="0 0 932 180" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- The flat top of the stone, and its eight sides with a small gap between them -->
+    <g id="stone">
+      <path d="M-18 -8L-10 -16H10L18 -8V8L10 16H-10L-18 8Z" />
+      <path d="M-13 -34H13L10.6 -20.6H-10.6Z" />
+      <path d="M-13 34H13L10.6 20.6H-10.6Z" />
+      <path d="M36 -13V13L22.6 9V-9Z" />
+      <path d="M-36 -13V13L-22.6 9V-9Z" />
+      <path d="M17.4 -33L35 -17L21.6 -12L14 -19.4Z" />
+      <path d="M-17.4 -33L-35 -17L-21.6 -12L-14 -19.4Z" />
+      <path d="M17.4 33L35 17L21.6 12L14 19.4Z" />
+      <path d="M-17.4 33L-35 17L-21.6 12L-14 19.4Z" />
+    </g>
+  </defs>
+  <use href="#stone" transform="translate(64 88) rotate(-10) scale(1.04 0.8)" />
+  <use href="#stone" transform="translate(868 88) rotate(10) scale(1.04 0.8)" />
+  <g id="name" transform="translate(126 57) scale(0.63)"></g>
+</svg>
+<script type="module">
+  import { plainWords } from "./spiky.js";
+  plainWords(document.getElementById("name"), [{ text: "CALL ME STUNNER", gap: 10, space: 38 }]);
+</script>

@@ -1,0 +1,176 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Hyper-Ego 1st Anniversary Star Pass, banner</title>
+<!--
+  In the list of events. The game cuts off about 60 pixels at the left and at the right.
+  The left half belongs to "Call Me Stunner" with its white fur, the right one to "City Glow", with one card of each member.
+  The name of the album is its own lettering. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1136px;
+    height: 260px;
+    overflow: hidden;
+    position: relative;
+    background: #0d0916;
+  }
+  body > * {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    transform-origin: 0 0;
+    filter: drop-shadow(0 10px 16px rgb(5 2 12 / 80%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .photo {
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    border-radius: 9px;
+  }
+  .card .emblem {
+    left: 179px;
+    top: 36px;
+    width: 51px;
+  }
+  /* The lettering of the album has two lines in its picture. Here they stand next to each other, as on the cover */
+  .word {
+    position: absolute;
+    background: url("../../artms_blue_blood/group/emblem.png") no-repeat;
+    background-size: 326.8px;
+  }
+  #hyper {
+    left: 363px;
+    top: 29px;
+    width: 258.4px;
+    height: 78.85px;
+    background-position: -11.4px -71.25px;
+  }
+  #ego {
+    left: 620.4px;
+    top: 29px;
+    width: 148.675px;
+    height: 78.85px;
+    background-position: -162.925px -158.65px;
+  }
+</style>
+<svg id="city" width="1136" height="260" viewBox="0 0 1136 260" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="haze" gradientUnits="userSpaceOnUse" cx="900" cy="130" r="420">
+      <stop offset="0" stop-color="#c04a9a" stop-opacity="0.36" />
+      <stop offset="0.6" stop-color="#5a2a8c" stop-opacity="0.14" />
+      <stop offset="1" stop-color="#08040f" stop-opacity="0.5" />
+    </radialGradient>
+  </defs>
+</svg>
+<canvas id="fur" width="1136" height="260"></canvas>
+<div id="cards"></div>
+<svg id="sign" width="1136" height="260" viewBox="0 0 1136 260" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#2b1560" />
+      <stop offset="0.5" stop-color="#170c36" />
+      <stop offset="1" stop-color="#3a1450" />
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+  </defs>
+</svg>
+<div class="word" id="hyper"></div>
+<div class="word" id="ego"></div>
+<script type="module">
+  import { fur } from "../../artms_call_me_stunner/lettering/outfit.js";
+  import { add, blend, glowing, LIGHTS, widthOf } from "../lettering/letters.js";
+  import { blocks, motorway } from "../news/city.js";
+  const city = document.getElementById("city");
+  blocks(city, { width: 1136, height: 260, size: 0.8 });
+  add(city, "rect", { width: 1136, height: 260, fill: "url(#haze)" });
+  const LOW = [
+    [560, 214],
+    [800, 214],
+    [820, 238],
+    [1180, 238],
+  ];
+  motorway(city, "low", LOW, 0.62, [560, 0, 1136, 0]);
+  const HIGH = [
+    [560, 46],
+    [806, 46],
+    [818, 20],
+    [1180, 20],
+  ];
+  motorway(city, "high", HIGH, 0.62, [1136, 0, 560, 0]);
+  // The edge of the fur leans like the lettering
+  fur(
+    document.getElementById("fur"),
+    (context) => {
+      context.beginPath();
+      for (const [x, y] of [
+        [-30, -30],
+        [606, -30],
+        [466, 290],
+        [-30, 290],
+      ])
+        context.lineTo(x, y);
+      context.fill();
+    },
+    { hair: 26, step: 3.6, thin: 1.4 },
+  );
+
+  // From behind to the front
+  const CARDS = [
+    ["call_me_stunner", "born_stunner", "choerry", 56, 28, -5],
+    ["call_me_stunner", "born_stunner", "heejin", 190, 10, 3],
+    ["city_glow", "blue_blood", "kimlip", 920, 13, 5],
+    ["city_glow", "blue_blood", "jinsoul", 780, 18, -3],
+  ];
+  for (const [theme, album, artist, x, y, turn] of CARDS) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.transform = `translate(${x}px, ${y}px) rotate(${turn}deg) scale(0.65)`;
+    for (const [source, part] of [
+      [`../../artms_${theme}/${artist}/card.jpg`, "photo"],
+      [`../../artms_${theme}/border/border.png`, "border"],
+      [`../../artms_${album}/group/emblem.png`, "emblem"],
+    ]) {
+      const image = new Image();
+      image.src = source;
+      image.className = part;
+      card.append(image);
+    }
+    document.getElementById("cards").append(card);
+  }
+
+  // A large sign like the one behind the title on the cards
+  const sign = document.getElementById("sign");
+  const SHAPE = "M386 14H790L810 34V162L774 246H342L322 226V150Z";
+  const lights = blend(sign, "lights", [322, 0, 810, 0], LIGHTS);
+  add(sign, "path", { d: SHAPE, fill: "#05020c", opacity: 0.8, filter: "url(#shadow)" });
+  add(sign, "path", {
+    d: SHAPE,
+    fill: "none",
+    stroke: lights,
+    "stroke-width": 9,
+    filter: "url(#soft)",
+  });
+  add(sign, "path", { d: SHAPE, fill: "url(#dusk)", stroke: lights, "stroke-width": 3 });
+  const [size, wide] = [0.27, 1.12];
+  const centred = (text, y) => [text, 560 - (widthOf(text) * size * wide) / 2, y, size];
+  const lines = [centred("1st Anniversary", 164), centred("Star Pass", 224)];
+  glowing(sign, "name", lines, { rim: 1.6, wide, across: [360, 0, 770, 0] });
+  await Promise.all([...document.images].map((image) => image.decode()));
+</script>

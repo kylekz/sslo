@@ -1,0 +1,279 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>City Glow card border</title>
+<!--
+  The border for cards of the theme "City Glow": the sleeve of a techno record, as a city at night. One line runs around the
+  photo like the strokes of the album's lettering, with its slant, its jumps and its cuts. It is a motorway from above, with
+  lit windows next to it. The violet record looks out on the right, and the title is on a small sign in the same shape.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+
+  const uneven = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+
+  const SLEEVE = "M34 10H232Q254 10 254 32V328L241 351H33Q16 351 16 334V28Z";
+  const HOLE = "M36 29.4H229Q239.6 29.4 239.6 40V322L234 330.6H40Q30.4 330.6 30.4 321V37.4Z";
+  const PATCH = "M184 42H229.6L232.6 45V68.5L227 81H178.6L175.5 77.8V61.5Z";
+  /** The E of the album's lettering, redrawn in units of its own. */
+  const LETTER =
+    "M808 407H955Q977 409 972 440L953 488H912L925 457L918 446H816L781 480L768 497H912L896 535H790L743 572Q740 594 762 595H848" +
+    "Q864 594 870 578L880 553H916L897 598Q880 632 846 633H738Q694 632 695 592Q696 566 704 548L738 473Q742 465 765 464L797 432Z";
+  const NIGHT = "#0d0916";
+  /** The lettering of the album leans to the right by this much for each unit of height. */
+  const LEAN = 0.44;
+  /** A slanted bar like the strokes of the lettering. x is its left end at the bottom. */
+  const bar = (x, y, width, height) =>
+    `M${x + LEAN * height} ${y}h${width}l${-LEAN * height} ${height}h${-width}Z`;
+  /**
+   * One stroke around the photo, with the jumps and corners of the lettering. The number moves it outwards.
+   * Where it jumps to the inside, there is room for lit windows next to it.
+   */
+  const road = (out) =>
+    `M${21 - out} 316V214L${26.4 - out} 202V118L${21 - out} 106V34L${32.4 - out * 0.5} ${16.4 - out}H112L118.4 ${23.6 - out}H154L157.2 ${16.4 - out}H230` +
+    `Q${248.8 + out} ${16.4 - out} ${248.8 + out} 35V150L${243.2 + out} 162V236L${248.8 + out} 248V322L${238 + out * 0.6} ${344.8 + out}H124L116 ${336 + out}H46`;
+
+  // The record in the sleeve looks out on the right
+  const outside = add(defs, "mask", {
+    id: "outside",
+    maskUnits: "userSpaceOnUse",
+    x: 0,
+    y: 0,
+    width: 270,
+    height: 360,
+  });
+  add(outside, "rect", { width: 270, height: 360, fill: "#fff" });
+  add(outside, "path", { d: rectangle(0), fill: "#000" });
+  const record = layer({ mask: "url(#outside)" });
+  const [X, Y, SIZE] = [152, 199, 113.4];
+  add(record, "circle", {
+    cx: X,
+    cy: Y + 1.4,
+    r: SIZE + 0.4,
+    fill: "#05030a",
+    opacity: 0.6,
+    filter: soft("under", 1),
+  });
+  add(record, "circle", { cx: X, cy: Y, r: SIZE, fill: "#4a2390" });
+  for (let r = SIZE - 2.4; r > 98; r -= 1.3)
+    add(record, "circle", {
+      cx: X,
+      cy: Y,
+      r,
+      fill: "none",
+      stroke: "#2b1160",
+      "stroke-width": 0.45,
+    });
+  for (const [index, [turn, opacity]] of [
+    [-0.25, 0.55],
+    [0.27, 0.45],
+  ].entries()) {
+    const at = (angle) => `${X + Math.cos(angle) * SIZE} ${Y + Math.sin(angle) * SIZE}`;
+    add(record, "path", {
+      d: `M${X} ${Y}L${at(turn - 0.05)}A${SIZE} ${SIZE} 0 0 1 ${at(turn + 0.05)}Z`,
+      fill: "#ffc9a0",
+      opacity,
+      filter: soft(`light${index}`, 1.8),
+    });
+  }
+  add(record, "circle", {
+    cx: X,
+    cy: Y,
+    r: SIZE - 0.4,
+    fill: "none",
+    stroke: "#c48bff",
+    "stroke-width": 0.7,
+  });
+
+  // The sleeve is the city at night, with dark blocks and side streets
+  add(layer({ filter: raised("sleeve", "#000", 0.6, 1.2) }), "path", {
+    d: SLEEVE + HOLE,
+    "fill-rule": "evenodd",
+    fill: NIGHT,
+  });
+  add(add(defs, "clipPath", { id: "city" }), "path", { d: SLEEVE + HOLE, "clip-rule": "evenodd" });
+  const onSleeve = (attributes) => layer({ "clip-path": "url(#city)", ...attributes });
+  add(onSleeve({ fill: "#1c142c" }), "path", {
+    d:
+      bar(52, 8, 30, 24) +
+      bar(170, 8, 12, 24) +
+      bar(186, 8, 4, 24) +
+      bar(84, 328, 12, 26) +
+      bar(100, 328, 4, 26) +
+      "M10 262L34 208V240L10 294ZM236 300L258 252V276L236 324ZM10 96L34 50V66L10 112ZM236 130L258 84V100L236 146Z",
+  });
+  // Dots as on cheap flyers, where the sleeve meets the photo
+  const dots = layer({ fill: NIGHT });
+  for (let row = 0; row < 3; row += 1) {
+    const [r, inwards, start] = [0.95 - row * 0.27, row * 1.9, (row % 2) * 1.9];
+    for (let y = 40 + start; y < 318; y += 3.8)
+      for (const cx of [31 + inwards, 239 - inwards]) add(dots, "circle", { cx, cy: y, r });
+    for (let x = 41 + start; x < 230; x += 3.8)
+      for (const cy of [330 - inwards, 30 + inwards]) add(dots, "circle", { cx: x, cy, r });
+  }
+
+  // The motorway: white and amber lights come, pink and violet ones go
+  const coming = gradient("coming", "linear", { x1: 0, y1: 1, x2: 1, y2: 0 }, [
+    "#ff8a3c",
+    "#ffb14a",
+    "#ffd38a",
+    "#ffb14a",
+  ]);
+  const going = gradient("going", "linear", { x1: 0, y1: 0, x2: 1, y2: 1 }, [
+    "#ff4f8f",
+    "#d95bff",
+    "#8f62ff",
+    "#ff4f8f",
+  ]);
+  const LANES = [
+    { d: road(1.5), colour: coming, headlights: "#fff3dc", cars: "3 19 8 31 2 9 6 47" },
+    { d: road(-1.5), colour: going, headlights: "#ffd9f0", cars: "5 23 2 11 9 41 3 17" },
+  ];
+  const glow = onSleeve({ fill: "none" });
+  for (const [index, { d, colour }] of LANES.entries())
+    add(add(glow, "g", { filter: soft(`glow${index}`, 2.6), opacity: 0.75 }), "path", {
+      d,
+      stroke: colour,
+      "stroke-width": 3,
+    });
+  const lanes = layer({ fill: "none", "stroke-width": 1.15 });
+  for (const { d, colour, headlights, cars } of LANES) {
+    add(lanes, "path", { d, stroke: colour });
+    add(lanes, "path", { d, stroke: headlights, "stroke-dasharray": cars, opacity: 0.95 });
+  }
+  // The slanted cuts of the lettering are bridges over it
+  add(onSleeve({ stroke: NIGHT, "stroke-width": 1.5, fill: "none" }), "path", {
+    d: "M213 10L207 23M217.8 10L211.8 23M242 74L255 46M242 79L255 51M14 250L30 216M14 245L30 211M212 352L219 337M216.8 352L223.8 337M70 24L77 9",
+  });
+
+  // Lit windows
+  const windows = layer({});
+  for (const [x, y, columns, rows, seed, down = 3] of [
+    [16.9, 126, 2, 19, 3, 3.5],
+    [247.2, 168, 2, 18, 40, 3.5],
+    [121, 12.6, 11, 2, 80],
+    [128, 333.6, 33, 2, 120],
+  ])
+    for (let row = 0; row < rows; row += 1)
+      for (let column = 0; column < columns; column += 1) {
+        const luck = uneven(seed + row * 13 + column);
+        const colour = ["#ffb14a", "#ffd38a", "#ff6fa8", "#a47bff"][
+          Math.floor(uneven(seed + row * 7 + column * 3 + 0.5) * 4)
+        ];
+        add(windows, "path", {
+          d: bar(x + column * 2.9, y + row * down, 1.7, 2),
+          ...(luck > 0.45 ? { fill: colour, opacity: 0.55 + luck * 0.45 } : { fill: "#2e2246" }),
+        });
+      }
+
+  // The title is on a sign, close around the letters
+  add(layer({ filter: soft("sign", 2.2), opacity: 0.6 }), "path", {
+    d: PATCH,
+    fill: "none",
+    stroke: going,
+    "stroke-width": 3,
+  });
+  add(layer({}), "path", {
+    d: PATCH,
+    fill: gradient("dusk", "linear", { x1: 0, y1: 0, x2: 0.3, y2: 1 }, [
+      "#2b1560",
+      "#1c0f42",
+      "#3a1450",
+    ]),
+    stroke: going,
+  });
+
+  // The letter in the corner
+  const corner = (attributes) =>
+    add(
+      add(layer({}), "g", { transform: "translate(10 321.4) scale(0.116) translate(-695 -407)" }),
+      "path",
+      attributes,
+    );
+  corner({ d: LETTER, fill: NIGHT, stroke: NIGHT, "stroke-width": 30 });
+  corner({ d: "M760 440H930V505H750Z", fill: NIGHT });
+  corner({ d: LETTER, fill: "#ff9a3c", filter: soft("lamp", 14), opacity: 0.7 });
+  corner({ d: LETTER, fill: "#ffc06a" });
+</script>

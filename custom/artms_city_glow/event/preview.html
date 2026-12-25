@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Hyper-Ego 1st Anniversary Star Pass, preview</title>
+<!--
+  Next to the levels of the star pass, three times as large as in the game: a prism card of both themes, the best rewards.
+  The one of "City Glow" lies on top, because it is on the last level. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 570px;
+    height: 603px;
+    overflow: hidden;
+    position: relative;
+  }
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(34px);
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    transform-origin: 0 0;
+    filter: drop-shadow(0 8px 12px rgb(5 2 12 / 65%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .prism-card {
+    position: absolute;
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    height: 318px;
+    border-radius: 9px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .card .prism-card img {
+    width: 226px;
+    height: 318px;
+  }
+  .card .prism {
+    mix-blend-mode: hard-light;
+  }
+  .card .emblem {
+    left: 179px;
+    top: 36px;
+    width: 51px;
+  }
+</style>
+<div
+  class="glow"
+  style="left: 96px; top: 90px; width: 290px; height: 370px; background: rgb(255 226 238 / 75%)"
+></div>
+<div
+  class="glow"
+  style="left: 220px; top: 110px; width: 260px; height: 400px; background: rgb(217 91 255 / 75%)"
+></div>
+<div
+  class="glow"
+  style="left: 250px; top: 350px; width: 220px; height: 170px; background: rgb(255 160 74 / 80%)"
+></div>
+<div id="cards"></div>
+<script type="module">
+  const CARDS = [
+    ["call_me_stunner", "born_stunner", "choerry", 10, 66, -5],
+    ["city_glow", "blue_blood", "jinsoul", 246, 100, 4],
+  ];
+  const picture = (parent, source, part) => {
+    const image = new Image();
+    image.src = source;
+    image.className = part;
+    parent.append(image);
+  };
+  for (const [theme, album, artist, x, y, turn] of CARDS) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.transform = `translate(${x}px, ${y}px) rotate(${turn}deg) scale(1.17)`;
+    const photo = document.createElement("div");
+    photo.className = "prism-card";
+    picture(photo, `../../artms_${theme}/${artist}/card.jpg`, "photo");
+    picture(photo, "../../../apps/admin/src/assets/prism-layer.png", "prism");
+    card.append(photo);
+    picture(card, `../../artms_${theme}/border/border.png`, "border");
+    picture(card, `../../artms_${album}/group/emblem.png`, "emblem");
+    document.getElementById("cards").append(card);
+  }
+  await Promise.all([...document.images].map((image) => image.decode()));
+</script>

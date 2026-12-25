@@ -1,0 +1,637 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Call Me Stunner card border</title>
+<!--
+  The border for cards of the limited theme "Call Me Stunner", made of the white outfits in the photos: the fur of Choerry's
+  coat, a strip of white leather with the studs of her top, the laces of her heels in a bow, and Kim Lip's necklace of silver
+  wheels. The red stone on a chain is JinSoul's. It holds the title, so that the white emblem can be read on blonde hair.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const uneven = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  outline.setAttribute("d", rectangle(0));
+  const LENGTH = outline.getTotalLength();
+  /** A point on the rim of the card, moved outwards by some pixels, or inwards if they are negative. */
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+
+  const silver = material(
+    "silver",
+    [
+      "#3d424b",
+      "#7d8590",
+      "#454a54",
+      "#2f343d",
+      "#4b515b",
+      "#6d757f",
+      "#929aa4",
+      "#aeb5bd",
+      "#c6cbd1",
+      "#d3d8dc",
+      "#e4e7ea",
+      "#f8fafb",
+      "#ffffff",
+      "#f4f6f8",
+      "#dfe3e7",
+      "#cdd2d7",
+      "#bfc5cb",
+    ],
+    { round: 1.4, light: [1, 1.3], shadow: "#05060a" },
+  );
+
+  add(layer({ filter: soft("under", 3.2), opacity: 0.7 }), "path", {
+    ...ring(9, -11),
+    fill: "#0a1216",
+    transform: "translate(0.6 2)",
+  });
+
+  /**
+   * Shaggy white fur: locks of thin hair that share a root and come together again at the tip. Each hair is a thin sliver
+   * with an S-shaped bend. They stand away from the card, lean to the side in waves, and hang down by their weight.
+   */
+  const hair = (
+    parent,
+    locks,
+    colours,
+    { length, width, from, side = 1, seed, hairs = 24, thin = 0.2, heavy = 0.5 },
+  ) => {
+    const groups = Array.from({ length: 40 }, () => add(parent, "g"));
+    for (let index = 0; index < locks; index += 1) {
+      const value = (salt) => uneven(seed + index * 3.1 + salt * 17.3);
+      const along = ((index + value(1) * 0.9) / locks) * LENGTH;
+      const [x, y] = place(along, from + (value(2) - 0.5) * 3.4);
+      const [ox, oy] = place(along, from + side * 6);
+      const long = Math.hypot(ox - x, oy - y);
+      const lean = Math.sin(along * 0.03 + seed) * 0.42 + (value(3) - 0.5) * 1.25;
+      let [ux, uy] = [(ox - x) / long, (oy - y) / long];
+      const weight = heavy * (1 - Math.max(0, -uy) * 0.95);
+      [ux, uy] = [
+        ux * Math.cos(lean) - uy * Math.sin(lean),
+        ux * Math.sin(lean) + uy * Math.cos(lean) + weight,
+      ];
+      const size = Math.hypot(ux, uy) || 1;
+      [ux, uy] = [ux / size, uy / size];
+      const [nx, ny] = [-uy, ux];
+      let reach = length * (0.55 + value(4) * 0.6) * Math.min(1, size);
+      const curl = (value(5) - 0.5) * 0.9;
+      // The tips stay on the page, with room for their shadow
+      const [endX, endY] = [ux + nx * curl * 0.75, uy + ny * curl * 0.75];
+      while (
+        x + endX * reach < 5 ||
+        x + endX * reach > 264.6 ||
+        y + endY * reach < 4.6 ||
+        y + endY * reach > 353.6
+      )
+        reach *= 0.94;
+      const light = value(7);
+      const paths = colours.map(() => "");
+      const point = (dx, dy) =>
+        `${(x + ux * dx + nx * dy).toFixed(2)} ${(y + uy * dx + ny * dy).toFixed(2)}`;
+      for (let one = 0; one < hairs; one += 1) {
+        const v = (salt) => uneven(seed * 1.7 + index * 41.3 + one * 7.7 + salt * 3.9);
+        const root = (v(6) - 0.5) * width;
+        const far = reach * (0.55 + v(1) * 0.5);
+        const wild = v(2) > 0.86 ? 5 : 1.5;
+        const tip = root * 0.25 + curl * far * 0.75 + (v(3) - 0.5) * wild;
+        const half = thin * (0.6 + v(4) * 0.8);
+        const [bendA, bendB] = [
+          root * 1.1 - curl * far * 0.32 + (v(7) - 0.5) * 1.1,
+          root * 0.7 + curl * far * 0.1 + (v(8) - 0.5) * 1.1,
+        ];
+        const shade = Math.min(
+          colours.length - 1,
+          Math.max(0, Math.floor((v(5) * 0.6 + light * 0.4) * colours.length)),
+        );
+        paths[shade] +=
+          `M${point(0, root - half)}C${point(far * 0.33, bendA - half)} ${point(far * 0.68, bendB - half * 0.7)} ${point(far, tip)}C${point(far * 0.68, bendB + half * 0.7)} ${point(far * 0.33, bendA + half)} ${point(0, root + half)}Z`;
+      }
+      const group = groups[Math.floor(value(6) * groups.length)];
+      paths.forEach((d, shade) => d && add(group, "path", { d, fill: colours[shade] }));
+    }
+  };
+  const fur = (id, blur, opacity) => layer({ filter: raised(id, "#22363f", opacity, blur) });
+  add(layer({ filter: soft("wool", 1.2) }), "path", { ...ring(6, -3), fill: "#90a4a9" });
+  hair(fur("furA", 1, 0.5), 250, ["#6c8289", "#8a9fa5", "#a8babd", "#c9d6d7"], {
+    length: 18,
+    width: 7,
+    from: 1,
+    seed: 3,
+  });
+  hair(fur("furB", 0.7, 0.4), 300, ["#9bb0b5", "#bccbcd", "#d8e2e2", "#f1f6f5", "#ffffff"], {
+    length: 16,
+    width: 6.5,
+    from: 0,
+    seed: 11,
+  });
+  hair(
+    fur("furC", 0.6, 0.34),
+    330,
+    ["#b9cacd", "#dbe5e5", "#eff5f3", "#ffffff", "#ffffff", "#ffffff"],
+    { length: 13, width: 6, from: -0.6, seed: 23 },
+  );
+
+  // A strip of white leather like the top under Choerry's coat, with a seam on both sides and studs
+  add(layer({ filter: raised("strip", "#0b161b", 0.85, 1.5) }), "path", {
+    ...ring(-1, -10.8),
+    fill: gradient("leather", "linear", { x1: 0, y1: 0, x2: 1, y2: 1 }, [
+      "#ffffff",
+      "#e9efee",
+      "#fbfdfc",
+      "#dfe7e7",
+      "#f8fbfa",
+      "#d8e1e1",
+    ]),
+  });
+  const grain = add(defs, "filter", { id: "grain", "color-interpolation-filters": "sRGB" });
+  add(grain, "feTurbulence", {
+    type: "fractalNoise",
+    baseFrequency: "0.5",
+    numOctaves: 3,
+    seed: 8,
+  });
+  add(grain, "feColorMatrix", {
+    values: "0 0 0 0 0.25  0 0 0 0 0.33  0 0 0 0 0.36  1.6 0 0 0 -0.72",
+  });
+  add(grain, "feComposite", { in2: "SourceAlpha", operator: "in" });
+  add(layer({ filter: "url(#grain)", opacity: 0.22 }), "path", { ...ring(-1, -10.8) });
+  add(layer({}), "path", {
+    d: rectangle(-10.5),
+    fill: "none",
+    stroke: "#fff",
+    "stroke-width": 0.6,
+  });
+  add(layer({}), "path", {
+    d: rectangle(-2.7),
+    fill: "none",
+    stroke: "#4d5d65",
+    "stroke-width": 0.6,
+    "stroke-dasharray": "2 1.1",
+  });
+  add(layer({}), "path", {
+    d: rectangle(-9.4),
+    fill: "none",
+    stroke: "#4d5d65",
+    "stroke-width": 0.6,
+    "stroke-dasharray": "2 1.1",
+  });
+  // Eyelets, pyramids and small round studs
+  const dome = gradient("dome", "radial", { cx: 0.36, cy: 0.3, r: 0.75 }, [
+    "#ffffff",
+    "#dfe5e8",
+    "#98a3aa",
+    "#4c565d",
+    "#8e999f",
+  ]);
+  const studs = layer({ filter: raised("studs", "#0b161b", 0.8, 0.5) });
+  const count = 78;
+  for (let index = 0; index < count; index += 1) {
+    const along = (index / count) * LENGTH + 5;
+    const [x, y] = place(along, -5.9);
+    if (index % 4 === 0) {
+      add(studs, "circle", { cx: x, cy: y, r: 3.1, fill: dome });
+      add(studs, "circle", {
+        cx: x,
+        cy: y,
+        r: 1.55,
+        fill: "#10161a",
+        stroke: "#f4f7f8",
+        "stroke-width": 0.35,
+      });
+    } else if (index % 4 === 2) {
+      const one = add(studs, "g", {
+        transform: `translate(${x} ${y}) rotate(${uneven(index) * 14 - 7})`,
+      });
+      for (const [d, fill] of [
+        ["M-2.7 -2.7H2.7L0 0Z", "#ffffff"],
+        ["M-2.7 -2.7V2.7L0 0Z", "#d3dbdf"],
+        ["M2.7 -2.7V2.7L0 0Z", "#a3aeb4"],
+        ["M-2.7 2.7H2.7L0 0Z", "#76828a"],
+      ])
+        add(one, "path", { d, fill });
+      add(one, "rect", {
+        x: -2.7,
+        y: -2.7,
+        width: 5.4,
+        height: 5.4,
+        fill: "none",
+        stroke: "#5b676e",
+        "stroke-width": 0.35,
+      });
+    } else add(studs, "circle", { cx: x, cy: y, r: 1.55, fill: dome });
+  }
+  // Some fur falls over the strip
+  hair(fur("furD", 0.5, 0.45), 300, ["#c3d1d3", "#e6eeed", "#ffffff", "#ffffff"], {
+    length: 11,
+    width: 5.4,
+    from: -0.4,
+    seed: 47,
+  });
+  hair(fur("furE", 0.4, 0.5), 170, ["#cbd8d9", "#eef4f3", "#ffffff"], {
+    length: 4.2,
+    width: 5,
+    from: 1.2,
+    side: -1,
+    seed: 31,
+    hairs: 9,
+    heavy: 0.3,
+  });
+
+  // The red stone of JinSoul's necklace, on its chain of small balls, holds the title
+  const beads = layer({ filter: raised("beads", "#0b161b", 0.8, 0.7) });
+  const chain = (from, middle, to) => {
+    const curve = add(defs, "path", { d: `M${from}Q${middle} ${to}` });
+    const long = curve.getTotalLength();
+    for (let along = 0; along <= long; along += 2.75) {
+      const { x, y } = curve.getPointAtLength(along);
+      add(beads, "circle", { cx: x, cy: y, r: 1.35, fill: dome });
+    }
+  };
+  chain("163 24", "168 38", "181 47");
+  chain("253 30", "245 42", "232 47");
+  const [X, Y] = [206.3, 61.2];
+  const octagon = (width, height, cut) =>
+    [
+      [-width + cut, -height],
+      [width - cut, -height],
+      [width, -height + cut],
+      [width, height - cut],
+      [width - cut, height],
+      [-width + cut, height],
+      [-width, height - cut],
+      [-width, -height + cut],
+    ].map(([x, y]) => [X + x, Y + y]);
+  const closed = (points) => `M${points.map((point) => point.join(" ")).join("L")}Z`;
+  add(layer({ filter: silver }), "path", {
+    d: closed(octagon(28.6, 18.8, 8.4)),
+    "stroke-linejoin": "round",
+  });
+  const prongs = layer({ filter: silver });
+  const stone = layer({});
+  const steps = [octagon(26.6, 16.8, 7.4), octagon(24.9, 14.8, 6.6), octagon(23, 12.7, 5.6)];
+  add(stone, "path", { d: closed(steps[0]), fill: "#4d0210" });
+  const tones = [
+    ["#ff7a86", "#c81a38", "#7d0719", "#4a020f", "#5d0413", "#7a0719", "#a80f2a", "#ee4a60"],
+    ["#d92a45", "#9d0d25", "#5d0312", "#6f0517", "#8d0a20", "#b01530", "#7d071b", "#b9142f"],
+  ];
+  for (const [row, colours] of tones.entries())
+    for (let side = 0; side < 8; side += 1) {
+      const next = (side + 1) % 8;
+      add(stone, "path", {
+        d: closed([steps[row][side], steps[row][next], steps[row + 1][next], steps[row + 1][side]]),
+        fill: colours[side],
+        stroke: "#ff9aa6",
+        "stroke-width": 0.18,
+        "stroke-opacity": 0.5,
+      });
+    }
+  add(stone, "path", {
+    d: closed(steps[2]),
+    fill: gradient("table", "linear", { x1: 0, y1: 0, x2: 1, y2: 1 }, [
+      "#b3142e",
+      "#7a0618",
+      "#5c0312",
+      "#86091e",
+      "#650414",
+    ]),
+  });
+  add(add(defs, "clipPath", { id: "table-only" }), "path", { d: closed(steps[2]) });
+  const inside = add(stone, "g", { "clip-path": "url(#table-only)" });
+  for (const [from, to, fill, opacity] of [
+    [-23, -12, "#ff5a70", 0.22],
+    [-9, -6, "#ff8a98", 0.18],
+    [6, 15, "#2a0008", 0.3],
+  ])
+    add(inside, "path", {
+      d: `M${X + from + 9} ${Y - 13}L${X + to + 9} ${Y - 13}L${X + to - 9} ${Y + 13}L${X + from - 9} ${Y + 13}Z`,
+      fill,
+      opacity,
+    });
+  for (const [sx, sy] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ])
+    add(prongs, "circle", { cx: X + sx * 23.9, cy: Y + sy * 14.2, r: 2.5 });
+
+  // Kim Lip's necklace of small silver wheels hangs along the bottom
+  const drape = add(defs, "path", { d: "M112 338C134 350 160 351 182 350S238 348 247 326" });
+  const long = drape.getTotalLength();
+  add(layer({ filter: soft("dent", 2), opacity: 0.6 }), "path", {
+    d: drape.getAttribute("d"),
+    fill: "none",
+    stroke: "#10202a",
+    "stroke-width": 9,
+  });
+  const wheels = layer({ filter: silver });
+  const links = 23;
+  for (let index = 0; index < links; index += 1) {
+    const { x, y } = drape.getPointAtLength((index / (links - 1)) * long);
+    if (index % 2 === 0) add(wheels, "circle", { cx: x, cy: y, r: 1.9 });
+    else {
+      add(wheels, "circle", {
+        cx: x,
+        cy: y,
+        r: 3.9,
+        fill: "none",
+        stroke: "#000",
+        "stroke-width": 1.9,
+      });
+      for (let turn = 0; turn < 6; turn += 1)
+        add(wheels, "circle", {
+          cx: x + Math.cos(((turn + 0.5) / 3) * Math.PI) * 5.1,
+          cy: y + Math.sin(((turn + 0.5) / 3) * Math.PI) * 5.1,
+          r: 1.05,
+        });
+    }
+  }
+
+  // The laces of Choerry's white heels, tied in a bow
+  const lace = layer({ filter: raised("lace", "#0b161b", 0.85, 1.1) });
+  const cord = (d) => {
+    for (const [stroke, width, more] of [
+      ["#64757c", 3.9, {}],
+      ["#f3f7f6", 3.1, {}],
+      ["#a9b8bc", 2.2, { "stroke-dasharray": "0.5 1.1" }],
+      ["#ffffff", 1, {}],
+    ])
+      add(lace, "path", {
+        d,
+        fill: "none",
+        stroke,
+        "stroke-width": width,
+        "stroke-linejoin": "round",
+        ...more,
+      });
+  };
+  const aglet = (x, y, turn) => {
+    const one = add(lace, "g", { transform: `translate(${x} ${y}) rotate(${turn})` });
+    add(one, "rect", {
+      x: -1.7,
+      y: -1,
+      width: 3.4,
+      height: 8.4,
+      rx: 1.1,
+      fill: gradient(`aglet${x}`, "linear", { x1: 0, y1: 0, x2: 1, y2: 0 }, [
+        "#5c666d",
+        "#f8fafb",
+        "#aab3b8",
+        "#3f484e",
+      ]),
+    });
+    add(one, "path", { d: "M-1.7 1.2H1.7M-1.7 5.6H1.7", stroke: "#3f484e", "stroke-width": 0.4 });
+  };
+  cord("M37 338C33 344 27 346 20 346.5");
+  cord("M37 338C43 344 50 344 58 348");
+  aglet(20.5, 346.4, 84);
+  aglet(57.5, 347.7, -66);
+  cord(
+    "M37 337C28 324 10 326 11 334C12 341 27 341 37 337C47 341 64 342 65 335C66 327 46 325 37 337",
+  );
+  const knot = add(lace, "g", { transform: "translate(37 337.4) rotate(-8)" });
+  add(knot, "rect", {
+    x: -2.9,
+    y: -3.9,
+    width: 5.8,
+    height: 7.8,
+    rx: 2.2,
+    fill: "#f8fbfa",
+    stroke: "#64757c",
+    "stroke-width": 0.5,
+  });
+  add(knot, "path", {
+    d: "M-1.2 -3.4V3.4M1.2 -3.4V3.4",
+    stroke: "#a9b8bc",
+    "stroke-width": 0.8,
+    "stroke-dasharray": "0.5 0.9",
+  });
+
+  const flashes = layer({});
+  sparkle(flashes, 183.4, 47, 8, 1);
+  sparkle(flashes, 230, 75, 4.6, 0.9);
+</script>

@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Call Me Stunner, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  The letters are drawn by hand in the style of the title of Born Stunner, which is in the red stone of the border. The README
+  of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="596" height="88" viewBox="-174 -34 1260 186" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { spikyWords } from "./spiky.js";
+  spikyWords(document.querySelector("svg"), [{ text: "CALL ME STUNNER", gap: 5, space: 50 }]);
+</script>

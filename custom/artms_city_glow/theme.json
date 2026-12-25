@@ -1,0 +1,10 @@
+{
+  "name": "City Glow",
+  "album": "Hyper-Ego",
+  "artists": ["HeeJin", "Kim Lip", "JinSoul", "Choerry"],
+  "days": {
+    "first": "2027-07-24",
+    "last": "2027-08-14"
+  },
+  "hasBanner": true
+}

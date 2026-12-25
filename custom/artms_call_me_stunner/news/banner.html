@@ -1,0 +1,128 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Call Me Stunner, lobby banner</title>
+<!--
+  The banner in the lobby, four times as large as in the game. The lowest 18 pixels there belong to the dots of the lobby,
+  so only a belt lies there, with studs and fur like the border. The cards are those of the theme, in front of the roller
+  shutter of the photos. The letters are drawn by hand. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1320px;
+    height: 480px;
+    overflow: hidden;
+    position: relative;
+    background: #1c2a32;
+  }
+  body > * {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    filter: drop-shadow(0 10px 14px rgb(4 10 14 / 80%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .photo {
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    border-radius: 9px;
+  }
+  .card .emblem {
+    left: 179px;
+    top: 36px;
+    width: 51px;
+  }
+</style>
+<svg width="1320" height="480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="slat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d161b" />
+      <stop offset="0.16" stop-color="#7c939c" />
+      <stop offset="0.34" stop-color="#546a74" />
+      <stop offset="0.8" stop-color="#34474f" />
+      <stop offset="1" stop-color="#0d161b" />
+    </linearGradient>
+    <pattern id="slats" width="1320" height="22" patternUnits="userSpaceOnUse">
+      <rect width="1320" height="22" fill="url(#slat)" />
+    </pattern>
+    <filter id="worn" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.22" numOctaves="4" seed="7" />
+      <feColorMatrix values="0 0 0 0 0.04  0 0 0 0 0.08  0 0 0 0 0.1  2.6 0 0 0 -1.05" />
+    </filter>
+    <radialGradient id="flash" cx="0.66" cy="0.36" r="0.75">
+      <stop offset="0" stop-color="#e2f3f8" stop-opacity="0.42" />
+      <stop offset="0.45" stop-color="#7fa0ac" stop-opacity="0.1" />
+      <stop offset="1" stop-color="#050b0f" stop-opacity="0.62" />
+    </radialGradient>
+  </defs>
+  <g transform="rotate(-1.6 660 240) translate(-30 -40) scale(1.05 1.16)">
+    <rect width="1320" height="480" fill="url(#slats)" />
+    <rect width="1320" height="480" filter="url(#worn)" />
+  </g>
+  <rect width="1320" height="480" fill="url(#flash)" />
+</svg>
+<canvas id="fur" width="1320" height="480"></canvas>
+<svg id="belt" width="1320" height="480" viewBox="0 0 1320 480" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<div id="cards"></div>
+<svg
+  id="name"
+  width="600"
+  height="400"
+  viewBox="-54 -118 645 430"
+  xmlns="http://www.w3.org/2000/svg"
+></svg>
+<script type="module">
+  import { belt, fur, stone } from "../lettering/outfit.js";
+  import { spikyWords } from "../lettering/spiky.js";
+  const trim = (context) => context.fillRect(-20, 418, 1360, 40);
+  fur(document.getElementById("fur"), trim, { hair: 22, step: 3.4, thin: 1.2 });
+  const page = document.getElementById("belt");
+  belt(page, 428, 62);
+  stone(page, 492, 74, 1.35);
+  spikyWords(document.getElementById("name"), [
+    { text: "CALL ME", x: 60, size: 0.86, gap: -3, space: 34 },
+    { text: "STUNNER", y: 98, size: 1.12, gap: -3, space: 34 },
+  ]);
+
+  // From left to right. HeeJin's photo is the closest, so her card lies on top
+  const CARDS = [
+    ["choerry", 1],
+    ["heejin", 4],
+    ["jinsoul", 3],
+    ["kimlip", 2],
+  ];
+  for (const [place, [artist, height]] of CARDS.entries()) {
+    const away = place - 1.5;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.zIndex = height;
+    card.style.left = `${800 + away * 168}px`;
+    card.style.top = `${30 + Math.abs(away) ** 1.7 * 11}px`;
+    card.style.transform = `rotate(${away * 5}deg) scale(0.95)`;
+    for (const [source, part] of [
+      [`../${artist}/card.jpg`, "photo"],
+      ["../border/border.png", "border"],
+      ["../../artms_born_stunner/group/emblem.png", "emblem"],
+    ]) {
+      const image = new Image();
+      image.src = source;
+      image.className = part;
+      card.append(image);
+    }
+    document.getElementById("cards").append(card);
+  }
+  await Promise.all([...document.images].map((image) => image.decode()));
+</script>
