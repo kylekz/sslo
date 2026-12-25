@@ -1,0 +1,202 @@
+{
+  "added": [
+    {
+      "code": 20001,
+      "name": "Version Up Wallpapers",
+      "korean_name": null,
+      "text": "4 wallpapers of ODD EYE CIRCLE for your lobby.",
+      "korean_text": null,
+      "picture": "/custom/63c068eed86d3f36b1908d1a3ccabc83763955e137d1ca873e3ea23b257afcee.png",
+      "price": {
+        "amount": 5000,
+        "currency": "rhythm_point"
+      },
+      "contents": [
+        {
+          "code": 10006,
+          "kind": "background"
+        },
+        {
+          "code": 10003,
+          "kind": "background"
+        },
+        {
+          "code": 10004,
+          "kind": "background"
+        },
+        {
+          "code": 10005,
+          "kind": "background"
+        }
+      ],
+      "starts_at": "2026-12-25T00:00",
+      "ends_at": "2028-01-01T00:00"
+    },
+    {
+      "code": 20002,
+      "name": "DALL Wallpapers",
+      "korean_name": null,
+      "text": "7 wallpapers of ARTMS for your lobby.",
+      "korean_text": null,
+      "picture": "/custom/f5186cd44075213af500baeb6e98b5d047364cfdee33ae0e766b1bb1ba4ae333.png",
+      "price": {
+        "amount": 5000,
+        "currency": "rhythm_point"
+      },
+      "contents": [
+        {
+          "code": 10012,
+          "kind": "background"
+        },
+        {
+          "code": 10013,
+          "kind": "background"
+        },
+        {
+          "code": 10007,
+          "kind": "background"
+        },
+        {
+          "code": 10008,
+          "kind": "background"
+        },
+        {
+          "code": 10009,
+          "kind": "background"
+        },
+        {
+          "code": 10010,
+          "kind": "background"
+        },
+        {
+          "code": 10011,
+          "kind": "background"
+        }
+      ],
+      "starts_at": "2026-12-25T00:00",
+      "ends_at": "2028-01-01T00:00"
+    },
+    {
+      "code": 20003,
+      "name": "BURN Wallpapers",
+      "korean_name": null,
+      "text": "6 wallpapers of ARTMS for your lobby.",
+      "korean_text": null,
+      "picture": "/custom/592725882e2b9ce04d50709c0a95f76545090b65993f007698ab8e576ed32349.png",
+      "price": {
+        "amount": 5000,
+        "currency": "rhythm_point"
+      },
+      "contents": [
+        {
+          "code": 10019,
+          "kind": "background"
+        },
+        {
+          "code": 10014,
+          "kind": "background"
+        },
+        {
+          "code": 10015,
+          "kind": "background"
+        },
+        {
+          "code": 10016,
+          "kind": "background"
+        },
+        {
+          "code": 10017,
+          "kind": "background"
+        },
+        {
+          "code": 10018,
+          "kind": "background"
+        }
+      ],
+      "starts_at": "2026-12-25T00:00",
+      "ends_at": "2028-01-01T00:00"
+    },
+    {
+      "code": 20004,
+      "name": "Club Icarus Wallpapers",
+      "korean_name": null,
+      "text": "6 wallpapers of ARTMS for your lobby.",
+      "korean_text": null,
+      "picture": "/custom/87ecd320069315c83c01661f6b0a105b4743299d17bdd463c855311abf5e8545.png",
+      "price": {
+        "amount": 5000,
+        "currency": "rhythm_point"
+      },
+      "contents": [
+        {
+          "code": 10025,
+          "kind": "background"
+        },
+        {
+          "code": 10020,
+          "kind": "background"
+        },
+        {
+          "code": 10021,
+          "kind": "background"
+        },
+        {
+          "code": 10022,
+          "kind": "background"
+        },
+        {
+          "code": 10023,
+          "kind": "background"
+        },
+        {
+          "code": 10024,
+          "kind": "background"
+        }
+      ],
+      "starts_at": "2026-12-25T00:00",
+      "ends_at": "2028-01-01T00:00"
+    },
+    {
+      "code": 20005,
+      "name": "Hyper-Ego Wallpapers",
+      "korean_name": null,
+      "text": "6 wallpapers of ARTMS for your lobby.",
+      "korean_text": null,
+      "picture": "/custom/bfa66180a408c8ca0290acd7f885dd11220c9fda80fd775696c871a11fb73450.png",
+      "price": {
+        "amount": 5000,
+        "currency": "rhythm_point"
+      },
+      "contents": [
+        {
+          "code": 10031,
+          "kind": "background"
+        },
+        {
+          "code": 10026,
+          "kind": "background"
+        },
+        {
+          "code": 10027,
+          "kind": "background"
+        },
+        {
+          "code": 10028,
+          "kind": "background"
+        },
+        {
+          "code": 10029,
+          "kind": "background"
+        },
+        {
+          "code": 10030,
+          "kind": "background"
+        }
+      ],
+      "starts_at": "2026-12-25T00:00",
+      "ends_at": "2028-01-01T00:00"
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

@@ -1,0 +1,365 @@
+{
+  "wallpapers": [
+    {
+      "picture": "and/chuu.jpg",
+      "name": "[Free] Chuu Wallpaper",
+      "album": "[&]",
+      "access": {
+        "kind": "free"
+      }
+    },
+    {
+      "picture": "version_up/kimlip.jpg",
+      "name": "[Version Up] Kim Lip",
+      "album": "Version Up",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "version_up/jinsoul.jpg",
+      "name": "[Version Up] JinSoul",
+      "album": "Version Up",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "version_up/choerry.jpg",
+      "name": "[Version Up] Choerry",
+      "album": "Version Up",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "version_up/group.jpg",
+      "name": "[Version Up] ODD EYE CIRCLE",
+      "album": "Version Up",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "dall/heejin.jpg",
+      "name": "[DALL] HeeJin",
+      "album": "DALL",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "dall/haseul.jpg",
+      "name": "[DALL] HaSeul",
+      "album": "DALL",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "dall/kimlip.jpg",
+      "name": "[DALL] Kim Lip",
+      "album": "DALL",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "dall/jinsoul.jpg",
+      "name": "[DALL] JinSoul",
+      "album": "DALL",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "dall/choerry.jpg",
+      "name": "[DALL] Choerry",
+      "album": "DALL",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "dall/group_birth.jpg",
+      "name": "[DALL] ARTMS (Birth)",
+      "album": "DALL",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "dall/group_virtual_angel.jpg",
+      "name": "[DALL] ARTMS (Virtual Angel)",
+      "album": "DALL",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "burn/heejin.jpg",
+      "name": "[BURN] HeeJin",
+      "album": "BURN",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "burn/haseul.jpg",
+      "name": "[BURN] HaSeul",
+      "album": "BURN",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "burn/kimlip.jpg",
+      "name": "[BURN] Kim Lip",
+      "album": "BURN",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "burn/jinsoul.jpg",
+      "name": "[BURN] JinSoul",
+      "album": "BURN",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "burn/choerry.jpg",
+      "name": "[BURN] Choerry",
+      "album": "BURN",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "burn/group.jpg",
+      "name": "[BURN] ARTMS",
+      "album": "BURN",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "club_icarus/heejin.jpg",
+      "name": "[Club Icarus] HeeJin",
+      "album": "Club Icarus",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "club_icarus/haseul.jpg",
+      "name": "[Club Icarus] HaSeul",
+      "album": "Club Icarus",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "club_icarus/kimlip.jpg",
+      "name": "[Club Icarus] Kim Lip",
+      "album": "Club Icarus",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "club_icarus/jinsoul.jpg",
+      "name": "[Club Icarus] JinSoul",
+      "album": "Club Icarus",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "club_icarus/choerry.jpg",
+      "name": "[Club Icarus] Choerry",
+      "album": "Club Icarus",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "club_icarus/group.jpg",
+      "name": "[Club Icarus] ARTMS",
+      "album": "Club Icarus",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "born_stunner/group.jpg",
+      "name": "[Born Stunner] ARTMS",
+      "album": "Born Stunner",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "hyper_ego/heejin.jpg",
+      "name": "[Hyper-Ego] HeeJin",
+      "album": "Hyper-Ego",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "hyper_ego/kimlip.jpg",
+      "name": "[Hyper-Ego] Kim Lip",
+      "album": "Hyper-Ego",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "hyper_ego/jinsoul.jpg",
+      "name": "[Hyper-Ego] JinSoul",
+      "album": "Hyper-Ego",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "hyper_ego/choerry.jpg",
+      "name": "[Hyper-Ego] Choerry",
+      "album": "Hyper-Ego",
+      "access": {
+        "kind": "reward"
+      }
+    },
+    {
+      "picture": "hyper_ego/group.jpg",
+      "name": "[Hyper-Ego] ARTMS",
+      "album": "Hyper-Ego",
+      "access": {
+        "kind": "reward"
+      }
+    }
+  ],
+  "offers": [
+    {
+      "name": {
+        "english": "Version Up Wallpapers",
+        "korean": null
+      },
+      "text": {
+        "english": "4 wallpapers of ODD EYE CIRCLE for your lobby.",
+        "korean": null
+      },
+      "price": {
+        "currency": "rhythm_point",
+        "amount": 5000
+      },
+      "startsAt": "2026-12-25T00:00",
+      "endsAt": "2028-01-01T00:00",
+      "wallpapers": [
+        "[Version Up] ODD EYE CIRCLE",
+        "[Version Up] Kim Lip",
+        "[Version Up] JinSoul",
+        "[Version Up] Choerry"
+      ]
+    },
+    {
+      "name": {
+        "english": "DALL Wallpapers",
+        "korean": null
+      },
+      "text": {
+        "english": "7 wallpapers of ARTMS for your lobby.",
+        "korean": null
+      },
+      "price": {
+        "currency": "rhythm_point",
+        "amount": 5000
+      },
+      "startsAt": "2026-12-25T00:00",
+      "endsAt": "2028-01-01T00:00",
+      "wallpapers": [
+        "[DALL] ARTMS (Birth)",
+        "[DALL] ARTMS (Virtual Angel)",
+        "[DALL] HeeJin",
+        "[DALL] HaSeul",
+        "[DALL] Kim Lip",
+        "[DALL] JinSoul",
+        "[DALL] Choerry"
+      ]
+    },
+    {
+      "name": {
+        "english": "BURN Wallpapers",
+        "korean": null
+      },
+      "text": {
+        "english": "6 wallpapers of ARTMS for your lobby.",
+        "korean": null
+      },
+      "price": {
+        "currency": "rhythm_point",
+        "amount": 5000
+      },
+      "startsAt": "2026-12-25T00:00",
+      "endsAt": "2028-01-01T00:00",
+      "wallpapers": [
+        "[BURN] ARTMS",
+        "[BURN] HeeJin",
+        "[BURN] HaSeul",
+        "[BURN] Kim Lip",
+        "[BURN] JinSoul",
+        "[BURN] Choerry"
+      ]
+    },
+    {
+      "name": {
+        "english": "Club Icarus Wallpapers",
+        "korean": null
+      },
+      "text": {
+        "english": "6 wallpapers of ARTMS for your lobby.",
+        "korean": null
+      },
+      "price": {
+        "currency": "rhythm_point",
+        "amount": 5000
+      },
+      "startsAt": "2026-12-25T00:00",
+      "endsAt": "2028-01-01T00:00",
+      "wallpapers": [
+        "[Club Icarus] ARTMS",
+        "[Club Icarus] HeeJin",
+        "[Club Icarus] HaSeul",
+        "[Club Icarus] Kim Lip",
+        "[Club Icarus] JinSoul",
+        "[Club Icarus] Choerry"
+      ]
+    },
+    {
+      "name": {
+        "english": "Hyper-Ego Wallpapers",
+        "korean": null
+      },
+      "text": {
+        "english": "6 wallpapers of ARTMS for your lobby.",
+        "korean": null
+      },
+      "price": {
+        "currency": "rhythm_point",
+        "amount": 5000
+      },
+      "startsAt": "2026-12-25T00:00",
+      "endsAt": "2028-01-01T00:00",
+      "wallpapers": [
+        "[Hyper-Ego] ARTMS",
+        "[Born Stunner] ARTMS",
+        "[Hyper-Ego] HeeJin",
+        "[Hyper-Ego] Kim Lip",
+        "[Hyper-Ego] JinSoul",
+        "[Hyper-Ego] Choerry"
+      ]
+    }
+  ]
+}

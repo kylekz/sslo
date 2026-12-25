@@ -190,7 +190,7 @@ sslo admin <ID> --off
 
 `sslo up` starts everything, with the panel at <http://localhost:3100>. To work on the code, `bun run dev` runs the game server and the panel from the source instead. The panel reads `.env` in the root folder, like the server. It needs a database that the game server has started with once, and the same `work` folder for names and card pictures.
 
-For experiments, `sslo sandbox <name> --seed custom` starts both with a database and game files of their own. `sslo seed save` writes what you made there to git, for [every new database](server.md#the-seeds). `sslo album add <folder>` brings an album from `custom/` into the panel, and `sslo cards <nickname> "<theme>"` gives a player its cards.
+For experiments, `sslo sandbox <name> --seed custom` starts both with a database and game files of their own. `sslo seed save` writes what you made there to git, for [every new database](server.md#the-seeds). `sslo album add <folder>` brings an album from `custom/` into the panel, `sslo wallpaper add <folder>` many wallpapers and their offers, and `sslo cards <nickname> "<theme>"` gives a player its cards.
 
 [deployment.md](deployment.md) runs it for real, from its own Docker image. Without Docker, use `bun run build` and `bun run start` in `apps/admin`. Set `ADMIN_URL` to the address people use. With `https://`, or without the setting, browsers only store the panel's cookie over HTTPS. An `http://` address is fine in a private network that encrypts everything itself, such as Tailscale.
 

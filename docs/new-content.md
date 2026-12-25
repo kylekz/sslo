@@ -246,7 +246,7 @@ cd apps/server && bun run test customSeed -u
 | A member the original game left out  | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way                                                                                                                                           |
 | Another person                       | "Artists" first                                                                                                                                                                                                                                                                                                     |
 | New lettering for a theme            | On its page. Regular themes get gold letters on their own. For limited ones, a design of your own is worth it: transparent, up to 596 × 88, with the letters at the right edge. The one below decks is best in white, because the game colours it dark blue there and leaves no light plate visible (**seen live**) |
-| A wallpaper, profile pictures        | [In the panel](#a-wallpaper-or-profile-pictures)                                                                                                                                                                                                                                                                    |
+| A wallpaper, profile pictures        | [In the panel, or with `sslo wallpaper add`](#a-wallpaper-or-profile-pictures)                                                                                                                                                                                                                                      |
 | Something for the shop               | "Offers" in the panel sells wallpapers and profile pictures together. The price of a single wallpaper is on its own page                                                                                                                                                                                            |
 | An artist pack                       | [In the panel](#an-artist-pack), with recordings and handwriting of the artist                                                                                                                                                                                                                                      |
 
@@ -342,7 +342,7 @@ Born Stunner was on Hyper-Ego first, and then got an album of its own as the sin
 
 ## A wallpaper, or profile pictures
 
-Both belong to an album that is in the panel already. They need nothing but photos, and no command.
+Both belong to an album that is in the panel already, and need nothing but photos. For one or two, use the panel. [For many wallpapers](#many-wallpapers-at-once) there is a command.
 
 | What             | Photo                                                                                                                                                                                                                                                           | Where                                                 |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -360,6 +360,51 @@ Both belong to an album that is in the panel already. They need nothing but phot
 Keep the photos in `custom/<folder>/`, and add their source to [custom/README.md](../custom/README.md#where-the-photos-come-from).
 
 **On the server somebody plays on,** make the same things in the same order in its panel, once the owner asks. `sslo album add` does not bring them there. Compare the numbers with the seed afterwards: the first wallpaper is 10,001, and the first set and picture are 50,001.
+
+### Many wallpapers at once
+
+`custom/lobby_wallpapers` has 30 of them, and five offers that sell a set for each album. Its `wallpapers.json` says for each what the window in the panel asks for:
+
+```json
+{
+  "wallpapers": [
+    {
+      "picture": "and/chuu.jpg",
+      "name": "[Free] Chuu Wallpaper",
+      "album": "[&]",
+      "access": { "kind": "free" }
+    },
+    {
+      "picture": "burn/group.jpg",
+      "name": "[BURN] ARTMS",
+      "album": "BURN",
+      "access": { "kind": "reward" }
+    }
+  ],
+  "offers": [
+    {
+      "name": { "english": "BURN Wallpapers", "korean": null },
+      "text": { "english": "A wallpaper of ARTMS for your lobby.", "korean": null },
+      "price": { "currency": "rhythm_point", "amount": 5000 },
+      "startsAt": "2026-12-25T00:00",
+      "endsAt": "2028-01-01T00:00",
+      "wallpapers": ["[BURN] ARTMS"]
+    }
+  ]
+}
+```
+
+- **A wallpaper that is only in an offer** is a `reward`. One with `"kind": "sale"` has a price of its own, and `free` cannot be taken back once it is published.
+- **An offer** holds up to 10, and the shop shows the first one of its list. Times are Korean.
+- **The order is that of the numbers,** so add new ones at the end, or in another folder.
+
+Stop the sandbox, because the command starts a panel of its own. With the `export` line set:
+
+```bash
+sslo wallpaper add lobby_wallpapers --publish
+```
+
+Run it again after a change. It finds everything by its name, so nothing is there twice. The server somebody plays on gets the same with `sslo --prod wallpaper add`, once its owner asks.
 
 ## A surprise
 

@@ -38,7 +38,7 @@ exports[`The real seeds > give the original game and everything we made > custom
   "artist_packs": "11 d5cc8d97fa180fe1",
   "artists": "12 1e4070f4a570107d",
   "attendance_calendars": "2 98f38fd991e415c8",
-  "bundles": "0 4f53cda18c2baa0c",
+  "bundles": "5 82694e087a8f0b42",
   "calendar_days": "25 e54d11f4b8e440a7",
   "card_designs": "1800 8aad628c6dcea1d2",
   "card_edges": "108 ce051d0ebfb52f6f",
@@ -56,13 +56,13 @@ exports[`The real seeds > give the original game and everything we made > custom
   "regular_missions": "10 50d5ed148c573376",
   "revisions": [
     "1 7230171a787523ca",
-    "2 b4e0f29f3f982425",
+    "2 aababee77b9db592",
   ],
   "song_details": "93 ae8f4cb43421266d",
   "songs": "188 4fe832a90577adab",
   "star_passes": "13 1f026eebaa4c9281",
   "theme_releases": "130 0d2a60ffe5d66700",
   "themes": "141 9b55d3c04da7d5ef",
-  "wallpapers": "77 43f53410cafe03b1",
+  "wallpapers": "107 317b2f3909077e9e",
 }
 `;

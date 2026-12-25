@@ -61,6 +61,20 @@ export const event = Command.make("event").pipe(
   Command.withSubcommands([addEvent]),
 );
 
+const addWallpapers = Command.make(
+  "add",
+  { folder, isPublishing: isPublishingFlag },
+  ({ folder: name, ...options }) =>
+    attempt(async () =>
+      (await import("@sslo/admin/scripts/add-wallpapers")).addWallpapers(name, options),
+    ),
+).pipe(Command.withDescription("Bring wallpapers and their offers into the admin panel"));
+
+export const wallpaper = Command.make("wallpaper").pipe(
+  Command.withDescription("Wallpapers for the lobby, see docs/new-content.md"),
+  Command.withSubcommands([addWallpapers]),
+);
+
 const source = Argument.File("song.flac", { mustExist: true }).pipe(
   Argument.withDescription("The full song"),
 );

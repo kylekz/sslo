@@ -414,7 +414,7 @@ Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code
 
 Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number the client last saw, and 0 for offers without one. The server ignores it.
 
-**Offers of the panel** hold up to 10 wallpapers and sets of profile pictures, for diamonds or RP (`content/bundleTables.ts`, `shop/Bundles.ts`). They have codes from 20,001 on, in tab 103, which is called "Special offer!" while there is one. Each player can buy one once, and then it says "SOLD OUT!", also after a restart. A second try gets -6018, "The purchase could not be completed". Buying them works in the game, **seen live** on 2026-12-25: for diamonds and RP, with nothing, some and all of it already there, and without enough diamonds.
+**Offers of the panel** hold up to 10 wallpapers and sets of profile pictures, for diamonds or RP (`content/bundleTables.ts`, `shop/Bundles.ts`). They have codes from 20,001 on, in tab 103, which is called "Special offer!" while there is one. Each player can buy one once, and then it says "SOLD OUT!", also after a restart. A second try gets -6018, "The purchase could not be completed". Buying them works in the game, **seen live** on 2026-12-25: for diamonds and RP, with nothing, some and all of it already there, and without enough diamonds. One with seven wallpapers shows them one after the other, **seen live** on 2026-12-26.
 
 After the player confirms, the client asks `checkDuplicateItem`. If they have some of it already, it says what:
 
