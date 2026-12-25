@@ -25,6 +25,7 @@ import { SignUp } from "./players/SignUp.ts";
 import { WordFilter } from "./players/WordFilter.ts";
 import { Collectibles } from "./profile/Collectibles.ts";
 import { Profile } from "./profile/Profile.ts";
+import { Statistics } from "./profile/Statistics.ts";
 import { Bundles } from "./shop/Bundles.ts";
 import { Shop } from "./shop/Shop.ts";
 import { Favorites } from "./songs/Favorites.ts";
@@ -45,6 +46,7 @@ export const GameServicesLive = Layer.mergeAll(
   Shop.layer,
   SignUp.layer,
   Songs.layer,
+  Statistics.layer,
   UntakenRewards.layer,
   Upgrades.layer,
 ).pipe(

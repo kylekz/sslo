@@ -10,6 +10,7 @@ import { GameCode, GameError } from "../game/GameError.ts";
 import { Players } from "../players/Players.ts";
 import { WordFilter } from "../players/WordFilter.ts";
 import { Profile } from "./Profile.ts";
+import { Statistics } from "./Statistics.ts";
 
 export const profileCalls = [
   /** Also used to look at another player's profile. */
@@ -28,6 +29,17 @@ export const profileCalls = [
       return reply();
     }),
   ),
+
+  /** Also used to look at another player's profile. */
+  playerCall(
+    "Account.getStatistics",
+    [Schema.Int],
+    Effect.fnUntraced(function* ([id]) {
+      return reply(yield* (yield* Statistics).list(id));
+    }),
+  ),
+  /** The game sends what it worked out by itself, and shows its own numbers whatever we answer. */
+  playerCall("Account.setStatistics", [], () => Effect.succeed(reply())),
 
   playerCall(
     "Account.isValidNickname",

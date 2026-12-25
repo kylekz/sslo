@@ -194,7 +194,6 @@ layer(TestApp)("Replies", (it) => {
         "Account.checkDalcomSSOReward",
         "Account.getBuyProfileImage",
         "Account.getMyLobbyBgList",
-        "Account.getStatistics",
         "Account.getUserMusicContentsStatus",
         "Account.setStatistics",
         "Attendance.checkEventAttendanceInfo",
@@ -235,6 +234,7 @@ layer(TestApp)("Replies", (it) => {
       }
       yield* say("Game.getStageStatus");
       yield* say("Game.getMyRecords", 1, "1970");
+      yield* say("Account.getStatistics", id);
       yield* say("Game.setFavorites", "[1]", "[1001]", "[]", "[]");
       yield* say("Game.getFavorites");
 

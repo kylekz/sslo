@@ -754,7 +754,7 @@ The calls are in [song-loop.md](song-loop.md). This section covers the rules aro
 
 ### `Account.getStatistics`, params `[uid, token, targetUid]`
 
-**Statistics are not built.** The server replies `[]`, which shows zeros. The client would accept one entry for each type:
+One entry for each type of statistic (`profile/Statistics.ts`, **seen live**):
 
 ```json
 {
@@ -773,21 +773,24 @@ The calls are in [song-loop.md](song-loop.md). This section covers the rules aro
 }
 ```
 
-| `type` | Statistic                                | `target`     | `value`    | Resets  |
-| ------ | ---------------------------------------- | ------------ | ---------- | ------- |
-| 0      | Best score                               | song code    | score      | weekly  |
-| 1      | Most played song                         | song code    | plays      | weekly  |
-| 2      | Superstar: leader card of the best score | card as JSON | score      | weekly  |
-| 3      | Songs cleared all super perfect          |              | count      | monthly |
-| 4      | Plays                                    |              | count      | monthly |
-| 5      | Songs at the monthly record score        |              | count      | monthly |
-| 6      | Days attended                            |              | count      | monthly |
-| 7      | Best card book                           |              | group code | never   |
+| `type` | Statistic                                | `target`     | `value`    | Resets  | We send it |
+| ------ | ---------------------------------------- | ------------ | ---------- | ------- | ---------- |
+| 0      | Best score                               | song code    | score      | weekly  | No         |
+| 1      | Most played song                         | song code    | plays      | weekly  | Yes        |
+| 2      | Superstar: leader card of the best score | card as JSON | score      | weekly  | No         |
+| 3      | Songs cleared all super perfect          |              | count      | monthly | Yes        |
+| 4      | Plays                                    |              | count      | monthly | Yes        |
+| 5      | Songs at the monthly record score        |              | count      | monthly | Yes        |
+| 6      | Days attended                            |              | count      | monthly | Yes        |
+| 7      | Best card book                           |              | group code | never   | No         |
 
+- **The client never shows types 0, 2 and 7 from this reply**, on its own profile or on another one (`InfoAssist` and `LeagueUserInfoAssist::GetInfoStatisticsParams`). It takes the best score and the card from the row in the weekly league, and works out the best card book from the card book itself.
+- For the types it shows, `value` must be there. A type that is missing shows 0, and no song.
+- The numbers come from the stored songs and days. Rehearsals, songs that were not finished and results that were not believed do not count. If two songs have as many plays, the one played last wins.
 - `category` is not used. An empty `target` is `""`.
 - The card in type 2 is a JSON string: `{"objectID":1,"energy":10,"score":10,"level":1,"cardID":1001,"grade":0,"isEquip":true,"isLock":false,"isPrism":false}`.
 
-`Account.setStatistics`, params `[uid, token, type, target, value]`, is sent by the client for types 0, 2 and 7 when it opens the profile and its own numbers differ. The server answers 1000 and saves nothing.
+`Account.setStatistics`, params `[uid, token, type, target, value]`, is sent by the client for types 0, 2 and 7 when it opens the profile and its own numbers differ from the reply. That is always so here. The server answers 1000 and saves nothing, because nobody would see it.
 
 ### `Game.getUserInfo`, params `[uid, token, targetUid]`
 

@@ -43,6 +43,9 @@ export const isAllPerfect = (
   { superPerfect }: Judgements,
 ): boolean => superPerfect === noteCount(song, difficulty);
 
+/** A song counts for the monthly record from this score on. The client has it with each song, and all have the same. */
+export const MONTHLY_RECORD_SCORE = 3_000_000;
+
 const SCORE = {
   /** Points for all notes of a song at the hardest difficulty with an empty deck. */
   base: 30_000,

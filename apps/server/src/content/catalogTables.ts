@@ -17,6 +17,7 @@ import {
 } from "@sslo/content/catalog";
 import { startOfDay } from "@sslo/content/koreanDays";
 import { STAR_LIMITS } from "../songs/liveSongs.ts";
+import { MONTHLY_RECORD_SCORE } from "../songs/scoring.ts";
 import { cardOdds } from "./LiveContent.ts";
 import { offerTexts } from "./shopTables.ts";
 import {
@@ -75,7 +76,7 @@ const DEFAULTS = {
     displayStartAt: null,
     isLocked: false,
     challengable: true,
-    myrecordQualifyingScore: 3_000_000,
+    myrecordQualifyingScore: MONTHLY_RECORD_SCORE,
     worldrecordQualifyingScore: 3_500_000,
     ...STAR_LIMITS,
     oneStarMaxMiss: 100,

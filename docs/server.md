@@ -125,7 +125,6 @@ sslo sandbox <name> --seed custom
 - The superstar league and the arena, ads and their rewards, and gifts to friends.
 - Jump up tickets, headphone gifts in the league, and rewards for monthly and world records.
 - World record seasons. There is one endless ranking for each song, and the "World Record" window says that it is not available, see [song-loop.md](song-loop.md#the-world-record-window).
-- Statistics on the profile, which show zeros.
 - The lobby tutorial.
 
 ## Configuration

@@ -31,7 +31,4 @@ export const lobbyCalls = [
     ),
   ),
   playerCall("Account.getUserMusicContentsStatus", [], () => Effect.succeed(reply([]))),
-  /** An empty list shows zeros on the profile. */
-  playerCall("Account.getStatistics", [], () => Effect.succeed(reply([]))),
-  playerCall("Account.setStatistics", [], () => Effect.succeed(reply())),
 ];

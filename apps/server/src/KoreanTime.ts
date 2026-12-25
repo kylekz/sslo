@@ -48,6 +48,18 @@ export const weekBounds = (monday: string) => {
   };
 };
 
+/** When a month starts and ends, from the number YYYYMM. */
+export const monthBounds = (month: number) => {
+  const start = DateTime.makeZonedUnsafe(
+    `${Math.floor(month / 100)}-${`${month % 100}`.padStart(2, "0")}-01T00:00:00`,
+    { timeZone: SEOUL, adjustForTimeZone: true },
+  );
+  return {
+    start: DateTime.toDateUtc(start),
+    end: DateTime.toDateUtc(DateTime.add(start, { months: 1 })),
+  };
+};
+
 export const startOfDay = (time: DateTime.Zoned): Date =>
   DateTime.toDateUtc(DateTime.startOf(time, "day"));
 

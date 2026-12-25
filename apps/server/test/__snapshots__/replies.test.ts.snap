@@ -365,7 +365,48 @@ exports[`Replies > have everything the client expects, for every call there is >
 {
   "code": 1000,
   "invoke": [],
-  "result": [],
+  "result": [
+    {
+      "category": 0,
+      "endAt": 320400000,
+      "target": "1",
+      "type": 1,
+      "updatedAt": 420000,
+      "value": 1,
+    },
+    {
+      "category": 0,
+      "endAt": 2646000000,
+      "target": "",
+      "type": 3,
+      "updatedAt": 420000,
+      "value": 1,
+    },
+    {
+      "category": 0,
+      "endAt": 2646000000,
+      "target": "",
+      "type": 4,
+      "updatedAt": 420000,
+      "value": 1,
+    },
+    {
+      "category": 0,
+      "endAt": 2646000000,
+      "target": "",
+      "type": 5,
+      "updatedAt": 420000,
+      "value": 0,
+    },
+    {
+      "category": 0,
+      "endAt": 2646000000,
+      "target": "",
+      "type": 6,
+      "updatedAt": 420000,
+      "value": 1,
+    },
+  ],
 }
 `;
 
