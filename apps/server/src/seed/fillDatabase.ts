@@ -84,12 +84,11 @@ const addToPublications = Effect.fnUntraced(function* (kinds: ReadonlyArray<Cont
 });
 
 /**
- * Gives a new database its content, which needs a choice of seed. From then on, the database remembers it. A kind of
- * content that a later version adds comes from the same seed, without choosing again.
+ * Gives a new database its content, which needs a choice of seed. From then on, the database remembers it.
  *
- * Each kind is only added while its tables are empty, so nothing that is there ever changes. Where something is
- * published already, what we made of a new kind waits in the draft for the next publication. Returns the seed and what
- * was added.
+ * Each kind is only added while its tables are empty, so nothing that is there ever changes. A kind that a later version
+ * adds comes with what the original game had, whatever the seed. What we made of it can need a theme, an album or a
+ * place on the schedule that only a new database has. Returns the seed and what was added.
  */
 export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) {
   const { db, transaction } = yield* Database;
@@ -122,15 +121,13 @@ export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) 
         });
       } else yield* addToPublications(kinds);
 
-      if (seed === "custom") {
+      if (seed === "custom" && isNew) {
         const { changes, publication } = yield* readCustomSeed;
         yield* addCustomRows(kinds, changes);
-        if (isNew) {
-          const { content, publishedAt } = publication;
-          const catalog = yield* customCatalog(content, publishedAt);
-          yield* db.insert(contentDraft).values({ content });
-          yield* db.insert(contentRevisions).values({ content, catalog, publishedAt });
-        }
+        const { content, publishedAt } = publication;
+        const catalog = yield* customCatalog(content, publishedAt);
+        yield* db.insert(contentDraft).values({ content });
+        yield* db.insert(contentRevisions).values({ content, catalog, publishedAt });
       }
       yield* Effect.forEach(
         kinds.flatMap(({ tables }) => tables),
@@ -139,6 +136,6 @@ export const fillDatabase = Effect.fn("fillDatabase")(function* (choice?: Seed) 
       return { seed, added: kinds.map(({ name }) => name) };
     }),
   );
-  for (const name of added) yield* Effect.logInfo(`Filled ${name} from the ${seed} seed`);
+  for (const name of added) yield* Effect.logInfo(`Filled ${name}`);
   return { seed, added };
 });

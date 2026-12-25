@@ -99,7 +99,7 @@ docker compose up -d --build --wait
 
 - The server upgrades the database when it starts. Migrations only add things, so an older version still works with it.
 - The game cannot reach the server for a few seconds. A song goes on, because only its result needs the server.
-- Content that a server already has only changes in the panel. A [new kind of content](server.md#a-new-kind-of-content) fills its empty tables from the seeds and waits for the next publication. It uses the seed that the database was filled from. If that is `custom`, copy `content/seed` first.
+- Content that a server already has only changes in the panel. A [new kind of content](server.md#a-new-kind-of-content) fills its empty tables with what the original game had.
 - After `sslo build tables`, copy the files again and run `docker compose restart server admin`.
 
 ## Backups

@@ -571,21 +571,24 @@ layer(Seeds)("The seeds", (it) => {
   );
 
   for (const seed of ["retail", "custom"] as const) {
-    it.effect(`fill a kind that came later from the ${seed} seed, without asking again`, () =>
-      inNewDatabase(
-        Effect.gen(function* () {
-          const { db } = yield* Database;
-          yield* fillDatabase(seed);
-          const before = yield* contentNow;
-          yield* Effect.forEach(CONTENT_TABLES.toReversed(), (table) => db.delete(table));
-          assert.deepStrictEqual(yield* fillDatabase(), {
-            seed,
-            added: CONTENT_KINDS.map(({ name }) => name),
-          });
-          // It was not published by that either
-          assert.deepStrictEqual(yield* contentNow, before);
-        }),
-      ),
+    it.effect(`leave a kind that came later as in the original game, after the ${seed} seed`, () =>
+      Effect.gen(function* () {
+        const original = yield* inNewDatabase(Effect.andThen(fillDatabase("retail"), contentNow));
+        yield* inNewDatabase(
+          Effect.gen(function* () {
+            const { db } = yield* Database;
+            yield* fillDatabase(seed);
+            const before = yield* contentNow;
+            yield* Effect.forEach(CONTENT_TABLES.toReversed(), (table) => db.delete(table));
+            assert.deepStrictEqual(yield* fillDatabase(), {
+              seed,
+              added: CONTENT_KINDS.map(({ name }) => name),
+            });
+            // Nothing was published by that, and nothing we made waits in the draft
+            assert.deepStrictEqual(yield* contentNow, { ...before, rows: original.rows });
+          }),
+        );
+      }),
     );
   }
 

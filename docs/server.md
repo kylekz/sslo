@@ -112,7 +112,7 @@ sslo sandbox <name> --seed custom
 
 ### A new kind of content
 
-`seed/kinds.ts` lists the kinds of content. Each one fills its own tables while all of them are empty, so an existing database gets a new kind when the updated server starts, from the seed it was filled from. The rows wait in the draft for the next publication, because nothing goes live by itself.
+`seed/kinds.ts` lists the kinds of content. Each one fills its own tables while all of them are empty, so an existing database gets a new kind when the updated server starts. **It only gets what the original game had,** whatever its seed. What we made can need a theme, an album or a place on the schedule that this database does not have, or has under the same number for something else. Staff make it in the panel there.
 
 1. Add the tables, with a primary key and foreign keys. Any type of column works.
 2. Write `seed/<kind>.ts` like `seed/collectibles.ts`: a name, the tables with parents first, and an effect that adds the original game's rows. Give them fixed numbers. Then add it to `CONTENT_KINDS`.
