@@ -347,4 +347,53 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 
 In Plastic Candy it needed three attempts: twice, it missed one note after a combo of 361. The beatmap has nothing unusual there, and the reason is not known.
 
+**The 43 songs of Loossemble and Yves followed on the same day,** also one level each. It hit every note, and the server accepted every result. Only "mom" missed one of its 600 notes the first time, and none the second time:
+
+| Song                        | Level  | Notes |
+| --------------------------- | ------ | ----- |
+| Sensitive                   | Hard   | 399   |
+| Real world                  | Normal | 240   |
+| Colouring                   | Hard   | 463   |
+| Newtopia                    | Easy   | 139   |
+| Strawberry soda             | Hard   | 483   |
+| Day by day                  | Normal | 321   |
+| Girls' Night                | Hard   | 529   |
+| Moonlight                   | Easy   | 145   |
+| Boomerang                   | Hard   | 414   |
+| He Said I Said              | Normal | 294   |
+| Truman Show                 | Hard   | 490   |
+| Starlight                   | Easy   | 116   |
+| DIORAMA                     | Hard   | 609   |
+| LOOP                        | Normal | 262   |
+| Afterglow                   | Hard   | 342   |
+| Goldfish                    | Easy   | 185   |
+| FANATICISM                  | Hard   | 566   |
+| TTYL                        | Normal | 322   |
+| Cotton Candy                | Hard   | 448   |
+| Confessions                 | Easy   | 137   |
+| Hocus Pocus                 | Hard   | 423   |
+| Secret Diary                | Normal | 288   |
+| Viola                       | Hard   | 450   |
+| Hashtag                     | Easy   | 96    |
+| Gone Girl                   | Hard   | 357   |
+| Tik Tok                     | Normal | 276   |
+| DIM                         | Hard   | 660   |
+| White cat                   | Easy   | 131   |
+| Soap                        | Hard   | 412   |
+| Aibo                        | Normal | 252   |
+| Do you feel it like i touch | Hard   | 320   |
+| Study                       | Easy   | 179   |
+| mom                         | Hard   | 600   |
+| It                          | Normal | 290   |
+| HALO                        | Hard   | 540   |
+| NAIL                        | Easy   | 108   |
+| Break it                    | Hard   | 650   |
+| birth                       | Normal | 180   |
+| Too Much                    | Hard   | 532   |
+| Polaroid                    | Easy   | 138   |
+| Hysteric                    | Hard   | 366   |
+| Bat                         | Normal | 198   |
+| Bat                         | Hard   | 321   |
+| Adam                        | Hard   | 615   |
+
 **Not tried yet:** the other levels of these songs, the iPhone, and whether the beatmaps are fun.
