@@ -130,6 +130,31 @@ layer(TestApp)("Limited packs", (it) => {
     }),
   );
 
+  it.effect("wait in the mailbox if they do not fit", () =>
+    Effect.gen(function* () {
+      const { db } = yield* Database;
+      const player = yield* newPlayer("GoWon");
+      const owned = db.$count(cards, eq(cards.playerId, player.id));
+      const before = yield* owned;
+      // Nine free places
+      yield* setPlayer(player.id, { cardSlotsBought: before + 9 - 200 });
+      const { result, invoke } = yield* player.call("Store.buyRecommendItem", TEN, 0);
+      assert.deepStrictEqual(result, []);
+      assert.includeMembers(
+        invoke.map(({ method }) => method),
+        ["exceedMaxCardInventory", "sendCardPackInPostBox", "updateMissionProgress"],
+      );
+      assert.strictEqual((yield* getPlayer(player.id)).diamonds, 150);
+      assert.strictEqual(yield* owned, before);
+
+      yield* setPlayer(player.id, { cardSlotsBought: 0 });
+      const [pack] = yield* resultOf(player.call("PostBox.takeAttachmentAll"), LimitedPack);
+      assert.deepInclude(pack, { item: 1, quantity: 10 });
+      assert.isTrue(pack.context.some(({ cardID }) => cardID > 7000 && cardID < 8000));
+      assert.strictEqual(yield* owned, before + 10);
+    }),
+  );
+
   it.effect("follows the chance that was published", () =>
     Effect.gen(function* () {
       yield* publish({

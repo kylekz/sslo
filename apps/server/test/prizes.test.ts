@@ -217,7 +217,8 @@ layer(TestApp)("Prizes", (it) => {
         ["exceedMaxCardInventory", "sendCardPackInPostBox"],
       );
       const [overflow] = yield* messagesOf(player);
-      assert.deepInclude(overflow, { provideItem: 86, quantity: 5, subject: "Locale@1" });
+      // The game recognises Locale@1, and would say that the inventory is full once more later on
+      assert.deepInclude(overflow, { provideItem: 86, quantity: 5, subject: "Locale@2" });
 
       // A pack that was sent closed is opened when the player tries to take it
       yield* send(player, pack);

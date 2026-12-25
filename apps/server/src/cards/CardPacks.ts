@@ -11,6 +11,7 @@ import { Dice } from "../Dice.ts";
 import { Wallet } from "../economy/Wallet.ts";
 import { GameCode, GameError } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
+import { Mailbox } from "../mail/Mailbox.ts";
 import { did } from "../missions/deeds.ts";
 import type { Player } from "../players/Players.ts";
 import { Cards } from "./Cards.ts";
@@ -28,6 +29,7 @@ const make = Effect.gen(function* () {
   const cards = yield* Cards;
   const dice = yield* Dice;
   const live = yield* LiveContent;
+  const mailbox = yield* Mailbox;
 
   /** Regular cards have a weight in the game's tables. Limited ones do not, and are all equally likely. */
   const drawCard = Effect.fnUntraced(function* (
@@ -124,12 +126,6 @@ const make = Effect.gen(function* () {
     return prize;
   });
 
-  const requireRoom = Effect.fnUntraced(function* (player: Player, size: number) {
-    if (!(yield* cards.hasRoom(player, size))) {
-      return yield* new GameError({ code: GameCode.InventoryFull, reason: "no room for the pack" });
-    }
-  });
-
   /** Adds the cards of a pack that was bought. */
   const handOver = Effect.fnUntraced(function* (
     playerId: number,
@@ -152,7 +148,8 @@ const make = Effect.gen(function* () {
     }
     const price = yield* live.priceOf({ kind: "card_pack", code }, pack.price);
     const size = pack.quantity + pack.bonusQuantity;
-    yield* requireRoom(player, size);
+    if (!(yield* cards.hasRoom(player, size)))
+      return yield* new GameError({ code: GameCode.InventoryFull, reason: "no room for the pack" });
     const isPremium = pack.paymentCategory === PREMIUM;
     const subject = `pack:${code}`;
     yield* wallet.charge(player, isPremium ? "diamond" : "rhythm_point", price, subject);
@@ -188,6 +185,10 @@ const make = Effect.gen(function* () {
     return new Map(offers.map(({ code }) => [code, bySubject.get(limitedSubject(code)) ?? 0]));
   }, Effect.orDie);
 
+  /**
+   * The game does not check for room before it buys one of these, and blames the network if the server refuses. So a pack
+   * that does not fit waits in the mailbox instead, and there is nothing to show.
+   */
   const buyLimited = Effect.fn("CardPacks.buyLimited")(function* (player: Player, code: number) {
     const offer = yield* live.findOffer(code);
     const { size, price, perDay } = offer;
@@ -198,7 +199,6 @@ const make = Effect.gen(function* () {
         reason: `limited pack ${code} was bought ${bought} times today`,
       });
     }
-    yield* requireRoom(player, size);
     const subject = limitedSubject(code);
     yield* wallet.charge(player, "diamond", price, subject);
     const { content, catalog: published } = yield* live.current;
@@ -210,6 +210,11 @@ const make = Effect.gen(function* () {
       size,
       subject,
     );
+    if (!(yield* cards.hasRoom(player, size))) {
+      yield* mailbox.sendOverflow(player.id, { kind: "cards", item: PREMIUM, cards: contents });
+      yield* did({ kind: "cards_bought", count: size });
+      return undefined;
+    }
     return { category: PREMIUM, size, cards: yield* handOver(player.id, contents) };
   });
 

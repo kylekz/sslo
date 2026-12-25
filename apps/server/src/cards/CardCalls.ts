@@ -151,7 +151,8 @@ export const cardCalls = [
       const bundles = yield* Bundles;
       if ((yield* bundles.find(code)) !== undefined)
         return reply(yield* bundles.buy(yield* LockedPlayer, code));
-      return yield* showPack(yield* (yield* CardPacks).buyLimited(yield* LockedPlayer, code));
+      const pack = yield* (yield* CardPacks).buyLimited(yield* LockedPlayer, code);
+      return pack === undefined ? reply([]) : yield* showPack(pack);
     }),
   ),
   /**

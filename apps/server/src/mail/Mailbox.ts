@@ -14,6 +14,12 @@ const SONG_REWARD = {
   description: "Clear songs to earn more.",
 };
 
+/**
+ * The client's own text for cards that did not fit. Text 1 says the same, but the client recognises a message by it:
+ * the next time it shows cards, it says again that the inventory is full, even if there is room by then.
+ */
+const NO_ROOM_TEXT = "Locale@2";
+
 export type Message = {
   readonly gift: Gift;
   /** Plain text, or Locale@ and the code of one of the client's own texts. Both have to use the same form. */
@@ -40,6 +46,12 @@ const make = Effect.gen(function* () {
     yield* add(playerId, [message]);
     // Named after card packs, but the client shows it for any new message
     yield* push("sendCardPackInPostBox");
+  });
+
+  /** Keeps cards that did not fit, and lets the game say so once it has shown the other rewards. */
+  const sendOverflow = Effect.fn("Mailbox.sendOverflow")(function* (playerId: number, gift: Gift) {
+    yield* send(playerId, { gift, subject: NO_ROOM_TEXT, description: NO_ROOM_TEXT });
+    yield* push("exceedMaxCardInventory");
   });
 
   /**
@@ -128,7 +140,7 @@ const make = Effect.gen(function* () {
       .where(eq(mail.id, id));
   }, Effect.orDie);
 
-  return { add, send, addSongReward, list, find, replaceGift, markTaken };
+  return { add, send, sendOverflow, addSongReward, list, find, replaceGift, markTaken };
 });
 
 export class Mailbox extends Context.Service<Mailbox, Effect.Success<typeof make>>()(

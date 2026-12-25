@@ -426,7 +426,8 @@ After 1,700 bought slots there is no row, and the server answers -6006. That is 
 
 ### When it is full
 
-- **Packs:** the client refuses before calling if `cards + quantity + bonusQuantity` is above the limit, except for limited packs. The server answers -7010.
+- **Packs:** the client refuses before calling if `cards + quantity + bonusQuantity` is above the limit. The server answers -7010.
+- **Limited packs:** the client does not check these, and shows "Please check your network status" for a -7010. So the server sells the pack, and the cards go to the mailbox like those of a reward. The game says so, and then "Purchase successful" (**seen live**).
 - **Rewards:** if the cards of a reward do not all fit, they go to the mailbox together, already drawn, so that waiting cannot change the result (`economy/Rewards.ts`). They are left out of the reply, which pushes two messages:
 
 ```json
@@ -442,7 +443,9 @@ After 1,700 bought slots there is no row, and the server answers -6006. That is 
 
 `exceedMaxCardInventory` shows "The new cards are moved to your message inbox" when the reward popups close. It also does so with an empty reward list (**seen live** with a box of an event). `sendCardPackInPostBox` marks the message box as new.
 
-The message has the subject and description `Locale@1`, which is text 1 of `lcd`: "This card has been moved to message box, because there's no slot left in your card inventory." The client treats that exact subject as an overflow message. [shop.md](shop.md#6-mailbox) has the mailbox.
+The message has the subject and description `Locale@2`, which is text 2 of `lcd`: "This card has been moved to message box, because there's no slot left in your card inventory." [shop.md](shop.md#6-mailbox) has the mailbox.
+
+**Not `Locale@1`,** although that text is the same in every language. The client recognises a message by this exact subject. When it loads a new one, it remembers to say that the inventory is full (`MessageControl.IsNewInventoryFullMessage`), and does that the next time it shows cards. After `exceedMaxCardInventory` that is a second time, and often wrong, because the player has bought slots by then (**seen live**).
 
 ## 8. Card book
 

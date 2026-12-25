@@ -27,9 +27,6 @@ import {
 } from "./rewardView.ts";
 import { Wallet } from "./Wallet.ts";
 
-/** The client's own text for cards that did not fit. It also recognises the message by this subject. */
-const NO_ROOM_TEXT = "Locale@1";
-
 export class NoRoom extends Schema.TaggedError<NoRoom>()("NoRoom", {}) {}
 
 type DrawnCards = Extract<Gift, { kind: "cards" }>;
@@ -219,11 +216,7 @@ const make = Effect.gen(function* () {
         }
         const gift = yield* draw(player.id, prize, reason);
         return yield* deliver(player, tag, gift, reason).pipe(
-          Effect.catchTag("NoRoom", () =>
-            mailbox
-              .send(player.id, { gift, subject: NO_ROOM_TEXT, description: NO_ROOM_TEXT })
-              .pipe(Effect.andThen(push("exceedMaxCardInventory")), Effect.as([])),
-          ),
+          Effect.catchTag("NoRoom", () => Effect.as(mailbox.sendOverflow(player.id, gift), [])),
         );
       }),
     );

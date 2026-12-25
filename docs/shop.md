@@ -294,13 +294,13 @@ The panel can change prices while someone is playing. `LiveContent.priceOf` comp
 
 What the shop does with a refusal (`StoreAssist.OpenBuyResultPopup`):
 
-| Code                                   | Effect                                | We send it for                                   |
-| -------------------------------------- | ------------------------------------- | ------------------------------------------------ |
-| -6001, -6004                           | Goes to the diamond or RP tab         | Not enough diamonds or RP                        |
-| -6007                                  | "The Shop is updated with new offers" | Not on sale, or another price                    |
-| -6031                                  | Returns to the shop                   | Never                                            |
-| Other codes of the pass-through list   | "The purchase could not be completed" | -6018 over the daily limit, -7010 inventory full |
-| Codes outside that list, such as -1000 | Generic popup, then a restart         | Wrong parameters                                 |
+| Code                                   | Effect                                                                  | We send it for                |
+| -------------------------------------- | ----------------------------------------------------------------------- | ----------------------------- |
+| -6001, -6004                           | Goes to the diamond or RP tab                                           | Not enough diamonds or RP     |
+| -6007                                  | "The Shop is updated with new offers"                                   | Not on sale, or another price |
+| -6031                                  | Returns to the shop                                                     | Never                         |
+| Other codes of the pass-through list   | "The purchase could not be completed. Please check your network status" | -6018 over the daily limit    |
+| Codes outside that list, such as -1000 | Generic popup, then a restart                                           | Wrong parameters              |
 
 None of these hangs.
 
@@ -404,7 +404,7 @@ All rows of `rcs` have ended. The server adds two for each scheduled limited the
 - `buyCount` is the limit per player, 0 for none. `onedaySell` makes it a daily limit.
 - `sellType` 1 has a shared stock, `totalBuyCount`. Ours have none.
 - `linkData` hides an offer until the player has bought one of the linked ones. Ours clear it, and `getPoint` and `pointReward`, which belonged to [a prize that ended](cards.md#points-and-pity).
-- The client does not check the inventory for these, as it does for normal packs. With a full one the player only sees "The purchase could not be completed" (-7010).
+- The client does not check the inventory for these, as it does for normal packs. Cards that do not fit [go to the mailbox](cards.md#when-it-is-full).
 
 Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code]`. For card packs and star passes we always answer:
 
@@ -608,7 +608,7 @@ We never send scrolling notices. One would be `{"code":1,"commentKR":"","comment
 | `status`                  | 0 new, 1 opened, 2 deleted, 3 expired. The client never uses it                               |
 | `expiredAt`               | Shown, and checked, **only if `isLimited` is true**, which ours always are                    |
 
-- `Locale@1` as the subject means cards that did not fit. The client recognises the message by it.
+- `Locale@1` as the subject means cards that did not fit. The client recognises the message by it, and we [do not use it](cards.md#when-it-is-full).
 - `description` can be JSON with `text`, `image` (a URL) and `href`. The link opens when the image is tapped, and can be an `ss://` link.
 - One message carries one kind of reward, and ours all have one.
 - The client has no name for profile pictures (27) and boxes (28), and shows "<Message>" for them (**seen live**). The subject has to say what is inside.
@@ -720,7 +720,7 @@ The other two are not built: 16 is a card selector (`scd`) with the push `select
 - The server only accepts backgrounds that the player has. The same goes for the one on the profile.
 - The limit is `gcd` 60010, which is 11 in our tables and 100 in the fan build's. With 11, the client turns off its button, so our answer -5111 for a twelfth is only a safeguard.
 - A picture or a wallpaper that another player shows, but this game does not know yet, is safe. The profile and the ranking show a grey figure, and the place for the wallpaper is empty (**seen live**).
-- A wallpaper that the player got as a prize is in the shop under "Lobby Wallpaper" > "Event Wallpaper". That page also shows the ones they do not have, with a lock. **Seen live** on 2026-12-25, and it is still in the lobby after a restart.
+- A wallpaper that the player got as a prize or from an [offer](#recommended-offers) is in the shop under "Lobby Wallpaper" > "Event Wallpaper". That page also shows the ones they do not have, and "Collected" at the top right hides those. The picture's window has the button "Apply Wallpaper". **Seen live** on 2026-12-26, and a prize is still in the lobby after a restart.
 - The client never removes the last one. If the list is empty, it equips the first default background by itself and makes this call.
 - `Account.changeMyLobbyBg` `[uid, token, code]` is only sent by the profile step of the lobby tutorial, which our login skips (`tutorialStep` 1). It replaces the whole list with that one background.
 
