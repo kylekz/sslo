@@ -307,6 +307,8 @@ An event that gives cards of a limited theme. Its files are next to those of the
 | `footer.png`     | Missions    | The best reward, 1136 × 260 and transparent. It is below the missions, and alone on the last page                     |
 | `preview.png`    | Star passes | The best reward, next to the levels and in the shop. Transparent, about 190 × 201 or a multiple of it                 |
 
+The game shows all of them but the item in exactly these sizes. Pages with photos or thin lines get rough edges if Chrome draws them that small, so draw them three times as large (`--force-device-scale-factor=3`) and scale the picture down.
+
 Stop the sandbox, and bring in the theme first:
 
 ```bash
