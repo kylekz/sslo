@@ -1439,6 +1439,106 @@
       "is_own_picture": false,
       "small_picture": "/custom/987fc028278df07060627a096610ee5aa734e126c91b34465c4881c8a4570044.png",
       "large_picture": "/custom/e7113d0e4ded1e85169248f6f1fdc8a3ec77fc04ebcfcd4c17d7022201b80e76.png"
+    },
+    {
+      "//": "The Carol 3.0, HeeJin",
+      "code": 50145,
+      "theme_code": 50019,
+      "member_code": 50072,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/f3b1543e115548967ddee9b2dbeec143e86f195566e4dbdec0fece527fe4ef12.png",
+      "large_picture": "/custom/efe22966223285d70b06618bbc576987efed376815e50e10d1eec7805687a401.png"
+    },
+    {
+      "//": "The Carol 3.0, HeeJin",
+      "code": 50146,
+      "theme_code": 50019,
+      "member_code": 50072,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/80f5d5e20e37b8f08d366c16c2d34b55e8350902aac61e1b07e902df14157acd.png",
+      "large_picture": "/custom/c5b989316c64baeb98f2c9ab1a32407e67790cd61a85b71212dfad0e425079d9.png"
+    },
+    {
+      "//": "The Carol 3.0, HaSeul",
+      "code": 50147,
+      "theme_code": 50019,
+      "member_code": 50073,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/f5157aae6130dc8a250d2fa73809fefa1acf8180924e6f2ed1a4b5808855b6f7.png",
+      "large_picture": "/custom/64373e3580138f752533db5998708ba3c33e5fec0fcb474808bce1222675aceb.png"
+    },
+    {
+      "//": "The Carol 3.0, HaSeul",
+      "code": 50148,
+      "theme_code": 50019,
+      "member_code": 50073,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/987524271fa6202d9be88e66cf8aee14fefae8369ea97f45fef53a44fa62a617.png",
+      "large_picture": "/custom/0d4bc3a51e5f8e2a1825b3ccf5ea2f599707c7d9f6f7de98b049cc21f3738cfa.png"
+    },
+    {
+      "//": "The Carol 3.0, Kim Lip",
+      "code": 50149,
+      "theme_code": 50019,
+      "member_code": 50074,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/6a18ceee0dee227737c6692e60764afa01c2bd7b6d1bbd13dd4c93f684a3748c.png",
+      "large_picture": "/custom/29e25e590e50f27e082f2bbfd1853de800f5047c669142b21a7acbc1ceaca3d8.png"
+    },
+    {
+      "//": "The Carol 3.0, Kim Lip",
+      "code": 50150,
+      "theme_code": 50019,
+      "member_code": 50074,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/05346999580fe05acc10805fe52f5d3d98dc66a0f7e8a4497c4167d5b1154ba1.png",
+      "large_picture": "/custom/45eb57b663f2c3b006ff586b4da810adbb1f49081826a23588b77d80c72e3a5d.png"
+    },
+    {
+      "//": "The Carol 3.0, JinSoul",
+      "code": 50151,
+      "theme_code": 50019,
+      "member_code": 50075,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/8f60b4f0b2a93a641f79712683813e7b8ef7b4fd13eed8a06559c96cf117c8f5.png",
+      "large_picture": "/custom/1f85e7ad9829af64db8d25c764fec04685e92449533b70ee720f9311e81a4d76.png"
+    },
+    {
+      "//": "The Carol 3.0, JinSoul",
+      "code": 50152,
+      "theme_code": 50019,
+      "member_code": 50075,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/36caf1eb0960520b2e9b402b4f9d70707fc4935000c0d11df642df8c180aff20.png",
+      "large_picture": "/custom/f080f9573a854cf2c6b226d7a6bcc1331c19467a8bb5a7923b04a3d4e1f0c2bc.png"
+    },
+    {
+      "//": "The Carol 3.0, Choerry",
+      "code": 50153,
+      "theme_code": 50019,
+      "member_code": 50076,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/de774b1834c95cedf093809b35774452f49aaee7bba174a5b1730523a0a92f48.png",
+      "large_picture": "/custom/b226fc49423bc6c2f42d85f12ef9c5bbe68ecdd624a3f3b79e1371692e50000b.png"
+    },
+    {
+      "//": "The Carol 3.0, Choerry",
+      "code": 50154,
+      "theme_code": 50019,
+      "member_code": 50076,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/d035cea67ddf2592755a1f0ecdc2ecb0dd3ed0790d8019886b0ea3e65c129f53.png",
+      "large_picture": "/custom/cd1cf693e64df63f9f1775a3cf2b1e6b3a002773bb8040469a55dcd7aaef242b.png"
     }
   ],
   "changed": [

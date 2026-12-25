@@ -780,6 +780,61 @@
       "portrait": "/custom/4367abd43a26e77e4018b94c1df05adb94434e02895d343004dcbdb134f75193.png",
       "small_placeholder": "/custom/3f0b7f091f4e95ec55b963048c8658cbd607f82d8fa41e951d74c67f274859ed.png",
       "large_placeholder": "/custom/840a7f4cffaeb7f9545309d53856b3403a286cdf62680d8f0e076f1f5bb43550.png"
+    },
+    {
+      "//": "The Carol 3.0, HeeJin",
+      "code": 50072,
+      "group_code": 50019,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/bc5f584cd41dd75061e9a7dc952c0718d183b12d30cc7de0ddd19562fb20518f.png",
+      "small_placeholder": "/custom/b7f0acba23943e44b5a6d5fcf6daa231cb0606a31af72e149638c44231f2e50e.png",
+      "large_placeholder": "/custom/deaa64a7e0dea0004c510ef6fc3c16fb001a0ed2c93cf285bd9f63eb182a9d58.png"
+    },
+    {
+      "//": "The Carol 3.0, HaSeul",
+      "code": 50073,
+      "group_code": 50019,
+      "artist_code": 3,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_haseul.png",
+      "portrait": "/custom/037257c6531d1d91eb787bcbfd411ec0db6383c3a364cc602018df616a1048ee.png",
+      "small_placeholder": "/custom/00af88d9a53c006c0ea1910f4da23654e4b2d834e959b6458068fd7bd8579e93.png",
+      "large_placeholder": "/custom/7d227f2c76205698f999e9bf9ec2a510b1736b4e306aacf16005d53f06e1756e.png"
+    },
+    {
+      "//": "The Carol 3.0, Kim Lip",
+      "code": 50074,
+      "group_code": 50019,
+      "artist_code": 6,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/22165a62610c57a87db98577f3ecb76e8f440707b169f73515581e04e91e4e7d.png",
+      "small_placeholder": "/custom/0bcdfa8d4ff1ea80c49acd22b5c84d394f77e5646bb83cf4405ffee770e87640.png",
+      "large_placeholder": "/custom/407d6834162c6c5af03f211e0bfebc7b3d25afb6b574a7de2956151d6406c03d.png"
+    },
+    {
+      "//": "The Carol 3.0, JinSoul",
+      "code": 50075,
+      "group_code": 50019,
+      "artist_code": 7,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/e35dd414589c5939e3fdf127c76ab5e76efebf5f133ebcb25d3b4e3dd13a5ae1.png",
+      "small_placeholder": "/custom/f2e02c956a4a63585225fc6537ca560473b0e3dd53a35a15b79a979676c21f6f.png",
+      "large_placeholder": "/custom/b6ef7d45fee68e8c9c0c0521bb5a64408daf0cfb1810e0f3725a3f9aefd67d46.png"
+    },
+    {
+      "//": "The Carol 3.0, Choerry",
+      "code": 50076,
+      "group_code": 50019,
+      "artist_code": 8,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/60a1e1d5cb39579a6a9e2d3633e96e68085e647964b6a9e62652acaaf28d7fad.png",
+      "small_placeholder": "/custom/2df85d8ec4d0ed698a9756401ded73777b084eeda89e86e7e70f833da673114b.png",
+      "large_placeholder": "/custom/73246314db18a75f44c75b75bfc4e89704bb58922ab15c9d2f6926707f999a5e.png"
     }
   ],
   "changed": [

@@ -767,6 +767,22 @@
       "easy_notes": 126,
       "normal_notes": 241,
       "hard_notes": 379
+    },
+    {
+      "//": "The Carol 3.0",
+      "song_code": 30047,
+      "track_number": 1,
+      "released_on": "2023-12-01",
+      "genre": 2,
+      "audio": "/custom/aeb63b809bb6329ceb49814200c2be1f779d5e244c42be5e831eb1fdf59c9720.ogg",
+      "preview": "/custom/a9fed6486c8495bb61a1451e79959af040025a7b9b9f09693dfeee14318de681.ogg",
+      "easy": "/custom/347889cb9a1f573ff21b3c731e60f3f3d3b8a36daa280ffa1aee8ba149015c70.seq",
+      "normal": "/custom/4a6b30c7d2625e377a2e3d584c18038dfca62e3b26f8874b53cccde3ef1b9711.seq",
+      "hard": "/custom/2a4b776c3da41a9431f7040ae25ada39f416dda79d39ecb7a568e514be7680e2.seq",
+      "seconds": 95.1740301724138,
+      "easy_notes": 159,
+      "normal_notes": 286,
+      "hard_notes": 472
     }
   ],
   "changed": [],

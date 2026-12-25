@@ -179,6 +179,16 @@
       "album_picture": "/custom/0d9c151b215eadbd65329ac92484d0f8f01f86e79cc86a6a259e99168ba04a70.png",
       "album_colour": "#e6e4e4",
       "album_text_colour": "#222222"
+    },
+    {
+      "code": 50019,
+      "name": "The Carol 3.0",
+      "emblem": "/custom/3ab4fddf1e32d67bbd693266553c9e7d1c4b7428421f56172e3193c8039f5a54.png",
+      "cover": "/custom/d79741ebd06d4f670c08e472151c7a2c2b4026911a51520393d90d58cc6c28da.png",
+      "background": "/custom/e617267e05cf4e881679cec87a124b2e6c51fbdac4ca6bff5eb845de7b046687.png",
+      "album_picture": "/custom/e3a2f1bb6ce2f801a263f1b6079db9d063223de0a2ce3e1f0a67ba26092ff821.png",
+      "album_colour": "#c0131a",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

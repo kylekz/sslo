@@ -275,6 +275,12 @@
       "name": "Addiction",
       "group_code": 50006,
       "is_hidden": false
+    },
+    {
+      "code": 30047,
+      "name": "The Carol 3.0",
+      "group_code": 50019,
+      "is_hidden": false
     }
   ],
   "changed": [

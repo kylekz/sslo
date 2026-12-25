@@ -179,6 +179,15 @@
       "grade_a": "/custom/827c7ef2ac6be3b34c2ab1829e052fcd3ba64db49c06e52d38867dc94c87ffaf.png",
       "grade_s": "/custom/87a6008093ecc73e50a09543a41e6b29ba59d2c31dbbf2239d3f124db68ae664.png",
       "grade_r": "/custom/00c602699bd3eb26cf72e880b5724d1ab693b66a9bbea8e95ec79307f7de46fa.png"
+    },
+    {
+      "code": 1021,
+      "name": "The Carol 3.0",
+      "grade_c": "/custom/48231a85ac78f15bae68b71ea92fe7773cf3e1e9c42405569fe2154edb94ec68.png",
+      "grade_b": "/custom/8663b32e850adb86e2e03b93f44722c9d1d2bf6ade74d3a4e629449ce934509c.png",
+      "grade_a": "/custom/df529a94b0720fc098ab437052f85bda2aadfb2be4f89f9621d3bddd048cf014.png",
+      "grade_s": "/custom/d69387b7276d952c97bf6de7384c05ee9a835027940462bc311056762a79f8d2.png",
+      "grade_r": "/custom/d4adbf298fd9968c53c76d5212c7b72eb1db7fc33443de761e22951befb8ec0c.png"
     }
   ],
   "changed": [],

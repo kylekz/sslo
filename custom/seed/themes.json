@@ -161,6 +161,15 @@
       "edges_code": 1020,
       "small_name": "/custom/951c573218e217b105c5518756b96c46add0cfca28ad67277599b67b9e58ea77.png",
       "large_name": "/custom/d9ce15e62e9e8241f0b061bc5cb66ed78a5a7d153f0553c65d3774536a8ca782.png"
+    },
+    {
+      "code": 50019,
+      "release_id": 50019,
+      "name": "The Carol 3.0",
+      "group_code": 50019,
+      "edges_code": 1021,
+      "small_name": "/custom/7a0aa47eda2c9d8e1a206ace75ebb1cc4b0265f8d296ca4111a32e6c960051e2.png",
+      "large_name": "/custom/99636b2ed4ea4647c3f2c2bd0e17e3307cc767d5332ce03b202435392f717534.png"
     }
   ],
   "changed": [
