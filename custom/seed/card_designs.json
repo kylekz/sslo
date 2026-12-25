@@ -1799,6 +1799,106 @@
       "is_own_picture": false,
       "small_picture": "/custom/82b27c5a99d1b2b1e0f3385629acc478178ae175565daac54ab88aa52a68fbb6.png",
       "large_picture": "/custom/ee077711196d3f2806a1bbfe5fbde1f43ceea505c64e044801b4a1f0be2bbe9b.png"
+    },
+    {
+      "//": "One of a Kind, HyunJin",
+      "code": 50181,
+      "theme_code": 50023,
+      "member_code": 50085,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/5aa27d0cecad4f786552a3dd85e1b1720ea39eccd4b2e1716dd528b634aa443b.png",
+      "large_picture": "/custom/311173052735dca1692bf7879ac1811c470483607a700fa14fe3a3ea4fd51afc.png"
+    },
+    {
+      "//": "One of a Kind, HyunJin",
+      "code": 50182,
+      "theme_code": 50023,
+      "member_code": 50085,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/b57caf2c1126306d3a0aea002d32fead76a1b387bc5510e902a675839c2b0d32.png",
+      "large_picture": "/custom/84dc8ea7a139959cac1405723a68cd33ae5da8024a47aed2463c2df0abd71a3f.png"
+    },
+    {
+      "//": "One of a Kind, YeoJin",
+      "code": 50183,
+      "theme_code": 50023,
+      "member_code": 50086,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/82a55097533d6872dced9eb5ea7c848de43e2966b1994c59257ca4f9fea353dc.png",
+      "large_picture": "/custom/2d345e13818a29f839bb36a43f917a889f39acefa5ef75b7ba1eda349c829272.png"
+    },
+    {
+      "//": "One of a Kind, YeoJin",
+      "code": 50184,
+      "theme_code": 50023,
+      "member_code": 50086,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/b663399df14145d57b6998fbe93c65c158a7fed6be41be207631c3e51e6d8ce9.png",
+      "large_picture": "/custom/a263d6ef771698488589ebdaed33789aab99b59cf3d5bf715b6138b631c0146a.png"
+    },
+    {
+      "//": "One of a Kind, ViVi",
+      "code": 50185,
+      "theme_code": 50023,
+      "member_code": 50087,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/dbf1f31ed9baf720f6631b7f4067ddc6ff350a4bb58788d0ab0f01eee1705663.png",
+      "large_picture": "/custom/996669ddf401c51de2e12f96ed19c6af1de40c5b7e295de3527d388b2671be46.png"
+    },
+    {
+      "//": "One of a Kind, ViVi",
+      "code": 50186,
+      "theme_code": 50023,
+      "member_code": 50087,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/c0e115edbe09186fdc04025d953dd5fecda64c59c0e2ac6b6714eb9be10652d0.png",
+      "large_picture": "/custom/f2fd897dea96ef539255407921ba9c80fea13eef272ea7955ed3511a976de161.png"
+    },
+    {
+      "//": "One of a Kind, Go Won",
+      "code": 50187,
+      "theme_code": 50023,
+      "member_code": 50088,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/e5341200d18640b77f958823a00baef4e4708e70ac1c5abd12d9e4d7f2fedf9d.png",
+      "large_picture": "/custom/cba8bcf6246a0611230bdc7f298c243eacfb89f0ff37c4ce3ddd5a387df3c247.png"
+    },
+    {
+      "//": "One of a Kind, Go Won",
+      "code": 50188,
+      "theme_code": 50023,
+      "member_code": 50088,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/951f0588d9c2da3cacddbb52aa69cbeb14d4043fba649c2e93e7bacd2acd6185.png",
+      "large_picture": "/custom/853b5f960aa81b09e14bf5706f9c607a1e62968cc297bad66defa4285ef42bf1.png"
+    },
+    {
+      "//": "One of a Kind, Olivia Hye",
+      "code": 50189,
+      "theme_code": 50023,
+      "member_code": 50089,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/654eba1afeba03edabe24df8446ce5f145657499409fd2601aa58b4de611de8a.png",
+      "large_picture": "/custom/2e9e3952b996908386280fe125771614d9baf3d86b33a85e7009b0af2c56afaf.png"
+    },
+    {
+      "//": "One of a Kind, Olivia Hye",
+      "code": 50190,
+      "theme_code": 50023,
+      "member_code": 50089,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/bfbd9e5eb3e597a141c7d484088e65502f68bfb596c735469b5e1b6e94123254.png",
+      "large_picture": "/custom/46b1ac12de5f067b231f01bbb5e67e3219a777a4981c2148061fda4917b2175e.png"
     }
   ],
   "changed": [

@@ -215,6 +215,15 @@
       "grade_a": "/custom/faebdb57b838cacc5a47b844477118f2877ac25a3764af75d01ed90158900973.png",
       "grade_s": "/custom/f2061fe599823b48d5e124adec006693623c62a797204c34aec283135e557d38.png",
       "grade_r": "/custom/afe03414b522afe52964e09e09694035932fc8e18a8b04bedfbf445b70b5f991.png"
+    },
+    {
+      "code": 1025,
+      "name": "One of a Kind",
+      "grade_c": "/custom/912aa881d588f24a3e835cd7f908aef99015172f4cd7ceb9dc74b4c9e7d3ffbb.png",
+      "grade_b": "/custom/2b8d15498dc5059f03ff6665b41f7882c66d211ee39b99a12d66728ad53f0921.png",
+      "grade_a": "/custom/4233c4849c7ea2be46d62447007de4ef8775991aa52eb217fc6e1c83646df07c.png",
+      "grade_s": "/custom/915796e333ee19d8fe7f4a736ff19990b8cc8294a90e15d1c069f8a2078ed90f.png",
+      "grade_r": "/custom/ff06f65bcfa55da2a872ec6c0a22d9d0187dd36be4c68da7e153571d33ca8a6e.png"
     }
   ],
   "changed": [],

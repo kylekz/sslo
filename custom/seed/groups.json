@@ -209,6 +209,16 @@
       "album_picture": "/custom/96e315524850d0831e3952085118d7e1a9cb2cdb3eb141dcdc92ff18a0e9f999.png",
       "album_colour": "#db906b",
       "album_text_colour": "#222222"
+    },
+    {
+      "code": 50022,
+      "name": "One of a Kind",
+      "emblem": "/custom/974551e1d5646bdae88f1f098dc359905b309556c6ebccaf66d8e48e1dc50884.png",
+      "cover": "/custom/38b2d199c63ccd7fb7ddf985f0b6e3b00b598937da22921f6aff4513fb1cd08e.png",
+      "background": "/custom/3633937a5685dbb6180cab8325ff87caa17bdf980cf6951d1724c618c8a96693.png",
+      "album_picture": "/custom/d798863e767ed97207cb8e91a22d8cc35ee1bbc2616c06cd823256e539fc0343.png",
+      "album_colour": "#fcf490",
+      "album_text_colour": "#222222"
     }
   ],
   "changed": [

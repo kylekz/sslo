@@ -923,6 +923,61 @@
       "portrait": "/custom/92b3664839ac349e8ae9b74b621b381ea1b410b6ae4c00ae8544506a30465fb9.png",
       "small_placeholder": "/custom/d1ead34cf2a2027dd338afca2656b07f2ff4646ceedbb8de9876161c2e9972db.png",
       "large_placeholder": "/custom/d492ae60c2c3c616c05ecee77335fa7ee7579dc6e018c389ccb83602062187fa.png"
+    },
+    {
+      "//": "One of a Kind, HyunJin",
+      "code": 50085,
+      "group_code": 50022,
+      "artist_code": 2,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_hyunjin.png",
+      "portrait": "/custom/441814febcb5d7d332e1055007c012cbac7068d6cfb06605167e35d262cf802a.png",
+      "small_placeholder": "/custom/1d21ead4d6a30a5ca670c82f89ff0225c3898bdd6313d92e10b7e199689f4e02.png",
+      "large_placeholder": "/custom/de5ee624ec0ba9d05d35a83ca01dff652e3c3fae9ea1288678b9818bcea242fd.png"
+    },
+    {
+      "//": "One of a Kind, YeoJin",
+      "code": 50086,
+      "group_code": 50022,
+      "artist_code": 4,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yeojin.png",
+      "portrait": "/custom/a0f4a2a554e2911162b290d99707ae7c092d6de8c84bd9db4c3df5e7038f509e.png",
+      "small_placeholder": "/custom/64232f6cc4aa1f67a8ec8b47252f082fbf256219ad8d32aeb25a55ebd93d8582.png",
+      "large_placeholder": "/custom/97ad4d5c2eb580613af967396cca539451240226ddb7543e75dc2dcff2c86f62.png"
+    },
+    {
+      "//": "One of a Kind, ViVi",
+      "code": 50087,
+      "group_code": 50022,
+      "artist_code": 5,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_vivi.png",
+      "portrait": "/custom/7541208cf7f5e692c8c865f6c9bee65c382a2126b8c89d159d480d03966af58f.png",
+      "small_placeholder": "/custom/cf8649bb578e47de8ea7e2a652b38446d7bb413131bcc37b591b8224076c7e9b.png",
+      "large_placeholder": "/custom/2edc673026fa96d71d427cb838a3730622dadd68e2deec3672612a913391a878.png"
+    },
+    {
+      "//": "One of a Kind, Go Won",
+      "code": 50088,
+      "group_code": 50022,
+      "artist_code": 10,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_go_won.png",
+      "portrait": "/custom/2ccdf8be80b51d274350624d2c7c3c5bd9ace4ad4faadfec6e123f8aa676aedd.png",
+      "small_placeholder": "/custom/6b34f5b9a719c63fb877e22f21b61c5d8dfe5bbd3c5cfa2737426d04642f45be.png",
+      "large_placeholder": "/custom/2c7acd1475ff8e825fdaf9c5849bec96b375e75ec099b0cadacd18da343a6019.png"
+    },
+    {
+      "//": "One of a Kind, Olivia Hye",
+      "code": 50089,
+      "group_code": 50022,
+      "artist_code": 11,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_olivia_hye.png",
+      "portrait": "/custom/fe46e77a360f9a0bc9dc2c639c01747597af8f8b0585fecab0cf7f13e2163305.png",
+      "small_placeholder": "/custom/64fb0df19b73e9e016d045ab9171b0c2b8aae38dead7804bbaa72d99f0d9c839.png",
+      "large_placeholder": "/custom/8bbf498e2998c2e00361d060b72ddc630a36c2690ed3dbd3086829e448043a72.png"
     }
   ],
   "changed": [

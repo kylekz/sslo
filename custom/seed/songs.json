@@ -323,6 +323,42 @@
       "name": "Day by day",
       "group_code": 50021,
       "is_hidden": false
+    },
+    {
+      "code": 30055,
+      "name": "Girls' Night",
+      "group_code": 50022,
+      "is_hidden": false
+    },
+    {
+      "code": 30056,
+      "name": "Moonlight",
+      "group_code": 50022,
+      "is_hidden": false
+    },
+    {
+      "code": 30057,
+      "name": "Boomerang",
+      "group_code": 50022,
+      "is_hidden": false
+    },
+    {
+      "code": 30058,
+      "name": "He Said I Said",
+      "group_code": 50022,
+      "is_hidden": false
+    },
+    {
+      "code": 30059,
+      "name": "Truman Show",
+      "group_code": 50022,
+      "is_hidden": false
+    },
+    {
+      "code": 30060,
+      "name": "Starlight",
+      "group_code": 50022,
+      "is_hidden": false
     }
   ],
   "changed": [

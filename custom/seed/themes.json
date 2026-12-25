@@ -197,6 +197,15 @@
       "edges_code": 1024,
       "small_name": "/custom/0bfdb86ed2360febf0f49cf46fb074bc472b34da53059c927ddac97c6dd7dd42.png",
       "large_name": "/custom/e1528357a896d5d9291808b1f7d7266644b7c8dcedb64f5d46071a7315819111.png"
+    },
+    {
+      "code": 50023,
+      "release_id": 50023,
+      "name": "One of a Kind",
+      "group_code": 50022,
+      "edges_code": 1025,
+      "small_name": "/custom/8f1f7aa38251a5a5a2dca523515ffb953317b9fda6264677c661989b8278d78d.png",
+      "large_name": "/custom/526b893066ca3c69a10c34f937ac68e5778c398f5e6c49a2c9600ad7d0886a3f.png"
     }
   ],
   "changed": [
