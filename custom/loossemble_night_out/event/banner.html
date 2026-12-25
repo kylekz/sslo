@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Patch Collecting, banner</title>
+<!--
+  In the list of events. The game cuts off about 60 pixels at the left and at the right. The letters are Rockwell, which
+  comes with macOS.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: Rockwell;
+    font-weight: 700;
+  }
+</style>
+<svg width="1136" height="260" viewBox="0 0 1136 260" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { add, jacket, patch, prepare, threads } from "./patches.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  jacket(page, ["M-20 30Q568 58 1156 30"]);
+  threads(page, 14, 9);
+  patch(page, "heart", "translate(140 104) rotate(-12) scale(1.0)");
+  patch(page, "star", "translate(222 196) rotate(10) scale(0.8)");
+  patch(page, "dye", "translate(108 214) scale(0.66)");
+  patch(page, "bolt", "translate(1000 100) rotate(12) scale(0.98)");
+  patch(page, "flower", "translate(916 196) rotate(-6) scale(0.82)");
+  patch(page, "check", "translate(1034 212) rotate(9) scale(0.7)");
+  const title = {
+    x: 568,
+    y: 150,
+    "text-anchor": "middle",
+    "font-size": 82,
+    "stroke-linejoin": "round",
+  };
+  add(
+    page,
+    "text",
+    { ...title, stroke: "#14202a", "stroke-width": 26, filter: "url(#lift)" },
+    "Patch Collecting",
+  );
+  add(page, "text", { ...title, stroke: "#ff9cc0", "stroke-width": 15 }, "Patch Collecting");
+  add(
+    page,
+    "text",
+    { ...title, fill: "#fff6de", stroke: "#e0246a", "stroke-width": 3 },
+    "Patch Collecting",
+  );
+  add(
+    page,
+    "text",
+    {
+      x: 568,
+      y: 206,
+      "text-anchor": "middle",
+      "font-size": 28,
+      fill: "#ffe07a",
+      stroke: "#14202a",
+      "stroke-width": 8,
+      "stroke-linejoin": "round",
+      "paint-order": "stroke",
+    },
+    "Collect patches and open boxes!",
+  );
+</script>

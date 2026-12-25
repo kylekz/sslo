@@ -1,0 +1,10 @@
+{
+  "name": "Night Out",
+  "album": "One of a Kind",
+  "artists": ["HyunJin", "YeoJin", "ViVi", "Go Won", "Olivia Hye"],
+  "days": {
+    "first": "2027-04-15",
+    "last": "2027-04-29"
+  },
+  "hasBanner": true
+}

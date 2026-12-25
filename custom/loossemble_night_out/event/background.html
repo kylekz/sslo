@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Patch Collecting, behind the boxes</title>
+<!--
+  The back of a denim jacket. The game puts the boxes in the middle and a blue cross at the upper right.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="1100" height="590" viewBox="0 0 1100 590" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { jacket, patch, pin, prepare, threads } from "./patches.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  jacket(page, ["M-20 96Q550 152 1120 96", "M206 118Q236 360 176 610", "M894 118Q864 360 924 610"]);
+  threads(page, 26, 4);
+  patch(page, "check", "translate(74 214) rotate(-9) scale(1.02)");
+  patch(page, "heart", "translate(88 330) rotate(-14) scale(1.08)");
+  patch(page, "dye", "translate(60 476) rotate(10) scale(1.06)");
+  patch(page, "star", "translate(152 520) rotate(12) scale(0.94)");
+  patch(page, "moon", "translate(120 60) rotate(-8) scale(0.72)");
+  patch(page, "bolt", "translate(1026 232) rotate(10) scale(1.06)");
+  patch(page, "flower", "translate(1024 366) rotate(8) scale(1.1)");
+  patch(page, "check", "translate(1048 502) rotate(11) scale(1.02)");
+  patch(page, "heart", "translate(942 524) rotate(12) scale(0.84)");
+  patch(page, "star", "translate(938 58) rotate(-10) scale(0.7)");
+  pin(page, "translate(232 252) rotate(74) scale(0.8)");
+  pin(page, "translate(866 420) rotate(-72) scale(0.8)");
+</script>
