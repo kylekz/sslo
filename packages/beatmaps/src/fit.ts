@@ -1,7 +1,7 @@
 /** Checks whether the notes of a chart fit its music: whether something can be heard where they are. */
 import { SAMPLE_RATE, type Sound } from "./audio.ts";
-import type { Chart } from "./chart.ts";
-import { TICKS_PER_SLOT } from "./features.ts";
+import { type Chart, isSwung } from "./chart.ts";
+import { slotsPerBeat } from "./features.ts";
 import { makeEar } from "./pitches.ts";
 import { TICKS_PER_BEAT } from "./seq.ts";
 
@@ -78,7 +78,7 @@ const compareGroups = (some: ReadonlyArray<number>, others: ReadonlyArray<number
 const ENDING_SECONDS = 4;
 /** Bars that are looked at together, to find the place that fits least. */
 const PART_BARS = 4;
-const SLOTS_PER_BAR = 16;
+const BEATS_PER_BAR = 4;
 /** With fewer notes than this, chance decides too much. */
 const FEWEST_NOTES = 8;
 
@@ -101,9 +101,10 @@ export const makeFitCheck = ({ middle }: Sound) => {
     const [tempo] = tempos;
     if (tempo === undefined || tempos.length > 1)
       throw new Error("only songs with one tempo can be checked");
-    const secondsPerSlot = ((60 / tempo.bpm) * TICKS_PER_SLOT) / TICKS_PER_BEAT;
+    const perBeat = slotsPerBeat(isSwung(notes));
+    const secondsPerSlot = 60 / tempo.bpm / perBeat;
     const times = [...new Set(notes.map(({ tick }) => tick))]
-      .map((tick) => (tick / TICKS_PER_SLOT) * secondsPerSlot)
+      .map((tick) => ((tick / TICKS_PER_BEAT) * 60) / tempo.bpm)
       .filter((time) => time < seconds - ENDING_SECONDS);
     const used = new Set(times.map((time) => Math.round(time / secondsPerSlot)));
     const first = Math.min(...used);
@@ -125,7 +126,7 @@ export const makeFitCheck = ({ middle }: Sound) => {
 
     const score = scoreOf(first, last + 1);
     if (score === undefined) throw new Error("there are too few notes to check");
-    const partSlots = PART_BARS * SLOTS_PER_BAR;
+    const partSlots = PART_BARS * BEATS_PER_BAR * perBeat;
     const parts = Array.from({ length: Math.ceil(last / partSlots) }, (_, part) => ({
       score: scoreOf(part * partSlots, (part + 1) * partSlots) ?? 1,
       from: part * partSlots * secondsPerSlot,

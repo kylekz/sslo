@@ -33,6 +33,8 @@ export interface SongOptions {
   readonly name: string;
   /** The speed, if it is not found correctly. */
   readonly bpm: number | undefined;
+  /** Whether the off-beats come late, as in a shuffle. */
+  readonly isSwung: boolean;
   /** Moves the start of the bars by some beats, which can be parts of one. */
   readonly beats: number;
   /** How many bars to leave out at the start. */
@@ -76,7 +78,7 @@ export const cutAgain = async (name: string, source: string): Promise<void> => {
 
 export const makeSong = async ({ source, name, ...options }: SongOptions): Promise<void> => {
   const full = await readSound(source);
-  const found = findBeats(full, options.bpm);
+  const found = findBeats(full, options);
   const { bpm } = found;
   const beats = { bpm, offset: found.offset + (options.beats * 60) / bpm };
   const part = choosePart(full, beats, { skipped: options.skip, bars: options.bars });
@@ -90,6 +92,7 @@ export const makeSong = async ({ source, name, ...options }: SongOptions): Promi
     bpm,
     offset: 0,
     beats: Math.floor(ticks / TICKS_PER_BEAT),
+    isSwung: options.isSwung,
   });
   const model: Model = await Bun.file(MODEL_FILE).json();
   const notes = generateNotes(model, slots, { amount: options.amount });
@@ -134,5 +137,6 @@ export const makeSong = async ({ source, name, ...options }: SongOptions): Promi
   for (const line of describeCheckup(checkup)) console.warn(line);
   const move = beatsToMove(checkup);
   if (move !== 0) console.warn(`  Try it with --beats ${(options.beats + move) % BEATS_PER_BAR}`);
+  if (checkup.lacksSwing) console.warn("  Try it with --swing");
   console.warn(`Listen to it in ${page}`);
 };

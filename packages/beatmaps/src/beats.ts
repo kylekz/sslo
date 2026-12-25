@@ -9,7 +9,7 @@ import {
   type Spectrum,
   sumBands,
 } from "./audio.ts";
-import { EARLY_SECONDS } from "./features.ts";
+import { EARLY_SECONDS, slotsPerBeat } from "./features.ts";
 
 export interface Beats {
   readonly bpm: number;
@@ -22,8 +22,7 @@ const FASTEST = 160;
 
 /** Music in 4/4 repeats on beats, on halves of beats and on quarters of beats. */
 const PULSES = [1, 2, 4];
-const PLACES = 16;
-const PLACES_PER_BEAT = 4;
+const BEATS_PER_BAR = 4;
 
 /** How strongly a curve repeats at a frequency, and where in the cycle its peaks are. */
 const pulse = (curve: Float32Array, perSecond: number) => {
@@ -72,20 +71,21 @@ const findBpm = (curve: Float32Array): number => {
   return Math.abs(fine - whole) < 0.06 ? whole : fine;
 };
 
-/** For each band, how its rises are shared out between the 16 places of a bar. */
+/** For each band, how its rises are shared out between the places of a bar. */
 const shareOut = (
   rises: Spectrum,
   offset: number,
-  quarter: number,
+  secondsPerPlace: number,
+  places: number,
 ): ReadonlyArray<ReadonlyArray<number>> =>
   range(0, BANDS - 1, 1).map((band) => {
     const curve = sharpen(sumBands(rises, band, band + 1));
-    const sums = Array.from({ length: PLACES }, () => 0);
+    const sums = Array.from({ length: places }, () => 0);
     for (let place = 0; ; place++) {
-      const frame = Math.round((offset + place * quarter) * FRAMES_PER_SECOND);
+      const frame = Math.round((offset + place * secondsPerPlace) * FRAMES_PER_SECOND);
       if (frame >= curve.length) break;
-      sums[place % PLACES] =
-        (sums[place % PLACES] ?? 0) +
+      sums[place % places] =
+        (sums[place % places] ?? 0) +
         Math.max(curve[frame - 1] ?? 0, curve[frame] ?? 0, curve[frame + 1] ?? 0);
     }
     const total = sums.reduce((sum, value) => sum + value, 0);
@@ -112,44 +112,61 @@ const isNear = (beats: number, place: number, tolerance: number): boolean =>
 /** Slower songs than this can be twice as fast. */
 const DOUBLED_BELOW = 100;
 
-const findBeat = (rises: Spectrum, curve: Float32Array, bpm: number) => {
-  const quarter = 60 / bpm / PLACES_PER_BEAT;
-  const turn = pulse(curve, 1 / quarter).phase / (2 * Math.PI);
-  const first = (turn - Math.floor(turn)) * quarter;
-  const shares = shareOut(rises, first, quarter);
+const findBeat = (rises: Spectrum, curve: Float32Array, bpm: number, perBeat: number) => {
+  const secondsPerPlace = 60 / bpm / perBeat;
+  const places = BEATS_PER_BAR * perBeat;
+  const turn = pulse(curve, 1 / secondsPerPlace).phase / (2 * Math.PI);
+  const first = (turn - Math.floor(turn)) * secondsPerPlace;
+  const shares = shareOut(rises, first, secondsPerPlace, places);
   const sum = (bands: ReadonlyArray<number>, place: number) =>
-    bands.reduce((total, band) => total + (shares[band]?.[place % PLACES] ?? 0), 0);
-  // Of the four quarters of a beat, most happens on the first
-  const place = best(range(0, PLACES_PER_BEAT - 1, 1), (candidate) =>
-    range(0, 3, 1).reduce(
-      (total, index) => total + sum(ALL, candidate + index * PLACES_PER_BEAT),
+    bands.reduce((total, band) => total + (shares[band]?.[place % places] ?? 0), 0);
+  // Of all parts of a beat, most happens on the first
+  const place = best(range(0, perBeat - 1, 1), (candidate) =>
+    range(0, BEATS_PER_BAR - 1, 1).reduce(
+      (total, beat) => total + sum(ALL, candidate + beat * perBeat),
       0,
     ),
   );
-  return { offset: first + place * quarter + EARLY_SECONDS, place, sum };
+  return { offset: first + place * secondsPerPlace + EARLY_SECONDS, place, sum };
 };
 
-export const findBeats = (sound: Sound, knownBpm?: number): Beats => {
+interface Known {
+  /** The speed, if it is not found correctly. */
+  readonly bpm?: number | undefined;
+  /** Whether the off-beats come late, as in a shuffle. */
+  readonly isSwung?: boolean;
+}
+
+export const findBeats = (sound: Sound, { bpm: knownBpm, isSwung = false }: Known = {}): Beats => {
+  const perBeat = slotsPerBeat(isSwung);
   const rises = findRises(readSpectra(sound).middle);
   const curve = sharpen(sumBands(rises));
   const firstSound = findFirstSound(sound);
   let bpm = knownBpm ?? findBpm(curve);
-  let found = findBeat(rises, curve, bpm);
+  let found = findBeat(rises, curve, bpm, perBeat);
   const beatsBefore = () => ((firstSound - found.offset) * bpm) / 60;
   if (knownBpm === undefined && bpm < DOUBLED_BELOW && isNear(beatsBefore(), 0.5, 0.06)) {
     // Songs do not begin between two beats, so this one has a beat there too
     bpm *= 2;
-    found = findBeat(rises, curve, bpm);
+    found = findBeat(rises, curve, bpm, perBeat);
   }
   const { offset, place, sum } = found;
   if (isNear(beatsBefore(), 0, 0.12))
     return { bpm, offset: offset + (Math.round(beatsBefore()) * 60) / bpm };
   // Bass and new chords come on the first beat of a bar, and the snare drum on the second and fourth
-  const bar = best(range(0, 3, 1), (index) => {
-    const at = place + index * PLACES_PER_BEAT;
-    return (
-      sum(LOW, at) + (sum(HIGH, at + PLACES_PER_BEAT) + sum(HIGH, at + 3 * PLACES_PER_BEAT)) / 2
-    );
+  const bar = best(range(0, BEATS_PER_BAR - 1, 1), (index) => {
+    const at = place + index * perBeat;
+    return sum(LOW, at) + (sum(HIGH, at + perBeat) + sum(HIGH, at + 3 * perBeat)) / 2;
   });
   return { bpm, offset: offset + (bar * 60) / bpm };
+};
+
+/** In all original songs with more swing than this, the studio put notes on thirds of a beat too. */
+const SWING = 0.58;
+
+/** Whether the off-beats of the music come late: sounds repeat on thirds of a beat, and less on halves and quarters. */
+export const hasSwing = (sound: Sound, bpm: number): boolean => {
+  const curve = sharpen(sumBands(findRises(readSpectra(sound).middle)));
+  const strength = (parts: number) => pulse(curve, (parts * bpm) / 60).strength;
+  return strength(3) > SWING * (strength(2) + strength(4));
 };

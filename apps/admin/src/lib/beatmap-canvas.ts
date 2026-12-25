@@ -63,8 +63,8 @@ export interface Scene {
   readonly selected: Note | undefined;
   readonly faults: ReadonlyArray<Fault>;
   readonly peaks: Float32Array;
-  /** The distance of the thin lines, in ticks. */
-  readonly step: number;
+  /** How many thin lines there are in a beat. */
+  readonly perBeat: number;
   /** Where the song is, in ticks. */
   readonly now: number;
 }
@@ -116,11 +116,12 @@ const drawGrid = (pen: CanvasRenderingContext2D, scene: Scene, view: View, colou
       size,
     );
   }
-  const first = Math.max(0, Math.floor(tickAt(0, view) / scene.step));
-  for (let index = first; xOf(index * scene.step, view) < width; index++) {
-    const beat = (index * scene.step) / TICKS_PER_BEAT;
+  const ticksPerLine = TICKS_PER_BEAT / scene.perBeat;
+  const first = Math.max(0, Math.floor(tickAt(0, view) / ticksPerLine));
+  for (let index = first; xOf(index * ticksPerLine, view) < width; index++) {
+    const beat = index / scene.perBeat;
     const isBar = beat % BEATS_PER_BAR === 0;
-    const x = xOf(index * scene.step, view);
+    const x = xOf(index * ticksPerLine, view);
     pen.fillStyle = Number.isInteger(beat) ? colours.muted : colours.line;
     pen.globalAlpha = isBar || !Number.isInteger(beat) ? 1 : 0.4;
     pen.fillRect(x, RULER, isBar ? 1.5 : 1, height);

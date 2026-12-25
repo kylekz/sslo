@@ -1,6 +1,7 @@
 /** Checks whether the notes of a song fit its music, and whether its bars begin on the right beat. */
 import type { Sound } from "@sslo/beatmaps/audio";
-import { type Chart, fromSeq, type Level, LEVELS } from "@sslo/beatmaps/chart";
+import { hasSwing } from "@sslo/beatmaps/beats";
+import { type Chart, fromSeq, isSwung, type Level, LEVELS } from "@sslo/beatmaps/chart";
 import { findFirstBeat, type FirstBeat } from "@sslo/beatmaps/first-beat";
 import { type Fit, makeFitCheck } from "@sslo/beatmaps/fit";
 import { decodeSeq } from "@sslo/beatmaps/seq";
@@ -21,6 +22,8 @@ const SURE = 0.4;
 export interface Checkup {
   readonly fits: Readonly<Record<Level, Fit>>;
   readonly firstBeat: FirstBeat;
+  /** Whether the music swings and the notes do not. */
+  readonly lacksSwing: boolean;
 }
 
 export const checkSong = (sound: Sound, charts: Readonly<Record<Level, Chart>>): Checkup => {
@@ -30,6 +33,7 @@ export const checkSong = (sound: Sound, charts: Readonly<Record<Level, Chart>>):
   return {
     fits: { easy: check(charts.easy), normal: check(charts.normal), hard: check(charts.hard) },
     firstBeat: findFirstBeat(sound, { bpm, offset: 0 }),
+    lacksSwing: !isSwung(charts.hard.notes) && hasSwing(sound, bpm),
   };
 };
 
@@ -38,7 +42,7 @@ export const beatsToMove = ({ firstBeat: { move, lead } }: Checkup): number =>
   lead < SURE ? 0 : move;
 
 export const describeCheckup = (checkup: Checkup): ReadonlyArray<string> => {
-  const { fits } = checkup;
+  const { fits, lacksSwing } = checkup;
   const move = beatsToMove(checkup);
   return [
     `Fit: ${LEVELS.map((level) => `${level} ${fits[level].score.toFixed(2)}`).join(", ")}`,
@@ -52,6 +56,7 @@ export const describeCheckup = (checkup: Checkup): ReadonlyArray<string> => {
     ...(move === 0
       ? []
       : [`  The bars probably begin ${move} ${move === 1 ? "beat" : "beats"} later`]),
+    ...(lacksSwing ? ["  The off-beats of the music come late, and the notes do not"] : []),
   ];
 };
 
@@ -115,6 +120,7 @@ export const checkOriginals = async (): Promise<string> => {
   const songs = (await readOriginals()).filter((song) => !isFanMade(song));
   const checkups = (await checkAll(songs)).filter((checkup) => checkup !== undefined);
   const wrong = checkups.filter(({ firstBeat }) => firstBeat.move !== 0);
+  const swingless = checkups.filter(({ lacksSwing }) => lacksSwing).length;
   return [
     ...LEVELS.map((level) => {
       const scores = checkups
@@ -125,5 +131,6 @@ export const checkOriginals = async (): Promise<string> => {
     }),
     `The first beat is right in ${checkups.length - wrong.length} of ${checkups.length} songs.`,
     `Wrong answers have a lead of up to ${Math.max(0, ...wrong.map(({ firstBeat }) => firstBeat.lead)).toFixed(2)}`,
+    `${swingless} swung songs have notes that do not swing.`,
   ].join("\n");
 };

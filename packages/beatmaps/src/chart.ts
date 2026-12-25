@@ -1,5 +1,5 @@
 /** Charts as people think of them: taps and holds on lanes. Turns them into the events of a .seq file and back. */
-import type { Seq, SeqEvent, Tempo } from "./seq.ts";
+import { type Seq, type SeqEvent, type Tempo, TICKS_PER_BEAT } from "./seq.ts";
 
 export const LEVELS = ["easy", "normal", "hard"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -39,6 +39,16 @@ const HOLD_GROUPS = [
 ] as const;
 
 export const endOf = ({ tick, joints }: Note): number => joints.at(-1)?.tick ?? tick;
+
+/** Whether the off-beats of a chart are on thirds of a beat, as in a shuffle, and not on quarters. */
+export const isSwung = (notes: ReadonlyArray<Note>): boolean => {
+  const awayFrom = (tick: number, parts: number) => {
+    const place = (tick / TICKS_PER_BEAT) * parts;
+    return Math.abs(place - Math.round(place)) / parts;
+  };
+  const closer = notes.map(({ tick }) => Math.sign(awayFrom(tick, 4) - awayFrom(tick, 3)));
+  return closer.reduce((sum, side) => sum + side, 0) > 0;
+};
 
 export const lengthOf = (tempos: ReadonlyArray<Tempo>): number =>
   tempos.reduce((sum, { ticks }) => sum + ticks, 0);

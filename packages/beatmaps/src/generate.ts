@@ -1,7 +1,8 @@
 /** Makes the notes of a chart from what the model heard in the song. */
 import { BOARDS, endOf, type Level, LEVELS, type Note } from "./chart.ts";
-import { FEATURES, type Slots, TICKS_PER_SLOT } from "./features.ts";
+import { FEATURES, type Slots, slotsPerBeat } from "./features.ts";
 import { type Network, predict, randomFrom } from "./network.ts";
+import { tickOf } from "./seq.ts";
 import {
   type Counted,
   type Gesture,
@@ -23,18 +24,18 @@ type Question = (typeof QUESTIONS)[number];
 type Guess = (question: Question, level: Level, slot: number) => number;
 
 /** Music repeats, so a place counts more if the same place a few bars away sounds like a note too. */
-const REPEATS = [-128, -64, 64, 128];
+const REPEATS_IN_BEATS = [-32, -16, 16, 32];
 const REPEAT_WEIGHT = 0.35;
 
 /** Shorter holds than this feel like a tap. */
 const SHORTEST_HOLD = 96;
 
-const listen = (network: Network, { count, rows }: Slots): Guess => {
+const listen = (network: Network, { count, isSwung, rows }: Slots): Guess => {
   const answers = predict(network, rows);
   return (question, level, slot) => {
     const column = QUESTIONS.indexOf(question) * LEVELS.length + LEVELS.indexOf(level);
     const at = (place: number) => answers[place * network.outputs + column] ?? 0;
-    const others = REPEATS.map((distance) => slot + distance).filter(
+    const others = REPEATS_IN_BEATS.map((beats) => slot + beats * slotsPerBeat(isSwung)).filter(
       (place) => place >= 0 && place < count,
     );
     if (others.length === 0) return at(slot);
@@ -138,12 +139,13 @@ const SLOTS_FOR_HOLD = 3;
 const writeNotes = (
   level: Level,
   places: ReadonlyArray<number>,
-  count: number,
+  { count, isSwung }: Slots,
   guess: Guess,
   style: Style,
   random: () => number,
 ): ReadonlyArray<Note> => {
   const allowed = new Set<number>(BOARDS[level].lanes);
+  const perBeat = slotsPerBeat(isSwung);
   /** As many of the places as the model expects, starting with those it is most sure of. */
   const likely = (question: Question, from: ReadonlyArray<number>) =>
     new Set(
@@ -163,8 +165,8 @@ const writeNotes = (
   let beforeLast: number = BOARDS.easy.lanes[1];
   let lastTick = 0;
   for (const [index, slot] of places.entries()) {
-    const tick = slot * TICKS_PER_SLOT;
-    const ticksLeft = ((places[index + 1] ?? count) - slot) * TICKS_PER_SLOT;
+    const tick = tickOf(slot, perBeat);
+    const ticksLeft = tickOf(places[index + 1] ?? count, perBeat) - tick;
     const both = chords.has(slot) ? draw(style.chords, random) : undefined;
     const pair = both !== undefined && random() < 0.5 ? both.toReversed() : both;
     const lane =
@@ -202,6 +204,6 @@ export const generateNotes = (
   const guess = listen(network, slots);
   const places = choosePlaces(guess, slots, amount);
   const write = (level: Level) =>
-    writeNotes(level, places[level], slots.count, guess, styles[level], randomFrom(seed));
+    writeNotes(level, places[level], slots, guess, styles[level], randomFrom(seed));
   return { easy: write("easy"), normal: write("normal"), hard: write("hard") };
 };

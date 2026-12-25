@@ -1,10 +1,21 @@
 /** Changes to the notes of a chart, for the editor. None of them touches the notes it gets. */
 import { endOf, type Note, type Point } from "./chart.ts";
+import { tickOf, TICKS_PER_BEAT } from "./seq.ts";
 
 type Notes = ReadonlyArray<Note>;
 
-/** The nearest place on a grid. */
-export const snap = (tick: number, step: number): number => Math.round(tick / step) * step;
+const nearestPlace = (tick: number, perBeat: number): number =>
+  Math.round((tick / TICKS_PER_BEAT) * perBeat);
+
+/** The nearest tick on a grid with some places in each beat. */
+export const snap = (tick: number, perBeat: number): number =>
+  tickOf(nearestPlace(tick, perBeat), perBeat);
+
+/** How many ticks it is from here to some places further on the grid. Thirds of a beat are not all the same length. */
+export const ticksTo = (places: number, tick: number, perBeat: number): number => {
+  const here = nearestPlace(tick, perBeat);
+  return tickOf(here + places, perBeat) - tickOf(here, perBeat);
+};
 
 export const inOrder = (notes: Notes): Notes =>
   notes.toSorted((one, other) => one.tick - other.tick || one.lane - other.lane);

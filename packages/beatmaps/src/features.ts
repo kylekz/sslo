@@ -7,27 +7,33 @@ import {
   type Sound,
   type Spectrum,
 } from "./audio.ts";
+import { TICKS_PER_BEAT } from "./seq.ts";
 
 /** Notes go on quarters of a beat, where 95% of the original ones are. */
-export const SLOTS_PER_BEAT = 4;
-export const TICKS_PER_SLOT = 64;
-const SLOTS_PER_BAR = 16;
+const STRAIGHT = 4;
+/** In swung songs the off-beat comes late. The original studio put it on thirds too, in "365" and "Valentine Girl". */
+const SWUNG = 3;
+const BEATS_PER_BAR = 4;
+export const TICKS_PER_SLOT = TICKS_PER_BEAT / STRAIGHT;
+
+export const slotsPerBeat = (isSwung: boolean): number => (isSwung ? SWUNG : STRAIGHT);
 
 /** Neighbouring bands are put together into this many groups. */
 const MIDDLE_GROUPS = 8;
 const SIDE_GROUPS = 4;
 /** Each slot also knows how its neighbours sound. */
 const REACH = 3;
-/** The same place one beat and one bar away. */
-const ECHOES = [-16, -4, 4, 16];
+/** The same place some beats away. */
+const ECHOES = [-BEATS_PER_BAR, -1, 1, BEATS_PER_BAR];
 
 const GROUPS = MIDDLE_GROUPS + SIDE_GROUPS;
 export const FEATURES =
-  GROUPS * (2 * REACH + 1) + MIDDLE_GROUPS + ECHOES.length + 4 + SLOTS_PER_BAR;
+  GROUPS * (2 * REACH + 1) + MIDDLE_GROUPS + ECHOES.length + 4 + BEATS_PER_BAR * STRAIGHT;
 
 export interface Slots {
   readonly count: number;
   readonly seconds: number;
+  readonly isSwung: boolean;
   /** One row of features after another. */
   readonly rows: Float32Array;
 }
@@ -66,12 +72,14 @@ export interface Grid {
   /** When the first bar begins, in seconds. */
   readonly offset: number;
   readonly beats: number;
+  /** Whether the off-beats come late, as in a shuffle. */
+  readonly isSwung?: boolean;
 }
 
 /** What can be heard in each slot: how much sounds rise at its start, and how loud they are until the next one. */
-const listenAt = (sound: Sound, { bpm, offset, beats }: Grid) => {
-  const count = beats * SLOTS_PER_BEAT;
-  const slotFrames = (60 / bpm / SLOTS_PER_BEAT) * FRAMES_PER_SECOND;
+const listenAt = (sound: Sound, { bpm, offset, beats, isSwung = false }: Grid) => {
+  const count = beats * slotsPerBeat(isSwung);
+  const slotFrames = (60 / bpm / slotsPerBeat(isSwung)) * FRAMES_PER_SECOND;
   const frameOf = (slot: number): number =>
     Math.round((offset - EARLY_SECONDS) * FRAMES_PER_SECOND + slot * slotFrames);
 
@@ -116,6 +124,9 @@ const averageRows = (table: Float32Array, columns: number): Float32Array =>
   });
 
 export const describeSlots = (sound: Sound, grid: Grid): Slots => {
+  const { isSwung = false } = grid;
+  const perBeat = slotsPerBeat(isSwung);
+  const perBar = BEATS_PER_BAR * perBeat;
   const { count, onsets, loudness } = listenAt(sound, grid);
   const totals = averageRows(onsets, GROUPS);
   const loudnesses = averageRows(loudness, MIDDLE_GROUPS);
@@ -126,14 +137,16 @@ export const describeSlots = (sound: Sound, grid: Grid): Slots => {
       rows[index++] = onsets[place] ?? 0;
     for (let group = 0; group < MIDDLE_GROUPS; group++)
       rows[index++] = loudness[slot * MIDDLE_GROUPS + group] ?? 0;
-    for (const echo of ECHOES) rows[index++] = totals[slot + echo] ?? 0;
+    for (const echo of ECHOES) rows[index++] = totals[slot + echo * perBeat] ?? 0;
     rows[index++] = loudnesses[slot] ?? 0;
     // Fast songs have fewer notes between their beats
     rows[index++] = grid.bpm / 100 - 1;
     // Songs begin and end with a few bars without notes
-    rows[index++] = Math.min(1, slot / (4 * SLOTS_PER_BAR));
-    rows[index++] = Math.min(1, (count - slot) / (8 * SLOTS_PER_BAR));
-    rows[index + (slot % SLOTS_PER_BAR)] = 1;
+    rows[index++] = Math.min(1, slot / (4 * perBar));
+    rows[index++] = Math.min(1, (count - slot) / (8 * perBar));
+    // The late off-beat is what the half of a beat is in other songs
+    const beat = Math.floor((slot % perBar) / perBeat);
+    rows[index + beat * STRAIGHT + (slot % perBeat)] = 1;
   }
-  return { count, seconds: (grid.beats * 60) / grid.bpm, rows };
+  return { count, seconds: (grid.beats * 60) / grid.bpm, isSwung, rows };
 };

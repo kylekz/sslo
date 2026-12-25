@@ -12,6 +12,7 @@ import {
   replacePart,
   snap,
   startHistory,
+  ticksTo,
   undo,
 } from "../src/edit.ts";
 
@@ -19,8 +20,17 @@ const tap = (tick: number, lane: number): Note => ({ tick, lane, joints: [] });
 const { lanes } = BOARDS.normal;
 
 test("snaps to the grid", () => {
-  expect(snap(130, 64)).toBe(128);
-  expect(snap(161, 64)).toBe(192);
+  expect(snap(130, 4)).toBe(128);
+  expect(snap(161, 4)).toBe(192);
+  expect(snap(160, 3)).toBe(170);
+});
+
+test("goes on to the next place, also on thirds of a beat", () => {
+  expect(ticksTo(1, 170, 3)).toBe(86);
+  expect(ticksTo(-1, 256, 3)).toBe(-86);
+  expect(ticksTo(3, 85, 3)).toBe(256);
+  // A note between two places keeps its distance from them
+  expect(ticksTo(1, 130, 4)).toBe(64);
 });
 
 test("adding keeps the order, and removing takes only one of two notes at once", () => {

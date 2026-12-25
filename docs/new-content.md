@@ -136,6 +136,7 @@ This cuts a part of 60 to 95 seconds and makes three beatmaps. The beatmaps go t
 | `--skip 8`     | The intro is long. This leaves out the first 8 bars                                |
 | `--bars 44`    | The song should be longer or shorter. Otherwise it ends where a new section begins |
 | `--amount 1.2` | It needs more notes, or fewer with `0.8`                                           |
+| `--swing`      | The off-beats come late, as in a shuffle. The command says so if it hears it       |
 
 - **It checks itself** whether the notes fit the music and whether the bars begin on the right beat, and says which option to try if not. [What the numbers mean](songs.md#do-the-notes-fit-the-music).
 - **Check that the whole first chorus is in it.** The script does not know what a chorus is. It prints `start` and `end`, the seconds of the original it used, and many files have their lyrics in them (`ffprobe <file>`).

@@ -5,6 +5,10 @@
 
 export const TICKS_PER_BEAT = 256;
 
+/** The tick of a place, counted from the start, if each beat has that many. Thirds are rounded down, as in the original charts. */
+export const tickOf = (place: number, perBeat: number): number =>
+  Math.floor((place * TICKS_PER_BEAT) / perBeat);
+
 const LAYOUT = 102;
 const OBJECTS = 256;
 const CHANNELS = 32;
