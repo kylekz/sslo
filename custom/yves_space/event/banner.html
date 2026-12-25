@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8" />
-<title>Yves Birthday Space Mission, banner</title>
+<title>Yves Birthday Mission Event, banner</title>
 <!--
   In the list of events and above the missions. The game cuts off about 60 pixels at the left and at the right. The letters
   are Futura, which comes with macOS.
@@ -19,28 +19,29 @@
   }
 </style>
 <script type="module">
-  import { add, orbit, present, sheet, stops, studio } from "./space.js";
+  import { add, measure, present, sheet, studio, tape } from "./space.js";
   const page = sheet(1136, 260);
-  studio(page, 1136, 260, 226);
-  const path = { x: 600, y: 126, rx: 440, ry: 94, turn: -3 };
-  orbit(page, path, 0.48, 0.945, 2.6);
-  stops(page, path, [0.585, 0.645, 0.7, 0.755, 0.81, 0.87, 0.945], 6);
-  present(page, 160, 236, 104);
+  studio(page, 1136, 260, 197);
+  tape(page, 190, 231, 104, 4.6);
+  present(page, 190, 236, 96);
   const words = (y, size, gap, text) => {
     // The space after the last letter would push the line to the left
     for (const attributes of [
-      { stroke: "#04142c", "stroke-width": 8, filter: "url(#blur-6)", opacity: 0.55 },
+      { stroke: "#04142c", "stroke-width": 8, filter: "url(#blur-6)", opacity: 0.5 },
       { fill: "url(#letters)" },
     ])
       add(page, "text", {
-        x: 592 + gap / 2,
+        x: 640 + gap / 2,
         y,
         "font-size": size,
         "letter-spacing": gap,
         ...attributes,
       }).textContent = text;
   };
-  words(94, 32, 13, "YVES BIRTHDAY");
-  words(166, 72, 13, "SPACE MISSION");
-  words(208, 23, 1.6, "Seven days, seven stops, and a little space");
+  words(94, 62, 13, "YVES BIRTHDAY");
+  words(141, 33, 13, "MISSION EVENT");
+  // The words stand in the line that measures the wall, as a number does in a technical drawing
+  words(179, 22, 1.6, "Take your time");
+  measure(page, 372, 540, 172, 1.8);
+  measure(page, 740, 908, 172, 1.8);
 </script>

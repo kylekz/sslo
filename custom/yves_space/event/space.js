@@ -19,23 +19,6 @@ const gradient = (defs, id, kind, place, colours) => {
 export const sheet = (width, height) => {
   const page = add(document.body, "svg", { width, height, viewBox: `0 0 ${width} ${height}` });
   const defs = add(page, "defs");
-  gradient(defs, "silver-ball", "radial", { cx: 0.36, cy: 0.3, r: 0.76 }, [
-    "#ffffff",
-    "#f1f4f7",
-    "#b4bdc7",
-    "#4d5763",
-    "#1c2531",
-    "#8d98a5",
-    "#dfe5eb",
-  ]);
-  gradient(defs, "red-ball", "radial", { cx: 0.36, cy: 0.3, r: 0.76 }, [
-    "#ff9c88",
-    "#dd4634",
-    "#bd2f20",
-    "#8f1c11",
-    "#5c0e08",
-    "#8f2015",
-  ]);
   gradient(defs, "letters", "linear", { x1: 0, y1: 0, x2: 0, y2: 1 }, [
     "#ffffff",
     "#ffffff",
@@ -80,12 +63,12 @@ export const sheet = (width, height) => {
  * Polished silver wire. A round wire shows the studio as thin bands: its dark edges, the light, and the horizon. Each
  * band is the same line again, thinner and a little moved.
  */
-export const wire = (parent, d, width, shadow = 0.6) => {
+export const wire = (parent, d, width) => {
   const one = add(parent, "g", {
     fill: "none",
     "stroke-linecap": "round",
     "stroke-linejoin": "round",
-    style: `filter: drop-shadow(${width * 0.2}px ${width * 0.45}px ${width * 0.4}px rgb(1 4 11 / ${shadow * 100}%))`,
+    style: `filter: drop-shadow(${width * 0.2}px ${width * 0.45}px ${width * 0.4}px rgb(1 4 11 / 60%))`,
   });
   for (const [stroke, wide, x, y] of [
     ["#0e1522", 1, 0, 0],
@@ -102,16 +85,6 @@ export const wire = (parent, d, width, shadow = 0.6) => {
       transform: `translate(${x * width} ${y * width})`,
     });
 };
-
-/** A small ball, of silver like the one at the ear of Yves, or red like the top. */
-export const ball = (parent, x, y, r, colour = "silver") =>
-  add(parent, "circle", {
-    cx: x,
-    cy: y,
-    r,
-    fill: `url(#${colour}-ball)`,
-    style: `filter: drop-shadow(${r * 0.14}px ${r * 0.32}px ${r * 0.3}px rgb(1 4 11 / 60%))`,
-  });
 
 /** The bow of the card border. Its middle is at x and y, and it is about 86 times `size` wide. */
 export const bow = (parent, x, y, size) => {
@@ -132,42 +105,20 @@ export const bow = (parent, x, y, size) => {
   wire(one, "M-4 6.6Q0 3 4.4 6", 3.4);
 };
 
-/** A point on an ellipse that is turned. `share` goes from 0 to 1, starts at the right and runs clockwise. */
-const around = ({ x, y, rx, ry, turn }, share) => {
-  const [angle, lean] = [share * Math.PI * 2, (turn * Math.PI) / 180];
-  const [across, down] = [Math.cos(angle) * rx, Math.sin(angle) * ry];
-  return [
-    x + across * Math.cos(lean) - down * Math.sin(lean),
-    y + across * Math.sin(lean) + down * Math.cos(lean),
-  ];
-};
-
-/** A part of an orbit as thin wire. */
-export const orbit = (parent, ellipse, from, to, width) => {
-  const points = Array.from({ length: 161 }, (_, index) =>
-    around(ellipse, from + ((to - from) * index) / 160)
-      .map((value) => value.toFixed(2))
-      .join(" "),
-  );
-  wire(parent, `M${points.join("L")}`, width, 0.4);
-};
-
-/** The seven stops, one for each day. The last one is red. */
-export const stops = (parent, ellipse, shares, r) => {
-  for (const [index, share] of shares.entries()) {
-    const isLast = index === shares.length - 1;
-    ball(parent, ...around(ellipse, share), isLast ? r * 1.5 : r, isLast ? "red" : "silver");
-  }
-};
+/** A fine line with an end mark at both sides, as in a technical drawing. It measures the empty room between two things. */
+export const measure = (parent, from, to, y, width) =>
+  add(parent, "path", {
+    d: `M${from} ${y}H${to}M${from} ${y - width * 3.4}V${y + width * 3.4}M${to} ${y - width * 3.4}V${y + width * 3.4}`,
+    fill: "none",
+    stroke: "#fff",
+    "stroke-width": width,
+  });
 
 /**
- * The name of the theme in Futura, with a lot of space between the letters. The C holds a small ball, like the silver
- * ring at the ear of Yves. `right` is where the letters end. Returns how wide it is.
+ * The name of the theme in Futura. The letter in the middle has a lot of room for itself, as if the others had made way.
+ * `right` is where the letters end. Returns where that room begins and ends.
  */
-export const name = (
-  parent,
-  { right, y, size, gap, fill = "url(#letters)", dot = "url(#red-ball)", ...more },
-) => {
+export const name = (parent, { right, y, size, gap, room, fill = "url(#letters)", ...more }) => {
   const letters = [..."SPACE"].map((letter) => {
     const text = add(parent, "text", {
       y,
@@ -181,20 +132,18 @@ export const name = (
     return text;
   });
   const widths = letters.map((letter) => letter.getComputedTextLength());
-  const total = widths.reduce((sum, width) => sum + width, 0) + gap * (letters.length - 1);
-  let x = right - total;
-  for (const [index, letter] of letters.entries()) {
-    letter.setAttribute("x", x);
-    if (index === 3 && dot)
-      add(parent, "circle", {
-        cx: x + size * 0.665,
-        cy: y - size * 0.372,
-        r: size * 0.07,
-        fill: dot,
-      });
-    x += widths[index] + gap;
-  }
-  return total;
+  let end = right;
+  const starts = [gap, room, room, gap, 0]
+    .map((after, index) => ({ after, index }))
+    .toReversed()
+    .map(({ after, index }) => {
+      const start = end - after - widths[index];
+      letters[index].setAttribute("x", start);
+      end = start;
+      return start;
+    })
+    .toReversed();
+  return [starts[1] + widths[1], starts[3]];
 };
 
 /** The wall of the studio in the photos: deep blue that gets lighter downwards, with a dark floor if it has a horizon. */
@@ -262,10 +211,62 @@ export const present = (parent, x, y, size) => {
   bow(one, 0, -95, 1);
 };
 
-/** The silver ring with a ball that Yves wears at the ear, as large as a sculpture. */
-export const hoop = (parent, x, y, r) => {
-  const open = 0.42;
-  const end = (angle) => `${x + Math.cos(angle) * r} ${y + Math.sin(angle) * r}`;
-  wire(parent, `M${end(open)}A${r} ${r} 0 1 1 ${end(-open)}`, r * 0.17);
-  ball(parent, x + r * 1.0, y, r * 0.2, "red");
+/** A circle of white tape on the floor, which nobody steps into, and the light that falls into it. */
+export const tape = (parent, x, y, reach, width) => {
+  const [high, thin] = [reach * 0.24, width * 0.42];
+  const oval = (across, down) =>
+    `M${x - across} ${y}A${across} ${down} 0 1 0 ${x + across} ${y}A${across} ${down} 0 1 0 ${x - across} ${y}Z`;
+  add(parent, "path", {
+    d: oval(reach, high),
+    fill: "#a9cbea",
+    opacity: 0.2,
+    filter: "url(#blur-14)",
+  });
+  add(parent, "path", {
+    d: oval(reach, high) + oval(reach - width, high - thin),
+    fill: "#f3f7fb",
+    "fill-rule": "evenodd",
+    opacity: 0.94,
+  });
+};
+
+/** One red chair with legs of silver wire. It stands on y, and its middle is at x. */
+export const chair = (parent, x, y, size) => {
+  const one = add(parent, "g", { transform: `translate(${x} ${y}) scale(${size / 100})` });
+  add(one, "ellipse", {
+    cx: 3,
+    cy: -3,
+    rx: 34,
+    ry: 6.5,
+    fill: "#020a16",
+    opacity: 0.7,
+    filter: "url(#blur-2)",
+  });
+  // The legs at the back, the posts of the backrest, and the legs at the front
+  for (const side of [-1, 1]) {
+    wire(one, `M${side * 16} -46L${side * 20} -9`, 2);
+    wire(one, `M${side * 14} -50V-74`, 2.2);
+  }
+  add(one, "path", {
+    d: "M-19 -101Q0 -105 19 -101Q22.6 -100.4 22.4 -96.4L21 -75Q20.8 -71.6 17.4 -71.2Q0 -68.6 -17.4 -71.2Q-20.8 -71.6 -21 -75L-22.4 -96.4Q-22.6 -100.4 -19 -101Z",
+    fill: "url(#box)",
+    style: "filter: drop-shadow(0.4px 1.4px 1.2px rgb(1 4 11 / 55%))",
+  });
+  add(one, "path", {
+    d: "M-18.6 -100.2Q0 -104 18.6 -100.2",
+    fill: "none",
+    stroke: "#f0988b",
+    "stroke-width": 0.9,
+    opacity: 0.8,
+  });
+  for (const side of [-1, 1]) wire(one, `M${side * 21} -42L${side * 26} -1`, 2.4);
+  add(one, "path", {
+    d: "M-21 -55H21Q23.4 -55 24.2 -52.6L27 -45.4Q27.6 -43 25 -43H-25Q-27.6 -43 -27 -45.4L-24.2 -52.6Q-23.4 -55 -21 -55Z",
+    fill: "url(#lid)",
+  });
+  add(one, "path", {
+    d: "M-27 -45.4Q-27.4 -43 -25 -43H25Q27.4 -43 27 -45.4V-42Q27 -39 24 -39H-24Q-27 -39 -27 -42Z",
+    fill: "#8a1c12",
+  });
+  add(one, "path", { d: "M-26.4 -44H26.4", stroke: "#f0988b", "stroke-width": 0.8, opacity: 0.75 });
 };

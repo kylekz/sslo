@@ -3,8 +3,8 @@
 <title>Space, lobby banner</title>
 <!--
   The banner in the lobby, four times as large as in the game. The lowest 18 pixels there belong to the dots of the lobby.
-  The cards are those of the theme with their border, in front of the blue wall of the photos. The README of the border
-  explains how to export it.
+  The cards are those of the theme with their border, in front of the blue wall of the photos, with room between them.
+  The fine line measures the empty room around the letter in the middle. The README of the border explains how to export it.
 -->
 <style>
   body {
@@ -44,26 +44,19 @@
   }
 </style>
 <script type="module">
-  import { name, orbit, sheet, stops, studio } from "../event/space.js";
+  import { measure, name, sheet, studio } from "../event/space.js";
   const page = sheet(1320, 480);
   studio(page, 1320, 480);
-  // One wide orbit around the name and behind the cards, with a stop for each day
-  const path = { x: 760, y: 205, rx: 900, ry: 180, turn: -4 };
-  orbit(page, path, 0, 1, 3.4);
-  stops(page, path, [0.729, 0.698, 0.663, 0.622, 0.348, 0.308, 0.275], 8);
-  name(page, { right: 606, y: 264, size: 128, gap: 36 });
+  const [from, to] = name(page, { right: 590, y: 250, size: 108, gap: 15, room: 82 });
+  measure(page, from + 6, to - 6, 288, 2.4);
 
-  // The outer ones first, so that the middle one lies on top
-  for (const [person, place] of [
-    ["dance", -1],
-    ["rhythm", 1],
-    ["vocal", 0],
-  ]) {
+  // The cards keep their distance as well
+  for (const [index, person] of ["dance", "vocal", "rhythm"].entries()) {
     const card = document.createElement("div");
     card.className = "card";
-    card.style.left = `${858 + place * 186}px`;
-    card.style.top = `${36 + Math.abs(place) * 14}px`;
-    card.style.transform = `rotate(${place * 5}deg) scale(${1.04 - Math.abs(place) * 0.08})`;
+    card.style.left = `${619 + index * 216}px`;
+    card.style.top = "42px";
+    card.style.transform = "scale(0.78)";
     for (const [source, part] of [
       [`../${person}/card.jpg`, "photo"],
       ["../border/border.png", "border"],

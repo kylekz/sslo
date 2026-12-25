@@ -1,11 +1,11 @@
 {
   "kind": "missions",
   "name": {
-    "english": "Yves Birthday Space Mission",
-    "korean": "이브 생일 스페이스 미션"
+    "english": "Yves Birthday Mission Event",
+    "korean": "이브 생일 미션 이벤트"
   },
   "help": {
-    "english": "May 24th, Happy Birthday to Yves!\nSeven days, seven stops, and a little space.\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'Space'.",
+    "english": "May 24th, Happy Birthday to Yves!\nNo rush: a few songs a day are enough.\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'Space'.",
     "korean": "5월 24일, 이브의 생일을 축하해요!\n\n이벤트 기간 : {period}\n\n※ 아이템 보상은 이벤트 기간에만 받을 수 있어요."
   },
   "footerTitle": {
@@ -41,12 +41,12 @@
     },
     {
       "title": {
-        "english": "Seven Stops",
-        "korean": "일곱 정거장"
+        "english": "Day by Day",
+        "korean": "하루하루"
       },
       "description": {
-        "english": "One stop a day, from the first song to the newest album!",
-        "korean": "하루에 한 곳씩, 첫 곡부터 최신 앨범까지!"
+        "english": "A little time for Yves every day, from the first song to the newest album!",
+        "korean": "하루에 조금씩, 첫 곡부터 최신 앨범까지!"
       },
       "missions": [
         {

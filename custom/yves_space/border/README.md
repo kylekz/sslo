@@ -12,19 +12,19 @@ sslo album border yves_space
 
 ## The other pictures
 
-The letters are Futura, which only macOS has. The ball in the C is a hint to the silver ring with a ball that Yves wears at the ear. In the event, the wire becomes an orbit with seven stops, one for each day.
+The name is about distance: room for one person. So the letter in the middle has a lot of room, and a fine line measures it, as in a technical drawing. In the event, a red present and a red chair stand alone in a circle of tape on the floor of the studio. The letters are Futura, which only macOS has.
 
-| Page                            | Size        | What it is                                           |
-| ------------------------------- | ----------- | ---------------------------------------------------- |
-| `../lettering/on-cards.html`    | `596,88`    | The name of the theme on cards                       |
-| `../lettering/below-decks.html` | `932,180`   | The same below decks                                 |
-| `../news/banner.html`           | `1320,480`  | The banner in the lobby, which shows the cards       |
-| `../event/banner.html`          | `1136,260`  | The banner in the list of events                     |
-| `../event/backdrop.html`        | `1136,640`  | The studio of the photos with a present and an orbit |
-| `../event/tab.html`             | `1136,1134` | Behind the missions                                  |
-| `../event/footer.html`          | `1136,260`  | The best reward                                      |
+| Page                            | Size        | What it is                                        |
+| ------------------------------- | ----------- | ------------------------------------------------- |
+| `../lettering/on-cards.html`    | `596,88`    | The name of the theme on cards                    |
+| `../lettering/below-decks.html` | `932,180`   | The same below decks                              |
+| `../news/banner.html`           | `1320,480`  | The banner in the lobby, which shows the cards    |
+| `../event/banner.html`          | `1136,260`  | The banner in the list of events                  |
+| `../event/backdrop.html`        | `1136,640`  | The empty studio of the photos with one red chair |
+| `../event/tab.html`             | `1136,1134` | Behind the missions                               |
+| `../event/footer.html`          | `1136,260`  | The best reward                                   |
 
-`../event/space.js` draws the wire, the bow, the balls, the studio and the name. In the folder of a page, this exports it again, here the lettering on cards:
+`../event/space.js` draws the name, the measuring line, the studio, the silver wire with its bow, the present and the chair. In the folder of a page, this exports it again, here the lettering on cards:
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --hide-scrollbars \

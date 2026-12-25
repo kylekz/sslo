@@ -14,29 +14,17 @@
   }
 </style>
 <script type="module">
-  import { add, name, sheet } from "../event/space.js";
+  import { measure, name, sheet } from "../event/space.js";
   const page = sheet(932, 180);
-  name(page, {
-    right: 758,
-    y: 130,
-    size: 116,
-    gap: 58,
+  const [from, to] = name(page, {
+    right: 800,
+    y: 118,
+    size: 124,
+    gap: 18,
+    room: 122,
     fill: "#fff",
-    dot: "#fff",
     stroke: "#fff",
     "stroke-width": 2.6,
   });
-  // An orbit around the name, open where the letters are, with a stop at each side
-  add(page, "path", {
-    d: "M150 118C78 104 40 86 60 66C84 42 250 22 466 22M782 62C854 76 892 94 872 114C848 138 682 158 466 158",
-    fill: "none",
-    stroke: "#fff",
-    "stroke-width": 5,
-    "stroke-linecap": "round",
-  });
-  for (const [x, y] of [
-    [60, 66],
-    [872, 114],
-  ])
-    add(page, "circle", { cx: x, cy: y, r: 12, fill: "#fff" });
+  measure(page, from + 8, to - 8, 152, 5);
 </script>

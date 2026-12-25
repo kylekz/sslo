@@ -16,8 +16,8 @@
 <script type="module">
   import { add, name, sheet } from "../event/space.js";
   const page = sheet(596, 88);
-  const place = { right: 576, y: 73, size: 75, gap: 24 };
-  const shadow = { ...place, fill: "#020814", dot: "#020814", stroke: "#020814" };
+  const place = { right: 576, y: 73, size: 76, gap: 11, room: 42 };
+  const shadow = { ...place, fill: "#020814", stroke: "#020814" };
   name(add(page, "g", { filter: "url(#blur-6)", opacity: 0.9 }), { ...shadow, "stroke-width": 9 });
   name(add(page, "g", { filter: "url(#blur-2)", opacity: 0.8 }), { ...shadow, "stroke-width": 4 });
   name(add(page, "g"), { ...place, stroke: "url(#letters)", "stroke-width": 1.6 });
