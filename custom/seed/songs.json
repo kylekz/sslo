@@ -383,6 +383,42 @@
       "name": "Goldfish",
       "group_code": 50023,
       "is_hidden": false
+    },
+    {
+      "code": 30065,
+      "name": "FANATICISM",
+      "group_code": 50024,
+      "is_hidden": false
+    },
+    {
+      "code": 30066,
+      "name": "TTYL",
+      "group_code": 50024,
+      "is_hidden": false
+    },
+    {
+      "code": 30067,
+      "name": "Cotton Candy",
+      "group_code": 50024,
+      "is_hidden": false
+    },
+    {
+      "code": 30068,
+      "name": "Confessions",
+      "group_code": 50024,
+      "is_hidden": false
+    },
+    {
+      "code": 30069,
+      "name": "Hocus Pocus",
+      "group_code": 50024,
+      "is_hidden": false
+    },
+    {
+      "code": 30070,
+      "name": "Secret Diary",
+      "group_code": 50024,
+      "is_hidden": false
     }
   ],
   "changed": [

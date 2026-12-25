@@ -1959,6 +1959,106 @@
       "is_own_picture": false,
       "small_picture": "/custom/8bb5ca307f5372d07efc713d5cd3a4e56dbd32b6a561f9c542ebfee9438fe63a.png",
       "large_picture": "/custom/2f88b5b8f48f1a45fb033429fe8e0c409a616d7a0082c04cb796417528928607.png"
+    },
+    {
+      "//": "TTYL, HyunJin",
+      "code": 50197,
+      "theme_code": 50025,
+      "member_code": 50093,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/bdc424268f8dad84349d14d9a8b3da1f838d33164c3b3b862dcb55a03edcf13e.png",
+      "large_picture": "/custom/a9aac6dd4d5ab4ba712e416d835c7fba1c3a4297fe6d083105c996e7faf02650.png"
+    },
+    {
+      "//": "TTYL, HyunJin",
+      "code": 50198,
+      "theme_code": 50025,
+      "member_code": 50093,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/06310ae536357c0cd24929b81719eaf6c4d44ea3776bb95023596daa37d76491.png",
+      "large_picture": "/custom/c655c42856376ea59868c760c0834a3ad6ca94e62cab49fda7114ece4d6357b3.png"
+    },
+    {
+      "//": "TTYL, YeoJin",
+      "code": 50199,
+      "theme_code": 50025,
+      "member_code": 50094,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/27483a43d13071d8d1521a0905a0bf0aefad7583eb25710e4328fcd313d4c80d.png",
+      "large_picture": "/custom/01dbbb9ae3fce34f028d8bd4da491febe1659e18c45b84866c85314c7b09ba9e.png"
+    },
+    {
+      "//": "TTYL, YeoJin",
+      "code": 50200,
+      "theme_code": 50025,
+      "member_code": 50094,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/ebdae444c588624e908f347300a6fbfa16d9c12c0b8574a38d5b92ecdb841099.png",
+      "large_picture": "/custom/f84c83eb662dad10181717f81f58946000d6eb28b1684be8d49e2aecdbdaf81b.png"
+    },
+    {
+      "//": "TTYL, ViVi",
+      "code": 50201,
+      "theme_code": 50025,
+      "member_code": 50095,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/21e0308cf0927c888c26185458087cdf85afc39bbf7ee40949ee0079724ad3cd.png",
+      "large_picture": "/custom/4185e75ebe643f6238815255c33d7f9b3f87de55c31cbf6d8cb1f32afafbaf79.png"
+    },
+    {
+      "//": "TTYL, ViVi",
+      "code": 50202,
+      "theme_code": 50025,
+      "member_code": 50095,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/90d0f637563ac751246b2a3bb691141282c26b082de90461eed78c63593be2df.png",
+      "large_picture": "/custom/48ae9012342ea5e3ab28ed1aaa13bb94b6fbefb7aadfd86878994afb20c90091.png"
+    },
+    {
+      "//": "TTYL, Go Won",
+      "code": 50203,
+      "theme_code": 50025,
+      "member_code": 50096,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/815e14131348ebaa9ac72938899eec4fb33657dda77089d241b6ec6c8fc6425a.png",
+      "large_picture": "/custom/e5ab207f16bb76d3aee01d3035564a70e53637d10359ef1378cf2fe297eb3da6.png"
+    },
+    {
+      "//": "TTYL, Go Won",
+      "code": 50204,
+      "theme_code": 50025,
+      "member_code": 50096,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/7d21dc49b22a031d3b354a2e223a84acbeaaf90bf10d352738762fe76329c0c2.png",
+      "large_picture": "/custom/3abda2eaf1f5a334f29177a6d20f14bf7e38f1880127b1d2b16493a7563b2a6e.png"
+    },
+    {
+      "//": "TTYL, Olivia Hye",
+      "code": 50205,
+      "theme_code": 50025,
+      "member_code": 50097,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/5edfdf68271f3a83b8a46a95d336e7b8f87180abccbe33f4d56c9adbe1a720de.png",
+      "large_picture": "/custom/b9e6afb27465df14049e026a31084d96546252fc00c18b655f2240bf2a34e80a.png"
+    },
+    {
+      "//": "TTYL, Olivia Hye",
+      "code": 50206,
+      "theme_code": 50025,
+      "member_code": 50097,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/30bada60885d181ed572620d9955a9f13caeda2bbd118c4728503bf2afbe50c8.png",
+      "large_picture": "/custom/dfef63248e5271ddba6e48817ab050a8fbc250478956d0c5810b29be070e3352.png"
     }
   ],
   "changed": [

@@ -215,6 +215,15 @@
       "edges_code": 1026,
       "small_name": "/custom/3060873e77bdc833cacfdf4a38fe14968b4afaa0162655237eb2238b4389c9ca.png",
       "large_name": "/custom/b49f6dac76b07bcb8d1c738a95beceff792f00d807df26b7ed39b7376dfcaaff.png"
+    },
+    {
+      "code": 50025,
+      "release_id": 50025,
+      "name": "TTYL",
+      "group_code": 50024,
+      "edges_code": 1027,
+      "small_name": "/custom/0507f31b400a0fa68e7bd140c5513d627e54235485f1fd66fd38dcb4dfc662a2.png",
+      "large_name": "/custom/b80dc5d09e0bb3e80864349cedf48ce059a4515fd161d86507415e36332a4f49.png"
     }
   ],
   "changed": [

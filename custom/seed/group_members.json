@@ -1011,6 +1011,61 @@
       "portrait": "/custom/a66b9477851438da55e12f219c31d7da33ca4bc52b22e4fabff8c9f87b92e757.png",
       "small_placeholder": "/custom/14437c3867fc742360ad768d5a7423780ee9dd533b2a8006f5596d58b3b70f38.png",
       "large_placeholder": "/custom/2e8110d9d4d3330e6431522a1d125b044a19c9d1d2a0dadf6057e62d1fce592a.png"
+    },
+    {
+      "//": "TTYL, HyunJin",
+      "code": 50093,
+      "group_code": 50024,
+      "artist_code": 2,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_hyunjin.png",
+      "portrait": "/custom/180b4b3cb2bbe9cd02271fb6d6d84d8f919affa28ccbe0a14a5ff1a8cc5d30d0.png",
+      "small_placeholder": "/custom/0355605be581af5eb71fb74fe24bb9f7313bced952a26ce37238b0dc07405c5a.png",
+      "large_placeholder": "/custom/380fba025548cb5a4b5ddbd433b80a505de885832c21a75d3ac7c16733db397f.png"
+    },
+    {
+      "//": "TTYL, YeoJin",
+      "code": 50094,
+      "group_code": 50024,
+      "artist_code": 4,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yeojin.png",
+      "portrait": "/custom/c0331f6720e9b2bf32764fc2d6611a2d4a84d57af5a8c8a1388575ef02e22875.png",
+      "small_placeholder": "/custom/7c0be094b72739f87375a5cf50c6a0e5d71f10d3c82c454c16e74cf4b626b925.png",
+      "large_placeholder": "/custom/9f21191d4e47f2e56e84be3367651524a3cf2de0cceff4db58a3a4c21dbdb36d.png"
+    },
+    {
+      "//": "TTYL, ViVi",
+      "code": 50095,
+      "group_code": 50024,
+      "artist_code": 5,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_vivi.png",
+      "portrait": "/custom/a13b3c249512ae5eddbd658bdcbb7b416eb60d6585a6bd9c8d8077c01fc92a3b.png",
+      "small_placeholder": "/custom/9820ee892bff1f0724fbfa15c50c4abb1526c3e04f5e4a54ad5d488a5b53bd74.png",
+      "large_placeholder": "/custom/de955198f59814f878e3e30301aecc7c4a6f8b5a3e2ce6c72c393c2ea68531a9.png"
+    },
+    {
+      "//": "TTYL, Go Won",
+      "code": 50096,
+      "group_code": 50024,
+      "artist_code": 10,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_go_won.png",
+      "portrait": "/custom/c60149c009ff47e7a5fdd9e369918feff184999e9d4ada2c8bd40f4ed376ba12.png",
+      "small_placeholder": "/custom/6573afb9cf570d68ff16930deed843687aa2c7cd22114f71c9696c9ad9550c5a.png",
+      "large_placeholder": "/custom/130d3a78ab675bcda19a682eb41d247ff7c62bcbfa37afcd48b1ccb836de7b24.png"
+    },
+    {
+      "//": "TTYL, Olivia Hye",
+      "code": 50097,
+      "group_code": 50024,
+      "artist_code": 11,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_olivia_hye.png",
+      "portrait": "/custom/c63362ca70e8b25de7f8862cf53f9d2ef6978b13355056169667f101a684946f.png",
+      "small_placeholder": "/custom/1f6d26eafaa11fb6f1ce22bbcad5cfc2451296fd1569cafa6687a1e549284796.png",
+      "large_placeholder": "/custom/9af67015e8b513794a9d1a8e797dc62ded3ae32ae380590a560680cd1b87b6ae.png"
     }
   ],
   "changed": [

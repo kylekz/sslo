@@ -229,6 +229,16 @@
       "album_picture": "/custom/b1eff76caea803ca46398f286d6d3998653cbca9f87964859ac2bb4880e09e56.png",
       "album_colour": "#c9c1c0",
       "album_text_colour": "#222222"
+    },
+    {
+      "code": 50024,
+      "name": "TTYL",
+      "emblem": "/custom/0d3c50a3614fa9c525106e33822e19acf5d6e24a66b470447c3239c593583c98.png",
+      "cover": "/custom/12f61ddfc232470611c985c8295018c87a910341fda8bad8412fd78299eebc10.png",
+      "background": "/custom/10d7c06b5b8aec9b50c4d2d0df408165001a3c2cbc07aa5332d7071a222b88f6.png",
+      "album_picture": "/custom/b62f55d60893c5d5828d085609823d490ea5d86b83597a44281b7a1940e8eacc.png",
+      "album_colour": "#cbd598",
+      "album_text_colour": "#222222"
     }
   ],
   "changed": [

@@ -233,6 +233,15 @@
       "grade_a": "/custom/b0902d17ef052f21d9e8314e01aa65b6fb18016996df640ec3c542156e96b0ae.png",
       "grade_s": "/custom/990db10abd0bbb8233ebea0b04fa637c94772f84c9d3fec03465006e593ee5dc.png",
       "grade_r": "/custom/933aacb6bc1cceb282cc0ecfd5f4f93c87fbdca4ac04b215240105539471186e.png"
+    },
+    {
+      "code": 1027,
+      "name": "TTYL",
+      "grade_c": "/custom/1ed31bd1109f9c13ce56becc27fab28192de938ab87f9f29e54a7c4aaf3de9b3.png",
+      "grade_b": "/custom/7ca8f57653ac74021c168303f31fb83f06f5b2de8615bded2f1f50d16fd9b3fc.png",
+      "grade_a": "/custom/8fc69bc117e934a7f4c9d24746e1c0f61abf63f85954b014564fde2e6f0b03f7.png",
+      "grade_s": "/custom/ee73987f08ab0fef164d6d6b8b5c2aef4870bc1ed4639fc4413c75c543ae2804.png",
+      "grade_r": "/custom/2555be44d0df1247b939aaf47339047ef4b1d321b37a7ed96da81292695facae.png"
     }
   ],
   "changed": [],
