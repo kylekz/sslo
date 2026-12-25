@@ -58,6 +58,23 @@ They are a section at the top of the game's settings:
 
 **What this cannot do:** new C# classes, and layouts made in Unity. The game can load such layouts from a bundle, which `CardDetailView.LoadAssetBundle` does for the space behind some cards. They would need the editor of Unity 2020.3.25, and nobody has tried.
 
+## What could come next
+
+Nobody has tried any of this. It was only read from the code, as a place to start.
+
+| Idea                                                          | What the game already has                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A practice mode                                               | Rehearsals. `GameControl.SelectedRehearsal` is always off, but the loading, song and result screens still ask for it (`RehearsalModeState`). `RehearsalConfigPopup` has the settings, and our server [answers the calls](song-loop.md#gamerehearsalstagestart-params-uid-token-musiccode-difficulty-noticeversion) |
+| Songs that play themselves, such as to check a beatmap by ear | `IngameView.IsAutoPlay`. `UpdateViewNotes` still looks at it in every frame, and then calls `UpdateAutoPlay`. There is also `IsTestMode`                                                                                                                                                                           |
+| Marking a wrong place in a beatmap while it plays             | Nothing. It needs a button, a call and a mark in the panel's editor                                                                                                                                                                                                                                                |
+| More about a result, such as early and late                   | `CheckJudgementByTiming` knows how far off each note was                                                                                                                                                                                                                                                           |
+| Playing against an earlier run                                | The layouts of the unfinished music battle                                                                                                                                                                                                                                                                         |
+| Slower songs                                                  | `AudioSource.set_pitch`. Whether the notes would follow is open                                                                                                                                                                                                                                                    |
+
+**Most of these need more than `replace`.** It only catches methods that Unity calls by itself. When the game calls its own methods, it jumps to them directly. Such a method needs a change in the code of both versions, as in [patches.md](patches.md#adding-a-patch), which then jumps to ours.
+
+**Others who do this:** Beat Saber on the Quest is a rhythm game that is made the same way, and its players wrote [a guide for mods](https://bsmg.wiki/modding/quest/intro.html). [frida-il2cpp-bridge](https://github.com/vfsfitvnm/frida-il2cpp-bridge) looks into a running game, which could save time while exploring. Neither knows this game.
+
 ## The iPhone
 
 `sslo build iphone --test-tools` puts the same code into the library that the iPhone game [already loads](patches.md#filling-the-iphone-duos-screen). Only the name of the game's code and the way to print differ.
