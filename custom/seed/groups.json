@@ -239,6 +239,16 @@
       "album_picture": "/custom/b62f55d60893c5d5828d085609823d490ea5d86b83597a44281b7a1940e8eacc.png",
       "album_colour": "#cbd598",
       "album_text_colour": "#222222"
+    },
+    {
+      "code": 50025,
+      "name": "I Did",
+      "emblem": "/custom/49d0a6995cad9d58329ef53016acd226191ff1763aa0f6c3b752fc4a444a808f.png",
+      "cover": "/custom/51b9d47f6e8e0256a8bc1cc5ed73d10ad396d32abfb4383fcd0dc0769e5dc254.png",
+      "background": "/custom/6d13993c4b69b78f0add5be25be3a53f0ce43b97b21fbf05a427f5cb8e8c0ad8.png",
+      "album_picture": "/custom/a0de5193d304919e0cb0854e508762207f26a83091d14f69d1df7dc1fd8c7dfb.png",
+      "album_colour": "#b2b3b5",
+      "album_text_colour": "#222222"
     }
   ],
   "changed": [

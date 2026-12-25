@@ -1066,6 +1066,39 @@
       "portrait": "/custom/c63362ca70e8b25de7f8862cf53f9d2ef6978b13355056169667f101a684946f.png",
       "small_placeholder": "/custom/1f6d26eafaa11fb6f1ce22bbcad5cfc2451296fd1569cafa6687a1e549284796.png",
       "large_placeholder": "/custom/9af67015e8b513794a9d1a8e797dc62ded3ae32ae380590a560680cd1b87b6ae.png"
+    },
+    {
+      "//": "I Did, Yves",
+      "code": 50098,
+      "group_code": 50025,
+      "artist_code": 9,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_yves_v.png",
+      "portrait": "/custom/2501e8edc36eb29aeddaeac5499e784d3a54352e7269cf97bf35d687ef5cacb9.png",
+      "small_placeholder": "/custom/4237cd0a6bae0fa5fe70beafa50adad5fa7d2a752e8cf23df3b58daf0db7f154.png",
+      "large_placeholder": "/custom/0ed0e63a3689e35f790fbaa7bb795d0615bfce06b692eacc319a13457bbb8820.png"
+    },
+    {
+      "//": "I Did, Yves",
+      "code": 50099,
+      "group_code": 50025,
+      "artist_code": 9,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yves_d.png",
+      "portrait": "/custom/5dd623a408028239239531a93764aafe3d92f2b0edfa21f4232de9e2a0266755.png",
+      "small_placeholder": "/custom/5c9cf724be4261246697c056d6ece92ca84cedd891a7c2011a5da4b374a827af.png",
+      "large_placeholder": "/custom/5c64d937ee4f74a1e986d0f43380d1fa76e190d3eb2239d512d42a90ac737a02.png"
+    },
+    {
+      "//": "I Did, Yves",
+      "code": 50100,
+      "group_code": 50025,
+      "artist_code": 9,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_yves_r.png",
+      "portrait": "/custom/1168761e10cf54d49d3c13dcf2b9b23998a0e5bf73db21a2a2d830c10c9c7720.png",
+      "small_placeholder": "/custom/e8cee1ecba67ba8779e1b97a18168f2a5d973877fb3e53898c65653debd8bd81.png",
+      "large_placeholder": "/custom/e712e48410648f6c07b40af758b24b9acf8994c08decbaaa77538ebcead080d7.png"
     }
   ],
   "changed": [
