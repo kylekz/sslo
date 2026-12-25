@@ -249,6 +249,16 @@
       "album_picture": "/custom/a0de5193d304919e0cb0854e508762207f26a83091d14f69d1df7dc1fd8c7dfb.png",
       "album_colour": "#b2b3b5",
       "album_text_colour": "#222222"
+    },
+    {
+      "code": 50026,
+      "name": "Soft Error",
+      "emblem": "/custom/1b2a2ba31c7ad902719393d7039f364ce2bb7630a9111190bacca442aa90ca66.png",
+      "cover": "/custom/09c141602b005303d951c10813de1d0f35211c3408fbeca661c0a89501eab015.png",
+      "background": "/custom/b3c13d0933e116349b50dd2dfbc02dbb07f7b1c8868f03c2ed598887694b8c86.png",
+      "album_picture": "/custom/aef44bbcc72bb3fe84d0703263fd73d322c1fb2329f4daa0818859f44c492a68.png",
+      "album_colour": "#999896",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

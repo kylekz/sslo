@@ -251,6 +251,15 @@
       "grade_a": "/custom/e2728b1bba9c713f9d26e9f8d2c3a67a8dfee7b001598e9a09f1d7228932da80.png",
       "grade_s": "/custom/722ae8203dee85a40d5f10ceab41656339689d271f74f46d06217151375dd7d5.png",
       "grade_r": "/custom/dafe1adf87173eff31edd081d8fcf6f5ed9ced731c32211a49b9006fb6b3383e.png"
+    },
+    {
+      "code": 1029,
+      "name": "Soft Error",
+      "grade_c": "/custom/bb24373ea6ddfba5591ff3af5cd47effbacd64eadb65963b2f36f979894c78a5.png",
+      "grade_b": "/custom/3ca60a669d6648fc34972abc5058b72a89ffe9d502e0bde75234603248524c6d.png",
+      "grade_a": "/custom/cf72776bd611306835175719d4d8cf81a90d10d58ae104fb67c63d337ebbe2a6.png",
+      "grade_s": "/custom/6140016c912d7363f9d810eae4395e07704bcdcf289240852846e1f0d730d670.png",
+      "grade_r": "/custom/e1b55c7bc88a1bfe9099f5976fc5a8c9300c7bb280aea540fa124e905b7b7e28.png"
     }
   ],
   "changed": [],

@@ -2119,6 +2119,66 @@
       "is_own_picture": false,
       "small_picture": "/custom/5b82da7475a5c4d156937b5bb1348246170e1691b7e7db3b0ed73ceabc13419c.png",
       "large_picture": "/custom/2eab7733e0d5ac14b8585e05788a6c6c1e2b74390fd6d43fc5ea5dcadd4cfb73.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50213,
+      "theme_code": 50027,
+      "member_code": 50101,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/e332e67c9965621a428e89de3dfe146e51dbcd698f2ea4cbd5f29eb12c1eb854.png",
+      "large_picture": "/custom/d5e0bbebf2a64d247ba714b566a18d5be61d1d667c33ab8cc3d0bf567d14066f.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50214,
+      "theme_code": 50027,
+      "member_code": 50101,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/2a559da51cadf0a302c9d470dd82c63c592805624f318cc61bed4473789881af.png",
+      "large_picture": "/custom/f34d2811b0e1607d9100094812ed956a2598a21516e7bf9eb0ebdfbef039c97a.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50215,
+      "theme_code": 50027,
+      "member_code": 50102,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/fdb046353f70c4ecff80487eb81dc0404a78d3d3726c21ca62bafaf1f162fbda.png",
+      "large_picture": "/custom/a0b685fdb6399964588a01bb79b1e66a5cdfadcde607fca5a4e681671b1d7825.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50216,
+      "theme_code": 50027,
+      "member_code": 50102,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/916467b975f9f60e473362b5ce26030b305ab6e99cfbea2ad4ba9c8f94f32f22.png",
+      "large_picture": "/custom/a7ab3cc688286195e6b5cd62e16259153f7985871efd52748494d762193a95c9.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50217,
+      "theme_code": 50027,
+      "member_code": 50103,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/072b521afca139c4b6eab521a744077b8caac7bd95a18513a9c25e4eb51589b4.png",
+      "large_picture": "/custom/bf01b10adb889621bd03ac5e5c150ad1fca2b8e9d5bea96a79ee1936029910d2.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50218,
+      "theme_code": 50027,
+      "member_code": 50103,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/61508497f57f2ea3031e9cbe2ea8859a6024a6f5ae1689662adcd7c5cf3ff540.png",
+      "large_picture": "/custom/d4030b8ded785814ea25fae9292e628d50e3caeb4a9bb3f7876fb4f44dbb31a0.png"
     }
   ],
   "changed": [

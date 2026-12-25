@@ -1099,6 +1099,39 @@
       "portrait": "/custom/1168761e10cf54d49d3c13dcf2b9b23998a0e5bf73db21a2a2d830c10c9c7720.png",
       "small_placeholder": "/custom/e8cee1ecba67ba8779e1b97a18168f2a5d973877fb3e53898c65653debd8bd81.png",
       "large_placeholder": "/custom/e712e48410648f6c07b40af758b24b9acf8994c08decbaaa77538ebcead080d7.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50101,
+      "group_code": 50026,
+      "artist_code": 9,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_yves_v.png",
+      "portrait": "/custom/7293dfbff394d302d25622bb1993063e899be240106c581f5753fd713091025f.png",
+      "small_placeholder": "/custom/071ae9c1ebba777c01d1234c1462b71b58cf999e37260fb6f64e838a57576d91.png",
+      "large_placeholder": "/custom/7160b565edb798aa8bce0b1e84d7500c1d2fabd82c860e769fe9f801daa24139.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50102,
+      "group_code": 50026,
+      "artist_code": 9,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yves_d.png",
+      "portrait": "/custom/47fc1036f99492944b8cfb9932f1fea5fea064dba580df88fc5167bd740828f4.png",
+      "small_placeholder": "/custom/e702ce36eaa425e130d1bfdd448625bec34cfa5662a2dafca95fc3e02e2457ec.png",
+      "large_placeholder": "/custom/ca019d66d6f879db7264d4125ebcb5f2877a15a90fb7fbc9bdccfa4a5012c8ed.png"
+    },
+    {
+      "//": "Soft Error, Yves",
+      "code": 50103,
+      "group_code": 50026,
+      "artist_code": 9,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_yves_r.png",
+      "portrait": "/custom/f3f07aeca4289b34ec0564d51f4b7609244b76852d7b07877a9ea3233295bbac.png",
+      "small_placeholder": "/custom/33b1c6deab36daf520c3b253331bb3954358290e3f9498f578c4028cbcd6c232.png",
+      "large_placeholder": "/custom/bd293a7b18af479d252a1194e1fb58d5bd8ed89783661c96bde0bafc4ffa59a6.png"
     }
   ],
   "changed": [

@@ -449,6 +449,42 @@
       "name": "DIM",
       "group_code": 50025,
       "is_hidden": false
+    },
+    {
+      "code": 30076,
+      "name": "White cat",
+      "group_code": 50026,
+      "is_hidden": false
+    },
+    {
+      "code": 30077,
+      "name": "Soap",
+      "group_code": 50026,
+      "is_hidden": false
+    },
+    {
+      "code": 30078,
+      "name": "Aibo",
+      "group_code": 50026,
+      "is_hidden": false
+    },
+    {
+      "code": 30079,
+      "name": "Do you feel it like i touch",
+      "group_code": 50026,
+      "is_hidden": false
+    },
+    {
+      "code": 30080,
+      "name": "Study",
+      "group_code": 50026,
+      "is_hidden": false
+    },
+    {
+      "code": 30081,
+      "name": "mom",
+      "group_code": 50026,
+      "is_hidden": false
     }
   ],
   "changed": [
