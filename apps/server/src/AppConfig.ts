@@ -24,6 +24,8 @@ const settings = Config.unwrap({
   ),
   /** A sender address that Amazon SES has verified. Without one, emails are only written to the log. */
   emailFrom: Config.option(Config.NonEmptyString("EMAIL_FROM")),
+  /** Lets players give themselves diamonds, for development. Docker does not pass it on, so real servers never do. */
+  testTools: Config.Boolean("TEST_TOOLS").pipe(Config.withDefault(false)),
 });
 
 export class AppConfig extends Context.Service<AppConfig, Config.Success<typeof settings>>()(

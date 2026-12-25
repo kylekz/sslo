@@ -7,10 +7,12 @@ import { ANDROID_HOME, JAVA_HOME } from "./android-tools.ts";
 import { ANDROID_CODE, type BuildOptions, changeCode } from "./code.ts";
 import { APP, OUTPUT, REPOSITORY } from "./folders.ts";
 import { changeManifest } from "./manifest.ts";
+import { buildMod, loadMod } from "./mod.ts";
 import { BOOT_CONFIG, isGame } from "./packages.ts";
-import { type Change, changeZip } from "./zip.ts";
+import { type Change, changeZip, withZip } from "./zip.ts";
 
 const FOLDERS_WITH_ADDRESSES = ["assets/bin/Data/", "assets/ss/"];
+const CODE = "lib/arm64-v8a/libil2cpp.so";
 const SIGNATURE = /^META-INF\/.*\.(SF|RSA|MF)$/;
 
 /** The same for every server, because Android does not replace a game with one that has another signature. */
@@ -50,8 +52,10 @@ export const buildAndroid = async (options: BuildOptions): Promise<void> => {
   const change: Change = async (name, read) => {
     if (SIGNATURE.test(name)) return "drop";
     if (name === "AndroidManifest.xml") return changeManifest(await read());
-    if (name === "lib/arm64-v8a/libil2cpp.so")
-      return changeCode(await read(), ANDROID_CODE, options);
+    if (name === CODE) {
+      const code = changeCode(await read(), ANDROID_CODE, options);
+      return options.hasTestTools ? loadMod(code) : code;
+    }
     return "keep";
   };
   const changeGame: Change = async (name, read) => {
@@ -65,7 +69,13 @@ export const buildAndroid = async (options: BuildOptions): Promise<void> => {
     const source = join(folder, name);
     const signed = join(output, name);
     const unsigned = `${signed}.unsigned`;
-    await changeZip(source, unsigned, (await isGame(source)) ? changeGame : change);
+    const hasCode = await withZip(source, async (zip) => zip.has(CODE));
+    await changeZip(
+      source,
+      unsigned,
+      (await isGame(source)) ? changeGame : change,
+      hasCode && options.hasTestTools ? [await buildMod()] : [],
+    );
     // Every package must carry the same signature or Android refuses the install
     await sign(unsigned, signed, tools);
     console.warn(relative(REPOSITORY, join(output, basename(signed))));

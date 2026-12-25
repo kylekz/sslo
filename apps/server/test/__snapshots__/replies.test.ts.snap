@@ -4399,3 +4399,11 @@ exports[`Replies > have everything the client expects, for every call there is >
   "result": [],
 }
 `;
+
+exports[`Replies > have everything the client expects, for every call there is > Test.grantDiamonds 1`] = `
+{
+  "code": -1000,
+  "invoke": [],
+  "result": null,
+}
+`;

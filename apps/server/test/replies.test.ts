@@ -125,7 +125,7 @@ const WITH_CALENDARS = {
   },
 } satisfies { content: GameContent; catalog: typeof ORIGINAL_CATALOG };
 
-/** Calls for things that have ended or cost real money. The client has to be able to live with the refusal. */
+/** Calls for things that have ended, cost real money or are for development. The client has to be able to live with it. */
 const ALWAYS_REFUSED = [
   "Account.buyProfileImage",
   "Account.checkQRCodeCouponUseAndProvide",
@@ -134,6 +134,7 @@ const ALWAYS_REFUSED = [
   "Promotion.provideAdminReward",
   "Store.buyMyStore",
   "Store.getMyStoreInfo",
+  "Test.grantDiamonds",
 ];
 
 /** Secrets are different every time, and so are the few times that come from the database. */

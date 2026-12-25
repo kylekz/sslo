@@ -2,7 +2,7 @@
 
 Everything that differs from the original SuperStar LOONA 3.12.4, on Android and iPhone, and in the data tables it downloads. Compared file by file with the originals.
 
-We replace addresses in its text, a few settings, and rows of its tables. About 15 instructions in its code are changed, to [switch off the ads and trackers](#ads-and-trackers). The iPhone version also loads a small library of ours. Everything else is decided by [our server](server.md).
+We replace addresses in its text, a few settings, and rows of its tables. About 15 instructions in its code are changed, to [switch off the ads and trackers](#ads-and-trackers). The iPhone version also loads a small library of ours. Everything else is decided by [our server](server.md). Windows and buttons of our own are in [mod.md](mod.md), and only in games built with `--test-tools`.
 
 | Script in `packages/toolkit`             | Reads                                | Writes                                                 |
 | ---------------------------------------- | ------------------------------------ | ------------------------------------------------------ |

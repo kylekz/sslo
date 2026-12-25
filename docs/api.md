@@ -9,6 +9,8 @@ All 165 calls that the 3.12.4 client can send to the game server, under the name
 | Refuses with … | 19    | An error code that the client can handle, mostly for real money                                      |
 | **No**         | 36    | Unknown to the server, which answers -1000. That restarts the game                                   |
 
+One more is our own and not counted here, [`Test.grantDiamonds`](#test).
+
 **No player can send one of the 36 today.** The game has no way left to send 11 of them, which say "Never sent". Each of the others needs something that has ended or that we do not send, which the column "When" says after "Only if". Before you bring such a thing back, add its calls.
 
 - **Parameters** come after the player ID and the session token, which nearly every call starts with. "**Alone**" marks the ones without them.
@@ -291,3 +293,11 @@ Both need `sslo setup` once. A call without callers is not always dead: buttons 
 | `Store.isAvailablePopupStore`  | popupStoreCodeList (string, a JSON list of short)                                           | Opening the lobby or shop while pop-up packages are on sale. Only if an offer is on sale (`rcs`)      | Always `[]`            | [shop](shop.md)           |
 | `Store.resetMyStoreList`       | resets already used (int)                                                                   | Paying for new offers in My Store. Only if My Store runs (`msI`)                                      | **No**                 | [shop](shop.md)           |
 | `Store.selectItem`             | storeCode (long), code of the chosen card or group (int)                                    | Using a card selector, or an artist or group ticket. Only if the player has one                       | **No**                 | [shop](shop.md)           |
+
+## Test
+
+Not in the original game. Only one built with [our test tools](mod.md#the-test-tools) sends it.
+
+| Call                 | Parameters   | When                        | Our answer                                  | More          |
+| -------------------- | ------------ | --------------------------- | ------------------------------------------- | ------------- |
+| `Test.grantDiamonds` | amount (int) | An amount in the test tools | Yes, with `TEST_TOOLS=true`. Refused if not | [mod](mod.md) |

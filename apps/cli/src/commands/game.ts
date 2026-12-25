@@ -35,6 +35,13 @@ const skipTutorial = Flag.Boolean("skip-tutorial").pipe(
   Flag.withDescription("Never ask whether to play the tutorial. Also a setting: SKIP_TUTORIAL"),
 );
 
+const testTools = Flag.Boolean("test-tools").pipe(
+  Flag.withDefault(false),
+  Flag.withDescription(
+    "Add shortcuts for development to the settings of the game, only on Android",
+  ),
+);
+
 export const build = Command.make(
   "build",
   {
@@ -43,12 +50,13 @@ export const build = Command.make(
       Argument.withDescription("The game's data tables, or the game itself"),
     ),
     isSkippingTutorial: skipTutorial,
+    hasTestTools: testTools,
   },
-  Effect.fn(function* ({ targets, isSkippingTutorial }) {
+  Effect.fn(function* ({ targets, isSkippingTutorial, hasTestTools }) {
     const server = yield* Config.NonEmptyString("PUBLIC_URL").pipe(
       Effect.mapError(() => refuse("PUBLIC_URL is missing in the settings")),
     );
-    const options = { server, isSkippingTutorial };
+    const options = { server, isSkippingTutorial, hasTestTools };
     const work = {
       tables: async () =>
         (await import("@sslo/toolkit/game/assets")).buildAssets(new URL("/cdn", server).href),

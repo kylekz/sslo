@@ -119,6 +119,7 @@ What we built:
 - [deployment.md](docs/deployment.md): running everything on a server of your own, with updates and backups
 - [admin.md](docs/admin.md): the admin panel, who can sign in, and running it
 - [patches.md](docs/patches.md): everything we change in the game itself, on Android and iPhone
+- [mod.md](docs/mod.md): our own code in the game, for windows and buttons it never had
 - [api.md](docs/api.md): every call the client can make, and whether our server answers it
 - [tooling.md](docs/tooling.md): linting, formatting and type checks
 

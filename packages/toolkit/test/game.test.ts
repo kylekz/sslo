@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { changeAddresses } from "../game/addresses.ts";
 import { ANDROID_CODE, changeCode } from "../game/code.ts";
 import { CORRECTIONS } from "../game/corrections.ts";
+import { loadMod } from "../game/mod.ts";
 import {
   cdnPath,
   decryptTable,
@@ -127,8 +128,45 @@ describe("the game", () => {
   });
 
   it("is not changed if the code is another version", () => {
-    const options = { server: SERVER, isSkippingTutorial: false };
+    const options = { server: SERVER, isSkippingTutorial: false, hasTestTools: false };
     expect(() => changeCode(Buffer.alloc(64), ANDROID_CODE, options)).toThrow("3.12.4");
+  });
+});
+
+describe("our own library", () => {
+  /** A program in the ELF format with one segment, a list of libraries at 0x100 and names at 0x200. */
+  const makeProgram = (listSize: number) => {
+    const program = Buffer.alloc(0x300);
+    program.writeBigUInt64LE(64n, 32);
+    program.writeUInt16LE(2, 56);
+    const segments = [
+      { type: 1, offset: 0, address: 0x1000, size: 0x300 },
+      { type: 2, offset: 0x100, address: 0x1100, size: listSize },
+    ];
+    for (const [index, { type, offset, address, size }] of segments.entries()) {
+      const position = 64 + index * 56;
+      program.writeUInt32LE(type, position);
+      program.writeBigUInt64LE(BigInt(offset), position + 8);
+      program.writeBigUInt64LE(BigInt(address), position + 16);
+      program.writeBigUInt64LE(BigInt(size), position + 32);
+    }
+    program.writeBigUInt64LE(5n, 0x100);
+    program.writeBigUInt64LE(0x1200n, 0x108);
+    program.write("\0libc.so\0UnityAdsEngineSetDidFinishCallback\0", 0x200);
+    return program;
+  };
+
+  it("is loaded together with the game's code", () => {
+    const program = loadMod(makeProgram(48));
+    expect(program.readBigUInt64LE(0x110)).toBe(1n);
+    const name = 0x200 + Number(program.readBigUInt64LE(0x118));
+    expect(program.toString("latin1", name, program.indexOf(0, name))).toBe("libsslo.so");
+    // The list still ends with an empty entry
+    expect(program.readBigUInt64LE(0x120)).toBe(0n);
+  });
+
+  it("is refused if the list has no room", () => {
+    expect(() => loadMod(makeProgram(32))).toThrow("no room");
   });
 });
 

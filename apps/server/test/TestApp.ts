@@ -36,6 +36,7 @@ export const ConfigTest = Layer.succeed(AppConfig, {
   trustedProxies: [],
   tls: Option.none(),
   emailFrom: Option.none(),
+  testTools: false,
 });
 
 /** The emails the server would have sent, newest last. */
@@ -80,7 +81,7 @@ type GameFiles = AppConfig | FileSystem.FileSystem;
 const appWith = <E, F>(
   catalog: Layer.Layer<Catalog, E, GameFiles>,
   fill: Effect.Effect<void, F, GameFiles | Database>,
-  contentRoot = "",
+  changes: Partial<AppConfig["Service"]> = {},
 ) =>
   GameServer.layer(gameCalls).pipe(
     Layer.provideMerge(LiveTables.layer),
@@ -102,18 +103,24 @@ const appWith = <E, F>(
         BunServices.layer,
         Layer.effect(
           AppConfig,
-          Effect.map(AppConfig, (config) => AppConfig.of({ ...config, contentRoot })),
+          Effect.map(AppConfig, (config) => AppConfig.of({ ...config, ...changes })),
         ).pipe(Layer.provide(ConfigTest)),
       ),
     ),
   );
 
 export const TestApp = appWith(CatalogTest, publishOriginal);
+/** The same with the shortcuts for development, which are off everywhere else. */
+export const TestToolsApp = appWith(CatalogTest, publishOriginal, { testTools: true });
 
 /** The original game instead of stand-ins. Its files are not in git, so only some computers can run this. */
-export const RetailApp = appWith(Catalog.layer, fillDatabase("retail"), REPOSITORY);
+export const RetailApp = appWith(Catalog.layer, fillDatabase("retail"), {
+  contentRoot: REPOSITORY,
+});
 /** The same with everything we made, which also needs our pictures and music. */
-export const CustomApp = appWith(Catalog.layer, fillDatabase("custom"), REPOSITORY);
+export const CustomApp = appWith(Catalog.layer, fillDatabase("custom"), {
+  contentRoot: REPOSITORY,
+});
 export const hasGameFiles = ["work/catalog", "content/dump/tables"].every((folder) =>
   existsSync(join(REPOSITORY, folder)),
 );

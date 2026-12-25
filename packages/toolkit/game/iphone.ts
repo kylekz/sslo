@@ -95,6 +95,7 @@ export const buildIphone = async (options: BuildOptions): Promise<void> => {
     throw new Error(
       "Only the Android emulator knows 10.0.2.2. Set PUBLIC_URL to an address the iPhone can reach",
     );
+  if (options.hasTestTools) throw new Error("The test tools are only for Android so far");
   const game = await findIphoneGame();
   console.warn(`The iPhone game is ${relative(REPOSITORY, game)}`);
   const patched = join(OUTPUT, "patched/SuperStarLOONA.ipa");
