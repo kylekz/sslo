@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>After Midnight, lettering below decks</title>
+<!--
+  Below decks and in the card book, four times as large as in the game. It is only white, because the game colours it itself.
+  The font is Luminari, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="932" height="180" viewBox="0 0 932 180" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { add, BAT, write } from "../event/jacket.js";
+  const page = document.querySelector("svg");
+  write(page, "After Midnight", {
+    x: 466,
+    y: 116,
+    fill: "#fff",
+    stroke: "#fff",
+    "stroke-width": 2,
+    "font-size": 92,
+    "text-anchor": "middle",
+  });
+  for (const [x, turn] of [
+    [64, -14],
+    [870, 14],
+  ])
+    add(page, "path", {
+      d: BAT,
+      transform: `translate(${x} 88) rotate(${turn}) scale(4.2)`,
+      fill: "#fff",
+      stroke: "#fff",
+      "stroke-width": 0.8,
+      "stroke-linejoin": "round",
+    });
+</script>

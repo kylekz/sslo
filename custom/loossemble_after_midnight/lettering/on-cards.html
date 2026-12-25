@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>After Midnight, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  Plain white on the red of the zip, because the metal of the other pages turns grey when it is this small. The font is
+  Luminari, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="596" height="88" viewBox="0 0 596 88" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { prepare, write } from "../event/jacket.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  for (const layer of [
+    { stroke: "#050608", "stroke-width": 17, filter: "url(#soft)" },
+    { stroke: "#c4142b", "stroke-width": 11 },
+    { stroke: "#fff", "stroke-width": 2.6, fill: "#fff" },
+  ])
+    write(page, "After Midnight", {
+      x: 575,
+      y: 60,
+      "font-size": 64,
+      "text-anchor": "end",
+      "stroke-linejoin": "round",
+      ...layer,
+    });
+</script>

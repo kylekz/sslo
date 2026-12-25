@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Lemon Collecting, the item</title>
+<!--
+  What players collect. The panel makes it small, in the middle of an empty picture.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { leaf, lemon, prepare } from "./kitchen.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  leaf(page, 312, 150, 132, 72, 240, 1);
+  lemon(page, 198, 238, 122, -28);
+  leaf(page, 324, 158, 188, 92, 190, 2);
+</script>

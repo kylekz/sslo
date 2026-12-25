@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Halloween After Midnight, behind everything</title>
+<!--
+  The open jacket with its patches and pins at both sides. The missions cover the middle.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="1136" height="640" viewBox="0 0 1136 640" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { add, bat, leather, moon, pin, prepare, stud, zip } from "./jacket.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  leather(page);
+  const [LEFT, RIGHT] = ["M292 -20C262 150 256 400 300 660", "M844 -20C874 150 880 400 836 660"];
+  add(page, "path", { d: `${LEFT}H836C880 400 874 150 844 -20Z`, fill: "url(#night)" });
+  zip(page, LEFT, 1);
+  zip(page, RIGHT, -1);
+  for (const x of [40, 96, 152, 208, 928, 984, 1040, 1096]) stud(page, x, 34, 13);
+  moon(page, "translate(126 200) rotate(-6) scale(3.1)");
+  bat(page, "translate(222 116) rotate(16) scale(4.2)");
+  bat(page, "translate(48 300) rotate(-14) scale(3.4)");
+  pin(page, "ghost", "translate(132 440) rotate(-8) scale(5.4)");
+  pin(page, "candy", "translate(196 580) rotate(14) scale(3.8)");
+  pin(page, "ship", "translate(1006 196) rotate(9) scale(6)");
+  pin(page, "coffin", "translate(1056 408) rotate(16) scale(4.6)");
+  pin(page, "candy", "translate(944 420) rotate(-20) scale(3.6)");
+  bat(page, "translate(990 550) rotate(-10) scale(5)");
+</script>

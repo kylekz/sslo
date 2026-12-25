@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Lemon Collecting, behind the boxes</title>
+<!--
+  The old kitchen table from the photos, seen from above, with lunch boxes for the crew of a spaceship. The game puts the
+  boxes of the event in the middle and a blue cross at the upper right.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="1100" height="590" viewBox="0 0 1100 590" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import {
+    cookie,
+    flower,
+    leaf,
+    lemon,
+    lunchbox,
+    packed,
+    prepare,
+    rocket,
+    slice,
+    table,
+  } from "./kitchen.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  table(page, 58);
+  // Left: a closed lunch box
+  leaf(page, 160, 412, 88, 40, -70, 1);
+  lunchbox(page, "translate(124 262) rotate(-8) scale(0.88)");
+  leaf(page, 62, 446, 78, 36, -142, 2);
+  lemon(page, 82, 496, 48, -24);
+  slice(page, 184, 524, 38, 14);
+  flower(page, 164, 424, 40, 0.3);
+  flower(page, 214, 458, 26, 0.8);
+  cookie(page, 48, 112, 32, -12);
+  // Right: one that is open
+  leaf(page, 944, 448, 84, 38, 140, 3);
+  packed(page, "translate(974 256) rotate(7) scale(0.88)");
+  lemon(page, 1014, 500, 48, -146);
+  slice(page, 918, 528, 34, -20);
+  flower(page, 938, 426, 38, 0.1);
+  flower(page, 890, 470, 25, 0.6);
+  cookie(page, 1056, 396, 30, 14, "#bcd6f2");
+  // The rocket flies away over the table
+  rocket(page, 846, 92, 46, 48, "M636 152Q726 160 808 122");
+</script>

@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Halloween After Midnight, banner</title>
+<!--
+  In the list of events and above the missions. The game cuts off about 60 pixels at the left and at the right. The font is
+  Luminari, which comes with macOS.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="1136" height="260" viewBox="0 0 1136 260" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import { add, bat, leather, moon, pin, prepare, title, write, zip } from "./jacket.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  leather(page);
+  const [LEFT, RIGHT] = ["M262 -20Q236 130 262 280", "M874 -20Q900 130 874 280"];
+  add(page, "path", { d: `${LEFT}H874Q900 130 874 -20Z`, fill: "url(#night)" });
+  zip(page, LEFT, 1);
+  zip(page, RIGHT, -1);
+  bat(page, "translate(352 48) rotate(-12) scale(3)");
+  bat(page, "translate(786 52) rotate(14) scale(3.4)");
+  moon(page, "translate(152 100) rotate(-6) scale(2.35)");
+  pin(page, "ghost", "translate(196 184) rotate(10) scale(3.5)");
+  pin(page, "ship", "translate(972 106) rotate(9) scale(4.6)");
+  pin(page, "candy", "translate(1036 206) rotate(-14) scale(3.2)");
+  title(page, "After Midnight", 568, 146, 73, { "text-anchor": "middle" });
+  write(page, "Halloween Mission Event", {
+    x: 568,
+    y: 212,
+    "font-size": 36,
+    "text-anchor": "middle",
+    fill: "#ffd9dc",
+    stroke: "#0a0b0e",
+    "stroke-width": 7,
+    "paint-order": "stroke",
+    "stroke-linejoin": "round",
+  });
+</script>

@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Lemon Collecting, banner</title>
+<!--
+  In the list of events. The game cuts off about 60 pixels at the left and at the right. The letters are Noteworthy, which
+  comes with macOS.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: Noteworthy;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+</style>
+<svg width="1136" height="260" viewBox="0 0 1136 260" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+  import {
+    add,
+    cookie,
+    flower,
+    leaf,
+    lemon,
+    letters,
+    lunchbox,
+    packed,
+    prepare,
+    rocket,
+    slice,
+    table,
+  } from "./kitchen.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  table(page);
+  lunchbox(page, "translate(146 118) rotate(-9) scale(0.6)");
+  leaf(page, 222, 196, 62, 28, -60, 1);
+  lemon(page, 112, 212, 32, -20);
+  slice(page, 188, 222, 25, 10);
+  flower(page, 236, 200, 27, 0.4);
+  packed(page, "translate(996 104) rotate(8) scale(0.58)");
+  leaf(page, 916, 196, 60, 28, -130, 2);
+  lemon(page, 1026, 210, 32, -152);
+  slice(page, 954, 222, 25, 40);
+  flower(page, 904, 202, 27, 0.2);
+  cookie(page, 254, 34, 19, -14);
+  rocket(page, 868, 46, 28, 40);
+  letters(page, "Lemon Collecting", { x: 568, y: 148, "font-size": 92 }, 0.8);
+  add(
+    page,
+    "text",
+    {
+      x: 568,
+      y: 208,
+      "font-size": 34,
+      fill: "#fff3c4",
+      stroke: "#1d3358",
+      "stroke-width": 11,
+      "stroke-linejoin": "round",
+      "paint-order": "stroke",
+    },
+    "Collect lemons and open lunch boxes!",
+  );
+</script>

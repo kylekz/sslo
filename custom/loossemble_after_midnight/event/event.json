@@ -1,0 +1,318 @@
+{
+  "kind": "missions",
+  "name": {
+    "english": "After Midnight Halloween Mission Event",
+    "korean": "할로윈 애프터 미드나잇 미션 이벤트"
+  },
+  "help": {
+    "english": "Trick, treat, and then the clock strikes twelve!\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'After Midnight'.",
+    "korean": "이벤트 기간 : {period}\n\n※ 아이템 보상은 이벤트 기간에만 받을 수 있어요."
+  },
+  "footerTitle": {
+    "english": "Event Reward",
+    "korean": "이벤트 보상"
+  },
+  "tabs": [
+    {
+      "title": {
+        "english": "Trick",
+        "korean": "트릭"
+      },
+      "description": {
+        "english": "Play the songs that play tricks on you!",
+        "korean": "곡을 플레이하고 미션을 완료하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Hocus Pocus",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Truman Show",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Boomerang",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 4000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "He Said I Said",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 4000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Hocus Pocus",
+            "isWithoutMiss": true,
+            "count": 3
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 5
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "tab"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "After Midnight",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "Treat",
+        "korean": "트릿"
+      },
+      "description": {
+        "english": "Something sweet: songs, cards and power-ups!",
+        "korean": "곡, 카드, 강화 미션을 완료하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Cotton Candy",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Strawberry soda",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "cards",
+            "isWithoutUpgrades": true,
+            "count": 50
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 5
+          }
+        },
+        {
+          "goal": {
+            "kind": "cards",
+            "theme": "After Midnight",
+            "count": 2
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 10
+          }
+        },
+        {
+          "goal": {
+            "kind": "power_ups",
+            "album": "One of a Kind",
+            "count": 10
+          },
+          "reward": {
+            "kind": "power_ups",
+            "percent": 50,
+            "quantity": 1
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "tab"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "After Midnight",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "Midnight",
+        "korean": "미드나잇"
+      },
+      "description": {
+        "english": "Only for the brave: hard mode!",
+        "korean": "하드 모드에 도전하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Moonlight",
+            "difficulty": "hard",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 5000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Starlight",
+            "difficulty": "hard",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 5000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Girls' Night",
+            "difficulty": "hard",
+            "count": 2
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 10
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Girls' Night",
+            "difficulty": "hard",
+            "isWithoutMiss": true,
+            "count": 1
+          },
+          "reward": {
+            "kind": "power_ups",
+            "percent": 50,
+            "quantity": 2
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "tab"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "After Midnight",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "All Clear",
+        "korean": "올 클리어"
+      },
+      "description": {
+        "english": "Clear all missions!",
+        "korean": "모든 미션을 완료하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "all",
+            "of": "event"
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "diamond",
+            "quantity": 50
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "event"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "After Midnight",
+            "grade": "S",
+            "isPrism": true,
+            "quantity": 1
+          }
+        }
+      ]
+    }
+  ],
+  "times": {
+    "startsAt": "2027-10-21T14:00",
+    "endsAt": "2027-11-04T14:00"
+  }
+}

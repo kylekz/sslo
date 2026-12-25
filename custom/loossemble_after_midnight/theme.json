@@ -1,0 +1,10 @@
+{
+  "name": "After Midnight",
+  "album": "One of a Kind",
+  "artists": ["HyunJin", "YeoJin", "ViVi", "Go Won", "Olivia Hye"],
+  "days": {
+    "first": "2027-10-21",
+    "last": "2027-11-04"
+  },
+  "hasBanner": true
+}

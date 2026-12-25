@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Halloween After Midnight, the best reward</title>
+<!--
+  Below the missions, and alone on the last page: what players get for all missions. Without a background. The font is
+  Luminari, which comes with macOS.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1136px;
+    height: 260px;
+    overflow: hidden;
+    position: relative;
+  }
+  svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    left: 806px;
+    top: 10px;
+    transform: rotate(6deg) scale(0.61);
+    transform-origin: 0 0;
+    filter: drop-shadow(0 6px 10px rgb(0 0 0 / 80%)) drop-shadow(0 0 18px rgb(214 30 52 / 60%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .photo {
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    border-radius: 9px;
+  }
+  .card .emblem {
+    left: 179px;
+    top: 36px;
+    width: 51px;
+  }
+</style>
+<svg width="1136" height="260" viewBox="0 0 1136 260" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="card">
+  <img class="photo" src="../gowon/card.jpg" alt="" />
+  <img class="border" src="../border/border.png" alt="" />
+  <img class="emblem" src="../../loossemble_one_of_a_kind/group/emblem.png" alt="" />
+</div>
+<script type="module">
+  import { prepare, title, write } from "./jacket.js";
+  const page = document.querySelector("svg");
+  prepare(page);
+  write(page, "Clear all missions and get", {
+    x: 110,
+    y: 64,
+    "font-size": 33,
+    fill: "#ffd9dc",
+    stroke: "#0a0b0e",
+    "stroke-width": 7,
+    "paint-order": "stroke",
+    "stroke-linejoin": "round",
+  });
+  title(page, "50 Diamonds", 110, 134, 52);
+  title(page, "Prism S Grade Card", 110, 206, 52);
+  await Promise.all([...document.images].map((picture) => picture.decode()));
+</script>

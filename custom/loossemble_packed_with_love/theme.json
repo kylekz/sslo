@@ -1,0 +1,10 @@
+{
+  "name": "Packed with Love",
+  "album": "Loossemble",
+  "artists": ["HyunJin", "YeoJin", "ViVi", "Go Won", "Olivia Hye"],
+  "days": {
+    "first": "2027-09-15",
+    "last": "2027-09-29"
+  },
+  "hasBanner": true
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Packed with Love, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  They look like painted letters on an old lunch box. The font is Noteworthy, which comes with macOS. The README of the border
+  explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: Noteworthy;
+    font-weight: 700;
+    font-size: 67px;
+    text-anchor: end;
+    stroke-linejoin: round;
+  }
+</style>
+<svg width="596" height="88" viewBox="0 0 596 88" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+  </defs>
+  <g filter="url(#soft)" opacity="0.9">
+    <text x="574" y="71" stroke="#0c1526" stroke-width="15">Packed with Love</text>
+  </g>
+  <text x="574" y="69" stroke="#1d3358" stroke-width="12">Packed with Love</text>
+  <text x="574" y="69" fill="#ffd54a" stroke="#ffd54a" stroke-width="3.6">Packed with Love</text>
+</svg>
