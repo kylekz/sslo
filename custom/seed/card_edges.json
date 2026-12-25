@@ -224,6 +224,15 @@
       "grade_a": "/custom/4233c4849c7ea2be46d62447007de4ef8775991aa52eb217fc6e1c83646df07c.png",
       "grade_s": "/custom/915796e333ee19d8fe7f4a736ff19990b8cc8294a90e15d1c069f8a2078ed90f.png",
       "grade_r": "/custom/ff06f65bcfa55da2a872ec6c0a22d9d0187dd36be4c68da7e153571d33ca8a6e.png"
+    },
+    {
+      "code": 1026,
+      "name": "LOOP",
+      "grade_c": "/custom/308ed6a73ea1d1af116d1b01666f1e93c793d86f60bec07dae5b273ddd3187c4.png",
+      "grade_b": "/custom/a272747de46b10ebe0b113132e7f78022cca7f1c41cf025ecd700b960fb9a844.png",
+      "grade_a": "/custom/b0902d17ef052f21d9e8314e01aa65b6fb18016996df640ec3c542156e96b0ae.png",
+      "grade_s": "/custom/990db10abd0bbb8233ebea0b04fa637c94772f84c9d3fec03465006e593ee5dc.png",
+      "grade_r": "/custom/933aacb6bc1cceb282cc0ecfd5f4f93c87fbdca4ac04b215240105539471186e.png"
     }
   ],
   "changed": [],

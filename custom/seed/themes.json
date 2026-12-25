@@ -206,6 +206,15 @@
       "edges_code": 1025,
       "small_name": "/custom/8f1f7aa38251a5a5a2dca523515ffb953317b9fda6264677c661989b8278d78d.png",
       "large_name": "/custom/526b893066ca3c69a10c34f937ac68e5778c398f5e6c49a2c9600ad7d0886a3f.png"
+    },
+    {
+      "code": 50024,
+      "release_id": 50024,
+      "name": "LOOP",
+      "group_code": 50023,
+      "edges_code": 1026,
+      "small_name": "/custom/3060873e77bdc833cacfdf4a38fe14968b4afaa0162655237eb2238b4389c9ca.png",
+      "large_name": "/custom/b49f6dac76b07bcb8d1c738a95beceff792f00d807df26b7ed39b7376dfcaaff.png"
     }
   ],
   "changed": [

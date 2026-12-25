@@ -219,6 +219,16 @@
       "album_picture": "/custom/d798863e767ed97207cb8e91a22d8cc35ee1bbc2616c06cd823256e539fc0343.png",
       "album_colour": "#fcf490",
       "album_text_colour": "#222222"
+    },
+    {
+      "code": 50023,
+      "name": "LOOP",
+      "emblem": "/custom/af74a0649d416479b367df4aadb574e7f0c6aa6011d3fb930031ce2ca4704c3b.png",
+      "cover": "/custom/55afa3c7324a2469817854ab8d3a5214f2c5a7af481fdf908a8bc9254936b9f9.png",
+      "background": "/custom/290c4b9651ff7c43f6b34f5d95c971b5ba8dc953e1822fe39edbf0fa5aee32e9.png",
+      "album_picture": "/custom/b1eff76caea803ca46398f286d6d3998653cbca9f87964859ac2bb4880e09e56.png",
+      "album_colour": "#c9c1c0",
+      "album_text_colour": "#222222"
     }
   ],
   "changed": [

@@ -359,6 +359,30 @@
       "name": "Starlight",
       "group_code": 50022,
       "is_hidden": false
+    },
+    {
+      "code": 30061,
+      "name": "DIORAMA",
+      "group_code": 50023,
+      "is_hidden": false
+    },
+    {
+      "code": 30062,
+      "name": "LOOP",
+      "group_code": 50023,
+      "is_hidden": false
+    },
+    {
+      "code": 30063,
+      "name": "Afterglow",
+      "group_code": 50023,
+      "is_hidden": false
+    },
+    {
+      "code": 30064,
+      "name": "Goldfish",
+      "group_code": 50023,
+      "is_hidden": false
     }
   ],
   "changed": [

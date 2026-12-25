@@ -978,6 +978,39 @@
       "portrait": "/custom/fe46e77a360f9a0bc9dc2c639c01747597af8f8b0585fecab0cf7f13e2163305.png",
       "small_placeholder": "/custom/64fb0df19b73e9e016d045ab9171b0c2b8aae38dead7804bbaa72d99f0d9c839.png",
       "large_placeholder": "/custom/8bbf498e2998c2e00361d060b72ddc630a36c2690ed3dbd3086829e448043a72.png"
+    },
+    {
+      "//": "LOOP, Yves",
+      "code": 50090,
+      "group_code": 50023,
+      "artist_code": 9,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_yves_v.png",
+      "portrait": "/custom/b72f0cd29ea90ffa0de55a9ea6be3c587f73aabf490f727d853055e1cbffd444.png",
+      "small_placeholder": "/custom/a382c33a54c052fc66e0ebb02f233b344aa6e44df1ddfeeba64c3a60db18503b.png",
+      "large_placeholder": "/custom/ebc978138f8a4ed320437a6e63b2e88f983d8e1f1c41afad373506ed2ef16a12.png"
+    },
+    {
+      "//": "LOOP, Yves",
+      "code": 50091,
+      "group_code": 50023,
+      "artist_code": 9,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yves_d.png",
+      "portrait": "/custom/0d5beb8c95ee147acc76bf768fac492b7cd479cd0c579fa7f128a9dfae5cb956.png",
+      "small_placeholder": "/custom/d7ae3c36e6e2c99d9607b7aad4941163afcf8775eaa012b1e0e42b46769f79f6.png",
+      "large_placeholder": "/custom/74ab22e3b765c5ccff62e3fb8dd408c78197c0a77740c7081aac5a770a691662.png"
+    },
+    {
+      "//": "LOOP, Yves",
+      "code": 50092,
+      "group_code": 50023,
+      "artist_code": 9,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_yves_r.png",
+      "portrait": "/custom/a66b9477851438da55e12f219c31d7da33ca4bc52b22e4fabff8c9f87b92e757.png",
+      "small_placeholder": "/custom/14437c3867fc742360ad768d5a7423780ee9dd533b2a8006f5596d58b3b70f38.png",
+      "large_placeholder": "/custom/2e8110d9d4d3330e6431522a1d125b044a19c9d1d2a0dadf6057e62d1fce592a.png"
     }
   ],
   "changed": [
