@@ -9,6 +9,7 @@ import { checkDatabase, finish, reader, saved } from "../page-tools";
 import { saveCollecting } from "./collecting";
 import type { EventDescription } from "./event";
 import { saveMissions } from "./missions";
+import { savePass } from "./pass";
 
 type Options = {
   /** Where the repository is on this computer. */
@@ -47,9 +48,16 @@ export const addEvent = async (
   await checkDatabase();
   const read = reader(repository);
   const before = await findEvent(event);
-  await (event.kind === "collecting"
-    ? saveCollecting(event, before, folder, read)
-    : saveMissions(event, before, folder, read));
+  switch (event.kind) {
+    case "collecting":
+      await saveCollecting(event, before, folder, read);
+      break;
+    case "missions":
+      await saveMissions(event, before, folder, read);
+      break;
+    case "star_pass":
+      await savePass(event, before, folder, read);
+  }
   const made = await findEvent(event);
   if (made === undefined) throw new Error("the new event is missing");
   await schedule(made, event);

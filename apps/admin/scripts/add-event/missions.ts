@@ -5,74 +5,11 @@ import {
   $fetchMissionEvent,
   $fetchMissionOptions,
 } from "@/lib/functions/missions";
-import { type MissionOptions, suggestFor } from "@/lib/missions";
+import { suggestFor } from "@/lib/missions";
 import { type UploadedKind, uploadPicture } from "@/lib/uploads";
-import type { EventGoal, SongScope } from "@sslo/content/missions";
-import { NEW_GOALS } from "@sslo/content/missionTexts";
-import type { Prize } from "@sslo/content/prizes";
 import { type Read, saved } from "../page-tools";
-import { type MissionsDescription, type NamedGoal, type NamedReward, PICTURES } from "./event";
-
-const DIFFICULTIES = { easy: 0, normal: 1, hard: 2 } as const;
-
-/** Finds the number of a song, album or theme. */
-const numberOf = (
-  all: ReadonlyArray<{ readonly code: number; readonly name: string }>,
-  name: string,
-): number => {
-  const [found, another] = all.filter((one) => one.name === name);
-  if (found === undefined) throw new Error(`the panel has nothing called ${name}`);
-  if (another !== undefined) throw new Error(`the panel has more than one thing called ${name}`);
-  return found.code;
-};
-
-const goalOf = (goal: NamedGoal, { songs, groups, themes }: MissionOptions): EventGoal => {
-  switch (goal.kind) {
-    case "songs": {
-      const { song, album, difficulty, isWithoutMiss, isFullCombo = false, count } = goal;
-      const scope = (): SongScope => {
-        if (song !== undefined) return { kind: "song", song: numberOf(songs, song) };
-        return album === undefined
-          ? { kind: "any" }
-          : { kind: "group", group: numberOf(groups, album) };
-      };
-      return {
-        ...NEW_GOALS.songs,
-        songs: scope(),
-        difficulty: difficulty === undefined ? null : DIFFICULTIES[difficulty],
-        maxMisses: isWithoutMiss === true ? 0 : null,
-        isFullCombo,
-        count,
-      };
-    }
-    case "cards": {
-      const theme = numberOf(themes, goal.theme);
-      return {
-        ...NEW_GOALS.cards,
-        cards: { kind: "theme", theme, member: null },
-        count: goal.count,
-      };
-    }
-    case "power_ups":
-      return {
-        ...NEW_GOALS.power_ups,
-        group: numberOf(groups, goal.album),
-        isSuccess: true,
-        count: goal.count,
-      };
-    case "all":
-      return { kind: "missions", of: goal.of, count: "all" };
-  }
-};
-
-const GRADES = { C: 0, B: 1, A: 2, S: 3, R: 4 } as const;
-
-const rewardOf = (reward: NamedReward, { themes }: MissionOptions): Prize => {
-  if (reward.kind !== "theme_cards") return reward;
-  const { grade, isPrism, quantity } = reward;
-  const pool = { kind: "theme", theme: numberOf(themes, reward.theme), artist: null } as const;
-  return { kind: "single_cards", pool, grade: GRADES[grade], isPrism, quantity };
-};
+import { type MissionsDescription, PICTURES } from "./event";
+import { goalOf, rewardOf } from "./named";
 
 export const saveMissions = async (
   { name, help, footerTitle, tabs }: MissionsDescription,

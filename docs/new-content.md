@@ -290,20 +290,22 @@ sslo theme add <folder> --publish
 
 ## An event
 
-An event that gives cards of a limited theme. Its files are next to those of the theme, in `event`. There are two kinds:
+An event that gives cards of a limited theme. Its files are next to those of the theme, in `event`. There are three kinds:
 
 - **[Collecting](missions.md#collecting-events):** players collect something in songs and open boxes with it. `custom/yves_emotional_latency` is an example.
 - **[Missions](missions.md#missions-of-an-event):** tabs with things to do. `custom/artms_burning_heart` is an example.
+- **[Star passes](star-passes.md):** levels with rewards, for points from missions.
 
-| File             | For        | What it is                                                                                                            |
-| ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `event.json`     | Both       | Its kind, texts and times. `{period}` in a text becomes its dates. Without a Korean text, players see the English one |
-| `banner.png`     | Both       | In the list of events, 1136 × 260 with its name. The game cuts off about 60 pixels at the left and the right          |
-| `item.png`       | Collecting | What players collect, transparent and in any size. The panel makes it as small as the original ones                   |
-| `background.png` | Collecting | Behind the boxes, 1100 × 590. The boxes are in the middle, and the game puts a blue cross at the upper right          |
-| `backdrop.png`   | Missions   | Behind everything, 1136 × 640                                                                                         |
-| `tab.png`        | Missions   | Behind the missions of all tabs, 1136 × 1134                                                                          |
-| `footer.png`     | Missions   | The best reward, 1136 × 260 and transparent. It is below the missions, and alone on the last page                     |
+| File             | For         | What it is                                                                                                            |
+| ---------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| `event.json`     | All         | Its kind, texts and times. `{period}` in a text becomes its dates. Without a Korean text, players see the English one |
+| `banner.png`     | All         | In the list of events, 1136 × 260 with its name. The game cuts off about 60 pixels at the left and the right          |
+| `item.png`       | Collecting  | What players collect, transparent and in any size. The panel makes it as small as the original ones                   |
+| `background.png` | Collecting  | Behind the boxes, 1100 × 590. The boxes are in the middle, and the game puts a blue cross at the upper right          |
+| `backdrop.png`   | Missions    | Behind everything, 1136 × 640                                                                                         |
+| `tab.png`        | Missions    | Behind the missions of all tabs, 1136 × 1134                                                                          |
+| `footer.png`     | Missions    | The best reward, 1136 × 260 and transparent. It is below the missions, and alone on the last page                     |
+| `preview.png`    | Star passes | The best reward, next to the levels and in the shop. Transparent, about 190 × 201 or a multiple of it                 |
 
 Stop the sandbox, and bring in the theme first:
 
@@ -314,6 +316,7 @@ sslo event add <folder> --publish
 
 - **The boxes** are those of the original events. Where those give limited cards or single A cards, these give cards of the theme.
 - **Missions** only have a goal and a reward in `event.json`, with the names of songs, albums and themes. `apps/admin/scripts/add-event/event.ts` lists what there is. Their titles, texts and buttons are the ones that the panel suggests.
+- **A star pass** is described as `like` another one, by its name. It takes the prices, the points and all plain rewards from there, and `levels` has those that are different. The command refuses to leave a special reward of the other pass in it, such as cards of its theme. `daily` takes the place of the last mission of each weekday, and `weekly` has all missions of each week.
 - It gets a banner in the lobby, which the panel draws from the one in the list of events.
 - Run it again after a change. **Another end** moves it. **Another start** is one more run, in which players begin with nothing. A mission that says the same at the same place keeps what players have done.
 - The panel has everything else, such as other prices for boxes. Running the command again undoes such changes.
