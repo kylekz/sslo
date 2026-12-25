@@ -217,7 +217,7 @@ sslo song fit artms_goddess
 | The Carol 3.0                    | The Carol 3.0               | 1     | 2023-12-01 | 145 | 1:35   | 159  | 286    | 472  | Made with `--swing --beats 3 --skip 13 --bars 51`. Corrected by hand: it opens with the last line of the slow start, which has no steady beat, so four holds follow the singing there, and the build-up has no notes while it is silent. Making it again loses that |
 | Sweet Crazy Love (Eng Ver.)      | Sweet Crazy Love (Eng Ver.) | 1     | 2023-11-24 | 112 | 1:31   | 149  | 288    | 478  |                                                                                                                                                                                                                                                                     |
 
-Titles, tracks and dates come from the bought files. All of them stay on the beat from start to end. Pixel Memory fits least, because after 20 seconds something starts on every sixteenth, and all are about as loud. The beatmaps are as generated, and only the start of The Carol 3.0 was corrected. Of the songs from Icarus (Artronic Waves Remix) on, the owner has listened to Sparkle and Sad Girls Club with a click on every note, and both are fine. The tempo, bars and choruses of the others were only measured.
+Titles, tracks and dates come from the bought files. All of them stay on the beat from start to end. Pixel Memory fits least, because after 20 seconds something starts on every sixteenth, and all are about as loud. The beatmaps are as generated, and only the start of The Carol 3.0 was corrected. Of the songs from Icarus (Artronic Waves Remix) on, the owner has listened to Sparkle, Sad Girls Club and The Carol 3.0 with a click on every note, and they are fine. The tempo, bars and choruses of the others were only measured.
 
 **Left out:** Light It Up from BURN, because it only has 42 seconds, and the shortest original song has 69.
 
@@ -296,7 +296,10 @@ Goddess was added in a test copy of the panel and played in the emulator, with a
 | Video Game                    | Hard   | 576   |
 | Nokia                         | Easy   | 99    |
 | Addiction                     | Hard   | 379   |
+| Born Stunner, as a single     | Hard   | 452   |
+| The Carol 3.0                 | Hard   | 472   |
+| Sweet Crazy Love (Eng Ver.)   | Hard   | 478   |
 
 In Plastic Candy it needed three attempts: twice, it missed one note after a combo of 361. The beatmap has nothing unusual there, and the reason is not known.
 
-**Not tried yet:** The Carol 3.0 and Sweet Crazy Love (Eng Ver.), the other levels of these songs, the iPhone, and whether the beatmaps are fun.
+**Not tried yet:** the other levels of these songs, the iPhone, and whether the beatmaps are fun.
