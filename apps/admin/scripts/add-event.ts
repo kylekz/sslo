@@ -1,5 +1,5 @@
-/** Brings a collecting event from custom/ into the admin panel, or up to date there. */
-import { CollectingDescription, picturesOf } from "./add-event/event";
+/** Brings an event from custom/ into the admin panel, or up to date there. */
+import { EventDescription, PICTURES } from "./add-event/event";
 import { readDescription, REPOSITORY, runInPanel } from "./in-panel";
 
 export const addEvent = async (
@@ -8,8 +8,8 @@ export const addEvent = async (
 ): Promise<void> => {
   const event = await readDescription(
     { folder, file: "event/event.json" },
-    CollectingDescription,
-    () => Object.values(picturesOf(folder)),
+    EventDescription,
+    ({ kind }) => Object.values(PICTURES[kind](folder)),
   );
   const options = { repository: REPOSITORY, folder, isPublishing };
   await runInPanel([

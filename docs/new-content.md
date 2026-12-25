@@ -242,7 +242,7 @@ cd apps/server && bun run test customSeed -u
 | A song that gets an album of its own | It keeps its number, because players have records for it. [How to move it](#a-song-that-moves-to-another-album)                                                                                                                                                                                                     |
 | Another regular theme for an album   | In the panel: "Card edges", then "Themes". Upload the photos on the page of the theme                                                                                                                                                                                                                               |
 | A limited theme                      | [With `sslo theme add`](#a-limited-theme). It is only sold on the days that it is on the schedule. That cannot be changed later                                                                                                                                                                                     |
-| An event with boxes                  | [With `sslo event add`](#an-event-with-boxes), for one that gives cards of a limited theme. Other events are made in the panel                                                                                                                                                                                      |
+| An event                             | [With `sslo event add`](#an-event), for one that gives cards of a limited theme. Other events are made in the panel                                                                                                                                                                                                 |
 | A member the original game left out  | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way                                                                                                                                           |
 | Another person                       | "Artists" first                                                                                                                                                                                                                                                                                                     |
 | New lettering for a theme            | On its page. Regular themes get gold letters on their own. For limited ones, a design of your own is worth it: transparent, up to 596 × 88, with the letters at the right edge. The one below decks is best in white, because the game colours it dark blue there and leaves no light plate visible (**seen live**) |
@@ -288,16 +288,22 @@ sslo theme add <folder> --publish
 - Run it again after a change. **Other days with the same first one** move the sale. **With another first day,** it is one more sale, such as the one of the next year, and the old one stays on the schedule.
 - The album has to be in the panel already.
 
-## An event with boxes
+## An event
 
-A [collecting event](missions.md#collecting-events) that gives cards of a limited theme. `custom/yves_emotional_latency` is an example. Its files are next to those of the theme, in `event`:
+An event that gives cards of a limited theme. Its files are next to those of the theme, in `event`. There are two kinds:
 
-| File             | What it is                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `item.png`       | What players collect, transparent and in any size. The panel makes it as small as the original ones                 |
-| `background.png` | Behind the boxes, 1100 × 590. The boxes are in the middle, and the game puts a blue cross at the upper right        |
-| `banner.png`     | In the list of events, 1136 × 260 with its name. The game cuts off about 60 pixels at the left and the right        |
-| `event.json`     | Its texts, theme and times. `{period}` in a text becomes its dates. Without a Korean text, the English one is shown |
+- **[Collecting](missions.md#collecting-events):** players collect something in songs and open boxes with it. `custom/yves_emotional_latency` is an example.
+- **[Missions](missions.md#events-with-missions):** tabs with things to do. `custom/artms_burning_heart` is an example.
+
+| File             | For        | What it is                                                                                                            |
+| ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `event.json`     | Both       | Its kind, texts and times. `{period}` in a text becomes its dates. Without a Korean text, players see the English one |
+| `banner.png`     | Both       | In the list of events, 1136 × 260 with its name. The game cuts off about 60 pixels at the left and the right          |
+| `item.png`       | Collecting | What players collect, transparent and in any size. The panel makes it as small as the original ones                   |
+| `background.png` | Collecting | Behind the boxes, 1100 × 590. The boxes are in the middle, and the game puts a blue cross at the upper right          |
+| `backdrop.png`   | Missions   | Behind everything, 1136 × 640                                                                                         |
+| `tab.png`        | Missions   | Behind the missions of all tabs, 1136 × 1134                                                                          |
+| `footer.png`     | Missions   | The best reward, 1136 × 260 and transparent. It is below the missions, and alone on the last page                     |
 
 Stop the sandbox, and bring in the theme first:
 
@@ -307,9 +313,10 @@ sslo event add <folder> --publish
 ```
 
 - **The boxes** are those of the original events. Where those give limited cards or single A cards, these give cards of the theme.
+- **Missions** only have a goal and a reward in `event.json`, with the names of songs, albums and themes. `apps/admin/scripts/add-event/event.ts` lists what there is. Their titles, texts and buttons are the ones that the panel suggests.
 - It gets a banner in the lobby, which the panel draws from the one in the list of events.
-- Run it again after a change. **Another end** moves it. **Another start** is one more run, in which players begin with nothing.
-- The panel has everything else, such as other prices or prizes. Running the command again brings the boxes back to those above.
+- Run it again after a change. **Another end** moves it. **Another start** is one more run, in which players begin with nothing. A mission that says the same at the same place keeps what players have done.
+- The panel has everything else, such as other prices for boxes. Running the command again undoes such changes.
 
 ## A song that moves to another album
 
