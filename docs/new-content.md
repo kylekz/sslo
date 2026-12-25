@@ -242,6 +242,7 @@ cd apps/server && bun run test customSeed -u
 | A song that gets an album of its own | It keeps its number, because players have records for it. [How to move it](#a-song-that-moves-to-another-album)                                                                                                                                                                                                     |
 | Another regular theme for an album   | In the panel: "Card edges", then "Themes". Upload the photos on the page of the theme                                                                                                                                                                                                                               |
 | A limited theme                      | [With `sslo theme add`](#a-limited-theme). It is only sold on the days that it is on the schedule. That cannot be changed later                                                                                                                                                                                     |
+| An event with boxes                  | [With `sslo event add`](#an-event-with-boxes), for one that gives cards of a limited theme. Other events are made in the panel                                                                                                                                                                                      |
 | A member the original game left out  | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way                                                                                                                                           |
 | Another person                       | "Artists" first                                                                                                                                                                                                                                                                                                     |
 | New lettering for a theme            | On its page. Regular themes get gold letters on their own. For limited ones, a design of your own is worth it: transparent, up to 596 × 88, with the letters at the right edge. The one below decks is best in white, because the game colours it dark blue there and leaves no light plate visible (**seen live**) |
@@ -286,6 +287,29 @@ sslo theme add <folder> --publish
 - With `hasBanner`, a banner in the lobby opens the packs on the same days.
 - Run it again after a change. **Other days with the same first one** move the sale. **With another first day,** it is one more sale, such as the one of the next year, and the old one stays on the schedule.
 - The album has to be in the panel already.
+
+## An event with boxes
+
+A [collecting event](missions.md#collecting-events) that gives cards of a limited theme. `custom/yves_emotional_latency` is an example. Its files are next to those of the theme, in `event`:
+
+| File             | What it is                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `item.png`       | What players collect, transparent and in any size. The panel makes it as small as the original ones                 |
+| `background.png` | Behind the boxes, 1100 × 590. The boxes are in the middle, and the game puts a blue cross at the upper right        |
+| `banner.png`     | In the list of events, 1136 × 260 with its name. The game cuts off about 60 pixels at the left and the right        |
+| `event.json`     | Its texts, theme and times. `{period}` in a text becomes its dates. Without a Korean text, the English one is shown |
+
+Stop the sandbox, and bring in the theme first:
+
+```bash
+sslo theme add <folder>
+sslo event add <folder> --publish
+```
+
+- **The boxes** are those of the original events. Where those give limited cards or single A cards, these give cards of the theme.
+- It gets a banner in the lobby, which the panel draws from the one in the list of events.
+- Run it again after a change. **Another end** moves it. **Another start** is one more run, in which players begin with nothing.
+- The panel has everything else, such as other prices or prizes. Running the command again brings the boxes back to those above.
 
 ## A song that moves to another album
 

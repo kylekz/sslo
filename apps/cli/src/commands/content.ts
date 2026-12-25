@@ -49,6 +49,18 @@ export const theme = Command.make("theme").pipe(
   Command.withSubcommands([addTheme]),
 );
 
+const addEvent = Command.make(
+  "add",
+  { folder, isPublishing: isPublishingFlag },
+  ({ folder: name, ...options }) =>
+    attempt(async () => (await import("@sslo/admin/scripts/add-event")).addEvent(name, options)),
+).pipe(Command.withDescription("Bring a collecting event into the admin panel, with its dates"));
+
+export const event = Command.make("event").pipe(
+  Command.withDescription("Events we made, see docs/new-content.md"),
+  Command.withSubcommands([addEvent]),
+);
+
 const source = Argument.File("song.flac", { mustExist: true }).pipe(
   Argument.withDescription("The full song"),
 );
