@@ -278,6 +278,78 @@
       "grade_a": "/custom/b0c5127ed0d22f5ee216490acc7504759d772d793b550925b3b22525659a56b5.png",
       "grade_s": "/custom/fe89e0e0a25424732c2531885e254d4b46e2438ebc6c14791df3ce6341e8032d.png",
       "grade_r": "/custom/2dadef61c7e6cbb997797d1024389da75a91ce92c003aa95a454c54489c4e76f.png"
+    },
+    {
+      "code": 1032,
+      "name": "Emotional Latency",
+      "grade_c": "/custom/09d083692c026ca9df5e3691dccceb24f8359756431a80ddbb6dcdc4e9779b12.png",
+      "grade_b": "/custom/659fe2ebd6576c7cd8bae5b84c31327614c0cc1f359566f77d9e94e8d3dba0fa.png",
+      "grade_a": "/custom/3eae182e168d7f8dd0f48970ff8f1a5a6250c717633a1a99019a170e04f5136c.png",
+      "grade_s": "/custom/fd2495b331ea4872b1f510e4dbfda650339f55c033eea721d0db3e6604f9fdb5.png",
+      "grade_r": "/custom/a643ffd7df10cfdfa2c4945d255ae0cdd4bb1999d7c4d1fd6b4f0145a04ec031.png"
+    },
+    {
+      "code": 1033,
+      "name": "Burning Heart",
+      "grade_c": "/custom/7bf9adb6f254911ffd3fc296b537c5173745805d50cf6621f76b04f63d71d877.png",
+      "grade_b": "/custom/1ac4825493bda4883362534d99ab0c25608c228f9112b987d1862960abc95083.png",
+      "grade_a": "/custom/41b97356e0f9c8922cce8a64e0eb8c0e404fa7789fb025bb857190f01c41f939.png",
+      "grade_s": "/custom/bba0c7e2379178176cb53fc0e544a5071af532dd7e708c6af4ec8c81ca680c30.png",
+      "grade_r": "/custom/8ce54b225ecdbbe03a0a65b360c0f9d1979b1a4b47a92f6fdd3bd17655724b9b.png"
+    },
+    {
+      "code": 1034,
+      "name": "Night Out",
+      "grade_c": "/custom/cbd64fdbe72040dfe744ba2475403c5257080c3ee62474f849b7b147c7ee51cf.png",
+      "grade_b": "/custom/98d3dd769ddb6fa01e8b984b4fb0a7035bf2c1aa9df144e764f7e2c9727b6f50.png",
+      "grade_a": "/custom/c8f63ad32b3752a07ed14fedd10ed47820df32ce8127209460bba331ad5398ae.png",
+      "grade_s": "/custom/1556d559426833ae5762c5801ba71ce26095f2a4ca0ad9f4db4e3e2dba9791e4.png",
+      "grade_r": "/custom/af5f429c3ccc3c6fc74a039285c41e9ae0526fe6fa79896c76b29f8422e37edf.png"
+    },
+    {
+      "code": 1035,
+      "name": "Space",
+      "grade_c": "/custom/96a7dbbfb0000c17d8ef775af887dfc09388e4c164d26f842ec0858a6fd58d66.png",
+      "grade_b": "/custom/92f85810760c11b862e2dcb675e4b62f0ebad2fd7152a6ba292a1fb5fc3c93d6.png",
+      "grade_a": "/custom/8ab872e1c040c975d16136660883c238c5c684e74aac261524c06918e0d5cf1c.png",
+      "grade_s": "/custom/f23ef58888b78e71953fcf82c40e8c481c89654c0b2ddd15961c58c0f10f010b.png",
+      "grade_r": "/custom/60634511b5f8847fce906d2586c3311bb7bce28c2bce1ec1395f2f89b5aa76d7.png"
+    },
+    {
+      "code": 1036,
+      "name": "Call Me Stunner",
+      "grade_c": "/custom/5ace471c658b034e60e46074ba512fba1a06fa0f6737f48947c6b18fe870a3c2.png",
+      "grade_b": "/custom/323e91f47bc4712c3fcdd682cf9ac4bc51aa6bf56e96be9dfd27cf870edef372.png",
+      "grade_a": "/custom/11b32553cf0dd5e5872db55d8e8ce7bd6691cca5eab3fb4d26521c0c3e5e1f98.png",
+      "grade_s": "/custom/bfe7e30150b9f544ac2bbc17fd33d3c9ba379fe0320e6132e6c2206c56ebb23a.png",
+      "grade_r": "/custom/d1c5cfaba7db12de507729a246950911436dcdf9922b65a003f345772c97fd24.png"
+    },
+    {
+      "code": 1037,
+      "name": "City Glow",
+      "grade_c": "/custom/93108a3722e5ed24e29ac5a72ce34605d0ed0323f54d2ce8c02c6560b9fd8639.png",
+      "grade_b": "/custom/71034317ad21f867943cd16c9f0328c96b1b979792c7fb538a9d0b1d590beafa.png",
+      "grade_a": "/custom/01fd54bace244b8c0a9f2d73d22dab1239fe1e931c043398bf559663e64f281e.png",
+      "grade_s": "/custom/24ab2b592e4df2c1f00225f0c42a807264c0f56f09eaf6e4a75b884c0c7bbbba.png",
+      "grade_r": "/custom/585e3ec9ced8d32066362739cd35b2ac20d4753448c0f00c7de5af8274d70a5d.png"
+    },
+    {
+      "code": 1038,
+      "name": "Packed with Love",
+      "grade_c": "/custom/c63be84f6ce6acd8a62604b9a6a8b79aed4ee3120825ee4aaf8b339225e8b9b5.png",
+      "grade_b": "/custom/723b451b35cf63d6e99364503c2de217fe1a48ef03da22019122d7cb93837eb9.png",
+      "grade_a": "/custom/886e5f63c7afd56457cf97c055553405d2e19df0e263043bb109a42483f29b6a.png",
+      "grade_s": "/custom/d0003540ba995d9e130ebed256f91b26f996ebf9c9821be17afede641e58faaa.png",
+      "grade_r": "/custom/046a260dcc25e416ae4180da2ba5e9b03efbbac9572e741461b132cc0d238bf0.png"
+    },
+    {
+      "code": 1039,
+      "name": "After Midnight",
+      "grade_c": "/custom/5f5e6a3ccc06b632f693b4135a1d28fea34312a58bac792b3112d37ecc586624.png",
+      "grade_b": "/custom/40f41ec1accaab724879b6e4da76fbc69ed94f5c79174d179f33c4fe73f1b795.png",
+      "grade_a": "/custom/119d88fdd66b81ba179fab20bb9823c75eef0d59149d625bdeaa73e5ea8ee24e.png",
+      "grade_s": "/custom/7bf337c817b13e015808fb710cc67859026cf5f0ecb86312cff3e0f1a3d51f8e.png",
+      "grade_r": "/custom/38e6a4b1b940e01f5ebf246e6a2196d65dfe47e9897b297a6744e780b1d5c87c.png"
     }
   ],
   "changed": [],

@@ -2,7 +2,8 @@
 <meta charset="utf-8" />
 <title>Halloween After Midnight, behind the missions</title>
 <!--
-  Calm black leather between two zips. The game writes the missions on it in white.
+  Calm black leather between two zips. The game writes the missions on it in white. For few
+  missions it presses the picture flat, so nothing else may be on it.
 -->
 <style>
   body {
@@ -14,7 +15,7 @@
 </style>
 <svg width="1136" height="1134" viewBox="0 0 1136 1134" xmlns="http://www.w3.org/2000/svg"></svg>
 <script type="module">
-  import { add, leather, prepare, stitches, stud, zip } from "./jacket.js";
+  import { add, leather, prepare, stitches, zip } from "./jacket.js";
   const page = document.querySelector("svg");
   prepare(page);
   leather(page, 0.34);
@@ -22,5 +23,4 @@
   zip(page, "M46 -20V1160", -1);
   zip(page, "M1090 -20V1160", 1);
   stitches(page, "M72 24H1064M72 1110H1064");
-  for (const x of [100, 1036]) for (const y of [54, 1080]) stud(page, x, y, 13);
 </script>

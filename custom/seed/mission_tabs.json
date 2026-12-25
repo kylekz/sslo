@@ -1,0 +1,116 @@
+{
+  "added": [
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "event_code": 10001,
+      "position": 1,
+      "title": "Memories",
+      "korean_title": "추억",
+      "description": "Play the songs from before BURN!",
+      "korean_description": "BURN 이전의 곡들을 플레이하세요!",
+      "background": "/custom/715f592cd8fb6ce3087ff25c06b535ddf54ac177c0efe32123d88e2d35bf424f.png"
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "event_code": 10001,
+      "position": 2,
+      "title": "BURN",
+      "korean_title": "BURN",
+      "description": "Play BURN on every level!",
+      "korean_description": "모든 난이도로 BURN을 플레이하세요!",
+      "background": "/custom/715f592cd8fb6ce3087ff25c06b535ddf54ac177c0efe32123d88e2d35bf424f.png"
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "event_code": 10001,
+      "position": 3,
+      "title": "Start Anew",
+      "korean_title": "새로운 시작",
+      "description": "Clear all missions!",
+      "korean_description": "모든 미션을 완료하세요!",
+      "background": "/custom/715f592cd8fb6ce3087ff25c06b535ddf54ac177c0efe32123d88e2d35bf424f.png"
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "event_code": 10002,
+      "position": 1,
+      "title": "Birthday",
+      "korean_title": "생일",
+      "description": "One song, and a present for you!",
+      "korean_description": "한 곡을 플레이하고 선물을 받으세요!",
+      "background": "/custom/5207c7b8623991c1e4c3f9c2bfaeecd1a4ff61fd57e9dcedcb9f1520a885add1.png"
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "event_code": 10002,
+      "position": 2,
+      "title": "Day by Day",
+      "korean_title": "하루하루",
+      "description": "A little time for Yves every day, from the first song to the newest album!",
+      "korean_description": "하루에 조금씩, 첫 곡부터 최신 앨범까지!",
+      "background": "/custom/5207c7b8623991c1e4c3f9c2bfaeecd1a4ff61fd57e9dcedcb9f1520a885add1.png"
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "event_code": 10002,
+      "position": 3,
+      "title": "I Did",
+      "korean_title": "I Did",
+      "description": "Everything about the album!",
+      "korean_description": "앨범 미션을 완료하세요!",
+      "background": "/custom/5207c7b8623991c1e4c3f9c2bfaeecd1a4ff61fd57e9dcedcb9f1520a885add1.png"
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "event_code": 10002,
+      "position": 4,
+      "title": "All Clear",
+      "korean_title": "올 클리어",
+      "description": "Clear all missions!",
+      "korean_description": "모든 미션을 완료하세요!",
+      "background": "/custom/5207c7b8623991c1e4c3f9c2bfaeecd1a4ff61fd57e9dcedcb9f1520a885add1.png"
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "event_code": 10003,
+      "position": 1,
+      "title": "Trick",
+      "korean_title": "트릭",
+      "description": "Play the songs that play tricks on you!",
+      "korean_description": "곡을 플레이하고 미션을 완료하세요!",
+      "background": "/custom/21e404adc0d9f00fd134d53b841493091c1f0eb8f82682f1660b7ace5fca82d9.png"
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "event_code": 10003,
+      "position": 2,
+      "title": "Treat",
+      "korean_title": "트릿",
+      "description": "Something sweet: songs, cards and power-ups!",
+      "korean_description": "곡, 카드, 강화 미션을 완료하세요!",
+      "background": "/custom/21e404adc0d9f00fd134d53b841493091c1f0eb8f82682f1660b7ace5fca82d9.png"
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "event_code": 10003,
+      "position": 3,
+      "title": "Midnight",
+      "korean_title": "미드나잇",
+      "description": "Only for the brave: hard mode!",
+      "korean_description": "하드 모드에 도전하세요!",
+      "background": "/custom/21e404adc0d9f00fd134d53b841493091c1f0eb8f82682f1660b7ace5fca82d9.png"
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "event_code": 10003,
+      "position": 4,
+      "title": "All Clear",
+      "korean_title": "올 클리어",
+      "description": "Clear all missions!",
+      "korean_description": "모든 미션을 완료하세요!",
+      "background": "/custom/21e404adc0d9f00fd134d53b841493091c1f0eb8f82682f1660b7ace5fca82d9.png"
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

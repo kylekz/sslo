@@ -1002,6 +1002,1053 @@
         "quantity": 1
       },
       "preview": "/custom/01861ca99e0c29664491e4cc0c8b88f6007dc9bee666ae6daed49939ef1172f7.png"
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 1,
+      "points": 30,
+      "free": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 10
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 20
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 2,
+      "points": 30,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 1000
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 3,
+      "points": 30,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 0,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 4,
+      "points": 30,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 1500
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 2,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 5,
+      "points": 30,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": 1
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 30
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 6,
+      "points": 30,
+      "free": {
+        "kind": "power_ups",
+        "percent": 10,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 7,
+      "points": 50,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 1500
+      },
+      "premium": {
+        "kind": "power_ups",
+        "percent": 30,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 8,
+      "points": 50,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 0,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 2,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 9,
+      "points": 50,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2000
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 10,
+      "points": 50,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": 1
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 40
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 11,
+      "points": 50,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 12,
+      "points": 50,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2000
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 7000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 13,
+      "points": 70,
+      "free": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 50
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 14,
+      "points": 70,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2500
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 2,
+        "isPrism": false,
+        "quantity": 2
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 15,
+      "points": 70,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": 6
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 3,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 16,
+      "points": 70,
+      "free": {
+        "kind": "power_ups",
+        "percent": 30,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "power_ups",
+        "percent": 30,
+        "quantity": 2
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 17,
+      "points": 70,
+      "free": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 60
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 18,
+      "points": 70,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2500
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 19,
+      "points": 90,
+      "free": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 10
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 30
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 20,
+      "points": 90,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": 6
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 21,
+      "points": 90,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 22,
+      "points": 90,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 70
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 23,
+      "points": 90,
+      "free": {
+        "kind": "power_ups",
+        "percent": 30,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 9000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 24,
+      "points": 90,
+      "free": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 3,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 25,
+      "points": 100,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": 7
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "premium",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 26,
+      "points": 100,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 10000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 27,
+      "points": 100,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 2,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": null
+        },
+        "grade": 2,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 28,
+      "points": 100,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3500
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "premium",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 29,
+      "points": 100,
+      "free": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 10000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 30,
+      "points": 110,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": 7
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 2
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 31,
+      "points": 110,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3500
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "premium",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 32,
+      "points": 110,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 2,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 12000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 33,
+      "points": 110,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4000
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": null
+        },
+        "grade": 2,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 34,
+      "points": 130,
+      "free": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 12000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 35,
+      "points": 130,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": 8
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": null
+        },
+        "grade": 3,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 36,
+      "points": 130,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 3,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "premium",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 37,
+      "points": 130,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4000
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 15000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 38,
+      "points": 150,
+      "free": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 80
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 39,
+      "points": 150,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4500
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": null
+        },
+        "grade": 3,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 40,
+      "points": 150,
+      "free": null,
+      "premium": {
+        "kind": "power_ups",
+        "percent": 70,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 41,
+      "points": 150,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 3,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 15000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 42,
+      "points": 170,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4500
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "premium",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 43,
+      "points": 170,
+      "free": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 20000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 44,
+      "points": 170,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 90
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 45,
+      "points": 170,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": 8
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "pack",
+        "pack": "premium",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 30
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 46,
+      "points": 190,
+      "free": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 20000
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 47,
+      "points": 190,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 6000
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50034,
+          "artist": null
+        },
+        "grade": 4,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 48,
+      "points": 200,
+      "free": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "regular"
+        },
+        "grade": 3,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "premium": {
+        "kind": "power_ups",
+        "percent": 100,
+        "quantity": 1
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 49,
+      "points": 200,
+      "free": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 7000
+      },
+      "premium": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 100
+      },
+      "preview": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "pass_code": 10002,
+      "level": 50,
+      "points": 200,
+      "free": {
+        "kind": "pack",
+        "pack": "premium",
+        "pool": {
+          "kind": "group",
+          "group": 50001
+        },
+        "size": 10
+      },
+      "premium": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50035,
+          "artist": null
+        },
+        "grade": 4,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "preview": "/custom/5703489375a9d0f061c94dc1c4fe41cb72ce9671f9b29392ee6069ef211a3bb0.png"
     }
   ],
   "changed": [],

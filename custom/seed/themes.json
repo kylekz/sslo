@@ -260,6 +260,78 @@
       "edges_code": 1031,
       "small_name": "/custom/4698c9d732ea5750ae4902f092790e7c7170eb8f649da5f39e6619d331b756df.png",
       "large_name": "/custom/0d03a5025594f17aa53dda50d399c5f190bcaa7bcdc5f40a3044197cd1cdbea7.png"
+    },
+    {
+      "code": 50030,
+      "release_id": 50030,
+      "name": "Emotional Latency",
+      "group_code": 50026,
+      "edges_code": 1032,
+      "small_name": "/custom/8e0c2b2e797e460c15b2e8ebbccae5a0fb00c076f7c77eaaf2797827a7ab15a7.png",
+      "large_name": "/custom/9a783424e7cc5457be9cd6bafc7b198fd5d376a2dce9719a0de227110dba36de.png"
+    },
+    {
+      "code": 50031,
+      "release_id": 50031,
+      "name": "Burning Heart",
+      "group_code": 50003,
+      "edges_code": 1033,
+      "small_name": "/custom/f2d8f5ce4bc1fb70272f390c6dd54cc60b577c1f6df5dbf518bd4a1883654ba6.png",
+      "large_name": "/custom/c335f940a1cada9d3a3873155418e38b2fad798f829606fc06de8a5e5364eb4b.png"
+    },
+    {
+      "code": 50032,
+      "release_id": 50032,
+      "name": "Night Out",
+      "group_code": 50022,
+      "edges_code": 1034,
+      "small_name": "/custom/8f7e54d4125ca808b1ef06c428a49f2ae630bc79fbc185e1e800efeb4b8e3573.png",
+      "large_name": "/custom/2b444be9b8ed5d94b2e6ac13ac999620962e414798bee9547a88ceb82d208bf3.png"
+    },
+    {
+      "code": 50033,
+      "release_id": 50033,
+      "name": "Space",
+      "group_code": 50025,
+      "edges_code": 1035,
+      "small_name": "/custom/26b605ebc2fb9109f3fad991bfecdf597346a970f2511f7bca87e4b2e3d7d7de.png",
+      "large_name": "/custom/0e927cfad55b085537888243a83c7a296ad26da8e745dd002444f8a88632c33d.png"
+    },
+    {
+      "code": 50034,
+      "release_id": 50034,
+      "name": "Call Me Stunner",
+      "group_code": 50018,
+      "edges_code": 1036,
+      "small_name": "/custom/3ba12c0d9af0611f06324c6ef688a201b56b544b185d958a7f5ddec6989419f9.png",
+      "large_name": "/custom/51e91d5d86d943719f1e876ff8ef884c4693b9fcf743e0f73aba0bf7bb1d3759.png"
+    },
+    {
+      "code": 50035,
+      "release_id": 50035,
+      "name": "City Glow",
+      "group_code": 50001,
+      "edges_code": 1037,
+      "small_name": "/custom/d047271ee7c113ef7c1dc1fa61f80d27e7d0a41328868fa96764a28e6cce7608.png",
+      "large_name": "/custom/57584dc802d506086e3619302a681588aee68bfba51cdd4517cd3a8db63bdc32.png"
+    },
+    {
+      "code": 50036,
+      "release_id": 50036,
+      "name": "Packed with Love",
+      "group_code": 50021,
+      "edges_code": 1038,
+      "small_name": "/custom/0009d1a41e9fefd6acfa54f54bc7f223b4cf83bca6f0293225311817f629c53c.png",
+      "large_name": "/custom/cd2d98497bbbceacb5d53faa941a466eb3d09766ee3f3e2f246ed57e4351913c.png"
+    },
+    {
+      "code": 50037,
+      "release_id": 50037,
+      "name": "After Midnight",
+      "group_code": 50022,
+      "edges_code": 1039,
+      "small_name": "/custom/1c5d5e2e19ee70ae0ba53c531f018ec6ea8c4139d829d5bcd91b9af153949d6e.png",
+      "large_name": "/custom/36f017ecfd5c7dfa3d1d9bcce762dee1339cb6f16368de6032a6c9e48795e856.png"
     }
   ],
   "changed": [

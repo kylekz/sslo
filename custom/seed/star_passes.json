@@ -11,6 +11,18 @@
       "shop_picture": "/custom/551a21a36693b3e7a620d04faad722f3256d262494bf7848a3a4d08badb52c90.png",
       "level_price": 100,
       "premium_price": 1000
+    },
+    {
+      "code": 10002,
+      "name": "Hyper-Ego 1st Anniversary Star Pass",
+      "korean_name": "Hyper-Ego 1주년 스타 패스",
+      "help": "Event Period : {period}\n\n※ Hyper-Ego turns one! Clear missions to get points.\nPoints raise your Tier, and each Tier has rewards.\n※ The Premium Pass opens one more reward for each Tier.\n※ Reach the final Tier 50 for a Prism R Grade Card of 'City Glow'.\n※ Rewards of Tiers you reached go to your inbox\nif you do not take them before the event ends.",
+      "korean_help": null,
+      "banner": "/custom/9cbb5459aae7ba7902b3d25107f74b92083978545cea298e305ef2aa9cbc0f02.png",
+      "preview": "/custom/5703489375a9d0f061c94dc1c4fe41cb72ce9671f9b29392ee6069ef211a3bb0.png",
+      "shop_picture": "/custom/e25451110e1c229b5510c49da91166c6c03fd13efef8e775aae3bbfe8b63cfc5.png",
+      "level_price": 100,
+      "premium_price": 1000
     }
   ],
   "changed": [],

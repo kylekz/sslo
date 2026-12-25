@@ -1865,6 +1865,1817 @@
         "tab": "card_packs",
         "kind": "shop"
       }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10049,
+      "event_code": 10001,
+      "tab": 1,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'The Carol 3.0' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30047
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30047
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10050,
+      "event_code": 10001,
+      "tab": 1,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Birth' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30003
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30003
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10051,
+      "event_code": 10001,
+      "tab": 1,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Virtual Angel' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 24002
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 24002
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10052,
+      "event_code": 10001,
+      "tab": 1,
+      "position": 4,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Flower Rhythm' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30028
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30028
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10053,
+      "event_code": 10001,
+      "tab": 1,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Candy Crush' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30029
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30029
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10054,
+      "event_code": 10001,
+      "tab": 1,
+      "position": 6,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Butterfly Effect' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30033
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30033
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10055,
+      "event_code": 10001,
+      "tab": 1,
+      "position": 7,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions above",
+      "korean_text": null,
+      "goal": {
+        "of": "tab",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50031,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10056,
+      "event_code": 10001,
+      "tab": 2,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'BURN' 1 time (easy mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 1,
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": 0,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "difficulty": 0
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10057,
+      "event_code": 10001,
+      "tab": 2,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'BURN' 1 time (normal mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 1,
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": 1,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "difficulty": 1
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10058,
+      "event_code": 10001,
+      "tab": 2,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'BURN' 1 time (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 1,
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10059,
+      "event_code": 10001,
+      "tab": 2,
+      "position": 4,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'BURN' 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 1
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10060,
+      "event_code": 10001,
+      "tab": 2,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'BURN' 10 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 10,
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30004
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10061,
+      "event_code": 10001,
+      "tab": 2,
+      "position": 6,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards from BURN 5 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 5,
+        "grade": 0,
+        "group": 50003,
+        "isSuccess": true
+      },
+      "reward": {
+        "kind": "power_ups",
+        "percent": 30,
+        "quantity": 1
+      },
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10062,
+      "event_code": 10001,
+      "tab": 2,
+      "position": 7,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions above",
+      "korean_text": null,
+      "goal": {
+        "of": "tab",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50031,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10063,
+      "event_code": 10001,
+      "tab": 3,
+      "position": 1,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions of this event",
+      "korean_text": null,
+      "goal": {
+        "of": "event",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 50
+      },
+      "link": null
+    },
+    {
+      "//": "BURN 2nd Anniversary Mission Event",
+      "code": 10064,
+      "event_code": 10001,
+      "tab": 3,
+      "position": 2,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions of this event",
+      "korean_text": null,
+      "goal": {
+        "of": "event",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50031,
+          "artist": null
+        },
+        "grade": 3,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10065,
+      "event_code": 10002,
+      "tab": 1,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Viola' 1 time (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 1,
+        "songs": {
+          "kind": "song",
+          "song": 30071
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50033,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30071
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10066,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'new (이브)[Verse 1]' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 15001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 15001
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10067,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'love4eva' 2 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 23001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 2000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 23001
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10068,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of LOOP 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 50023
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50023
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10069,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 4,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of I Did 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 50025
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50025
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10070,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of Soft Error 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 50026
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50026
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10071,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 6,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of NAIL 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 50027
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50027
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10072,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 7,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of Cute & Anxiety 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 50028
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50028
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10073,
+      "event_code": 10002,
+      "tab": 2,
+      "position": 8,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions above",
+      "korean_text": null,
+      "goal": {
+        "of": "tab",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50033,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10074,
+      "event_code": 10002,
+      "tab": 3,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of I Did 7 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 7,
+        "songs": {
+          "kind": "group",
+          "group": 50025
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50025
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10075,
+      "event_code": 10002,
+      "tab": 3,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Viola' 2 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30071
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30071
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10076,
+      "event_code": 10002,
+      "tab": 3,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Viola' 1 time (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 1,
+        "songs": {
+          "kind": "song",
+          "song": 30071
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30071
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10077,
+      "event_code": 10002,
+      "tab": 3,
+      "position": 4,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards from I Did 5 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 5,
+        "grade": 0,
+        "group": 50025,
+        "isSuccess": true
+      },
+      "reward": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 1
+      },
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10078,
+      "event_code": 10002,
+      "tab": 3,
+      "position": 5,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions above",
+      "korean_text": null,
+      "goal": {
+        "of": "tab",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50033,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10079,
+      "event_code": 10002,
+      "tab": 4,
+      "position": 1,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions of this event",
+      "korean_text": null,
+      "goal": {
+        "of": "event",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 50
+      },
+      "link": null
+    },
+    {
+      "//": "Yves Birthday Mission Event",
+      "code": 10080,
+      "event_code": 10002,
+      "tab": 4,
+      "position": 2,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions of this event",
+      "korean_text": null,
+      "goal": {
+        "of": "event",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50033,
+          "artist": null
+        },
+        "grade": 3,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10081,
+      "event_code": 10003,
+      "tab": 1,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Hocus Pocus' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30069
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30069
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10082,
+      "event_code": 10003,
+      "tab": 1,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Truman Show' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30059
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30059
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10083,
+      "event_code": 10003,
+      "tab": 1,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Boomerang' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30057
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30057
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10084,
+      "event_code": 10003,
+      "tab": 1,
+      "position": 4,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'He Said I Said' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30058
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 4000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30058
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10085,
+      "event_code": 10003,
+      "tab": 1,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Hocus Pocus' 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30069
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30069
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10086,
+      "event_code": 10003,
+      "tab": 1,
+      "position": 6,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions above",
+      "korean_text": null,
+      "goal": {
+        "of": "tab",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50037,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10087,
+      "event_code": 10003,
+      "tab": 2,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Cotton Candy' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30067
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30067
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10088,
+      "event_code": 10003,
+      "tab": 2,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Strawberry soda' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30053
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 3000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30053
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10089,
+      "event_code": 10003,
+      "tab": 2,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 50 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 50,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 5
+      },
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10090,
+      "event_code": 10003,
+      "tab": 2,
+      "position": 4,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 2 cards from 'After Midnight' (any Grade / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "theme",
+          "theme": 50037,
+          "member": null
+        },
+        "count": 2,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "link": {
+        "tab": "limited_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10091,
+      "event_code": 10003,
+      "tab": 2,
+      "position": 5,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards from One of a Kind 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": 50022,
+        "isSuccess": true
+      },
+      "reward": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 1
+      },
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10092,
+      "event_code": 10003,
+      "tab": 2,
+      "position": 6,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions above",
+      "korean_text": null,
+      "goal": {
+        "of": "tab",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50037,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10093,
+      "event_code": 10003,
+      "tab": 3,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Moonlight' 2 times (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30056
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30056
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10094,
+      "event_code": 10003,
+      "tab": 3,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Starlight' 2 times (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30060
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "rhythm_point",
+        "quantity": 5000
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30060
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10095,
+      "event_code": 10003,
+      "tab": 3,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Girls' Night' 2 times (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 2,
+        "songs": {
+          "kind": "song",
+          "song": 30055
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "pack",
+        "pack": "normal",
+        "pool": {
+          "kind": "regular"
+        },
+        "size": 10
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30055
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10096,
+      "event_code": 10003,
+      "tab": 3,
+      "position": 4,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Girls' Night' 1 time with 3 stars (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 1,
+        "songs": {
+          "kind": "song",
+          "song": 30055
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "reward": {
+        "kind": "power_ups",
+        "percent": 50,
+        "quantity": 2
+      },
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30055
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10097,
+      "event_code": 10003,
+      "tab": 3,
+      "position": 5,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions above",
+      "korean_text": null,
+      "goal": {
+        "of": "tab",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50037,
+          "artist": null
+        },
+        "grade": 1,
+        "isPrism": false,
+        "quantity": 1
+      },
+      "link": null
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10098,
+      "event_code": 10003,
+      "tab": 4,
+      "position": 1,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions of this event",
+      "korean_text": null,
+      "goal": {
+        "of": "event",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "currency",
+        "currency": "diamond",
+        "quantity": 50
+      },
+      "link": null
+    },
+    {
+      "//": "After Midnight Halloween Mission Event",
+      "code": 10099,
+      "event_code": 10003,
+      "tab": 4,
+      "position": 2,
+      "title": "Mission All Clear",
+      "korean_title": null,
+      "text": "Clear all {count} missions of this event",
+      "korean_text": null,
+      "goal": {
+        "of": "event",
+        "kind": "missions",
+        "count": "all"
+      },
+      "reward": {
+        "kind": "single_cards",
+        "pool": {
+          "kind": "theme",
+          "theme": 50037,
+          "artist": null
+        },
+        "grade": 3,
+        "isPrism": true,
+        "quantity": 1
+      },
+      "link": null
     }
   ],
   "changed": [

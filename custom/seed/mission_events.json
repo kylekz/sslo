@@ -1,0 +1,42 @@
+{
+  "added": [
+    {
+      "code": 10001,
+      "name": "BURN 2nd Anniversary Mission Event",
+      "korean_name": "BURN 2주년 미션 이벤트",
+      "help": "BURN turns two! Look back at the songs before it, then let it burn.\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'Burning Heart'.",
+      "korean_help": "BURN 2주년! 지난 곡들을 돌아보고 BURN을 플레이하세요.\n\n이벤트 기간 : {period}\n\n※ 아이템 보상은 이벤트 기간에만 받을 수 있어요.",
+      "banner": "/custom/462facb74ef68a30d1e7b3ed1be54f7d8aa142d171402a6cd2d3b47711b0bb31.png",
+      "footer": "/custom/b1f240272d565de592dc85750227ed44b9c613f6ffe14d1f54c8051caebb05b2.png",
+      "backdrop": "/custom/2ced7aee67f9b57f3b341a9dd24618fc1e95641842500a59236f53d5d89a1dbb.png",
+      "footer_title": "Event Reward",
+      "korean_footer_title": "이벤트 보상"
+    },
+    {
+      "code": 10002,
+      "name": "Yves Birthday Mission Event",
+      "korean_name": "이브 생일 미션 이벤트",
+      "help": "May 24th, Happy Birthday to Yves!\nNo rush: a few songs a day are enough.\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'Space'.",
+      "korean_help": "5월 24일, 이브의 생일을 축하해요!\n\n이벤트 기간 : {period}\n\n※ 아이템 보상은 이벤트 기간에만 받을 수 있어요.",
+      "banner": "/custom/c5d9f70f259ab15a2c87f5202900f6073b7f557d51b4e958bdcf30e46eb7c2b4.png",
+      "footer": "/custom/0784c5f2ee9e698cc738c33eb9c687d36d596fa5c54d2754e9eb9f2fa2b884fa.png",
+      "backdrop": "/custom/a0cb51f2e15c947ecedf1550002c63531dbf1c5e74f94357a7e13e8b041ac257.png",
+      "footer_title": "Event Reward",
+      "korean_footer_title": "이벤트 보상"
+    },
+    {
+      "code": 10003,
+      "name": "After Midnight Halloween Mission Event",
+      "korean_name": "할로윈 애프터 미드나잇 미션 이벤트",
+      "help": "Trick, treat, and then the clock strikes twelve!\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'After Midnight'.",
+      "korean_help": "이벤트 기간 : {period}\n\n※ 아이템 보상은 이벤트 기간에만 받을 수 있어요.",
+      "banner": "/custom/4ab699af8c6dc1bcf382b00f4b2eb1d6ee8db7b1833ac1efdae5b7a4d8b7ea9d.png",
+      "footer": "/custom/b9eccaa366bad06a700c7833826d414ff49ebdd4d1094911a13ad6236fe509cd.png",
+      "backdrop": "/custom/c1b101f262933621e229b64cf85ddab9f211d2f229acfe07939d5d519215b069.png",
+      "footer_title": "Event Reward",
+      "korean_footer_title": "이벤트 보상"
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

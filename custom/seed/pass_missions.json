@@ -1706,6 +1706,1635 @@
       "link": {
         "kind": "cards"
       }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10060,
+      "pass_code": 10002,
+      "weekday": 0,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10061,
+      "pass_code": 10002,
+      "weekday": 0,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10062,
+      "pass_code": 10002,
+      "weekday": 0,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10063,
+      "pass_code": 10002,
+      "weekday": 0,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10064,
+      "pass_code": 10002,
+      "weekday": 0,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Born Stunner' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10065,
+      "pass_code": 10002,
+      "weekday": 1,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10066,
+      "pass_code": 10002,
+      "weekday": 1,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10067,
+      "pass_code": 10002,
+      "weekday": 1,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10068,
+      "pass_code": 10002,
+      "weekday": 1,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10069,
+      "pass_code": 10002,
+      "weekday": 1,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Blue Blood' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 24001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 24001
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10070,
+      "pass_code": 10002,
+      "weekday": 2,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10071,
+      "pass_code": 10002,
+      "weekday": 2,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10072,
+      "pass_code": 10002,
+      "weekday": 2,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10073,
+      "pass_code": 10002,
+      "weekday": 2,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10074,
+      "pass_code": 10002,
+      "weekday": 2,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Pixel Memory' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30002
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30002
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10075,
+      "pass_code": 10002,
+      "weekday": 3,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10076,
+      "pass_code": 10002,
+      "weekday": 3,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10077,
+      "pass_code": 10002,
+      "weekday": 3,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10078,
+      "pass_code": 10002,
+      "weekday": 3,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10079,
+      "pass_code": 10002,
+      "weekday": 3,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'From Wings To Soul' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30022
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30022
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10080,
+      "pass_code": 10002,
+      "weekday": 4,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10081,
+      "pass_code": 10002,
+      "weekday": 4,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10082,
+      "pass_code": 10002,
+      "weekday": 4,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10083,
+      "pass_code": 10002,
+      "weekday": 4,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10084,
+      "pass_code": 10002,
+      "weekday": 4,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Icarus Gang' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30024
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30024
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10085,
+      "pass_code": 10002,
+      "weekday": 5,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10086,
+      "pass_code": 10002,
+      "weekday": 5,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10087,
+      "pass_code": 10002,
+      "weekday": 5,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10088,
+      "pass_code": 10002,
+      "weekday": 5,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10089,
+      "pass_code": 10002,
+      "weekday": 5,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Hyper Crush' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30025
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30025
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10090,
+      "pass_code": 10002,
+      "weekday": 6,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10091,
+      "pass_code": 10002,
+      "weekday": 6,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10092,
+      "pass_code": 10002,
+      "weekday": 6,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10093,
+      "pass_code": 10002,
+      "weekday": 6,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10094,
+      "pass_code": 10002,
+      "weekday": 6,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Blue Blood (DEMO Ver.)' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30016
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30016
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10095,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 1,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Born Stunner' 20 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 20,
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 100,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10096,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 1,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 50 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 50,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 250,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10097,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 1,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Born Stunner' 5 times with 3 stars (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 5,
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 150,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10098,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 1,
+      "position": 4,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 200 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 200,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 200,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10099,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 1,
+      "position": 5,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 10 cards (S Grade or above / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 10,
+        "grade": 3,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "points": 100,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10100,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 1,
+      "position": 6,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 40 times (B Grade or above)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 40,
+        "grade": 1,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 150,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10101,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 1,
+      "position": 7,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 20 times (R Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 20,
+        "grade": 4,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 300,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10102,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 2,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of Hyper-Ego 20 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 20,
+        "songs": {
+          "kind": "group",
+          "group": 50001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 100,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50001
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10103,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 2,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 50 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 50,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 250,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10104,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 2,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of Hyper-Ego 15 times with 3 stars (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 15,
+        "songs": {
+          "kind": "group",
+          "group": 50001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 150,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50001
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10105,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 2,
+      "position": 4,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 200 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 200,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 200,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10106,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 2,
+      "position": 5,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 10 cards (S Grade or above / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 10,
+        "grade": 3,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "points": 100,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10107,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 2,
+      "position": 6,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 40 times (B Grade or above)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 40,
+        "grade": 1,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 150,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10108,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 2,
+      "position": 7,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 20 times (R Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 20,
+        "grade": 4,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 300,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10109,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Blue Blood' 10 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 10,
+        "songs": {
+          "kind": "song",
+          "song": 24001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 100,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 24001
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10110,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Born Stunner' 10 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 10,
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 100,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30023
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10111,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 50 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 50,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 250,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10112,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 4,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 3 cards from 'Call Me Stunner' (any Grade / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "theme",
+          "theme": 50034,
+          "member": null
+        },
+        "count": 3,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "points": 75,
+      "link": {
+        "tab": "limited_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10113,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 5,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 3 cards from 'City Glow' (any Grade / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "theme",
+          "theme": 50035,
+          "member": null
+        },
+        "count": 3,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "points": 75,
+      "link": {
+        "tab": "limited_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10114,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 6,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 200 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 200,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 200,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10115,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 7,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 40 times (B Grade or above)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 40,
+        "grade": 1,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 150,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "Hyper-Ego 1st Anniversary Star Pass",
+      "code": 10116,
+      "pass_code": 10002,
+      "weekday": null,
+      "week": 3,
+      "position": 8,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 20 times (R Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 20,
+        "grade": 4,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 300,
+      "link": {
+        "kind": "cards"
+      }
     }
   ],
   "changed": [],

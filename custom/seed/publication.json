@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-25T03:06:49.807Z",
+  "publishedAt": "2026-12-25T05:35:20.584Z",
   "content": {
     "themes": [
       {
@@ -9,23 +9,120 @@
         "endsOn": "2027-01-16"
       },
       {
+        "id": 3,
+        "release": 50030,
+        "startsOn": "2027-03-04",
+        "endsOn": "2027-03-19"
+      },
+      {
+        "id": 4,
+        "release": 50031,
+        "startsOn": "2027-04-04",
+        "endsOn": "2027-04-16"
+      },
+      {
+        "id": 5,
+        "release": 50032,
+        "startsOn": "2027-04-15",
+        "endsOn": "2027-04-30"
+      },
+      {
+        "id": 6,
+        "release": 50033,
+        "startsOn": "2027-05-24",
+        "endsOn": "2027-05-31"
+      },
+      {
         "id": 1,
         "release": 50017,
         "startsOn": "2027-05-31",
         "endsOn": "2027-06-22"
+      },
+      {
+        "id": 7,
+        "release": 50034,
+        "startsOn": "2027-07-24",
+        "endsOn": "2027-08-15"
+      },
+      {
+        "id": 8,
+        "release": 50035,
+        "startsOn": "2027-07-24",
+        "endsOn": "2027-08-15"
+      },
+      {
+        "id": 9,
+        "release": 50036,
+        "startsOn": "2027-09-15",
+        "endsOn": "2027-09-30"
+      },
+      {
+        "id": 10,
+        "release": 50037,
+        "startsOn": "2027-10-21",
+        "endsOn": "2027-11-05"
       }
     ],
-    "lastThemeId": 2,
+    "lastThemeId": 10,
     "events": [
+      {
+        "id": 2,
+        "kind": "collecting",
+        "event": 10001,
+        "startsAt": "2027-03-04T14:00",
+        "endsAt": "2027-03-18T14:00"
+      },
+      {
+        "id": 3,
+        "kind": "missions",
+        "event": 10001,
+        "startsAt": "2027-04-04T00:00",
+        "endsAt": "2027-04-15T14:00"
+      },
+      {
+        "id": 4,
+        "kind": "collecting",
+        "event": 10002,
+        "startsAt": "2027-04-15T14:00",
+        "endsAt": "2027-04-29T14:00"
+      },
+      {
+        "id": 5,
+        "kind": "missions",
+        "event": 10002,
+        "startsAt": "2027-05-24T00:00",
+        "endsAt": "2027-05-31T00:00"
+      },
       {
         "id": 1,
         "kind": "star_pass",
         "event": 10001,
         "startsAt": "2027-05-31T00:00",
         "endsAt": "2027-06-21T14:00"
+      },
+      {
+        "id": 6,
+        "kind": "star_pass",
+        "event": 10002,
+        "startsAt": "2027-07-24T00:00",
+        "endsAt": "2027-08-14T14:00"
+      },
+      {
+        "id": 7,
+        "kind": "collecting",
+        "event": 10003,
+        "startsAt": "2027-09-15T00:00",
+        "endsAt": "2027-09-29T14:00"
+      },
+      {
+        "id": 8,
+        "kind": "missions",
+        "event": 10003,
+        "startsAt": "2027-10-21T14:00",
+        "endsAt": "2027-11-04T14:00"
       }
     ],
-    "lastEventId": 1,
+    "lastEventId": 8,
     "missionPool": {
       "daily": 0,
       "weekly": 0

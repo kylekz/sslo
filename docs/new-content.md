@@ -307,7 +307,13 @@ An event that gives cards of a limited theme. Its files are next to those of the
 | `footer.png`     | Missions    | The best reward, 1136 × 260 and transparent. It is below the missions, and alone on the last page                     |
 | `preview.png`    | Star passes | The best reward, next to the levels and in the shop. Transparent, about 190 × 201 or a multiple of it                 |
 
-The game shows all of them but the item in exactly these sizes. Pages with photos or thin lines get rough edges if Chrome draws them that small, so draw them three times as large (`--force-device-scale-factor=3`) and scale the picture down.
+The game shows all of them but the item in exactly these sizes. Pages with photos or thin lines get rough edges if Chrome draws them that small, so draw them twice as large (`--force-device-scale-factor=2`) and scale the picture down. Without `--run-all-compositor-stages-before-draw`, Chrome sometimes leaves black corners in large pictures, or takes the picture before the photos are there. So look at each one before you commit it.
+
+**What the game puts on top of them** (**seen live**):
+
+- **`background.png`:** the title at a height of 25 to 60 pixels, and four lines of white text at 100 to 200, between 270 and 830 from the left. It has to be dark and calm there. The two boxes begin at 263 and reach from 154 to 945.
+- **`backdrop.png`:** a black bar over the first 83 pixels. The missions cover all but about 60 pixels at each side. On the last page they are gone, and `footer.png` is at 80 to 310, so anything that belongs to the page has to be below that or beside its text.
+- **`tab.png`:** the game presses it flat for tabs with few missions. Lines and stripes can take that, but bows or stars cannot. Its texts are white.
 
 Stop the sandbox, and bring in the theme first:
 
