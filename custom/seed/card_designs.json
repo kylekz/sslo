@@ -1359,6 +1359,86 @@
       "is_own_picture": false,
       "small_picture": "/custom/4718104b06011d105c6e6b9e4cf469407417c21c802b71d3908683e03328512d.png",
       "large_picture": "/custom/54999cbb9b61cbba00a5801a60d63f0d951e7c54fcee6313e654c3ca76cb92d8.png"
+    },
+    {
+      "//": "Born Stunner, HeeJin",
+      "code": 50137,
+      "theme_code": 50018,
+      "member_code": 50068,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/f6aa6b57ce52030d133cdea2d04d0b2ded0209d0dfd6bf201d00c636ccf17894.png",
+      "large_picture": "/custom/72cc601ae4d2ed64a86a4c5ebc44563f53cfd4373612ee1a167c97919966a11c.png"
+    },
+    {
+      "//": "Born Stunner, HeeJin",
+      "code": 50138,
+      "theme_code": 50018,
+      "member_code": 50068,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/e0d0d27e27104cdea15af07f27658589d6987f4c57ed2ed8e6592242f767a7d8.png",
+      "large_picture": "/custom/7609a02f1ffc6834dec8407cca1ddf9873ee46c52f929d4fd04e50ed05116de6.png"
+    },
+    {
+      "//": "Born Stunner, Kim Lip",
+      "code": 50139,
+      "theme_code": 50018,
+      "member_code": 50069,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/a1556de984e6c26348177ac2be117b9069254102f1716cd0fcd9a23c61ae2b5c.png",
+      "large_picture": "/custom/3040bb3b41d06d9a58c711ce476fa06fea081567069a56de7984a73d0231ea98.png"
+    },
+    {
+      "//": "Born Stunner, Kim Lip",
+      "code": 50140,
+      "theme_code": 50018,
+      "member_code": 50069,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/fc227367e0d19db0ce49fc564d8ca6f1f56ca83ae6918b50799135d2e2d062d3.png",
+      "large_picture": "/custom/b257bc3969ac18ac3e3b0073d4b50268eeebf965b41d83cff368848638cded04.png"
+    },
+    {
+      "//": "Born Stunner, JinSoul",
+      "code": 50141,
+      "theme_code": 50018,
+      "member_code": 50070,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/300c557cd4a914171e0b6bd59e270cf3e051f59bd25a144dcab964a171ce67b2.png",
+      "large_picture": "/custom/fd479896d8ba44416c0ba2778e1363d6ed37d6c04808244a462ba5decbca736d.png"
+    },
+    {
+      "//": "Born Stunner, JinSoul",
+      "code": 50142,
+      "theme_code": 50018,
+      "member_code": 50070,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/3958554310a7ff57d68a933ed18246eae5ff187eba57a1e7729e2375be36dadb.png",
+      "large_picture": "/custom/5ac33fd27b0a7d1f848a29999c7570dee7fa0c3fec2826d556b65ac24fb36639.png"
+    },
+    {
+      "//": "Born Stunner, Choerry",
+      "code": 50143,
+      "theme_code": 50018,
+      "member_code": 50071,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/df7b89f8f1bb0cd620c36ac74e57b5576cd0aa253499476437ce4c88da4646e8.png",
+      "large_picture": "/custom/8dcba78d42f12f45e929129fc49c2443fe5920ab03de4bdab50fb6fe0914bc76.png"
+    },
+    {
+      "//": "Born Stunner, Choerry",
+      "code": 50144,
+      "theme_code": 50018,
+      "member_code": 50071,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/987fc028278df07060627a096610ee5aa734e126c91b34465c4881c8a4570044.png",
+      "large_picture": "/custom/e7113d0e4ded1e85169248f6f1fdc8a3ec77fc04ebcfcd4c17d7022201b80e76.png"
     }
   ],
   "changed": [

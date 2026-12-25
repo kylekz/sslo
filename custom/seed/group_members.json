@@ -736,6 +736,50 @@
       "portrait": "/custom/24aa513bdc1ad5431f914314469e04b3f4af1be6060dabe0f97e894021faa4a2.png",
       "small_placeholder": "/custom/b375f02b79eaa44333bb38de9ddefbe895e4db5157f4c85d83acfe346722ed8a.png",
       "large_placeholder": "/custom/21c22d5349a475cec948f0405a4344dd979ffbf61c94b06ca3b868324c2e2670.png"
+    },
+    {
+      "//": "Born Stunner, HeeJin",
+      "code": 50068,
+      "group_code": 50018,
+      "artist_code": 1,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_heejin.png",
+      "portrait": "/custom/a3c06d22ebbb9e7232c2e62f85df8baab1049b84d36196f8bfc9db5e01b70a5a.png",
+      "small_placeholder": "/custom/8c505b29379c41cec46c63f827d1d002ec7cefc877ce93cebd8bdcf630edee49.png",
+      "large_placeholder": "/custom/9e5de104621a67e647a4c9fba3debdadbc99ffd97f00fb741c8dd1a75a5e0e19.png"
+    },
+    {
+      "//": "Born Stunner, Kim Lip",
+      "code": 50069,
+      "group_code": 50018,
+      "artist_code": 6,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/8e35adf1e31d96fa9cf6d9284d8c5794f66d1f1b726d11fb07b0967bad6dd2e7.png",
+      "small_placeholder": "/custom/711f037ead39441e3b55ab94877e9b9844eb96ed22ad96848c1c314b4dda78b7.png",
+      "large_placeholder": "/custom/53eba89fff113ae9d1706ae2aa4d716e6bb7c2f3c1ab90396f0fe51e8f8e387b.png"
+    },
+    {
+      "//": "Born Stunner, JinSoul",
+      "code": 50070,
+      "group_code": 50018,
+      "artist_code": 7,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/829c293491e87fad918015f5d52c40005d05189046f86515258d02450b1cdcf4.png",
+      "small_placeholder": "/custom/d6762aeba23798ae172a8504028af1ca93da72ac69c3276548a03b04bb9d398b.png",
+      "large_placeholder": "/custom/b449e2285ccf7dfdcc75daeda1ad894c7eea3b5978523caace083e7790fbe1fa.png"
+    },
+    {
+      "//": "Born Stunner, Choerry",
+      "code": 50071,
+      "group_code": 50018,
+      "artist_code": 8,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/4367abd43a26e77e4018b94c1df05adb94434e02895d343004dcbdb134f75193.png",
+      "small_placeholder": "/custom/3f0b7f091f4e95ec55b963048c8658cbd607f82d8fa41e951d74c67f274859ed.png",
+      "large_placeholder": "/custom/840a7f4cffaeb7f9545309d53856b3403a286cdf62680d8f0e076f1f5bb43550.png"
     }
   ],
   "changed": [

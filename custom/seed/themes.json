@@ -152,6 +152,15 @@
       "edges_code": 1019,
       "small_name": "/custom/646be9c3a3bf0218c3320777ba753d7916015b13a196791bfb18dcd396795547.png",
       "large_name": "/custom/73f593f71793a0b25252274575218ed1a611921091b3fd67262960bee6e409fa.png"
+    },
+    {
+      "code": 50018,
+      "release_id": 50018,
+      "name": "Born Stunner",
+      "group_code": 50018,
+      "edges_code": 1020,
+      "small_name": "/custom/951c573218e217b105c5518756b96c46add0cfca28ad67277599b67b9e58ea77.png",
+      "large_name": "/custom/d9ce15e62e9e8241f0b061bc5cb66ed78a5a7d153f0553c65d3774536a8ca782.png"
     }
   ],
   "changed": [

@@ -170,6 +170,15 @@
       "grade_a": "/custom/5b35aaf4277b77652e4cff71cc8f522df7adc3ea28164a9e9ddb4e7c26093ef3.png",
       "grade_s": "/custom/63b8ba0d3b4c5ab2c60dd5546d006299723ee38fa5d29a7b7806979e02c0e89e.png",
       "grade_r": "/custom/90aba25b1d02e744db221eda755ee2b50f28aa2aed9994fbba02aa0396a02232.png"
+    },
+    {
+      "code": 1020,
+      "name": "Born Stunner",
+      "grade_c": "/custom/1dcac34558b34ad696013f22f528d1b4690c1e2fa9ebc92539a9d2e87c48973d.png",
+      "grade_b": "/custom/3624f2ddc39ad163f66b161ea2901ee6bf776ae5a2e682c4797e4d60aec629cd.png",
+      "grade_a": "/custom/827c7ef2ac6be3b34c2ab1829e052fcd3ba64db49c06e52d38867dc94c87ffaf.png",
+      "grade_s": "/custom/87a6008093ecc73e50a09543a41e6b29ba59d2c31dbbf2239d3f124db68ae664.png",
+      "grade_r": "/custom/00c602699bd3eb26cf72e880b5724d1ab693b66a9bbea8e95ec79307f7de46fa.png"
     }
   ],
   "changed": [],

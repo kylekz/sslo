@@ -169,6 +169,16 @@
       "album_picture": "/custom/d306e1a391ba661092d9d0f6649fcfda05eeb404cac3d3441fa2c947d62fe4fe.png",
       "album_colour": "#d9478a",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50018,
+      "name": "Born Stunner",
+      "emblem": "/custom/666a954517a3dedbd9c898e70132ba85a14a0588ac73f5569fb1b612e8440981.png",
+      "cover": "/custom/1df7a82193c8c84e875a00f656ec3c18d093bc0667769eafbee57293d01049fd.png",
+      "background": "/custom/ceb4d5a991283a4d33a40451dff5e53f95acc060aaa1af29627eede5c35977dc.png",
+      "album_picture": "/custom/0d9c151b215eadbd65329ac92484d0f8f01f86e79cc86a6a259e99168ba04a70.png",
+      "album_colour": "#e6e4e4",
+      "album_text_colour": "#222222"
     }
   ],
   "changed": [
