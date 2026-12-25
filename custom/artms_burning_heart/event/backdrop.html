@@ -2,7 +2,7 @@
 <meta charset="utf-8" />
 <title>BURN 2nd Anniversary, behind everything</title>
 <!--
-  Prints of older songs that burn. The missions cover the middle.
+  Prints of older songs that burn. The missions cover the middle, and on the last page the reward covers the upper half.
 -->
 <style>
   body {
@@ -18,34 +18,21 @@
 <script type="module">
   import { scatter, sparks } from "./burnt.js";
   await scatter([
-    ["artms_birth/group/cover.jpg", 150, 180, -11, 300, 216, [[1.02, 0.72, 0.34]], 3],
-    ["artms_va/group/cover.jpg", 985, 170, 9, 300, 216, [[-0.02, 0.74, 0.36]], 8],
     [
       "artms_the_carol_3_0/group/cover.jpg",
-      160,
-      470,
-      8,
-      310,
-      222,
+      180,
+      442,
+      -7,
+      330,
+      238,
       [
-        [1.0, 0.02, 0.3],
-        [0.1, 0.8, 0.2],
+        [1.0, 0.02, 0.26],
+        [0.1, 0.8, 0.16],
       ],
       14,
     ],
-    [
-      "artms_birth/group/cover.jpg",
-      990,
-      480,
-      -9,
-      310,
-      222,
-      [
-        [0.0, 0.0, 0.34],
-        [0.95, 0.78, 0.2],
-      ],
-      21,
-    ],
+    ["artms_birth/group/cover.jpg", 566, 452, 3, 330, 238, [[1.02, 0.8, 0.3]], 3],
+    ["artms_va/group/cover.jpg", 952, 440, 8, 330, 238, [[-0.02, 0.8, 0.3]], 8],
   ]);
   sparks(70, 1136, 640, 5);
 </script>

@@ -670,6 +670,39 @@ const box = (width, height, corner) => {
   );
 };
 
+/** A place mat with the sky of the lunch box and a lace edge. The texts of the game are readable on it. */
+export const mat = (page, x, y, width, height) => {
+  const one = add(page, "g", { filter: "url(#lift)" });
+  const across = Math.round(width / 26);
+  const down = Math.round(height / 26);
+  const scallop = (cx, cy) => add(one, "circle", { cx, cy, r: 15, fill: "#fffdf6" });
+  for (let index = 0; index <= across; index += 1)
+    for (const side of [y, y + height]) scallop(x + (index / across) * width, side);
+  for (let index = 1; index < down; index += 1)
+    for (const side of [x, x + width]) scallop(side, y + (index / down) * height);
+  add(one, "rect", { x, y, width, height, rx: 10, fill: "url(#sky)" });
+  add(one, "rect", {
+    x: x + 7,
+    y: y + 7,
+    width: width - 14,
+    height: height - 14,
+    rx: 6,
+    fill: "none",
+    stroke: "#f3e6cc",
+    "stroke-width": 1.8,
+    "stroke-dasharray": "8 5",
+    opacity: 0.8,
+  });
+  for (let index = 0; index < 90; index += 1)
+    add(one, "circle", {
+      cx: x + 14 + uneven(index + 300) * (width - 28),
+      cy: y + 14 + uneven(index + 400) * (height - 28),
+      r: 0.5 + uneven(index + 500) ** 4 * 1.3,
+      fill: index % 4 ? "#fff" : "#ffdf8a",
+      opacity: 0.25 + uneven(index + 600) * 0.35,
+    });
+};
+
 /** A closed lunch box, 236 wide and 176 high without its handle, with a lemon as a planet on its lid. */
 export const lunchbox = (page, transform) => {
   const one = add(add(page, "g", { filter: "url(#lift)" }), "g", { transform });

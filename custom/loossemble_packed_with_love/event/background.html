@@ -21,6 +21,7 @@
     leaf,
     lemon,
     lunchbox,
+    mat,
     packed,
     prepare,
     rocket,
@@ -30,23 +31,24 @@
   const page = document.querySelector("svg");
   prepare(page);
   table(page, 58);
+  mat(page, 272, 16, 556, 226);
   // Left: a closed lunch box
-  leaf(page, 160, 412, 88, 40, -70, 1);
-  lunchbox(page, "translate(124 262) rotate(-8) scale(0.88)");
+  leaf(page, 128, 404, 88, 40, -70, 1);
+  lunchbox(page, "translate(90 222) rotate(-8) scale(0.7)");
   leaf(page, 62, 446, 78, 36, -142, 2);
   lemon(page, 82, 496, 48, -24);
   slice(page, 184, 524, 38, 14);
   flower(page, 164, 424, 40, 0.3);
   flower(page, 214, 458, 26, 0.8);
-  cookie(page, 48, 112, 32, -12);
+  cookie(page, 214, 118, 26, -12);
   // Right: one that is open
   leaf(page, 944, 448, 84, 38, 140, 3);
-  packed(page, "translate(974 256) rotate(7) scale(0.88)");
+  packed(page, "translate(1000 236) rotate(7) scale(0.74)");
   lemon(page, 1014, 500, 48, -146);
   slice(page, 918, 528, 34, -20);
   flower(page, 938, 426, 38, 0.1);
   flower(page, 890, 470, 25, 0.6);
   cookie(page, 1056, 396, 30, 14, "#bcd6f2");
   // The rocket flies away over the table
-  rocket(page, 846, 92, 46, 48, "M636 152Q726 160 808 122");
+  rocket(page, 898, 92, 44, 40, "M838 214Q866 186 878 142");
 </script>

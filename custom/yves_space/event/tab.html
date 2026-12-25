@@ -2,8 +2,8 @@
 <meta charset="utf-8" />
 <title>Yves Birthday Mission Event, behind the missions</title>
 <!--
-  A dark blue sheet in a frame of silver wire with the bow, like the border of the cards. The game writes the missions on it
-  in white.
+  A dark blue sheet in a frame of silver wire, like the border of the cards. The game writes the missions on it in white. For
+  few missions it presses the frame flat, so nothing but lines may be on it.
 -->
 <style>
   body {
@@ -14,7 +14,7 @@
   }
 </style>
 <script type="module">
-  import { add, bow, sheet, wire } from "./space.js";
+  import { add, sheet, wire } from "./space.js";
   const page = sheet(1136, 1134);
   const night = add(page.querySelector("defs"), "linearGradient", {
     id: "night",
@@ -35,5 +35,4 @@
     "M52 34H1084Q1108 34 1108 58V1082Q1108 1106 1084 1106H52Q28 1106 28 1082V58Q28 34 52 34Z",
     7,
   );
-  bow(page, 190, 33, 1.5);
 </script>

@@ -2,8 +2,8 @@
 <meta charset="utf-8" />
 <title>Halloween After Midnight, the best reward</title>
 <!--
-  Below the missions, and alone on the last page: what players get for all missions. Without a background. The font is
-  Luminari, which comes with macOS.
+  Below the missions, and alone on the last page: what players get for all missions. Without a background. It
+  starts right of the clock in the backdrop. The font is Luminari, which comes with macOS.
 -->
 <style>
   body {
@@ -22,7 +22,7 @@
     position: absolute;
     width: 270px;
     height: 360px;
-    left: 806px;
+    left: 812px;
     top: 10px;
     transform: rotate(6deg) scale(0.61);
     transform-origin: 0 0;
@@ -57,7 +57,7 @@
   const page = document.querySelector("svg");
   prepare(page);
   write(page, "Clear all missions and get", {
-    x: 110,
+    x: 288,
     y: 64,
     "font-size": 33,
     fill: "#ffd9dc",
@@ -66,7 +66,7 @@
     "paint-order": "stroke",
     "stroke-linejoin": "round",
   });
-  title(page, "50 Diamonds", 110, 134, 52);
-  title(page, "Prism S Grade Card", 110, 206, 52);
+  title(page, "50 Diamonds", 288, 134, 52);
+  title(page, "Prism S Grade Card", 288, 206, 52);
   await Promise.all([...document.images].map((picture) => picture.decode()));
 </script>

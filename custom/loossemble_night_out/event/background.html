@@ -11,13 +11,24 @@
   svg {
     display: block;
   }
+  /* Quieter behind the text of the game */
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 300px 130px at 550px 150px,
+      rgb(10 24 38 / 55%),
+      transparent
+    );
+  }
 </style>
 <svg width="1100" height="590" viewBox="0 0 1100 590" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="shade"></div>
 <script type="module">
   import { jacket, patch, pin, prepare, threads } from "./patches.js";
   const page = document.querySelector("svg");
   prepare(page);
-  jacket(page, ["M-20 96Q550 152 1120 96", "M206 118Q236 360 176 610", "M894 118Q864 360 924 610"]);
+  jacket(page, ["M-20 78Q550 88 1120 78", "M206 86Q236 350 176 610", "M894 86Q864 350 924 610"]);
   threads(page, 26, 4);
   patch(page, "check", "translate(74 214) rotate(-9) scale(1.02)");
   patch(page, "heart", "translate(88 330) rotate(-14) scale(1.08)");
@@ -29,6 +40,6 @@
   patch(page, "check", "translate(1048 502) rotate(11) scale(1.02)");
   patch(page, "heart", "translate(942 524) rotate(12) scale(0.84)");
   patch(page, "star", "translate(938 58) rotate(-10) scale(0.7)");
-  pin(page, "translate(232 252) rotate(74) scale(0.8)");
-  pin(page, "translate(866 420) rotate(-72) scale(0.8)");
+  pin(page, "translate(214 162) rotate(74) scale(0.8)");
+  pin(page, "translate(884 166) rotate(-72) scale(0.8)");
 </script>
