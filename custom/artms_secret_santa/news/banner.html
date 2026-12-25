@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Secret Santa, lobby banner</title>
+<!--
+  The banner in the lobby, four times as large as in the game. The lowest 18 pixels there belong to the dots of the lobby.
+  The cards are those of the theme with their border. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+    width: 1320px;
+    height: 480px;
+    overflow: hidden;
+    position: relative;
+    background: radial-gradient(circle at 76% 40%, #2c7a4e, #0f4a2d 48%, #062314);
+  }
+  .light {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(5px);
+  }
+  .rim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 26px;
+    background: repeating-linear-gradient(118deg, #fffaf4 0 22px, #dd1428 22px 52px);
+    box-shadow:
+      inset 0 7px 5px rgb(255 255 255 / 60%),
+      inset 0 -8px 7px rgb(92 0 16 / 60%),
+      0 4px 10px rgb(0 0 0 / 50%);
+  }
+  .card {
+    position: absolute;
+    width: 270px;
+    height: 360px;
+    filter: drop-shadow(0 8px 12px rgb(0 0 0 / 55%));
+  }
+  .card img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 270px;
+  }
+  .card .photo {
+    left: 22px;
+    top: 21px;
+    width: 226px;
+    border-radius: 9px;
+  }
+  svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  text {
+    font-family: SignPainter;
+    font-weight: 600;
+  }
+</style>
+<div id="lights"></div>
+<div class="rim" style="top: 0"></div>
+<div id="cards"></div>
+<svg width="1320" height="480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="letters" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.3" stop-color="#ffffff" />
+      <stop offset="0.85" stop-color="#ffc9cd" />
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+  </defs>
+  <g filter="url(#soft)" opacity="0.8">
+    <text x="38" y="204" font-size="172" stroke="#3a0007" stroke-width="26">Secret</text>
+    <text x="92" y="344" font-size="172" stroke="#3a0007" stroke-width="26">Santa</text>
+  </g>
+  <g
+    stroke="#c40d22"
+    stroke-width="20"
+    stroke-linejoin="round"
+    paint-order="stroke"
+    fill="url(#letters)"
+  >
+    <text x="38" y="204" font-size="172">Secret</text>
+    <text x="92" y="344" font-size="172">Santa</text>
+  </g>
+</svg>
+<script type="module">
+  const uneven = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  // Lights of the tree, out of focus
+  for (let index = 0; index < 46; index += 1) {
+    const light = document.createElement("div");
+    const size = 14 + uneven(index) * 46;
+    light.className = "light";
+    Object.assign(light.style, {
+      left: `${uneven(index + 100) * 1340 - 20}px`,
+      top: `${uneven(index + 200) * 500 - 20}px`,
+      width: `${size}px`,
+      height: `${size}px`,
+      opacity: 0.16 + uneven(index + 300) * 0.4,
+      background: ["#ffd98a", "#ffe9b8", "#ff5a55", "#fff4dc"][index % 4],
+    });
+    document.getElementById("lights").append(light);
+  }
+  const PEOPLE = ["haseul", "kimlip", "heejin", "choerry", "jinsoul"];
+  // The outer ones first, so that the middle one lies on top
+  for (const place of [0, 4, 1, 3, 2]) {
+    const card = document.createElement("div");
+    const away = place - 2;
+    card.className = "card";
+    card.style.left = `${770 + away * 152}px`;
+    card.style.top = `${36 + Math.abs(away) ** 1.7 * 9}px`;
+    card.style.transform = `rotate(${away * 5}deg) scale(${0.94 - Math.abs(away) * 0.02})`;
+    for (const [source, name] of [
+      [`../${PEOPLE[place]}/card.jpg`, "photo"],
+      ["../border/border.png", "border"],
+    ]) {
+      const picture = new Image();
+      picture.src = source;
+      picture.className = name;
+      card.append(picture);
+    }
+    document.getElementById("cards").append(card);
+  }
+  await Promise.all([...document.images].map((picture) => picture.decode()));
+</script>

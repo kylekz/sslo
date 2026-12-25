@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Secret Santa, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  The letters are SignPainter HouseScript, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: SignPainter;
+    font-weight: 600;
+  }
+</style>
+<svg width="596" height="88" viewBox="0 0 596 88" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="letters" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.3" stop-color="#ffffff" />
+      <stop offset="0.85" stop-color="#ffc9cd" />
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+  </defs>
+  <g filter="url(#soft)" opacity="0.85">
+    <text x="580" y="65" text-anchor="end" font-size="86" stroke="#4a0009" stroke-width="13">
+      Secret Santa
+    </text>
+  </g>
+  <text
+    x="580"
+    y="65"
+    text-anchor="end"
+    font-size="86"
+    stroke="#c40d22"
+    stroke-width="9"
+    stroke-linejoin="round"
+    paint-order="stroke"
+    fill="url(#letters)"
+  >
+    Secret Santa
+  </text>
+</svg>

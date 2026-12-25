@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Secret Santa, lettering below decks</title>
+<!--
+  Below the deck. Four times as large as in the game.
+  All of it is white, because the game colours it dark blue there, like its texts. In the card book it stays white.
+  The letters are SignPainter HouseScript, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+  text {
+    font-family: SignPainter;
+    font-weight: 600;
+  }
+</style>
+<svg width="932" height="180" viewBox="0 0 932 180" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="6" />
+    </filter>
+    <!-- A cane whose stripes are gaps in the white -->
+    <path
+      id="hook"
+      d="M0 62V-20A24 24 0 0 1 48 -20V-6"
+      fill="none"
+      stroke-width="19"
+      stroke-linecap="round"
+    />
+    <mask id="stripes" maskUnits="userSpaceOnUse" x="-20" y="-70" width="90" height="150">
+      <use href="#hook" stroke="#fff" />
+      <path
+        d="M-20 78L70 30M-20 52L70 4M-20 26L70 -22M-20 0L70 -48M-20 -26L70 -74"
+        stroke="#000"
+        stroke-width="7"
+      />
+    </mask>
+  </defs>
+  <g filter="url(#soft)" opacity="0.6">
+    <text x="466" y="122" text-anchor="middle" font-size="124" fill="white">Secret Santa</text>
+  </g>
+  <text x="466" y="122" text-anchor="middle" font-size="124" fill="white">Secret Santa</text>
+  <g fill="white">
+    <rect
+      x="-20"
+      y="-70"
+      width="90"
+      height="150"
+      mask="url(#stripes)"
+      transform="translate(118 92) rotate(-16)"
+    />
+    <rect
+      x="-20"
+      y="-70"
+      width="90"
+      height="150"
+      mask="url(#stripes)"
+      transform="translate(814 92) rotate(16) scale(-1 1)"
+    />
+  </g>
+</svg>
