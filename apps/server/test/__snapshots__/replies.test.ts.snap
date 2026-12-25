@@ -4400,6 +4400,14 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Test.grantCard 1`] = `
+{
+  "code": -1000,
+  "invoke": [],
+  "result": null,
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Test.grantDiamonds 1`] = `
 {
   "code": -1000,

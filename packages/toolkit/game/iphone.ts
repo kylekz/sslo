@@ -6,6 +6,7 @@ import { ZipEntry } from "node:zlib";
 import { changeAddresses } from "./addresses.ts";
 import { type BuildOptions, changeCode, IPHONE_CODE } from "./code.ts";
 import { OUTPUT, REPOSITORY } from "./folders.ts";
+import { findSources } from "./mod.ts";
 import { findIphoneGame, IPHONE_APP } from "./packages.ts";
 import { type Change, changeZip } from "./zip.ts";
 
@@ -79,11 +80,12 @@ const useWholeScreen = (original: Buffer): Buffer => {
   return program;
 };
 
-const buildAdapter = async (): Promise<Buffer> => {
+/** Our test tools need no library of their own, because the game already loads this one. */
+const buildAdapter = async ({ hasTestTools }: BuildOptions): Promise<Buffer> => {
   const folder = await mkdtemp(join(tmpdir(), "sslo-adapter-"));
   const library = join(folder, "SceneAdapter.dylib");
   try {
-    await Bun.$`xcrun --sdk iphoneos clang -fobjc-arc -dynamiclib -target arm64-apple-ios13.0 -framework UIKit -framework Foundation -install_name @rpath/SceneAdapter.dylib -o ${library} ${join(import.meta.dirname, "../iphone/SceneAdapter.m")}`.quiet();
+    await Bun.$`xcrun --sdk iphoneos clang -fobjc-arc -dynamiclib -target arm64-apple-ios13.0 -framework UIKit -framework Foundation -install_name @rpath/SceneAdapter.dylib -Wno-incompatible-library-redeclaration -o ${library} ${join(import.meta.dirname, "../iphone/SceneAdapter.m")} ${hasTestTools ? await findSources() : []}`.quiet();
     return Buffer.from(await Bun.file(library).arrayBuffer());
   } finally {
     await rm(folder, { recursive: true });
@@ -95,7 +97,6 @@ export const buildIphone = async (options: BuildOptions): Promise<void> => {
     throw new Error(
       "Only the Android emulator knows 10.0.2.2. Set PUBLIC_URL to an address the iPhone can reach",
     );
-  if (options.hasTestTools) throw new Error("The test tools are only for Android so far");
   const game = await findIphoneGame();
   console.warn(`The iPhone game is ${relative(REPOSITORY, game)}`);
   const patched = join(OUTPUT, "patched/SuperStarLOONA.ipa");
@@ -115,7 +116,7 @@ export const buildIphone = async (options: BuildOptions): Promise<void> => {
   };
   const adapter = await ZipEntry.create(
     `${IPHONE_APP}Frameworks/SceneAdapter.dylib`,
-    await buildAdapter(),
+    await buildAdapter(options),
     { mode: 0o755 },
   );
   await changeZip(game, patched, change, [adapter]);

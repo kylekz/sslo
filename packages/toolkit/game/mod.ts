@@ -1,4 +1,4 @@
-/** Builds our own library for the Android game, and makes the game load it. See docs/mod.md. */
+/** Builds our own code for the game, and makes the Android game load it. See docs/mod.md. */
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,6 +20,9 @@ const findLinker = async (): Promise<string> => {
   throw new Error("The test tools need the linker ld.lld. Install it with `brew install lld`");
 };
 
+export const findSources = async (): Promise<ReadonlyArray<string>> =>
+  (await readdir(SOURCES)).filter((name) => name.endsWith(".c")).map((name) => join(SOURCES, name));
+
 /** The library as a file of the package that has the game's code. */
 export const buildMod = async (): Promise<ZipEntry> => {
   const linker = await findLinker();
@@ -31,10 +34,15 @@ export const buildMod = async (): Promise<ZipEntry> => {
     await Bun.$`xcrun clang -target ${TARGET} -x c -c /dev/null -o ${empty}`.quiet();
     for (const name of SYSTEM_LIBRARIES)
       await Bun.$`${linker} -shared -soname lib${name}.so ${empty} -o ${join(folder, `lib${name}.so`)}`.quiet();
-    const sources = (await readdir(SOURCES)).filter((name) => name.endsWith(".c"));
-    const objects = sources.map((name) => join(folder, `${name}.o`));
-    for (const [index, name] of sources.entries())
-      await Bun.$`xcrun clang -target ${TARGET} -ffreestanding -fPIC -fvisibility=hidden -O2 -Wall -Wextra -Werror -c ${join(SOURCES, name)} -o ${objects[index]}`.quiet();
+    const sources = await findSources();
+    const objects = sources.map((_, index) => join(folder, `${index}.o`));
+    for (const [index, source] of sources.entries()) {
+      const { exitCode, stderr } =
+        await Bun.$`xcrun clang -target ${TARGET} -ffreestanding -fPIC -fvisibility=hidden -O2 -Wall -Wextra -Werror -c ${source} -o ${objects[index]}`
+          .quiet()
+          .nothrow();
+      if (exitCode !== 0) throw new Error(stderr.toString());
+    }
     await Bun.$`${linker} -shared -soname ${LIBRARY} -z undefs -z max-page-size=16384 --no-as-needed ${objects} -L${folder} ${SYSTEM_LIBRARIES.map((name) => `-l${name}`)} -o ${library}`.quiet();
     return await ZipEntry.create(
       `lib/arm64-v8a/${LIBRARY}`,

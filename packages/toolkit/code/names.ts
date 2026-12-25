@@ -167,6 +167,15 @@ export const readNames = (program: Program, metadata: Buffer) => {
     return name;
   };
 
+  /** Where C# has the class, or the class around it. Our own code needs it to find one, see docs/mod.md. */
+  const namespaceOf = (index: number): string => {
+    const at = classes + SIZE.class * index;
+    const outer = metadata.readInt32LE(at + 12);
+    return outer === -1
+      ? nameAt(metadata.readInt32LE(at + 4))
+      : namespaceOf(int(read(program, types + 8 * outer) ?? 0));
+  };
+
   const methods = new Map<number, Method>();
   const libraries = readLibraries(program);
   for (let at = libraryList; at < libraryList + partSize(PART.libraries); at += SIZE.library) {
@@ -245,6 +254,6 @@ export const readNames = (program: Program, metadata: Buffer) => {
     }
   };
 
-  return { classCount, className, methods, signatureOf, fieldsOf, describe };
+  return { classCount, className, namespaceOf, methods, signatureOf, fieldsOf, describe };
 };
 export type Names = ReturnType<typeof readNames>;

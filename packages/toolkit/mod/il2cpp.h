@@ -20,6 +20,9 @@ typedef struct {
 #define IL2CPP_FUNCTIONS(X)                                                    \
   X(void *, get_corlib, (void))                                                \
   X(void *, domain_get, (void))                                                \
+  X(void **, thread_get_all_attached_threads, (size_t *))                      \
+  X(void *, thread_attach, (void *))                                           \
+  X(void, thread_detach, (void *))                                             \
   X(const void **, domain_get_assemblies, (void *, size_t *))                  \
   X(const Image *, assembly_get_image, (const void *))                         \
   X(Class *, class_from_name, (const Image *, const char *, const char *))     \
@@ -35,6 +38,7 @@ typedef struct {
   X(bool, method_is_generic, (const Method *))                                 \
   X(char *, type_get_name, (const void *))                                     \
   X(Object *, type_get_object, (void *))                                       \
+  X(void, field_get_value, (Object *, void *, void *))                         \
   X(void, field_set_value, (Object *, void *, void *))                         \
   X(void, field_static_get_value, (void *, void *))                            \
   X(Object *, object_new, (Class *))                                           \

@@ -9,7 +9,7 @@ All 165 calls that the 3.12.4 client can send to the game server, under the name
 | Refuses with … | 19    | An error code that the client can handle, mostly for real money                                      |
 | **No**         | 36    | Unknown to the server, which answers -1000. That restarts the game                                   |
 
-One more is our own and not counted here, [`Test.grantDiamonds`](#test).
+Two more are our own and not counted here, [in `Test`](#test).
 
 **No player can send one of the 36 today.** The game has no way left to send 11 of them, which say "Never sent". Each of the others needs something that has ended or that we do not send, which the column "When" says after "Only if". Before you bring such a thing back, add its calls.
 
@@ -296,8 +296,9 @@ Both need `sslo setup` once. A call without callers is not always dead: buttons 
 
 ## Test
 
-Not in the original game. Only one built with [our test tools](mod.md#the-test-tools) sends it.
+Not in the original game. Only one built with [our test tools](mod.md#the-test-tools) sends them.
 
-| Call                 | Parameters   | When                        | Our answer                                  | More          |
-| -------------------- | ------------ | --------------------------- | ------------------------------------------- | ------------- |
-| `Test.grantDiamonds` | amount (int) | An amount in the test tools | Yes, with `TEST_TOOLS=true`. Refused if not | [mod](mod.md) |
+| Call                 | Parameters                                      | When                        | Our answer                                                      | More          |
+| -------------------- | ----------------------------------------------- | --------------------------- | --------------------------------------------------------------- | ------------- |
+| `Test.grantCard`     | cardCode (int), grade (int, 0 for C to 4 for R) | A card in the test tools    | Yes, with `TEST_TOOLS=true`. Refused if not. -7010 without room | [mod](mod.md) |
+| `Test.grantDiamonds` | amount (int)                                    | An amount in the test tools | Yes, with `TEST_TOOLS=true`. Refused if not                     | [mod](mod.md) |

@@ -37,9 +37,7 @@ const skipTutorial = Flag.Boolean("skip-tutorial").pipe(
 
 const testTools = Flag.Boolean("test-tools").pipe(
   Flag.withDefault(false),
-  Flag.withDescription(
-    "Add shortcuts for development to the settings of the game, only on Android",
-  ),
+  Flag.withDescription("Add shortcuts for development to the settings of the game"),
 );
 
 export const build = Command.make(

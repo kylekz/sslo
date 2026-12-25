@@ -134,6 +134,7 @@ const ALWAYS_REFUSED = [
   "Promotion.provideAdminReward",
   "Store.buyMyStore",
   "Store.getMyStoreInfo",
+  "Test.grantCard",
   "Test.grantDiamonds",
 ];
 

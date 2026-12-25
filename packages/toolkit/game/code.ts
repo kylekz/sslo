@@ -163,7 +163,7 @@ export interface BuildOptions {
   /** Where the game finds the server, such as http://10.0.2.2:8080. */
   readonly server: string;
   readonly isSkippingTutorial: boolean;
-  /** Adds our own library with shortcuts for development. Only on Android. */
+  /** Adds our own code with shortcuts for development, see docs/mod.md. */
   readonly hasTestTools: boolean;
 }
 

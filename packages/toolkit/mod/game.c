@@ -6,10 +6,10 @@ extern void *memcpy(void *to, const void *from, size_t size);
 #define DEFINE(result, name, parameters) result(*il2cpp_##name) parameters;
 IL2CPP_FUNCTIONS(DEFINE)
 
-/** Where the values of a list begin. */
-static Object **items(Object *list) { return (Object **)((char *)list + 32); }
+Object **items(Object *list) { return (Object **)((char *)list + 32); }
+
 /** Tells the game's garbage collector about the value, which would otherwise be free to remove it. */
-static void put(Object *list, int index, Object *value) {
+void put(Object *list, int index, Object *value) {
   il2cpp_gc_wbarrier_set_field(list, items(list) + index, value);
 }
 
@@ -88,11 +88,33 @@ Object *create(Class *class) {
 Object *text(const char *value) { return il2cpp_string_new(value); }
 int number(Object *boxed) { return *(int *)il2cpp_object_unbox(boxed); }
 
-void setField(Object *object, const char *name, Object *value) {
+void writeField(Object *object, const char *name, void *value) {
   void *field = il2cpp_class_get_field_from_name(il2cpp_object_get_class(object), name);
   if (field) il2cpp_field_set_value(object, field, value);
   else LOG("There is no field %s", name);
 }
+
+void setField(Object *object, const char *name, Object *value) { writeField(object, name, value); }
+
+void readField(Object *object, const char *name, void *value) {
+  void *field = il2cpp_class_get_field_from_name(il2cpp_object_get_class(object), name);
+  if (field) il2cpp_field_get_value(object, field, value);
+  else LOG("There is no field %s", name);
+}
+
+Object *getField(Object *object, const char *name) {
+  Object *value = NULL;
+  readField(object, name, &value);
+  return value;
+}
+
+Object *staticField(Class *class, const char *name) {
+  Object *value = NULL;
+  il2cpp_field_static_get_value(il2cpp_class_get_field_from_name(class, name), &value);
+  return value;
+}
+
+Object *createArray(Class *class, int length) { return il2cpp_array_new(class, (size_t)length); }
 
 bool exists(Object *object) { return object && *(void **)((char *)object + 0x10); }
 
@@ -110,11 +132,13 @@ static Object *typeOf(const char *space, const char *name) {
   return il2cpp_type_get_object(il2cpp_class_get_type(find(space, name)));
 }
 
-Object *part(Object *of, const char *name) {
+Object *component(Object *of, const char *space, const char *name) {
   const Method *get = findOverload(find("UnityEngine", "GameObject"), "GetComponent", 1, 0, "System.Type");
-  void *arguments[] = {typeOf("UnityEngine.UI", name)};
+  void *arguments[] = {typeOf(space, name)};
   return invoke(get, container(of), arguments);
 }
+
+Object *part(Object *of, const char *name) { return component(of, "UnityEngine.UI", name); }
 
 Object *copy(Object *of, Object *parent) {
   const Method *instantiate = findOverload(find("UnityEngine", "Object"), "Instantiate", 3, 2, "System.Boolean");
@@ -129,8 +153,25 @@ void move(Object *of, float x, float y) {
   call(place(of), "set_anchoredPosition", 1, arguments);
 }
 
-void setText(Object *of, const char *words) {
-  void *arguments[] = {text(words)};
+void readPosition(Object *of, float position[2]) {
+  memcpy(position, il2cpp_object_unbox(call(place(of), "get_anchoredPosition", 0, NULL)), 2 * sizeof(float));
+}
+
+void moveBeside(Object *of, Object *other, float x, float y, float size) {
+  float position[3], scale[] = {size, size, 1};
+  memcpy(position, il2cpp_object_unbox(call(place(other), "get_localPosition", 0, NULL)), sizeof position);
+  position[0] += x, position[1] += y;
+  call(place(of), "set_localPosition", 1, (void *[]){position});
+  call(place(of), "set_localScale", 1, (void *[]){scale});
+}
+
+void show(Object *of, bool isShown) {
+  void *arguments[] = {&isShown};
+  call(container(of), "SetActive", 1, arguments);
+}
+
+void setText(Object *of, Object *words) {
+  void *arguments[] = {words};
   call(part(of, "Text"), "set_text", 1, arguments);
 }
 
@@ -166,27 +207,48 @@ void describe(Object *of) { describeLevel(place(of), 0); }
 enum { PARAMETER_COUNT = 0x4a };
 
 /**
- * A C# delegate holds the address of the code and the description of its method. Ours is a copy of the description of
+ * A C# callback holds the address of the code and the description of its method. Ours is a copy of the description of
  * some static method, with our address in it. It is never freed, because nobody tells us when the game is done with it.
  */
-static Object *delegate(Class *class, Code code, uint8_t parameters, int value) {
+static Object *callbackWith(Class *class, Handler **created, Code code, int parameters, int value) {
   Handler *handler = malloc(sizeof *handler);
   const Method *some = il2cpp_class_get_method_from_name(find("Ext.Unity3D", "UnityExtension"), "Quit", 0);
   memcpy(handler->description, some, sizeof handler->description);
-  handler->description[PARAMETER_COUNT] = parameters;
+  handler->description[PARAMETER_COUNT] = (uint8_t)parameters;
   handler->method.code = code;
   handler->value = value;
   Object *object = il2cpp_object_new(class);
   *(Code *)((char *)object + 0x10) = code;
   *(Handler **)((char *)object + 0x28) = handler;
+  if (created) *created = handler;
   return object;
 }
 
-void onTap(Object *button, void (*code)(Handler *), int value) {
+Object *callback(Class *class, Code code, int parameters, int value) {
+  return callbackWith(class, NULL, code, parameters, value);
+}
+
+Object *callbackTo(Class *class, Object *object, const char *name, int parameters) {
+  const Method *method = il2cpp_class_get_method_from_name(il2cpp_object_get_class(object), name, parameters);
+  if (!method) LOG("There is no %s for a callback", name);
+  Object *created = il2cpp_object_new(class);
+  void *arguments[] = {object, &method};
+  call(created, ".ctor", 2, arguments);
+  return created;
+}
+
+Class *parameterClass(Class *class, const char *name, int count, int which) {
+  const Method *method = il2cpp_class_get_method_from_name(class, name, count);
+  return il2cpp_class_from_type(il2cpp_method_get_param(method, (uint32_t)which));
+}
+
+Handler *onTap(Object *button, void (*code)(Handler *), int value) {
   Object *event = create(findInside(find("UnityEngine.UI", "Button"), "ButtonClickedEvent"));
   setField(part(button, "Button"), "m_OnClick", event);
-  void *arguments[] = {delegate(find("UnityEngine.Events", "UnityAction"), (Code)code, 0, value)};
+  Handler *handler;
+  void *arguments[] = {callbackWith(find("UnityEngine.Events", "UnityAction"), &handler, (Code)code, 0, value)};
   call(event, "AddListener", 1, arguments);
+  return handler;
 }
 
 Code replace(Class *class, const char *name, Code code) {
@@ -202,23 +264,35 @@ Object *openPopup(const char *layout, Object *parameters) {
   return callStatic(find(CONTROLS, "ViewControl"), "OpenPopup", 7, arguments);
 }
 
-static Object *staticField(Class *class, const char *name) {
-  Object *value = NULL;
-  il2cpp_field_static_get_value(il2cpp_class_get_field_from_name(class, name), &value);
-  return value;
+Object *openNotice(const char *title, Object *message, const char *button) {
+  Object *parameters = create(findInside(find(POPUPS, "Popup"), "Params"));
+  setField(parameters, "title", text(title));
+  setField(parameters, "message", message);
+  setField(parameters, "btnOkText", text(button));
+  return openPopup("System/Popup_Notice_1Btn", parameters);
 }
 
-void request(const char *class, const char *method, int value, void (*done)(Object *, Handler *)) {
-  Class *client = find(CLIENT, "Client");
-  Object *parameters = il2cpp_array_new(find("System", "Object"), 3);
-  put(parameters, 0, callStatic(client, "get_userObjectID", 0, NULL));
-  put(parameters, 1, staticField(client, "accessToken"));
-  put(parameters, 2, il2cpp_value_box(find("System", "Int32"), &value));
-  const Method *send = il2cpp_class_get_method_from_name(client, "request", 5);
-  Class *callback = il2cpp_class_from_type(il2cpp_method_get_param(send, 0));
+static Class *client(void) { return find(CLIENT, "Client"); }
+
+Class *replyClass(void) { return parameterClass(client(), "request", 5, 0); }
+
+Object *onReply(void (*code)(Object *, Handler *), int value) { return callback(replyClass(), (Code)code, 1, value); }
+
+void request(const char *class, const char *method, const int *numbers, int count, Object *done) {
+  Object *parameters = createArray(find("System", "Object"), 2 + count);
+  put(parameters, 0, callStatic(client(), "get_userObjectID", 0, NULL));
+  put(parameters, 1, staticField(client(), "accessToken"));
+  for (int i = 0; i < count; i++) {
+    int copy = numbers[i];
+    put(parameters, 2 + i, il2cpp_value_box(find("System", "Int32"), &copy));
+  }
   bool ignoresTables = false;
-  void *arguments[] = {delegate(callback, (Code)done, 1, value), &ignoresTables, text(class), text(method), parameters};
-  invoke(send, staticField(client, "uniqueInstance"), arguments);
+  void *arguments[] = {done, &ignoresTables, text(class), text(method), parameters};
+  call(staticField(client(), "uniqueInstance"), "request", 5, arguments);
 }
 
 int answer(Object *reply) { return number(call(reply, "get_code", 0, NULL)); }
+
+void showLoading(bool isLoading) {
+  callStatic(find(VIEWS, "LoadingIndicator"), isLoading ? "Active" : "Complete", 0, NULL);
+}

@@ -125,7 +125,8 @@ export const showCode = async (
     for (let index = 0; index < names.classCount; index++) {
       const name = names.className(index);
       if (!pattern.test(name)) continue;
-      lines.push("", `class ${name}`);
+      const namespace = names.namespaceOf(index);
+      lines.push("", `class ${name}${namespace === "" ? "" : ` in ${namespace}`}`);
       for (const { offset, type, name: field, isStatic, isConstant } of names.fieldsOf(index))
         lines.push(
           `  +${offset < 0 ? `-${hex(-offset)}` : hex(offset)} ${type} ${field} ${isStatic ? "static" : ""}${isConstant ? "const" : ""}`,

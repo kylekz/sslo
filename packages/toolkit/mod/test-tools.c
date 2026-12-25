@@ -1,5 +1,6 @@
 /** Shortcuts for development in the settings of the game. The server only answers them with TEST_TOOLS=true. */
 #include "test-tools.h"
+#include "card-list.h"
 
 static const int AMOUNTS[] = {100, 1000, 10000};
 static const int OK = 1000;
@@ -38,20 +39,17 @@ static void onGranted(Object *reply, Handler *handler) {
   callStatic(user, "set_FreeDiamond", 1, arguments);
   Object *view = il2cpp_gchandle_get_target(diamondView);
   char words[48];
-  balance(words);
-  if (exists(view)) setText(child(view, "Contents/Message/Text"), words);
+  if (exists(view)) setText(child(view, "Contents/Message/Text"), balance(words));
 }
 
-static void onAmount(Handler *handler) { request("Test", "grantDiamonds", handler->value, onGranted); }
+static void onAmount(Handler *handler) {
+  request("Test", "grantDiamonds", &handler->value, 1, onReply(onGranted, handler->value));
+}
 
 static void openDiamonds(Handler *handler) {
   (void)handler;
   char words[48];
-  Object *parameters = create(findInside(find(POPUPS, "Popup"), "Params"));
-  setField(parameters, "title", text("Test diamonds"));
-  setField(parameters, "message", balance(words));
-  setField(parameters, "btnOkText", text("Close"));
-  Object *view = openPopup("System/Popup_Notice_1Btn", parameters);
+  Object *view = openNotice("Test diamonds", balance(words), "Close");
   if (!view) return;
   if (diamondView) il2cpp_gchandle_free(diamondView);
   diamondView = il2cpp_gchandle_new(view, false);
@@ -61,7 +59,7 @@ static void openDiamonds(Handler *handler) {
     move(button, (float)(i - 1) * 340, 190);
     char label[12] = "+";
     write(label + 1, AMOUNTS[i]);
-    setText(child(button, "Base/Text"), label);
+    setText(child(button, "Base/Text"), text(label));
     onTap(button, onAmount, AMOUNTS[i]);
   }
 }
@@ -71,11 +69,11 @@ void addTestTools(Object *settings) {
   Object *list = child(settings, "Area/Contents/Background/-LayoutFunctions");
   Object *section = copy(child(list, "LayoutSupport"), list);
   call(section, "SetAsFirstSibling", 0, NULL);
-  setText(child(section, "Title/TitleText"), "Test tools");
-  Object *button = child(section, "Support/BtnSupportCenter");
-  setText(child(button, "Base/Text"), "Diamonds");
-  onTap(button, openDiamonds, 0);
-  bool no = false;
-  void *arguments[] = {&no};
-  call(call(child(section, "Support/BtnPolicy"), "get_gameObject", 0, NULL), "SetActive", 1, arguments);
+  setText(child(section, "Title/TitleText"), text("Test tools"));
+  Object *diamonds = child(section, "Support/BtnSupportCenter"), *cards = child(section, "Support/BtnPolicy");
+  setText(child(diamonds, "Base/Text"), text("Diamonds"));
+  onTap(diamonds, openDiamonds, 0);
+  setText(child(cards, "Base/Text"), text("Cards"));
+  onTap(cards, openCards, 0);
+  keepButton(cards);
 }
