@@ -72,6 +72,7 @@ services:
       # The stand-in has another address inside of Docker. Empty means Amazon itself
       AWS_ENDPOINT_URL_SESV2: ${AWS_ENDPOINT_URL_SESV2:+http://floci:4566}
       OTEL_EXPORTER_OTLP_ENDPOINT:
+      TEST_TOOLS:
     volumes:
       &game-files # The tables contain the address of the server, so each copy has its own. The rest of the game is the same for all
       - ${GAME_FILES:-./work}/cdn:/content/work/cdn:ro

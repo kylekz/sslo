@@ -29,7 +29,7 @@ They are a section at the top of the game's settings:
 - **Cards** opens a list of every card, by album and theme (`card-list.c`). A tap gives the player that card, and the game shows it like any new one. "Grade R" changes the grade for all of them, and "Next album" jumps on. The list has everything that the player's game knows, also limited themes that are not on sale and the five power-up cards.
 
 - **Only games built with `--test-tools` have them.** Others do not contain the library at all.
-- **The server refuses their calls without `TEST_TOOLS=true`** (`game/TestCalls.ts`). Docker does not pass this setting on, so a real server never accepts them. That matters, because anyone can change their game and send them.
+- **The server refuses their calls without `TEST_TOOLS=true`** (`game/TestCalls.ts`). Never set it on a server with other players: anyone can change their game and send these calls, and what they give is real there.
 - Building them needs Xcode's command line tools and the linker `ld.lld`, which comes with Rust or `brew install lld`.
 
 ## Adding something
@@ -81,7 +81,7 @@ Nobody has tried any of this. It was only read from the code, as a place to star
 
 **Seen live in the simulator:** both windows, the calls to the server, scrolling, and five starts in a row. The code is the same as on Android. On a real iPhone it is **unconfirmed**. Nothing in the game's code is changed while it runs, which iOS would not allow there.
 
-To try it on a phone, the server has to run with `TEST_TOOLS=true`, so it cannot be [the one for playing](deployment.md#next-to-development-on-the-same-computer). A build with another `IPHONE_BUNDLE_ID` is a second app next to the usual game.
+To use it on a phone with [a server of your own](deployment.md#next-to-development-on-the-same-computer), put `TEST_TOOLS=true` into `.env.prod`, then run `sslo --prod up`, `sslo --prod build iphone --test-tools` and `sslo --prod iphone install`. A build with another `IPHONE_BUNDLE_ID` is a second app next to the usual game.
 
 ### The simulator
 

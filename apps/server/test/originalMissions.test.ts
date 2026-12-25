@@ -437,7 +437,8 @@ layer(RetailApp)("The retail seed", (it) => {
   );
 });
 
-layer(CustomApp)("The custom seed", (it) => {
+/** Fills a whole database first, which takes longer while other tests run. */
+layer(CustomApp, { timeout: "1 minute" })("The custom seed", (it) => {
   it.effect.skipIf(!hasCustomSeed)("has everything that its events name", () =>
     Effect.gen(function* () {
       const { catalog, events } = yield* readEvents;
