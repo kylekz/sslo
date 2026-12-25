@@ -54,7 +54,9 @@ const NEW_PASS = {
       "",
       "※ Clear missions to get points. Points raise your Tier, and each Tier has rewards.",
       "※ The Premium Pass opens one more reward for each Tier.",
-      "※ Rewards of Tiers you reached go to your inbox if you do not take them before the event ends.",
+      // The game cuts lines of more than about 85 characters at both ends
+      "※ Rewards of Tiers you reached go to your inbox",
+      "if you do not take them before the event ends.",
     ].join("\n"),
   ),
   banner: null,
