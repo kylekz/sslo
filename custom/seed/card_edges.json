@@ -260,6 +260,15 @@
       "grade_a": "/custom/cf72776bd611306835175719d4d8cf81a90d10d58ae104fb67c63d337ebbe2a6.png",
       "grade_s": "/custom/6140016c912d7363f9d810eae4395e07704bcdcf289240852846e1f0d730d670.png",
       "grade_r": "/custom/e1b55c7bc88a1bfe9099f5976fc5a8c9300c7bb280aea540fa124e905b7b7e28.png"
+    },
+    {
+      "code": 1030,
+      "name": "NAIL",
+      "grade_c": "/custom/58e012e125a46a767fa06014560a5c99c76b670cbd9f1e9407028b960e55695f.png",
+      "grade_b": "/custom/4ff098dfff98a877950d48644428350122e1fb75926a5368a7e0ef3dbf320427.png",
+      "grade_a": "/custom/3fdf754ed4bff7efb35942d378a906647609ae6e8d5b251d57c9f7cb14a4979c.png",
+      "grade_s": "/custom/289acc61354f552d3b2100da4b10b7c25efa04cd1a759afcef265df4ad5c04a0.png",
+      "grade_r": "/custom/bb7acd72a994830c9282e68014eb001bf5801ecfd79d2d7996a79b4592e6aec9.png"
     }
   ],
   "changed": [],

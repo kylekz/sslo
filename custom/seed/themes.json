@@ -242,6 +242,15 @@
       "edges_code": 1029,
       "small_name": "/custom/7c34034795045c732012e43afe0d06d85f172617e277299b1a9bba6ccee61650.png",
       "large_name": "/custom/c9f56e32806de159248c21eef036b9f9b21172d2b70c21e7576baf0ed24feeb5.png"
+    },
+    {
+      "code": 50028,
+      "release_id": 50028,
+      "name": "NAIL",
+      "group_code": 50027,
+      "edges_code": 1030,
+      "small_name": "/custom/e0e73829dc41ee1b0ea48e172ccb1bbc65123856633bd923b32798d4522c8415.png",
+      "large_name": "/custom/35d8971320efa7fdbae24335bf4e2782a57b87f56e94497c921503e4afe58d49.png"
     }
   ],
   "changed": [

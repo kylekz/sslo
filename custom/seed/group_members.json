@@ -1132,6 +1132,39 @@
       "portrait": "/custom/f3f07aeca4289b34ec0564d51f4b7609244b76852d7b07877a9ea3233295bbac.png",
       "small_placeholder": "/custom/33b1c6deab36daf520c3b253331bb3954358290e3f9498f578c4028cbcd6c232.png",
       "large_placeholder": "/custom/bd293a7b18af479d252a1194e1fb58d5bd8ed89783661c96bde0bafc4ffa59a6.png"
+    },
+    {
+      "//": "NAIL, Yves",
+      "code": 50104,
+      "group_code": 50027,
+      "artist_code": 9,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_yves_v.png",
+      "portrait": "/custom/619f6f82ababc3643f989e93a2613113a80fc8b882d4ae9aa61123c46ad6fdce.png",
+      "small_placeholder": "/custom/26a09f6093873868fcae44e3aa6fc5710ccebc1bf249780d0c17a826b3608bb6.png",
+      "large_placeholder": "/custom/8a3f43f5ba2583cf42db46b039fd97e1cd85857f9b6b31dcbb15b43403e9d09b.png"
+    },
+    {
+      "//": "NAIL, Yves",
+      "code": 50105,
+      "group_code": 50027,
+      "artist_code": 9,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yves_d.png",
+      "portrait": "/custom/155ccef96177e8e13a70dcf1fd35ce96cd2e12c290434a4d35bc0eb62b24a35f.png",
+      "small_placeholder": "/custom/61eebb5e0741caee855125798662223921aee6d72c39e01b78dd792a9f826284.png",
+      "large_placeholder": "/custom/276515f5a935a65e749de6e8f6eaf2568d3468443e9d6bd1cb12d1e83113aa6e.png"
+    },
+    {
+      "//": "NAIL, Yves",
+      "code": 50106,
+      "group_code": 50027,
+      "artist_code": 9,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_yves_r.png",
+      "portrait": "/custom/f9de481c8f159727b2312c679bfac25c6c7edc16aef2294088f06f4d577a235f.png",
+      "small_placeholder": "/custom/e429c9a8aacbec693ce676683dd2bd534e4597a3327e0065caec34a91f3e40a8.png",
+      "large_placeholder": "/custom/40f7f58b5615db573d09bd55a6852dcba604d37bbaf980ea28128750b3dfeeb3.png"
     }
   ],
   "changed": [

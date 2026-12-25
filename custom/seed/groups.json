@@ -259,6 +259,16 @@
       "album_picture": "/custom/aef44bbcc72bb3fe84d0703263fd73d322c1fb2329f4daa0818859f44c492a68.png",
       "album_colour": "#999896",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50027,
+      "name": "NAIL",
+      "emblem": "/custom/5668ca5b6598c861e3203d30073506baa517d50326bb47956979ded79f41dd0a.png",
+      "cover": "/custom/4e9b93f67ab70b3be618d442c999a918d434b04e74c214c491659f56f742e193.png",
+      "background": "/custom/0a0fcb115b27ca00ddef739dbf19c03a6e7950c7a4e484c16312c02b82fcbd20.png",
+      "album_picture": "/custom/089ed84272f496ce73ad873a0d01914e0dde96b0ac03fbb7b2e56ad695af403e.png",
+      "album_colour": "#4b5758",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [
