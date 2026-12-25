@@ -1,0 +1,422 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Born Stunner card border</title>
+<!--
+  The border for cards of the theme "Born Stunner": the fighting game that the members turn into in the video. The frame is the
+  metal of an arcade machine with a life bar on each side, one nearly empty, and at the bottom left two katanas meet in a
+  flash.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const glow = layer({ filter: soft("haze", 3.4), opacity: 0.75 });
+  add(glow, "path", { ...ring(4, -8), fill: "#2f6bff" });
+  const under = layer({ filter: soft("under", 1.8), opacity: 0.85 });
+  add(under, "path", { ...ring(3, -11.4), transform: "translate(0.7 1.7)" });
+
+  // Deep blue metal with a golden edge, like the pictures of such games around the year 2000
+  const steel = material(
+    "steel",
+    [
+      "#071033",
+      "#1b2f7a",
+      "#0d1a4c",
+      "#060d2a",
+      "#0f1f58",
+      "#1a3180",
+      "#2445a8",
+      "#3059cc",
+      "#3f70ea",
+      "#5d8dfb",
+      "#9cc0ff",
+      "#ffffff",
+      "#8fb4ff",
+      "#4c7df5",
+      "#c4dbff",
+      "#ffffff",
+      "#a8c8ff",
+    ],
+    { round: 2.4, light: [1.3, 1.8] },
+  );
+  const gold = material(
+    "gold",
+    [
+      "#6b2c04",
+      "#c06a10",
+      "#7a3806",
+      "#4a1c02",
+      "#7a3c08",
+      "#b06414",
+      "#d88c22",
+      "#f0ac36",
+      "#ffc850",
+      "#ffdc7a",
+      "#fff2b8",
+      "#ffd860",
+      "#cc7c18",
+      "#f0a830",
+      "#ffeea0",
+      "#fff8d8",
+      "#ffe28c",
+    ],
+    { round: 1.1, light: [0.8, 1] },
+  );
+  add(layer({ filter: steel }), "path", { ...ring(2.2, -10.6) });
+  add(layer({ filter: gold }), "path", { ...ring(3.6, 1) });
+  add(layer({ filter: gold }), "path", { ...ring(-9.4, -12) });
+
+  /** A life bar stands between two heights. Its fill ends where the life ends, and what was just lost is red. */
+  const bars = layer({ filter: raised("raised", "#02040e", 0.8, 0.7) });
+  const bar = (x, top, bottom, life, lost) => {
+    add(bars, "path", {
+      d: `M${x - 4.8} ${top + 5}L${x + 4.8} ${top - 3}V${bottom - 5}L${x - 4.8} ${bottom + 3}Z`,
+      fill: "#02040e",
+      stroke: "#ffffff",
+      "stroke-width": 1.5,
+      "stroke-linejoin": "round",
+    });
+    const height = bottom - top - 5;
+    const part = (from, to, fill) => {
+      const [low, high] = [bottom - 2 - height * from, bottom - 2 - height * to];
+      add(bars, "path", {
+        d: `M${x - 3.1} ${high + 2.6}L${x + 3.1} ${high - 2.6}V${low - 2.6}L${x - 3.1} ${low + 2.6}Z`,
+        fill,
+      });
+    };
+    part(0, life + lost, "#e0122c");
+    part(
+      0,
+      life,
+      gradient(
+        `life-${x}`,
+        "linear",
+        { x1: x, y1: bottom, x2: x, y2: top, gradientUnits: "userSpaceOnUse" },
+        ["#ff8a00", "#ffd21a", "#d9f221", "#5fe02a"],
+      ),
+    );
+    add(bars, "path", {
+      d: `M${x - 1.5} ${bottom - 5}V${bottom - height * life + 3}`,
+      stroke: "#fff",
+      "stroke-width": 1.1,
+      opacity: 0.75,
+    });
+  };
+  bar(18.4, 124, 266, 0.24, 0.3);
+  bar(251.6, 112, 300, 0.9, 0.06);
+
+  /** The two small lamps for rounds that were won. */
+  const lamps = layer({ filter: "url(#raised)" });
+  for (const [x, y, colour] of [
+    [251.6, 312, "#ff2038"],
+    [251.6, 323, "#ff2038"],
+    [18.4, 104, "#5b647c"],
+    [18.4, 115, "#5b647c"],
+  ]) {
+    add(lamps, "path", {
+      d: `M${x} ${y - 5}L${x + 5} ${y}L${x} ${y + 5}L${x - 5} ${y}Z`,
+      fill: colour,
+      stroke: "#fff",
+      "stroke-width": 1.2,
+    });
+    add(lamps, "path", {
+      d: `M${x - 2.6} ${y - 0.4}L${x} ${y - 3}`,
+      stroke: "#fff",
+      "stroke-width": 1,
+      opacity: 0.8,
+    });
+  }
+
+  // Two katanas, crossed at the bottom left
+  const blade = material(
+    "blade",
+    [
+      "#39404c",
+      "#7f8896",
+      "#4a525f",
+      "#2b313b",
+      "#59626f",
+      "#8d97a5",
+      "#b3bcc9",
+      "#d5dbe4",
+      "#eef1f6",
+      "#ffffff",
+      "#ffffff",
+      "#dfe5ee",
+      "#aeb8c6",
+      "#dce3ec",
+      "#ffffff",
+      "#ffffff",
+      "#f2f5fa",
+    ],
+    { round: 1.1, light: [0.9, 0.7], shadow: "#02040e" },
+  );
+  const FLASH = [29, 331];
+  const katana = (transform, length, handle) => {
+    add(add(layer({ filter: blade }), "g", { transform }), "path", {
+      d: `M-2.6 0C-2.8 ${-length * 0.4} -1.6 ${-length * 0.75} 2.2 ${-length}C3.4 ${-length * 0.9} 2.8 ${-length * 0.4} 2.6 0Z`,
+    });
+    const grip = add(layer({ filter: "url(#raised)" }), "g", { transform });
+    add(grip, "path", { d: `M-3.4 3H3.4V${handle}H-3.4Z`, fill: "#14080c" });
+    for (let y = 7; y < handle - 1; y += 6)
+      add(grip, "path", { d: `M0 ${y - 2.6}L2.4 ${y}L0 ${y + 2.6}L-2.4 ${y}Z`, fill: "#e8203a" });
+    add(add(layer({ filter: gold }), "g", { transform }), "path", {
+      d: "M-7.4 1C-7.4 -1.4 7.4 -1.4 7.4 1C7.4 3.6 -7.4 3.6 -7.4 1Z",
+    });
+  };
+  katana("translate(90 347.6) rotate(-75)", 82, 26);
+  katana("translate(16.4 277) rotate(162)", 74, -0.1);
+
+  // The flash where they meet
+  const uneven = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const burst = (size, points, seed) => {
+    const corners = [];
+    for (let index = 0; index < points * 2; index += 1) {
+      const angle = (index / points) * Math.PI + seed;
+      const reach = index % 2 === 0 ? size * (0.72 + uneven(index + seed) * 0.42) : size * 0.4;
+      corners.push(`${FLASH[0] + Math.cos(angle) * reach} ${FLASH[1] + Math.sin(angle) * reach}`);
+    }
+    return `M${corners.join("L")}Z`;
+  };
+  add(layer({ filter: soft("fire", 3), opacity: 0.95 }), "path", {
+    d: burst(24, 11, 0.4),
+    fill: "#ff7a00",
+  });
+  const flash = layer({ "stroke-linejoin": "miter" });
+  add(flash, "path", { d: burst(23, 11, 0.4), fill: "#ff8a00" });
+  add(flash, "path", { d: burst(17, 11, 0.55), fill: "#ffe14a" });
+  add(flash, "path", { d: burst(11, 9, 0.2), fill: "#ffffff" });
+  const sparks = layer({
+    stroke: "#ffe78a",
+    "stroke-width": 1.4,
+    "stroke-linecap": "round",
+    filter: soft("spark", 0.25),
+  });
+  for (let index = 0; index < 13; index += 1) {
+    const angle = uneven(index + 3) * Math.PI * 2;
+    const from = 22 + uneven(index + 20) * 6;
+    const to = from + 3 + uneven(index + 40) * 7;
+    const [x, y] = [Math.cos(angle), Math.sin(angle)];
+    if (FLASH[0] + x * to < 5 || FLASH[1] + y * to > 355) continue;
+    add(sparks, "path", {
+      d: `M${FLASH[0] + x * from} ${FLASH[1] + y * from}L${FLASH[0] + x * to} ${FLASH[1] + y * to}`,
+    });
+  }
+  const flashes = layer({});
+  sparkle(flashes, 246, 21, 9, 0.95);
+  sparkle(flashes, 29, 331, 12, 1);
+</script>

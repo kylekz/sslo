@@ -1,0 +1,14 @@
+{
+  "name": "Born Stunner",
+  "artists": ["HeeJin", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "Born Stunner",
+  "songs": [
+    {
+      "files": "artms_born_stunner",
+      "title": "Born Stunner",
+      "trackNumber": 1,
+      "releasedOn": "2026-07-24",
+      "genre": "Dance"
+    }
+  ]
+}

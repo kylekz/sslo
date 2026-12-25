@@ -1,0 +1,502 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>The Carol 3.0 card border</title>
+<!--
+  The border for cards of the theme "The Carol 3.0": the red Christmas card from the cover of the single, with its cream lines,
+  its dots, its notched corners and its hearts. The lights with the red and green balls are from the photos, and the bells
+  from the lyrics. A glass ball hangs behind the title, because the white emblem could not be read on a white sleeve.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  /**
+   * Turns flat shapes into something round and shiny. Blurring a shape gives it a round surface. Comparing that surface
+   * with a shifted copy tells which side faces the light, and a row of colours turns this into a material: from the side
+   * in the shade to the side in the light, with what faces the viewer in the middle.
+   * The built-in light filters do the same, but compare neighbouring pixels only, which leaves visible steps.
+   */
+  const material = (
+    id,
+    colours,
+    { round = 2.1, light = [1.1, 1.7], melt = 0, waves = 0, shadow } = {},
+  ) => {
+    const filter = add(defs, "filter", {
+      id,
+      filterUnits: "userSpaceOnUse",
+      x: 0,
+      y: 0,
+      width: 270,
+      height: 360,
+      "color-interpolation-filters": "sRGB",
+    });
+    const step = (name, attributes, children) => add(filter, name, attributes, children);
+    const onBlack = (input, result) =>
+      step("feMerge", { result }, [
+        ...["black", input].map((name) => {
+          const node = document.createElementNS("http://www.w3.org/2000/svg", "feMergeNode");
+          node.setAttribute("in", name);
+          return node;
+        }),
+      ]);
+    step("feFlood", { "flood-color": "#000", result: "black" });
+    let shape = "SourceAlpha";
+    if (melt > 0) {
+      // Blurring and then sharpening again lets shapes that are close flow together
+      step("feGaussianBlur", { in: shape, stdDeviation: melt });
+      step("feColorMatrix", {
+        values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18 -8",
+        result: "melted",
+      });
+      shape = "melted";
+    }
+    step("feGaussianBlur", { in: shape, stdDeviation: round });
+    step("feColorMatrix", {
+      values: "0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 1 0",
+      result: "surface",
+    });
+    step("feOffset", { in: "surface", dx: -light[0], dy: -light[1], result: "one side" });
+    onBlack("one side", "from light");
+    step("feOffset", { in: "surface", dx: light[0], dy: light[1], result: "other side" });
+    onBlack("other side", "against light");
+    step("feColorMatrix", {
+      in: "against light",
+      values: "-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0",
+      result: "from shade",
+    });
+    step("feComposite", {
+      in: "from light",
+      in2: "from shade",
+      operator: "arithmetic",
+      k2: 1,
+      k3: 1,
+      k4: -0.5,
+      result: "facing",
+    });
+    if (waves > 0) {
+      step("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.035 0.05",
+        numOctaves: 2,
+        seed: 11,
+        result: "waves",
+      });
+      step("feDisplacementMap", {
+        in: "facing",
+        in2: "waves",
+        scale: waves,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
+      });
+    }
+    step("feGaussianBlur", { stdDeviation: 0.3 });
+    const table = (channel) =>
+      colours
+        .map((colour) =>
+          (parseInt(colour.slice(1 + 2 * channel, 3 + 2 * channel), 16) / 255).toFixed(3),
+        )
+        .join(" ");
+    const transfer = step("feComponentTransfer");
+    ["feFuncR", "feFuncG", "feFuncB"].forEach((name, channel) =>
+      add(transfer, name, { type: "table", tableValues: table(channel) }),
+    );
+    step("feGaussianBlur", { stdDeviation: 0.2 });
+    step("feComposite", { in2: shape, operator: "in" });
+    if (shadow !== undefined)
+      step("feDropShadow", {
+        dx: 0.6,
+        dy: 1.2,
+        stdDeviation: 1,
+        "flood-color": shadow,
+        "flood-opacity": 0.8,
+      });
+    return `url(#${id})`;
+  };
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  /** A flash of light with four thin rays. */
+  const shine = add(defs, "filter", {
+    id: "shine",
+    x: "-100%",
+    y: "-100%",
+    width: "300%",
+    height: "300%",
+  });
+  add(shine, "feGaussianBlur", { stdDeviation: 2, result: "blurred" });
+  const lights = add(shine, "feMerge");
+  for (const input of ["blurred", "blurred", "SourceGraphic"])
+    add(lights, "feMergeNode", { in: input });
+  const sparkle = (parent, x, y, size, opacity = 0.9) => {
+    const near = size * 0.075;
+    const wide = size * 0.72;
+    add(parent, "path", {
+      d:
+        `M${x} ${y - size}Q${x + near} ${y - near} ${x + wide} ${y}Q${x + near} ${y + near} ${x} ${y + size}` +
+        `Q${x - near} ${y + near} ${x - wide} ${y}Q${x - near} ${y - near} ${x} ${y - size}Z`,
+      fill: "#fff",
+      opacity,
+      filter: "url(#shine)",
+    });
+  };
+
+  const CREAM = "#fbeedd";
+  const glow = layer({ filter: soft("haze", 3.4), opacity: 0.7 });
+  add(glow, "path", { ...ring(3.4, -9), fill: "#ff5a3c" });
+
+  /** Like the window on the cover: its corners bend inwards. The last one, at the bottom right, can have its own size. */
+  const notched = (outwards, corner, last = corner) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (size, toX, toY) => `a${size} ${size} 0 0 0 ${toX * size} ${toY * size}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, 1, 1)}v${height - corner - last}${arc(last, -1, 1)}` +
+      `h${corner + last - width}${arc(corner, -1, -1)}v${2 * corner - height}${arc(corner, 1, -1)}Z`
+    );
+  };
+  // Smaller there, because the name of the artist ends next to it
+  const WINDOW = notched(-10.4, 11, 5);
+  const card = { d: rectangle(2.2, 5) + WINDOW, "fill-rule": "evenodd" };
+  add(layer({ filter: soft("under", 1.8), opacity: 0.75 }), "path", {
+    ...card,
+    transform: "translate(0.7 1.7)",
+    fill: "#1c0204",
+  });
+  add(layer({}), "path", {
+    ...card,
+    fill: gradient(
+      "paper",
+      "linear",
+      { x1: 20, y1: 20, x2: 250, y2: 340, gradientUnits: "userSpaceOnUse" },
+      ["#e01524", "#c40a18", "#d11020", "#b00613", "#cb0e1c"],
+    ),
+  });
+  const print = layer({
+    filter: raised("print", "#5c0008", 0.65, 0.4),
+    fill: "none",
+    stroke: CREAM,
+  });
+  add(print, "path", { d: WINDOW, "stroke-width": 2.4 });
+  add(print, "path", { d: notched(0.1, 7), "stroke-width": 1.5 });
+  add(print, "path", {
+    d: notched(-4.7, 7),
+    "stroke-width": 1.7,
+    "stroke-linecap": "round",
+    "stroke-dasharray": "0 4.05",
+  });
+  const hearts = layer({ filter: "url(#print)", fill: CREAM });
+  const heart = (parent, x, y, size, turn = 0, attributes = {}) =>
+    add(parent, "path", {
+      d: "M0 5.4C-8.6 -0.6 -6 -6 -2.6 -5.6Q-0.6 -5.2 0 -2.8Q0.6 -5.2 2.6 -5.6C6 -6 8.6 -0.6 0 5.4Z",
+      transform: `translate(${x} ${y}) rotate(${turn}) scale(${size})`,
+      ...attributes,
+    });
+  heart(hearts, 27.6, 26.8, 0.95, -45);
+  heart(hearts, 242.4, 26.8, 0.95, 45);
+  heart(hearts, 242.4, 333.2, 0.95, 135);
+
+  // The lights: a dark wire that winds around the rim, with warm bulbs and small balls of wool
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  outline.setAttribute("d", rectangle(-3));
+  const LENGTH = outline.getTotalLength();
+  const place = (distance, outwards) => {
+    const along = (distance + LENGTH) % LENGTH;
+    const here = outline.getPointAtLength(along);
+    const next = outline.getPointAtLength((along + 0.5) % LENGTH);
+    const length = Math.hypot(next.x - here.x, next.y - here.y);
+    return [
+      here.x + ((next.y - here.y) / length) * outwards,
+      here.y - ((next.x - here.x) / length) * outwards,
+    ];
+  };
+  const wire = (from, to) => {
+    const points = [];
+    for (let at = from; at <= to; at += 2)
+      points.push(place(at, 4.4 * Math.sin((at - from) / 8.4)).join(" "));
+    return `M${points.join("L")}`;
+  };
+  const STRINGS = [
+    [92, 176],
+    [292, 498],
+    [560, 712],
+    [846, 1000],
+  ];
+  const wires = layer({ filter: raised("wire", "#1c0204", 0.7, 0.6), fill: "none" });
+  for (const [from, to] of STRINGS)
+    add(wires, "path", { d: wire(from, to), stroke: "#1f4a2c", "stroke-width": 1.2 });
+  const warm = layer({ filter: soft("warm", 2.4), opacity: 0.95 });
+  const wool = layer({ filter: raised("wool", "#1c0204", 0.75, 0.8) });
+  const bulbs = layer({});
+  const ball = (x, y, size, [pale, middle, deep]) => {
+    for (let hair = 0; hair < 46; hair += 1) {
+      const angle = hair * 2.4;
+      const reach = size * Math.sqrt((hair + 1) / 46);
+      add(wool, "circle", {
+        cx: x + Math.cos(angle) * reach * 0.86,
+        cy: y + Math.sin(angle) * reach * 0.86,
+        r: size * 0.24,
+        fill: Math.sin(angle + 0.7) < -0.35 ? pale : Math.sin(angle + 0.7) > 0.5 ? deep : middle,
+      });
+    }
+  };
+  const RED = ["#ff6a62", "#e01f2a", "#a30c18"];
+  const GREEN = ["#3fa06f", "#1d7048", "#0e4a2e"];
+  for (const [from, to] of STRINGS) {
+    let count = 0;
+    for (let at = from + 8.4 * 0.5 * Math.PI; at < to - 4; at += 8.4 * Math.PI) {
+      const outwards = 4.4 * Math.sin((at - from) / 8.4);
+      const [x, y] = place(at, outwards * 1.5);
+      if (count % 3 === 1) ball(x, y, 4.7, count % 2 === 1 ? RED : GREEN);
+      else {
+        add(warm, "circle", { cx: x, cy: y, r: 5, fill: "#ffc861" });
+        add(bulbs, "circle", { cx: x, cy: y, r: 2.5, fill: "#fff3cf" });
+        add(bulbs, "circle", { cx: x, cy: y, r: 1.3, fill: "#ffffff" });
+      }
+      count += 1;
+    }
+  }
+
+  // The glass ball behind the title hangs from the top
+  const [BALL_X, BALL_Y, BALL] = [206, 65, 31];
+  const thread = layer({ filter: "url(#wire)", fill: "none" });
+  add(thread, "path", { d: "M206 23V34", stroke: "#f6d58a", "stroke-width": 1.1 });
+  add(layer({ filter: soft("ball-shadow", 2.6), opacity: 0.6 }), "circle", {
+    cx: BALL_X + 1.6,
+    cy: BALL_Y + 3.4,
+    r: BALL,
+    fill: "#14020a",
+  });
+  const glass = layer({});
+  add(glass, "circle", {
+    cx: BALL_X,
+    cy: BALL_Y,
+    r: BALL,
+    fill: gradient("glass", "radial", { cx: 0.36, cy: 0.3, r: 0.78 }, [
+      "#f0303a",
+      "#d81824",
+      "#bc0a18",
+      "#970410",
+      "#6c000a",
+      "#8f0a14",
+    ]),
+  });
+  const shineOfGlass = layer({ filter: soft("soft-light", 0.7) });
+  add(shineOfGlass, "path", {
+    d: "M181.6 58C183 48.6 189.4 41.4 198.6 39C191.4 43.6 186 50 184.4 58.4Z",
+    fill: "#fff",
+    opacity: 0.85,
+  });
+  add(shineOfGlass, "path", {
+    d: "M212 92.6C222.4 90.6 230.6 82.6 232.6 71.6C233.8 83.6 224.6 94 212 92.6Z",
+    fill: "#ff9a86",
+    opacity: 0.6,
+  });
+  const gold = material(
+    "gold",
+    [
+      "#7a4a0c",
+      "#b57d22",
+      "#7c4f0e",
+      "#552f04",
+      "#7a5014",
+      "#a87726",
+      "#cb9b3f",
+      "#e3ba5c",
+      "#f3d482",
+      "#fce9ac",
+      "#fff7d8",
+      "#f0ce70",
+      "#bb8a30",
+      "#e2b856",
+      "#fff1bd",
+      "#fff9e2",
+      "#f8e0a0",
+    ],
+    { round: 1.7, light: [1.2, 1.5], shadow: "#1c0204" },
+  );
+  add(layer({ filter: gold }), "path", {
+    d: "M200.6 31.6C200.6 29.8 211.4 29.8 211.4 31.6V36.6C211.4 38.4 200.6 38.4 200.6 36.6Z",
+  });
+
+  // Twigs of the tree at the bottom left, below the bells
+  const uneven = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const twigs = layer({
+    filter: raised("twig", "#0a0c04", 0.75, 1),
+    "stroke-linecap": "round",
+    fill: "none",
+  });
+  const twig = (x, y, length, turn, seed) => {
+    const one = add(twigs, "g", { transform: `translate(${x} ${y}) rotate(${turn})` });
+    const COLOURS = ["#0f3d24", "#1c5a36", "#2f7a4a", "#4c9a62"];
+    COLOURS.forEach((stroke, tone) => {
+      let needles = "";
+      for (let at = 2 + tone * 0.6; at < length; at += 2) {
+        const reach = 9 * (1 - (at / length) ** 3 * 0.55) * (0.75 + uneven(seed + at + tone) * 0.4);
+        for (const side of [-1, 1])
+          needles += `M${at} 0q${reach * 0.45} ${side * reach * 0.3} ${reach * 0.72} ${side * reach * (0.62 + tone * 0.03)}`;
+      }
+      needles += `M${length - 1} 0h5M${length - 2} 0l5 -2.4M${length - 2} 0l5 2.4`;
+      add(one, "path", { d: needles, stroke, "stroke-width": 1.35 - tone * 0.16 });
+    });
+    add(one, "path", { d: `M0 0H${length}`, stroke: "#5b3a1c", "stroke-width": 1.2 });
+  };
+  twig(30, 330, 34, -86, 3);
+  twig(34, 334, 42, -4, 11);
+  twig(28, 334, 16, 172, 19);
+  twig(30, 332, 21, 112, 23);
+  twig(30, 334, 27, 38, 31);
+  twig(27, 328, 19, -140, 47);
+  const berries = layer({});
+  const red = gradient("berry", "radial", { cx: 0.35, cy: 0.3, r: 0.8 }, [
+    "#ff8a7c",
+    "#e01f2a",
+    "#8c0711",
+  ]);
+  for (const [x, y, r] of [
+    [27.6, 303, 3.2],
+    [68, 339, 3.4],
+    [73.6, 333.6, 2.5],
+    [15, 320, 2.7],
+  ])
+    add(berries, "circle", { cx: x, cy: y, r, fill: red, stroke: "#5c0008", "stroke-width": 0.3 });
+
+  // Two bells with a ribbon
+  const BELL =
+    "M-3 -9.6C-3 -12.6 3 -12.6 3 -9.6C8.4 -7.6 8.2 0 9.4 4.4C10 6.4 12 7.4 12 9.2C12 11.6 -12 11.6 -12 9.2C-12 7.4 -10 6.4 -9.4 4.4C-8.2 0 -8.4 -7.6 -3 -9.6Z";
+  const bell = (x, y, turn, size) => {
+    const transform = `translate(${x} ${y}) rotate(${turn}) scale(${size})`;
+    const clapper = add(layer({ filter: gold }), "g", { transform });
+    add(clapper, "circle", { cx: 0.6, cy: 11.6, r: 3.4 });
+    add(add(layer({ filter: gold }), "g", { transform }), "path", { d: BELL });
+    add(add(layer({ opacity: 0.55 }), "g", { transform }), "path", {
+      d: "M-9.6 6C-4 7.8 4 7.8 9.6 6",
+      fill: "none",
+      stroke: "#7a4a0c",
+      "stroke-width": 0.9,
+    });
+  };
+  bell(24, 336, 22, 0.92);
+  bell(46, 338, -16, 0.92);
+  const ribbon = material(
+    "ribbon",
+    [
+      "#6a0510",
+      "#a80f1e",
+      "#700614",
+      "#54030c",
+      "#780a18",
+      "#9c1022",
+      "#bd1628",
+      "#d41d30",
+      "#e42a3c",
+      "#ee3c4c",
+      "#f65c66",
+      "#ff9c9c",
+      "#ffc6c0",
+      "#ff9490",
+      "#ee4450",
+      "#dc2438",
+      "#ca1a2c",
+    ],
+    { round: 1.5, light: [1, 1.4], shadow: "#1c0204" },
+  );
+  const bow = (d) =>
+    add(add(layer({ filter: ribbon }), "g", { transform: "translate(35 323)" }), "path", { d });
+  bow("M-1.4 0C-6 -7.6 -13 -8.6 -15 -4.6C-16 0 -13 4 -9.6 4.4C-6 4.4 -3 3 -1.4 1.4Z");
+  bow("M1.4 0C6 -7.6 13 -8.6 15 -4.6C16 0 13 4 9.6 4.4C6 4.4 3 3 1.4 1.4Z");
+  bow(
+    "M-3 -2.6C-1 -3.8 1 -3.8 3 -2.6C3.8 -0.6 3.8 1.6 3 3.4C1 4.4 -1 4.4 -3 3.4C-3.8 1.6 -3.8 -0.6 -3 -2.6Z",
+  );
+
+  const flashes = layer({});
+  sparkle(flashes, 19, 331, 5.5, 0.95);
+  sparkle(flashes, 255, 132, 6, 0.8);
+  sparkle(flashes, 13, 186, 5.5, 0.8);
+  sparkle(flashes, 152, 349, 5, 0.8);
+</script>

@@ -1,0 +1,351 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Sweet Crazy Love (Eng Ver.) card border</title>
+<!--
+  The border for cards of the theme "Sweet Crazy Love (Eng Ver.)": the cover of the single is a child's drawing, so wax crayons
+  lie around the photo, in the colours of the three members and of the lettering. They have drawn the hearts, moons and
+  spirals of the cover. The star has eyes of two colours, like the characters there and the name of the unit. A heart lies behind
+  the title for the white emblem.
+  One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
+  around it is for things that stick out. The README next to it explains how to export this page as border.png.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<svg width="270" height="360" viewBox="0 0 270 360" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+</svg>
+<script type="module">
+  const CARD = { x: 22, y: 21, width: 226, height: 318, corner: 10 };
+  const page = document.querySelector("svg");
+  const defs = document.querySelector("defs");
+
+  const add = (parent, name, attributes = {}, children = []) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    parent.append(element);
+    return element;
+  };
+  /** Later layers cover earlier ones. */
+  const layer = (attributes) => add(page, "g", attributes);
+
+  const soft = (id, size) => {
+    add(
+      add(defs, "filter", { id, x: "-60%", y: "-60%", width: "220%", height: "220%" }),
+      "feGaussianBlur",
+      {
+        stdDeviation: size,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  const raised = (id, colour, opacity = 0.7, size = 1.1) => {
+    add(
+      add(defs, "filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }),
+      "feDropShadow",
+      {
+        dx: 0.6,
+        dy: 1.3,
+        stdDeviation: size,
+        "flood-color": colour,
+        "flood-opacity": opacity,
+      },
+    );
+    return `url(#${id})`;
+  };
+
+  /** Straight or round, with its colours evenly spread. */
+  const gradient = (id, kind, place, colours) => {
+    add(
+      defs,
+      `${kind}Gradient`,
+      { id, ...place },
+      colours.map((colour, index) => {
+        const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        stop.setAttribute("offset", index / (colours.length - 1));
+        stop.setAttribute("stop-color", colour);
+        return stop;
+      }),
+    );
+    return `url(#${id})`;
+  };
+
+  /** A rounded frame between two distances from the rim of the card. Positive ones are outside of it. */
+  const rectangle = (outwards, corner = Math.max(CARD.corner + outwards, 2)) => {
+    const x = CARD.x - outwards;
+    const y = CARD.y - outwards;
+    const width = CARD.width + 2 * outwards;
+    const height = CARD.height + 2 * outwards;
+    const arc = (toX, toY) => `a${corner} ${corner} 0 0 1 ${toX} ${toY}`;
+    return (
+      `M${x + corner} ${y}h${width - 2 * corner}${arc(corner, corner)}v${height - 2 * corner}${arc(-corner, corner)}` +
+      `h${2 * corner - width}${arc(-corner, -corner)}v${2 * corner - height}${arc(corner, -corner)}Z`
+    );
+  };
+  const ring = (outer, inner) => ({
+    d: rectangle(outer) + rectangle(inner),
+    "fill-rule": "evenodd",
+  });
+
+  const uneven = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+
+  // Wax on rough paper: uneven edges, and small spots where the paper shows
+  const wax = add(defs, "filter", {
+    id: "wax",
+    x: "-20%",
+    y: "-20%",
+    width: "140%",
+    height: "140%",
+  });
+  const step = (name, attributes) => add(wax, name, attributes);
+  step("feTurbulence", {
+    type: "fractalNoise",
+    baseFrequency: 0.5,
+    numOctaves: 2,
+    seed: 4,
+    result: "grain",
+  });
+  step("feDisplacementMap", {
+    in: "SourceGraphic",
+    in2: "grain",
+    scale: 1.7,
+    xChannelSelector: "R",
+    yChannelSelector: "G",
+    result: "rough",
+  });
+  step("feColorMatrix", {
+    in: "grain",
+    values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.1",
+    result: "spots",
+  });
+  step("feComposite", { in: "rough", in2: "spots", operator: "in" });
+
+  const glow = layer({ filter: soft("haze", 3.2), opacity: 0.7 });
+  add(glow, "path", { ...ring(4, -8), fill: "#ff3fb4" });
+
+  // The paper of the cover, pink with dots, shows between the crayons
+  const dots = add(defs, "pattern", {
+    id: "dots",
+    width: 2.4,
+    height: 2.4,
+    patternUnits: "userSpaceOnUse",
+    patternTransform: "rotate(30)",
+  });
+  add(dots, "rect", { width: 2.4, height: 2.4, fill: "#f7129b" });
+  add(dots, "circle", { cx: 1.2, cy: 1.2, r: 0.62, fill: "#ff8fd2" });
+  add(layer({ filter: soft("under", 1.8), opacity: 0.7 }), "path", {
+    ...ring(1.6, -10.6),
+    fill: "#2a0420",
+    transform: "translate(0.7 1.6)",
+  });
+  add(layer({}), "path", { ...ring(1.6, -10.6), fill: "url(#dots)" });
+  const rims = layer({ filter: "url(#wax)", fill: "none", stroke: "#fff" });
+  add(rims, "path", { d: rectangle(1.4), "stroke-width": 1.5 });
+  add(rims, "path", { d: rectangle(-10.4), "stroke-width": 1.7 });
+
+  /** A wax crayon that lies between two points: the pointed end, the wax, and the paper around it. */
+  const crayons = layer({ filter: raised("raised", "#2a0420", 0.8, 1.1) });
+  const crayon = (id, [fromX, fromY], [toX, toY], [pale, colour, deep, dark]) => {
+    const length = Math.hypot(toX - fromX, toY - fromY);
+    const turn = (Math.atan2(toY - fromY, toX - fromX) * 180) / Math.PI;
+    const one = add(crayons, "g", { transform: `translate(${fromX} ${fromY}) rotate(${turn})` });
+    const across = { x1: 0, y1: -5, x2: 0, y2: 5, gradientUnits: "userSpaceOnUse" };
+    const isTurned = Math.abs(turn) > 135 || turn === 90;
+    const order = (colours) => (isTurned ? colours.toReversed() : colours);
+    const round = gradient(id, "linear", across, order([colour, pale, colour, colour, deep, dark]));
+    const cover = gradient(
+      `${id}-paper`,
+      "linear",
+      across,
+      order([deep, colour, deep, deep, dark, dark]),
+    );
+    add(one, "path", {
+      d: `M1.2 -4.9H${length - 13}L${length - 1.6} -1.7Q${length + 0.6} 0 ${length - 1.6} 1.7L${length - 13} 4.9H1.2Q0 4.9 0 3.7V-3.7Q0 -4.9 1.2 -4.9Z`,
+      fill: round,
+    });
+    const end = length - 19;
+    add(one, "path", { d: `M8 -5.2H${end}V5.2H8Z`, fill: cover });
+    // Two rings, and the wave that is printed on the paper
+    for (const at of [10.6, end - 2.6])
+      add(one, "path", { d: `M${at} -5.2V5.2`, stroke: "#2a0a26", "stroke-width": 1.3 });
+    let waves = `M14 0`;
+    for (let at = 14; at < end - 9; at += 6) waves += `q1.5 -3.4 3 0t3 0`;
+    add(one, "path", {
+      d: waves,
+      fill: "none",
+      stroke: "#2a0a26",
+      "stroke-width": 1.15,
+      opacity: 0.85,
+    });
+    add(one, "path", {
+      d: `M3 ${isTurned ? 2.6 : -2.6}H${length - 15}`,
+      stroke: "#fff",
+      "stroke-width": 1.1,
+      "stroke-linecap": "round",
+      opacity: 0.65,
+    });
+  };
+  crayon("blue", [18.4, 36], [18.4, 246], ["#8fc4ff", "#2f7bf0", "#1b55c4", "#123a8c"]);
+  crayon("purple", [222, 17.4], [46, 17.4], ["#e2b0ff", "#b04cf4", "#8428c8", "#5a1690"]);
+  crayon("red", [251.6, 304], [251.6, 126], ["#ff9c94", "#f5323a", "#c4121f", "#860812"]);
+  crayon("yellow", [88, 342.6], [214, 342.6], ["#fff3a0", "#ffcf2a", "#eda30c", "#b06f04"]);
+
+  /** A drawing in crayon: a wide white line below a coloured one, as on the cover. */
+  const scribbles = layer({
+    filter: "url(#wax)",
+    fill: "none",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  });
+  const scribble = (d, colour, x, y, size = 1, turn = 0, width = 1.9) => {
+    const transform = `translate(${x} ${y}) rotate(${turn}) scale(${size})`;
+    add(scribbles, "path", { d, transform, stroke: "#fff", "stroke-width": width + 2 });
+    add(scribbles, "path", { d, transform, stroke: colour, "stroke-width": width });
+  };
+  const STAR =
+    "M0 -9C1 -3 3 -1 9 0C3 1 1 3 0 9C-1 3 -3 1 -9 0C-3 -1 -1 -3 0 -9ZM-2 -2L2 2M-3 0L0 3M0 -3L3 0";
+  const POINTED = "M-6 8L0 -9L6 8L-8.4 -2.6H8.4Z";
+  const HEART =
+    "M0 8C-14 -1 -9 -10 -3.6 -8.6Q-0.8 -7.8 0 -4.2Q0.8 -7.8 3.6 -8.6C9 -10 14 -1 0 8ZM-6 -4L-1 3M-3 -6L3 2M2 -5L6 -1";
+  const MOON = "M4 -9C-6 -9 -11 4 -3 9C3 12 8 8 9 4C3 7 -3 1 4 -9ZM-3 -3L1 6M-5 1L-1 8";
+  const SPIRAL =
+    "M0.6 0.4C1.6 -1.8 -2 -2.2 -2.2 0.6C-1.8 4.2 4.4 3.6 4.4 -0.6C4 -5.4 -5.4 -5.4 -5.8 1C-5.4 7 3.4 8.4 7 3.6";
+
+  // The heart behind the title, filled in with many strokes
+  const [HEART_X, HEART_Y] = [206, 66];
+  const BIG =
+    "M0 33C-50 4 -42 -32 -20 -31C-9 -30 -2 -23 0 -15C2 -23 9 -30 20 -31C42 -32 50 4 0 33Z";
+  const at = { transform: `translate(${HEART_X} ${HEART_Y - 1}) rotate(4)` };
+  add(layer({ filter: soft("heart-shadow", 2), opacity: 0.55 }), "path", {
+    d: BIG,
+    transform: `translate(${HEART_X + 1} ${HEART_Y + 2}) rotate(4)`,
+    fill: "#2a0420",
+  });
+  add(layer({}), "path", { d: BIG, ...at, fill: "#d3127e" });
+  const heart = layer({
+    filter: "url(#wax)",
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round",
+  });
+  add(add(defs, "clipPath", { id: "inside" }), "path", { d: BIG });
+  const strokes = add(add(heart, "g", at), "g", { "clip-path": "url(#inside)", fill: "none" });
+  for (let line = -70; line < 70; line += 3.1) {
+    const shift = uneven(line) * 5;
+    add(strokes, "path", {
+      d: `M${line - 32 + shift} 36Q${line + shift * 0.4} ${uneven(line + 5) * 6 - 3} ${line + 30 + shift} -36`,
+      stroke: ["#f0329c", "#e01c86", "#c80e74", "#ea2a94"][Math.floor(uneven(line + 9) * 4)],
+      "stroke-width": 2.5,
+    });
+  }
+  add(heart, "path", { d: BIG, ...at, fill: "none", stroke: "#fff", "stroke-width": 3 });
+  add(heart, "path", {
+    d: "M2 34.6C-51 5 -44 -33 -19 -32.4C-8 -31 -1 -24 0.6 -17C3 -25 10 -32 21 -32C44 -31 49 6 -1.6 32",
+    ...at,
+    fill: "none",
+    stroke: "#ff2a3c",
+    "stroke-width": 1.7,
+  });
+
+  scribble(STAR, "#ff8a1e", 253, 106, 1.02, 8);
+  scribble(MOON, "#ff8a1e", 246, 330, 1.12, 24);
+  scribble(HEART, "#2f7bf0", 226, 343, 0.8, -10);
+  scribble(HEART, "#f5323a", 15.5, 268, 0.86, -10);
+  scribble(SPIRAL, "#2f7bf0", 70, 343, 0.98, -20, 1.8);
+  scribble(STAR, "#b04cf4", 17, 293, 0.66, 12);
+  scribble(SPIRAL, "#ff8a1e", 34, 18, 0.78, 30, 1.8);
+
+  // Small drawings on the paper between the crayons and the photo
+  const small = layer({
+    filter: "url(#wax)",
+    fill: "none",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  });
+  const SMALL = [
+    ["M0 3C-6 -1 -3.4 -4.2 -1.4 -3.4Q-0.3 -3 0 -1.6Q0.3 -3 1.4 -3.4C3.4 -4.2 6 -1 0 3Z", "#fff"],
+    [
+      "M0 -3.8C0.4 -1 1 -0.4 3.6 0C1 0.4 0.4 1 0 3.8C-0.4 1 -1 0.4 -3.6 0C-1 -0.4 -0.4 -1 0 -3.8Z",
+      "#ffe14a",
+    ],
+    [
+      "M0.3 0.2C0.8 -1 -1 -1.2 -1.2 0.3C-1 2.2 2.2 1.8 2.2 -0.4C2 -2.8 -2.8 -2.8 -3 0.6C-2.8 3 0.4 3.8 3 2",
+      "#bfe3ff",
+    ],
+    ["M2 -3.4C-2.6 -3.4 -4 1.6 -0.8 3C1.4 4 3.4 2.6 3.6 1.2C1 2.4 -1 0 2 -3.4Z", "#ffe14a"],
+  ];
+  const spots = [];
+  for (let y = 46; y < 300; y += 17) spots.push([28.4, y], [241.6, y + 6]);
+  for (let x = 46; x < 160; x += 17) spots.push([x, 27.4]);
+  for (let x = 66; x < 236; x += 17) spots.push([x, 332.6]);
+  spots.forEach(([x, y], index) => {
+    const [d, stroke] = SMALL[(index * 3 + (index >> 2)) % SMALL.length];
+    add(small, "path", {
+      d,
+      stroke,
+      "stroke-width": 1.35,
+      transform: `translate(${x} ${y}) rotate(${uneven(index) * 60 - 30}) scale(0.86)`,
+    });
+  });
+
+  // The star with odd eyes
+  const star = layer({ filter: raised("sticker", "#2a0420", 0.8, 1.2) });
+  const STAR_AT = { transform: "translate(29 329) rotate(-9)" };
+  const BODY =
+    "M-3.4 -20.4Q0 -26 3.4 -20.4L7.4 -10.6Q8.4 -8.6 10.8 -8.4L20.6 -7.6Q26 -6.4 22 -2L14.4 4.6Q12.8 6.2 13.2 8.4L15.6 18Q16.4 23.8 11 21.2L2.4 15.8Q0 14.4 -2.4 15.8L-11 21.2Q-16.4 23.8 -15.6 18L-13.2 8.4Q-12.8 6.2 -14.4 4.6L-22 -2Q-26 -6.4 -20.6 -7.6L-10.8 -8.4Q-8.4 -8.6 -7.4 -10.6Z";
+  add(add(star, "g", STAR_AT), "path", {
+    d: BODY,
+    fill: "#fff",
+    stroke: "#fff",
+    "stroke-width": 5.4,
+    "stroke-linejoin": "round",
+  });
+  add(add(layer({}), "g", STAR_AT), "path", { d: BODY, fill: "#ffdf4d" });
+  add(add(defs, "clipPath", { id: "star" }), "path", { d: BODY });
+  const coloured = add(
+    layer({ filter: "url(#wax)", fill: "none", "stroke-linejoin": "round" }),
+    "g",
+    STAR_AT,
+  );
+  const lines = add(coloured, "g", { "clip-path": "url(#star)" });
+  for (let line = -44; line < 44; line += 3)
+    add(lines, "path", {
+      d: `M${line - 20} 26L${line + 20 + uneven(line) * 4} -26`,
+      stroke: ["#ffd22e", "#ffe980", "#ffca1a"][Math.floor(uneven(line + 3) * 3)],
+      "stroke-width": 2.2,
+    });
+  add(coloured, "path", { d: BODY, stroke: "#ff8a1e", "stroke-width": 1.9 });
+  const face = add(layer({ "stroke-linecap": "round" }), "g", STAR_AT);
+  for (const [x, iris] of [
+    [-6, "#a63cf0"],
+    [6, "#57525a"],
+  ]) {
+    add(face, "ellipse", {
+      cx: x,
+      cy: 0.6,
+      rx: 3.7,
+      ry: 5.2,
+      fill: iris,
+      stroke: "#33262e",
+      "stroke-width": 1.5,
+    });
+    add(face, "ellipse", { cx: x - 1.2, cy: -1.4, rx: 1.2, ry: 1.7, fill: "#fff" });
+    add(face, "circle", { cx: x + 1.2, cy: 2.8, r: 0.8, fill: "#fff" });
+    add(face, "ellipse", { cx: x * 1.95, cy: 6, rx: 2.8, ry: 1.9, fill: "#ff6f9f", opacity: 0.85 });
+  }
+  add(face, "path", {
+    d: "M-2 7.4Q0 10 2 7.4",
+    fill: "none",
+    stroke: "#33262e",
+    "stroke-width": 1.4,
+  });
+</script>

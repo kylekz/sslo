@@ -1,0 +1,14 @@
+{
+  "name": "The Carol 3.0",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "theme": "The Carol 3.0",
+  "songs": [
+    {
+      "files": "artms_the_carol_3_0",
+      "title": "The Carol 3.0",
+      "trackNumber": 1,
+      "releasedOn": "2023-12-01",
+      "genre": "Pop"
+    }
+  ]
+}
