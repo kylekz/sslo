@@ -251,6 +251,15 @@
       "edges_code": 1030,
       "small_name": "/custom/e0e73829dc41ee1b0ea48e172ccb1bbc65123856633bd923b32798d4522c8415.png",
       "large_name": "/custom/35d8971320efa7fdbae24335bf4e2782a57b87f56e94497c921503e4afe58d49.png"
+    },
+    {
+      "code": 50029,
+      "release_id": 50029,
+      "name": "Cute & Anxiety",
+      "group_code": 50028,
+      "edges_code": 1031,
+      "small_name": "/custom/4698c9d732ea5750ae4902f092790e7c7170eb8f649da5f39e6619d331b756df.png",
+      "large_name": "/custom/0d03a5025594f17aa53dda50d399c5f190bcaa7bcdc5f40a3044197cd1cdbea7.png"
     }
   ],
   "changed": [

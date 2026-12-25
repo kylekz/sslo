@@ -269,6 +269,16 @@
       "album_picture": "/custom/089ed84272f496ce73ad873a0d01914e0dde96b0ac03fbb7b2e56ad695af403e.png",
       "album_colour": "#4b5758",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50028,
+      "name": "Cute & Anxiety",
+      "emblem": "/custom/32f1bc412014b4a852c286994ef8fbdc51b3ac8cff75d183c71551b51b1d11fa.png",
+      "cover": "/custom/9e584e5a5e552404344716124989328f05b1083b533e2690f58ce3b1d224d278.png",
+      "background": "/custom/bd1cb8ab6dcaa3ee05e9bc4bd7813b8437caf4339e95da3a76dc77d9111cbc85.png",
+      "album_picture": "/custom/cbc67b451e6eae5f760a5f4070c60a0550cf33161ad172512efaae3293248a85.png",
+      "album_colour": "#3f3543",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

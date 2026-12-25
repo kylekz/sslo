@@ -269,6 +269,15 @@
       "grade_a": "/custom/3fdf754ed4bff7efb35942d378a906647609ae6e8d5b251d57c9f7cb14a4979c.png",
       "grade_s": "/custom/289acc61354f552d3b2100da4b10b7c25efa04cd1a759afcef265df4ad5c04a0.png",
       "grade_r": "/custom/bb7acd72a994830c9282e68014eb001bf5801ecfd79d2d7996a79b4592e6aec9.png"
+    },
+    {
+      "code": 1031,
+      "name": "Cute & Anxiety",
+      "grade_c": "/custom/8d942ca793a7d6801f562c4e84e05d4a7e00c6c7b3fd11ad69c4b7a792a5bfeb.png",
+      "grade_b": "/custom/e4d9958b49a867b469a629fe3884393d7b59df759b0e9f1a3787fcd0fa05503c.png",
+      "grade_a": "/custom/b0c5127ed0d22f5ee216490acc7504759d772d793b550925b3b22525659a56b5.png",
+      "grade_s": "/custom/fe89e0e0a25424732c2531885e254d4b46e2438ebc6c14791df3ce6341e8032d.png",
+      "grade_r": "/custom/2dadef61c7e6cbb997797d1024389da75a91ce92c003aa95a454c54489c4e76f.png"
     }
   ],
   "changed": [],

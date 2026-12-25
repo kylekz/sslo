@@ -1165,6 +1165,39 @@
       "portrait": "/custom/f9de481c8f159727b2312c679bfac25c6c7edc16aef2294088f06f4d577a235f.png",
       "small_placeholder": "/custom/e429c9a8aacbec693ce676683dd2bd534e4597a3327e0065caec34a91f3e40a8.png",
       "large_placeholder": "/custom/40f7f58b5615db573d09bd55a6852dcba604d37bbaf980ea28128750b3dfeeb3.png"
+    },
+    {
+      "//": "Cute & Anxiety, Yves",
+      "code": 50107,
+      "group_code": 50028,
+      "artist_code": 9,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_yves_v.png",
+      "portrait": "/custom/e046feb5e0641e5a7b81a08b4ebb000cac0844be929aaf98a11f7cfe258c53a8.png",
+      "small_placeholder": "/custom/cbb7ef0e85d8ea3565dcb0744a39b7665a307489ef2f62cacbd0bb87bb5e6caf.png",
+      "large_placeholder": "/custom/1c75f53e8a193d34cd50504bc0227756330d265f31971756db718630ae3da644.png"
+    },
+    {
+      "//": "Cute & Anxiety, Yves",
+      "code": 50108,
+      "group_code": 50028,
+      "artist_code": 9,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yves_d.png",
+      "portrait": "/custom/d4af76b2ed183d94b7b8c7cf5d752a4e78c23b35a0c69c3fd779c098a87a4f2d.png",
+      "small_placeholder": "/custom/6e19eb0543bf166d4838e6510e5c963757d024b878e96a3afbd959f247bf94f4.png",
+      "large_placeholder": "/custom/babc013ed63f5f7e036fc981ffacdcca05e842ce78001341e4f9b2b59e9c9760.png"
+    },
+    {
+      "//": "Cute & Anxiety, Yves",
+      "code": 50109,
+      "group_code": 50028,
+      "artist_code": 9,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_yves_r.png",
+      "portrait": "/custom/e6711c21da6ecac061d628ad07d773c4ab55dac55dddd8f141813276f916b637.png",
+      "small_placeholder": "/custom/5b74db7c5873d523ca564e16a0c7edd7380a7f620461407fa6ac748c7d9bb528.png",
+      "large_placeholder": "/custom/fbf992807837ea1e95afc3dd71cfbff2a06141d345a433eac7ba51fc0bfdd4eb.png"
     }
   ],
   "changed": [
