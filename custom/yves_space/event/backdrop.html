@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Yves Birthday Space Mission, behind everything</title>
+<!--
+  The studio of the photos with its blue wall and dark floor. The missions cover the middle, so the present stands at the
+  left and the silver ring at the right.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<script type="module">
+  import { add, hoop, orbit, present, sheet, stops, studio } from "./space.js";
+  const page = sheet(1136, 640);
+  studio(page, 1136, 640, 500);
+  const path = { x: 568, y: 268, rx: 520, ry: 170, turn: -9 };
+  orbit(page, path, 0, 1, 3);
+  stops(page, path, [0.475, 0.525, 0.58, 0.65, 0.84, 0.92, 1], 8);
+  present(page, 132, 560, 150);
+  add(page, "ellipse", {
+    cx: 1004,
+    cy: 562,
+    rx: 84,
+    ry: 11,
+    fill: "#020a16",
+    opacity: 0.75,
+    filter: "url(#blur-6)",
+  });
+  hoop(page, 996, 474, 78);
+</script>

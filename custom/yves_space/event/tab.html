@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Yves Birthday Space Mission, behind the missions</title>
+<!--
+  A dark blue sheet in a frame of silver wire with the bow, like the border of the cards. The game writes the missions on it
+  in white.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<script type="module">
+  import { add, bow, sheet, wire } from "./space.js";
+  const page = sheet(1136, 1134);
+  const night = add(page.querySelector("defs"), "linearGradient", {
+    id: "night",
+    x1: 0,
+    y1: 0,
+    x2: 0,
+    y2: 1,
+  });
+  for (const [offset, colour] of [
+    [0, "#0a1c33"],
+    [0.6, "#0e2a4c"],
+    [1, "#163e6b"],
+  ])
+    add(night, "stop", { offset, "stop-color": colour });
+  add(page, "rect", { width: 1136, height: 1134, fill: "url(#night)" });
+  wire(
+    page,
+    "M52 34H1084Q1108 34 1108 58V1082Q1108 1106 1084 1106H52Q28 1106 28 1082V58Q28 34 52 34Z",
+    7,
+  );
+  bow(page, 190, 33, 1.5);
+</script>

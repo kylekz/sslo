@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Space, lettering on cards</title>
+<!--
+  Above the name of the artist on cards, with the letters at the right edge. Four times as large as in the game.
+  The letters are Futura, which comes with macOS. The README of the border explains how to export it.
+-->
+<style>
+  body {
+    margin: 0;
+  }
+  svg {
+    display: block;
+  }
+</style>
+<script type="module">
+  import { add, name, sheet } from "../event/space.js";
+  const page = sheet(596, 88);
+  const place = { right: 576, y: 73, size: 75, gap: 24 };
+  const shadow = { ...place, fill: "#020814", dot: "#020814", stroke: "#020814" };
+  name(add(page, "g", { filter: "url(#blur-6)", opacity: 0.9 }), { ...shadow, "stroke-width": 9 });
+  name(add(page, "g", { filter: "url(#blur-2)", opacity: 0.8 }), { ...shadow, "stroke-width": 4 });
+  name(add(page, "g"), { ...place, stroke: "url(#letters)", "stroke-width": 1.6 });
+</script>

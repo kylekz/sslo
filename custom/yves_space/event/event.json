@@ -1,0 +1,276 @@
+{
+  "kind": "missions",
+  "name": {
+    "english": "Yves Birthday Space Mission",
+    "korean": "이브 생일 스페이스 미션"
+  },
+  "help": {
+    "english": "May 24th, Happy Birthday to Yves!\nSeven days, seven stops, and a little space.\n\nEvent Period : {period}\n\n※ You can redeem the item rewards only during the event period.\n※ Clear all missions for a Prism S Grade Card of 'Space'.",
+    "korean": "5월 24일, 이브의 생일을 축하해요!\n\n이벤트 기간 : {period}\n\n※ 아이템 보상은 이벤트 기간에만 받을 수 있어요."
+  },
+  "footerTitle": {
+    "english": "Event Reward",
+    "korean": "이벤트 보상"
+  },
+  "tabs": [
+    {
+      "title": {
+        "english": "Birthday",
+        "korean": "생일"
+      },
+      "description": {
+        "english": "One song, and a present for you!",
+        "korean": "한 곡을 플레이하고 선물을 받으세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Viola",
+            "count": 1
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "Space",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "Seven Stops",
+        "korean": "일곱 정거장"
+      },
+      "description": {
+        "english": "One stop a day, from the first song to the newest album!",
+        "korean": "하루에 한 곳씩, 첫 곡부터 최신 앨범까지!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "new (이브)[Verse 1]",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 2000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "love4eva",
+            "count": 2
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 2000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "album": "LOOP",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "album": "I Did",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 3000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "album": "Soft Error",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 4000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "album": "NAIL",
+            "count": 3
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 4000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "album": "Cute & Anxiety",
+            "count": 3
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 10
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "tab"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "Space",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "I Did",
+        "korean": "I Did"
+      },
+      "description": {
+        "english": "Everything about the album!",
+        "korean": "앨범 미션을 완료하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "songs",
+            "album": "I Did",
+            "count": 7
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "rhythm_point",
+            "quantity": 5000
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Viola",
+            "isWithoutMiss": true,
+            "count": 2
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 5
+          }
+        },
+        {
+          "goal": {
+            "kind": "songs",
+            "song": "Viola",
+            "difficulty": "hard",
+            "count": 1
+          },
+          "reward": {
+            "kind": "pack",
+            "pack": "normal",
+            "pool": {
+              "kind": "regular"
+            },
+            "size": 5
+          }
+        },
+        {
+          "goal": {
+            "kind": "power_ups",
+            "album": "I Did",
+            "count": 5
+          },
+          "reward": {
+            "kind": "power_ups",
+            "percent": 50,
+            "quantity": 1
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "tab"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "Space",
+            "grade": "B",
+            "isPrism": false,
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "english": "All Clear",
+        "korean": "올 클리어"
+      },
+      "description": {
+        "english": "Clear all missions!",
+        "korean": "모든 미션을 완료하세요!"
+      },
+      "missions": [
+        {
+          "goal": {
+            "kind": "all",
+            "of": "event"
+          },
+          "reward": {
+            "kind": "currency",
+            "currency": "diamond",
+            "quantity": 50
+          }
+        },
+        {
+          "goal": {
+            "kind": "all",
+            "of": "event"
+          },
+          "reward": {
+            "kind": "theme_cards",
+            "theme": "Space",
+            "grade": "S",
+            "isPrism": true,
+            "quantity": 1
+          }
+        }
+      ]
+    }
+  ],
+  "times": {
+    "startsAt": "2027-05-24T00:00",
+    "endsAt": "2027-05-31T00:00"
+  }
+}

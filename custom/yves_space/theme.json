@@ -1,0 +1,10 @@
+{
+  "name": "Space",
+  "album": "I Did",
+  "artists": ["Yves"],
+  "days": {
+    "first": "2027-05-24",
+    "last": "2027-05-30"
+  },
+  "hasBanner": true
+}
