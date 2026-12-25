@@ -12,7 +12,7 @@ sslo album border artms_magic
 
 ## Lettering
 
-`../lettering/on-cards.html` and `below-decks.html` are the name of the theme, in the same style. The letters are Optima, which only macOS has. In the folder `lettering`, this exports one of them again. The other one is `932,180` large.
+`../lettering/on-cards.html` and `below-decks.html` are the name of the theme, in the same style. The game colours the one below decks dark blue, so `below-decks-white.html` is the same in white, which can be read there. The letters are Optima, which only macOS has. In the folder `lettering`, this exports one of them again. The other ones are `932,180` large.
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --hide-scrollbars \

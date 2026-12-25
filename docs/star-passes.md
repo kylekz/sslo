@@ -12,6 +12,8 @@ The game says "Tier" for a level. The panel and these documents say level. [admi
 
 **Pictures:** the banner has 1136 × 260 pixels, a preview 190 × 201, and the one for the shop 230 × 200. The game adds its language to the names of the first two.
 
+**The help** is centred, and the game cuts lines of more than about 85 letters at both sides instead of breaking them well (**seen live**). So break long ones yourself, as the original texts do.
+
 ## What must stay true
 
 1. **`passSku` is never null, and no two rows have the same.** The game puts all of them into a dictionary at login (`StoreControl.PutApiInfo`), and stops at the second one.
@@ -75,7 +77,7 @@ The game says "Tier" for a level. The panel and these documents say level. [admi
 
 - A level shows its rewards only as a picture (`erd`) and a number. `content/rewardLooks.ts` uses the pictures that the original passes had for the same thing, and one of its kind otherwise. Wallpapers and profile pictures are a present, so give their level a preview.
 - **A level can have no free reward.** Then `freePassRewardQuantity` is null, and the server says that it is taken. Otherwise, the game goes on showing the red dot.
-- **Previews:** the game shows the next level with a picture to owners of the premium pass, and the last one to everyone else (**seen live**). Of the original passes, only pass 0 has more than the last one.
+- **Previews:** the game shows the next level with a picture to owners of the premium pass, and the last one to everyone else (**seen live**). It keeps the one it shows until the player is on that level. So whoever has just bought the pass still sees the last one, until the next start of the game. Of the original passes, only pass 0 has more than the last one.
 - **A choice between cards** waits in the mailbox, and the reply names it (**seen live**). See [cards.md](cards.md#prizes).
 - **Cards that do not fit** go to the mailbox. If nothing is left for the reply, it holds 0 rhythm points, because the game does not mark anything as taken for an empty list (`GetTierRewardAll`). The game says that the inventory is full, and ticks the reward (**seen live**).
 - **Rewards that nobody took before the end** go to the [mailbox](#after-the-end). The game says that the event is over.

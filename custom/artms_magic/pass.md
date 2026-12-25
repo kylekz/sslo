@@ -1,29 +1,32 @@
-# Star pass "ARTMS 3rd Anniversary", a draft
+# Star pass "ARTMS 3rd Anniversary"
 
 ARTMS debuted with the album DALL on May 31, 2024. The pass celebrates three years, with cards, a wallpaper and profile pictures from the first fan club kit, "Magic the ARTMS".
 
-**Nothing of this is in the panel or in the game yet.** The plan was checked with the code of the panel: all goals and rewards exist, and the points add up.
+**All of it was made in the panel of a sandbox and tried in the game** on December 25, 2026, with the clock of the server set to May and June 2027. It is not in the seed yet, because the owner sees it in the game first.
 
-| What                | Value                                                   |
-| ------------------- | ------------------------------------------------------- |
-| Name                | ARTMS 3rd Anniversary Star Pass                         |
-| Starts              | May 31, 2027, 00:00 in Korea, a Monday                  |
-| Ends                | June 21, 2027, 14:00 in Korea, like the original passes |
-| Levels              | 50                                                      |
-| One level           | 100 diamonds                                            |
-| Premium pass        | 1,000 diamonds. Players are on level 10 at once         |
-| Banner              | `pass/banner.png`                                       |
-| Best reward         | `pass/preview-cards.png`                                |
-| Picture in the shop | None. The panel draws it from the best reward           |
+| What                | Value                                                      |
+| ------------------- | ---------------------------------------------------------- |
+| Name                | ARTMS 3rd Anniversary Star Pass                            |
+| Starts              | May 31, 2027, 00:00 in Korea, a Monday                     |
+| Ends                | June 21, 2027, 14:00 in Korea, like the original passes    |
+| Levels              | 50                                                         |
+| One level           | 100 diamonds                                               |
+| Premium pass        | 1,000 diamonds. Players are on level 10 at once            |
+| Banner              | `pass/banner.png`                                          |
+| Best reward         | `pass/preview-cards.png`                                   |
+| Picture in the shop | None. The panel draws it from the best reward              |
+| In the lobby        | A banner for as long as the pass is on. The panel draws it |
 
-Text in the list of events:
+Text in the list of events, with line breaks because the game cuts off longer lines:
 
 > Event Period : {period}
 >
-> ※ ARTMS turn three! Clear missions to get points. Points raise your Tier, and each Tier has rewards.
+> ※ ARTMS turn three! Clear missions to get points.
+> Points raise your Tier, and each Tier has rewards.
 > ※ The Premium Pass opens one more reward for each Tier.
 > ※ Reach the final Tier 50 for a Prism R Grade Card of 'Magic the ARTMS'.
-> ※ Rewards of Tiers you reached go to your inbox if you do not take them before the event ends.
+> ※ Rewards of Tiers you reached go to your inbox
+> if you do not take them before the event ends.
 
 ## Points
 
@@ -123,7 +126,7 @@ The original 3-week passes are the measure: 1 (Christmas), 6 (Summer) and 7 (Chu
 | 35                                  | `pass/preview-wallpaper.png`        |
 | 50, and the best reward of the pass | `pass/preview-cards.png`            |
 
-Owners of the premium pass see the next one of them, and everyone else the last one. All other levels have the game's own pictures.
+Owners of the premium pass see the next one of them, and everyone else the last one. Who has just bought it sees that after the next start of the game. All other levels have the game's own pictures.
 
 ## Daily missions
 
@@ -195,12 +198,17 @@ K is the album of HeeJin, Afterglow is by HaSeul, Can You Entertain? by Kim Lip,
 
 ## Decided
 
-- **The theme is limited.** It is on the schedule from May 31 to June 21, and players can only get its cards on these days.
+- **The theme is limited.** It is on the schedule from May 31 to June 21, and players can only get its cards on these days. The schedule only knows whole days, so it ends at midnight, ten hours after the pass.
 - **The pass ends on June 21 at 14:00,** and the texts are only in English. The owner has seen both and may still change them.
 
-## Before it can start
+## Open
 
-1. The theme, as the second one of DALL, with the pictures in this folder. It uses the album's emblem and cover.
+- **The sign below decks** exists in two versions. The game colours that picture dark blue, so of the light `lettering/below-decks.png` only a dark plate is left there. It keeps its colours in the card book. `below-decks-white.png` can be read in both places.
+- **When to publish it.** The theme, the wallpaper and the profile pictures are in the game from that moment on, long before May 31. [new-content.md](../../docs/new-content.md#a-surprise) says where.
+
+## In the panel
+
+1. The card edges, and the theme as the second one of DALL, with the pictures in this folder. It uses the album's emblem and cover. The panel draws its packs for the shop when it is published.
 2. The wallpaper and the set of profile pictures, both called "Magic the ARTMS". Neither has a price, so they are only rewards.
 3. The theme on the schedule. The mission of week 3 and the premium rewards need it.
-4. The pass itself.
+4. The pass itself, and its run with a banner in the lobby.

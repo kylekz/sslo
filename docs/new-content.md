@@ -236,17 +236,17 @@ cd apps/server && bun run test customSeed -u
 
 ## Other things you may want to add
 
-| What                                | How                                                                                                                                                                            |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Another song for an album           | Step 5, add it to `album.json`, and run `sslo album add` again                                                                                                                 |
-| Another regular theme for an album  | In the panel: "Card edges", then "Themes". Upload the photos on the page of the theme                                                                                          |
-| A limited theme                     | The same, as "Limited", then put it on the "Schedule". It is only sold on those days. That cannot be changed later                                                             |
-| A member the original game left out | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way      |
-| Another person                      | "Artists" first                                                                                                                                                                |
-| New lettering for a theme           | On its page. Regular themes get gold letters on their own. For limited ones, a design of your own is worth it: transparent, up to 596 × 88, with the letters at the right edge |
-| A wallpaper, profile pictures       | [In the panel](#a-wallpaper-or-profile-pictures)                                                                                                                               |
-| Something for the shop              | "Offers" in the panel sells wallpapers and profile pictures together. The price of a single wallpaper is on its own page                                                       |
-| An artist pack                      | [In the panel](#an-artist-pack), with recordings and handwriting of the artist                                                                                                 |
+| What                                | How                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Another song for an album           | Step 5, add it to `album.json`, and run `sslo album add` again                                                                                                                                                                                                                                                      |
+| Another regular theme for an album  | In the panel: "Card edges", then "Themes". Upload the photos on the page of the theme                                                                                                                                                                                                                               |
+| A limited theme                     | The same, as "Limited", then put it on the "Schedule". It is only sold on those days. That cannot be changed later                                                                                                                                                                                                  |
+| A member the original game left out | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way                                                                                                                                           |
+| Another person                      | "Artists" first                                                                                                                                                                                                                                                                                                     |
+| New lettering for a theme           | On its page. Regular themes get gold letters on their own. For limited ones, a design of your own is worth it: transparent, up to 596 × 88, with the letters at the right edge. The one below decks is best in white, because the game colours it dark blue there and leaves no light plate visible (**seen live**) |
+| A wallpaper, profile pictures       | [In the panel](#a-wallpaper-or-profile-pictures)                                                                                                                                                                                                                                                                    |
+| Something for the shop              | "Offers" in the panel sells wallpapers and profile pictures together. The price of a single wallpaper is on its own page                                                                                                                                                                                            |
+| An artist pack                      | [In the panel](#an-artist-pack), with recordings and handwriting of the artist                                                                                                                                                                                                                                      |
 
 **Vocal, Dance and Rhythm** are only for albums with one artist, never for a unit. They tell the three cards of the same person apart, because a deck needs three.
 
@@ -267,9 +267,24 @@ Both belong to an album that is in the panel already. They need nothing but phot
 4. [Look at it in the game](#7-look-at-it-in-the-game): the wallpaper in the lobby and under "Lobby Wallpaper" in the shop, a picture under "My Info" > "Profile", in its album.
 5. [Save the seed](#8-into-the-seed) once the owner likes it. New files are `custom/seed/wallpapers.json`, `profile_sets.json` and `profile_pictures.json`, and the pictures go to `content/seed`.
 
+**What each screen shows of a wallpaper:** it always fills the width, from the middle of the picture (**seen live** at 20:9 and 4:3 in the emulator). Phones show 43 to 54% of the height, and an iPad 75%. The bar at the top covers another 4 to 5% of the picture. So faces belong between 33 and 70% of the height, and feet above 87% are on an iPad as well.
+
 Keep the photos in `custom/<folder>/`, and add their source to [custom/README.md](../custom/README.md#where-the-photos-come-from).
 
 **On the server somebody plays on,** make the same things in the same order in its panel, once the owner asks. `sslo album add` does not bring them there. Compare the numbers with the seed afterwards: the first wallpaper is 10,001, and the first set and picture are 50,001.
+
+## A surprise
+
+What is published is in the game at once, also if its event or its days on the schedule are months away. **Seen live** with a star pass and a limited theme for May, the evening before:
+
+| What                  | Where players see it before                                                     |
+| --------------------- | ------------------------------------------------------------------------------- |
+| A limited theme       | In the card book, grey, with its sign. The game does not ask for a date there   |
+| A wallpaper as reward | In the shop under "Event Wallpaper", with the name and the dates of its event   |
+| Profile pictures      | In their album, dark and with a lock                                            |
+| The event itself      | Nowhere. Its banner, its button and the packs of the theme come when they start |
+
+So publish it shortly before, if it should be a surprise. A database made from the seed has everything from the first day.
 
 ## An artist pack
 
@@ -313,20 +328,20 @@ Make it under "Artist packs" in the panel, and save the seed as for a wallpaper.
 
 ## Where players see each picture
 
-| Picture                 | Size in the game | Where                                                                                   | Table       |
-| ----------------------- | ---------------- | --------------------------------------------------------------------------------------- | ----------- |
-| Card                    | 226 × 318        | In large, and as 85 × 120 in lists                                                      | `cdd`       |
-| Grey card               | As cards         | For a card the player does not own. One for each member and album, without a prism one  | `atd`       |
-| Lettering of a theme    | 149 × 22         | On cards, above the name of the artist                                                  | `tmd`       |
-|                         | 233 × 45         | Below decks, white with a soft glow                                                     | `tmd`       |
-| Emblem                  | 86 × 86          | At the top right of cards, about 52 pixels wide there, and at the top left of grey ones | `grd`       |
-| Cover                   | 480 × 264        | In the card book                                                                        | `grd`       |
-| Portrait                | 122 × 122        | Profiles of the artists                                                                 | `atd`       |
-| Album picture           | 256 × 256        | In the list of songs, while loading, and with results. Shared by all songs of the album | `msd.album` |
-| Background of the songs | 1024 × 1024      | Behind the notes. The panel makes it from the cover, with its blurred colours around it | `msd.image` |
-| Wallpaper               | 1024 × 1024      | Behind the lobby and on profiles                                                        | `lbg`       |
-|                         | 226 × 226        | In the shop                                                                             | `lbg`       |
-| Profile picture         | 122 × 122        | On profiles and in rankings, as a circle                                                | `prd`       |
-| Offer                   | 230 × 200        | In the shop                                                                             | `rcs`       |
+| Picture                 | Size in the game | Where                                                                                      | Table       |
+| ----------------------- | ---------------- | ------------------------------------------------------------------------------------------ | ----------- |
+| Card                    | 226 × 318        | In large, and as 85 × 120 in lists                                                         | `cdd`       |
+| Grey card               | As cards         | For a card the player does not own. One for each member and album, without a prism one     | `atd`       |
+| Lettering of a theme    | 149 × 22         | On cards, above the name of the artist                                                     | `tmd`       |
+|                         | 233 × 45         | Below decks and in the card book. White, because the game colours it dark blue below decks | `tmd`       |
+| Emblem                  | 86 × 86          | At the top right of cards, about 52 pixels wide there, and at the top left of grey ones    | `grd`       |
+| Cover                   | 480 × 264        | In the card book                                                                           | `grd`       |
+| Portrait                | 122 × 122        | Profiles of the artists                                                                    | `atd`       |
+| Album picture           | 256 × 256        | In the list of songs, while loading, and with results. Shared by all songs of the album    | `msd.album` |
+| Background of the songs | 1024 × 1024      | Behind the notes. The panel makes it from the cover, with its blurred colours around it    | `msd.image` |
+| Wallpaper               | 1024 × 1024      | Behind the lobby and on profiles                                                           | `lbg`       |
+|                         | 226 × 226        | In the shop                                                                                | `lbg`       |
+| Profile picture         | 122 × 122        | On profiles and in rankings, as a circle                                                   | `prd`       |
+| Offer                   | 230 × 200        | In the shop                                                                                | `rcs`       |
 
 [asset-tables.md](asset-tables.md) describes the tables.
