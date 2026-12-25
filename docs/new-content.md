@@ -293,7 +293,7 @@ sslo theme add <folder> --publish
 An event that gives cards of a limited theme. Its files are next to those of the theme, in `event`. There are two kinds:
 
 - **[Collecting](missions.md#collecting-events):** players collect something in songs and open boxes with it. `custom/yves_emotional_latency` is an example.
-- **[Missions](missions.md#events-with-missions):** tabs with things to do. `custom/artms_burning_heart` is an example.
+- **[Missions](missions.md#missions-of-an-event):** tabs with things to do. `custom/artms_burning_heart` is an example.
 
 | File             | For        | What it is                                                                                                            |
 | ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
