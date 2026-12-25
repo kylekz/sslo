@@ -2,5 +2,48 @@
   "name": "TTYL",
   "artists": ["HyunJin", "YeoJin", "ViVi", "Go Won", "Olivia Hye"],
   "theme": "TTYL",
-  "songs": []
+  "songs": [
+    {
+      "files": "loossemble_fanaticism",
+      "title": "FANATICISM",
+      "trackNumber": 1,
+      "releasedOn": "2024-09-02",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_ttyl",
+      "title": "TTYL",
+      "trackNumber": 2,
+      "releasedOn": "2024-09-02",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_cotton_candy",
+      "title": "Cotton Candy",
+      "trackNumber": 3,
+      "releasedOn": "2024-09-02",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_confessions",
+      "title": "Confessions",
+      "trackNumber": 4,
+      "releasedOn": "2024-09-02",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_hocus_pocus",
+      "title": "Hocus Pocus",
+      "trackNumber": 5,
+      "releasedOn": "2024-09-02",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_secret_diary",
+      "title": "Secret Diary",
+      "trackNumber": 6,
+      "releasedOn": "2024-09-02",
+      "genre": "Soul"
+    }
+  ]
 }

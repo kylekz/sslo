@@ -2,5 +2,48 @@
   "name": "Loossemble",
   "artists": ["HyunJin", "YeoJin", "ViVi", "Go Won", "Olivia Hye"],
   "theme": "Loossemble",
-  "songs": []
+  "songs": [
+    {
+      "files": "loossemble_sensitive",
+      "title": "Sensitive",
+      "trackNumber": 2,
+      "releasedOn": "2023-09-15",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_real_world",
+      "title": "Real world",
+      "trackNumber": 3,
+      "releasedOn": "2023-09-15",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_colouring",
+      "title": "Colouring",
+      "trackNumber": 4,
+      "releasedOn": "2023-09-15",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_newtopia",
+      "title": "Newtopia",
+      "trackNumber": 5,
+      "releasedOn": "2023-09-15",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_strawberry_soda",
+      "title": "Strawberry soda",
+      "trackNumber": 6,
+      "releasedOn": "2023-09-15",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_day_by_day",
+      "title": "Day by day",
+      "trackNumber": 7,
+      "releasedOn": "2023-09-15",
+      "genre": "Dance"
+    }
+  ]
 }

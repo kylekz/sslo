@@ -3,5 +3,41 @@
   "artists": ["Yves"],
   "theme": "Cute & Anxiety",
   "colour": "#5f0729",
-  "songs": []
+  "songs": [
+    {
+      "files": "yves_too_much",
+      "title": "Too Much",
+      "trackNumber": 1,
+      "releasedOn": "2026-11-20",
+      "genre": "Pop"
+    },
+    {
+      "files": "yves_polaroid",
+      "title": "Polaroid",
+      "trackNumber": 2,
+      "releasedOn": "2026-11-20",
+      "genre": "Pop"
+    },
+    {
+      "files": "yves_hysteric",
+      "title": "Hysteric",
+      "trackNumber": 3,
+      "releasedOn": "2026-11-20",
+      "genre": "Pop"
+    },
+    {
+      "files": "yves_bat",
+      "title": "Bat",
+      "trackNumber": 4,
+      "releasedOn": "2026-11-20",
+      "genre": "Pop"
+    },
+    {
+      "files": "yves_adam",
+      "title": "Adam",
+      "trackNumber": 5,
+      "releasedOn": "2026-11-20",
+      "genre": "Pop"
+    }
+  ]
 }

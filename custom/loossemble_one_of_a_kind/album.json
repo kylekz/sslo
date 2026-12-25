@@ -2,5 +2,48 @@
   "name": "One of a Kind",
   "artists": ["HyunJin", "YeoJin", "ViVi", "Go Won", "Olivia Hye"],
   "theme": "One of a Kind",
-  "songs": []
+  "songs": [
+    {
+      "files": "loossemble_girls_night",
+      "title": "Girls' Night",
+      "trackNumber": 2,
+      "releasedOn": "2024-04-15",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_moonlight",
+      "title": "Moonlight",
+      "trackNumber": 3,
+      "releasedOn": "2024-04-15",
+      "genre": "Ballad"
+    },
+    {
+      "files": "loossemble_boomerang",
+      "title": "Boomerang",
+      "trackNumber": 4,
+      "releasedOn": "2024-04-15",
+      "genre": "Rap"
+    },
+    {
+      "files": "loossemble_he_said_i_said",
+      "title": "He Said I Said",
+      "trackNumber": 5,
+      "releasedOn": "2024-04-15",
+      "genre": "Dance"
+    },
+    {
+      "files": "loossemble_truman_show",
+      "title": "Truman Show",
+      "trackNumber": 6,
+      "releasedOn": "2024-04-15",
+      "genre": "Ballad"
+    },
+    {
+      "files": "loossemble_starlight",
+      "title": "Starlight",
+      "trackNumber": 7,
+      "releasedOn": "2024-04-15",
+      "genre": "Ballad"
+    }
+  ]
 }

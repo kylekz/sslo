@@ -3,5 +3,48 @@
   "artists": ["Yves"],
   "theme": "Soft Error",
   "colour": "#5f0729",
-  "songs": []
+  "songs": [
+    {
+      "files": "yves_white_cat",
+      "title": "White cat",
+      "trackNumber": 1,
+      "releasedOn": "2025-08-07",
+      "genre": "Electronica"
+    },
+    {
+      "files": "yves_soap",
+      "title": "Soap",
+      "trackNumber": 2,
+      "releasedOn": "2025-08-07",
+      "genre": "Electronica"
+    },
+    {
+      "files": "yves_aibo",
+      "title": "Aibo",
+      "trackNumber": 3,
+      "releasedOn": "2025-08-07",
+      "genre": "Electronica"
+    },
+    {
+      "files": "yves_do_you_feel_it_like_i_touch",
+      "title": "Do you feel it like i touch",
+      "trackNumber": 4,
+      "releasedOn": "2025-08-07",
+      "genre": "Electronica"
+    },
+    {
+      "files": "yves_study",
+      "title": "Study",
+      "trackNumber": 5,
+      "releasedOn": "2025-08-07",
+      "genre": "Electronica"
+    },
+    {
+      "files": "yves_mom",
+      "title": "mom",
+      "trackNumber": 6,
+      "releasedOn": "2025-08-07",
+      "genre": "Electronica"
+    }
+  ]
 }

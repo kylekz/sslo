@@ -3,5 +3,34 @@
   "artists": ["Yves"],
   "theme": "LOOP",
   "colour": "#5f0729",
-  "songs": []
+  "songs": [
+    {
+      "files": "yves_diorama",
+      "title": "DIORAMA",
+      "trackNumber": 1,
+      "releasedOn": "2024-05-29",
+      "genre": "Soul"
+    },
+    {
+      "files": "yves_loop",
+      "title": "LOOP",
+      "trackNumber": 2,
+      "releasedOn": "2024-05-29",
+      "genre": "Electronica"
+    },
+    {
+      "files": "yves_afterglow",
+      "title": "Afterglow",
+      "trackNumber": 3,
+      "releasedOn": "2024-05-29",
+      "genre": "Rock"
+    },
+    {
+      "files": "yves_goldfish",
+      "title": "Goldfish",
+      "trackNumber": 4,
+      "releasedOn": "2024-05-29",
+      "genre": "Folk"
+    }
+  ]
 }
