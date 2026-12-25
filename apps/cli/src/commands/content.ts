@@ -5,14 +5,16 @@ import { attempt } from "../shell.ts";
 
 const folder = Argument.String("folder").pipe(Argument.withDescription("A folder in custom/"));
 
+const isPublishingFlag = Flag.Boolean("publish").pipe(
+  Flag.withDefault(false),
+  Flag.withDescription("Publish the draft afterwards, with everything in it"),
+);
+
 const addAlbum = Command.make(
   "add",
   {
     folders: folder.pipe(Argument.variadic({ min: 1 })),
-    isPublishing: Flag.Boolean("publish").pipe(
-      Flag.withDefault(false),
-      Flag.withDescription("Publish the draft afterwards, with everything in it"),
-    ),
+    isPublishing: isPublishingFlag,
     isReplacingSongs: Flag.Boolean("replace-songs").pipe(
       Flag.withDefault(false),
       Flag.withDescription("Also songs that may have been corrected in the panel"),
@@ -33,6 +35,18 @@ const showBorder = Command.make("border", { folder }, (options) =>
 export const album = Command.make("album").pipe(
   Command.withDescription("Albums we made, see docs/new-content.md"),
   Command.withSubcommands([addAlbum, showBorder]),
+);
+
+const addTheme = Command.make(
+  "add",
+  { folder, isPublishing: isPublishingFlag },
+  ({ folder: name, ...options }) =>
+    attempt(async () => (await import("@sslo/admin/scripts/add-theme")).addTheme(name, options)),
+).pipe(Command.withDescription("Bring a limited theme into the admin panel, and put it on sale"));
+
+export const theme = Command.make("theme").pipe(
+  Command.withDescription("Limited themes we made, see docs/new-content.md"),
+  Command.withSubcommands([addTheme]),
 );
 
 const source = Argument.File("song.flac", { mustExist: true }).pipe(

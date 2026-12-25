@@ -1,7 +1,7 @@
 import { BunRuntime, BunServices } from "@effect/platform-bun";
 import { Effect } from "effect";
 import { Command } from "effect/cli";
-import { album, seed, song } from "./commands/content.ts";
+import { album, seed, song, theme } from "./commands/content.ts";
 import { build, code, dump, emulator, iphone, setup, text } from "./commands/game.ts";
 import { admin, cards, compose, sandbox, up } from "./commands/server.ts";
 
@@ -13,7 +13,7 @@ const sslo = Command.make("sslo").pipe(
     { group: "Set up", commands: [setup, dump, build] },
     { group: "Run", commands: [up, compose, sandbox, admin, cards] },
     { group: "Play", commands: [emulator, iphone] },
-    { group: "New content", commands: [album, song, seed] },
+    { group: "New content", commands: [album, theme, song, seed] },
     { group: "Look inside", commands: [code, text] },
   ]),
 );

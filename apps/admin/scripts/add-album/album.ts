@@ -26,7 +26,7 @@ export const Album = Schema.Struct({
 export type Album = typeof Album.Type;
 
 /** The folders with the photos, in the order of the deck. Solo artists have three cards, one for each position. */
-export const placesOf = ({ artists }: Album): ReadonlyArray<string> =>
+export const placesOf = ({ artists }: Pick<Album, "artists">): ReadonlyArray<string> =>
   artists.length === 1
     ? ["vocal", "dance", "rhythm"]
     : artists.map((artist) => artist.toLowerCase().replaceAll(" ", ""));

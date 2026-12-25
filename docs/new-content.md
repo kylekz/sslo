@@ -241,7 +241,7 @@ cd apps/server && bun run test customSeed -u
 | Another song for an album            | Step 5, add it to `album.json`, and run `sslo album add` again                                                                                                                                                                                                                                                      |
 | A song that gets an album of its own | It keeps its number, because players have records for it. [How to move it](#a-song-that-moves-to-another-album)                                                                                                                                                                                                     |
 | Another regular theme for an album   | In the panel: "Card edges", then "Themes". Upload the photos on the page of the theme                                                                                                                                                                                                                               |
-| A limited theme                      | The same, as "Limited", then put it on the "Schedule". It is only sold on those days. That cannot be changed later                                                                                                                                                                                                  |
+| A limited theme                      | [With `sslo theme add`](#a-limited-theme). It is only sold on the days that it is on the schedule. That cannot be changed later                                                                                                                                                                                     |
 | A member the original game left out  | Add them to the album on its page under "Groups", then upload their card in one of its regular themes, and the photo for their grey card. Chuu's cards were made that way                                                                                                                                           |
 | Another person                       | "Artists" first                                                                                                                                                                                                                                                                                                     |
 | New lettering for a theme            | On its page. Regular themes get gold letters on their own. For limited ones, a design of your own is worth it: transparent, up to 596 × 88, with the letters at the right edge. The one below decks is best in white, because the game colours it dark blue there and leaves no light plate visible (**seen live**) |
@@ -252,6 +252,40 @@ cd apps/server && bun run test customSeed -u
 **Vocal, Dance and Rhythm** are only for albums with one artist, never for a unit. They tell the three cards of the same person apart, because a deck needs three.
 
 **A theme without all members** is allowed, but a new album only reaches players once each of its members has a card in a released regular theme.
+
+## A limited theme
+
+A second set of cards for an album, which is only sold on some days. `custom/artms_secret_santa` is an example. The folder has these files:
+
+| File                        | What it is                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `<member>/card.jpg`         | The photo on the card, as for [an album](#2-photos). Portraits and grey cards stay those of the album   |
+| `border/border.png`         | The [border](card-borders.md)                                                                           |
+| `lettering/on-cards.png`    | The name of the theme on cards, 596 × 88 and transparent, with the letters at the right edge            |
+| `lettering/below-decks.png` | The name below decks, 932 × 180, all white, because the game colours it dark blue there                 |
+| `news/banner.png`           | Only with `hasBanner`: 330 × 120, or a multiple of it. The lobby shows its dots on the lowest 18 pixels |
+| `theme.json`                | Its name, album, artists and days                                                                       |
+
+```json
+{
+  "name": "Secret Santa",
+  "album": "The Carol 3.0",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "days": { "first": "2026-12-25", "last": "2027-01-15" },
+  "hasBanner": true
+}
+```
+
+Stop the sandbox, and with its `export` line set:
+
+```bash
+sslo theme add <folder> --publish
+```
+
+- It makes the card edges and the theme, draws the packs for the shop from the cards, and puts the theme on the schedule. Its packs leave at midnight in Korea, after the last day.
+- With `hasBanner`, a banner in the lobby opens the packs on the same days.
+- Run it again after a change. **Other days with the same first one** move the sale. **With another first day,** it is one more sale, such as the one of the next year, and the old one stays on the schedule.
+- The album has to be in the panel already.
 
 ## A song that moves to another album
 

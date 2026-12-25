@@ -1,0 +1,7 @@
+{
+  "name": "Secret Santa",
+  "album": "The Carol 3.0",
+  "artists": ["HeeJin", "HaSeul", "Kim Lip", "JinSoul", "Choerry"],
+  "days": { "first": "2026-12-25", "last": "2027-01-15" },
+  "hasBanner": true
+}
