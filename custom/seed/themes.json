@@ -179,6 +179,15 @@
       "edges_code": 1022,
       "small_name": "/custom/be17b8f70be068f28a97263bd074cf7431d612c4896317005454202d00634fba.png",
       "large_name": "/custom/2e02e0b99ac79911b47ec234f069abd1a8fa07625d7aa6d39fd8581e112b7889.png"
+    },
+    {
+      "code": 50021,
+      "release_id": 50021,
+      "name": "Secret Santa",
+      "group_code": 50019,
+      "edges_code": 1023,
+      "small_name": "/custom/cc21f3ee2b6c673d68b51fa69e562395996691f90085345efd3d8eeae60fea70.png",
+      "large_name": "/custom/d6318c973e8a0880092d009f30cfe8be101edb254315539aee3d988cf388ec3e.png"
     }
   ],
   "changed": [

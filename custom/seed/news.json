@@ -13,6 +13,20 @@
       "starts_at": null,
       "ends_at": null,
       "event_picture": "/custom/61030a442841a8791c6024ebc9c31ed37ef4d3969ba4cefe13fbf9dc6746706f.png"
+    },
+    {
+      "code": 2,
+      "position": -1,
+      "name": "Secret Santa",
+      "picture": "/custom/af33d05bca4ed282ea536707503be6c4c078198a9c35390aa6914ecea1b26e65.png",
+      "language": "all",
+      "link": {
+        "tab": "limited_packs",
+        "kind": "shop"
+      },
+      "starts_at": "2026-12-25T00:00",
+      "ends_at": "2027-01-16T00:00",
+      "event_picture": null
     }
   ],
   "changed": [],

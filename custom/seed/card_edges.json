@@ -197,6 +197,15 @@
       "grade_a": "/custom/87bd7b566eb9d1054f65c10f15492ce6b072ab53d6b717c7d8596b02a3402b54.png",
       "grade_s": "/custom/0c862c2e934b37826bbc7d30959e93c3ec7b6a482d6ce2c58fef3da2a96a416d.png",
       "grade_r": "/custom/0a10f2aac891761c6eaf7c94eac018a784dfd2902dfbca78819a8afd3ff75d68.png"
+    },
+    {
+      "code": 1023,
+      "name": "Secret Santa",
+      "grade_c": "/custom/cd7e3fbf43d7ad3d0c6e6fb3d4c28ca39ea449d1adbcf3cd03b9aa58e5ebfd14.png",
+      "grade_b": "/custom/55e5636091428e76408f847b20ca7a67f750f0cfb21f8e9bc4fe896a03ae2c33.png",
+      "grade_a": "/custom/37447343a9309222a3c881d4ce8f76f78910b2b91583dad3722e71aa8afa1052.png",
+      "grade_s": "/custom/2dbb04584bf555212651fa1e4dc7a52107628c8acd66c5c9c6460c9cc7a68d73.png",
+      "grade_r": "/custom/94bc9eb6f3d6d9efaabda0551af376ad9d92c060f233206d0e9976df00883fc9.png"
     }
   ],
   "changed": [],

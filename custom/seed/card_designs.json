@@ -1599,6 +1599,106 @@
       "is_own_picture": false,
       "small_picture": "/custom/fd696115f10becf951b05614d4e7cc22653edf4f81c0713e978f02ff8cd4a2bb.png",
       "large_picture": "/custom/cbe975b53336839e75775cbd5635cdfd1ab09f5e791085ed63c78031461d0769.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, HeeJin",
+      "code": 50161,
+      "theme_code": 50021,
+      "member_code": 50072,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/2cedaa416231cb09b49c3ac5288440741d88088fa3b901c3b6ea1f8eae69a0ea.png",
+      "large_picture": "/custom/156459247fe3127434413516440847750a48b5c7cf6ae8aa02b1ae0fb0a38257.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, HeeJin",
+      "code": 50162,
+      "theme_code": 50021,
+      "member_code": 50072,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/be35889803b5983e7f18ee357502286e633a4387db8e87af913b2fa1f9c47bdb.png",
+      "large_picture": "/custom/71fe8817fdffe689af72d1a0ccac40024f3d98e3427b2561f9269e6783df8db1.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, HaSeul",
+      "code": 50163,
+      "theme_code": 50021,
+      "member_code": 50073,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/28f104b57596d8bd88747c99d4e4921cc5b13490ad7f0cd94e1792aed1845d80.png",
+      "large_picture": "/custom/92936cda7a68a6b35df310d6965a773f5943e6d604d0d94284c3f1eb9a525c6f.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, HaSeul",
+      "code": 50164,
+      "theme_code": 50021,
+      "member_code": 50073,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/4cbcb6fe7b2539e758d758e9c1b57f44d37846f2a4015fb636435e2343a53b17.png",
+      "large_picture": "/custom/d2b344b97c02f4e3ef309681bff21fc38452a8feb7798c8d6198b7fd6db90fdc.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, Kim Lip",
+      "code": 50165,
+      "theme_code": 50021,
+      "member_code": 50074,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/22abb57aab67b829233dcdcc7de0d75a6ae2d2a6a51e50868306641506e602c5.png",
+      "large_picture": "/custom/6cedd7073797bb0d4f0142aa88f637bd6af50ca7d04145352dd3e8d5e967c075.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, Kim Lip",
+      "code": 50166,
+      "theme_code": 50021,
+      "member_code": 50074,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/7bc65e266a3c659e95a2f699f5fcce24e5fd607e07fe3858a5619b4f7bae8fa0.png",
+      "large_picture": "/custom/0a5e0edf225c60c84a379cc4bd8123d5b9f3187fc3e5349c58638c5045f0b7bf.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, JinSoul",
+      "code": 50167,
+      "theme_code": 50021,
+      "member_code": 50075,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/a8a58f2c5986ee5473dec241b769d5e9fedacadadabaca8adb4e862dbb3427cc.png",
+      "large_picture": "/custom/136f7c68366b8d61714d40f0a922834e1e1387ee8802bdd242922e158937e8ec.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, JinSoul",
+      "code": 50168,
+      "theme_code": 50021,
+      "member_code": 50075,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/1e9ae6cd438f9e4ca4ebceee9a21fd064698066563a8b6b163c60870f5803c88.png",
+      "large_picture": "/custom/058887f144c6af1caf1b09a5504621612b5163075f554ae6ff8be23472b828dd.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, Choerry",
+      "code": 50169,
+      "theme_code": 50021,
+      "member_code": 50076,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/a68b889795d62e3cf5929003d369472ecba7a642cc57f2a6073f622e8e2d52a7.png",
+      "large_picture": "/custom/44ce0b75a82f95d15f08a6e2d03c8bc0c7c0e593c5357c6ce67e95dd2756b137.png"
+    },
+    {
+      "//": "Secret Santa, The Carol 3.0, Choerry",
+      "code": 50170,
+      "theme_code": 50021,
+      "member_code": 50076,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/0116e43cc75e48972d3d53975af88c39c6e171ee225f0cfff3f1f0f7dec9455c.png",
+      "large_picture": "/custom/9ec89d8d49671a95ef4d962980e8f5cc102e19135ef524adb7ef36d83281fa74.png"
     }
   ],
   "changed": [
