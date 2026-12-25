@@ -1,20 +1,16 @@
 /** Changes to the notes of a chart, for the editor. None of them touches the notes it gets. */
 import { endOf, type Note, type Point } from "./chart.ts";
-import { tickOf, TICKS_PER_BEAT } from "./seq.ts";
+import { nearestPlace, type Places, tickOf } from "./seq.ts";
 
 type Notes = ReadonlyArray<Note>;
 
-const nearestPlace = (tick: number, perBeat: number): number =>
-  Math.round((tick / TICKS_PER_BEAT) * perBeat);
+/** The tick of the nearest place on a grid. */
+export const snap = (tick: number, grid: Places): number => tickOf(nearestPlace(tick, grid), grid);
 
-/** The nearest tick on a grid with some places in each beat. */
-export const snap = (tick: number, perBeat: number): number =>
-  tickOf(nearestPlace(tick, perBeat), perBeat);
-
-/** How many ticks it is from here to some places further on the grid. Thirds of a beat are not all the same length. */
-export const ticksTo = (places: number, tick: number, perBeat: number): number => {
-  const here = nearestPlace(tick, perBeat);
-  return tickOf(here + places, perBeat) - tickOf(here, perBeat);
+/** How many ticks it is from here to some places further on the grid. They are not always the same distance apart. */
+export const ticksTo = (steps: number, tick: number, grid: Places): number => {
+  const here = nearestPlace(tick, grid);
+  return tickOf(here + steps, grid) - tickOf(here, grid);
 };
 
 export const inOrder = (notes: Notes): Notes =>

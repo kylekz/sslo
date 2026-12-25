@@ -9,7 +9,8 @@ import {
   type Spectrum,
   sumBands,
 } from "./audio.ts";
-import { EARLY_SECONDS, slotsPerBeat } from "./features.ts";
+import type { Swing } from "./chart.ts";
+import { EARLY_SECONDS } from "./features.ts";
 
 export interface Beats {
   readonly bpm: number;
@@ -133,12 +134,14 @@ const findBeat = (rises: Spectrum, curve: Float32Array, bpm: number, perBeat: nu
 interface Known {
   /** The speed, if it is not found correctly. */
   readonly bpm?: number | undefined;
-  /** Whether the off-beats come late, as in a shuffle. */
-  readonly isSwung?: boolean;
+  readonly swing?: Swing;
 }
 
-export const findBeats = (sound: Sound, { bpm: knownBpm, isSwung = false }: Known = {}): Beats => {
-  const perBeat = slotsPerBeat(isSwung);
+/** Into how many equal parts a beat has to be divided so that sounds only start between two of them. */
+const PARTS = { none: 4, eighths: 3, sixteenths: 6 } satisfies Record<Swing, number>;
+
+export const findBeats = (sound: Sound, { bpm: knownBpm, swing = "none" }: Known = {}): Beats => {
+  const perBeat = PARTS[swing];
   const rises = findRises(readSpectra(sound).middle);
   const curve = sharpen(sumBands(rises));
   const firstSound = findFirstSound(sound);
@@ -161,12 +164,20 @@ export const findBeats = (sound: Sound, { bpm: knownBpm, isSwung = false }: Know
   return { bpm, offset: offset + (bar * 60) / bpm };
 };
 
-/** In all original songs with more swing than this, the studio put notes on thirds of a beat too. */
-const SWING = 0.58;
+/** In all original songs with more swing than this, the studio put notes on late off-beats too. */
+const LATE_EIGHTHS = 0.58;
+const LATE_SIXTEENTHS = 1.35;
+/** The share of all sounds that has to repeat. Less can be chance, in music with few drums. */
+const STEADY = 0.1;
 
-/** Whether the off-beats of the music come late: sounds repeat on thirds of a beat, and less on halves and quarters. */
-export const hasSwing = (sound: Sound, bpm: number): boolean => {
+/** Which off-beats of the music come late, which shows in how often sounds repeat within a beat. */
+export const findSwing = (sound: Sound, bpm: number): Swing => {
   const curve = sharpen(sumBands(findRises(readSpectra(sound).middle)));
-  const strength = (parts: number) => pulse(curve, (parts * bpm) / 60).strength;
-  return strength(3) > SWING * (strength(2) + strength(4));
+  const total = curve.reduce((sum, value) => sum + value, 0);
+  const share = (parts: number) => pulse(curve, (parts * bpm) / 60).strength / total;
+  // Late eighths are on thirds of a beat, and straight ones on halves
+  if (share(3) > Math.max(STEADY, LATE_EIGHTHS * (share(2) + share(4)))) return "eighths";
+  // Late sixteenths are on sixths of a beat. Without any, sixths are as strong as the parts just above and below them
+  const usual = Math.sqrt(share(4) * share(8));
+  return share(6) > Math.max(STEADY, LATE_SIXTEENTHS * usual) ? "sixteenths" : "none";
 };

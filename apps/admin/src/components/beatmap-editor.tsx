@@ -19,12 +19,13 @@ import {
   BOARDS,
   countNotes,
   findFaults,
-  isSwung,
   lengthOf,
   type Level,
   LEVELS,
   type Note,
+  PLACES,
   type Point,
+  swingOf,
 } from "@sslo/beatmaps/chart";
 import {
   addJoint,
@@ -42,10 +43,10 @@ import {
   ticksTo,
   undo,
 } from "@sslo/beatmaps/edit";
-import { describeSlots, slotsPerBeat } from "@sslo/beatmaps/features";
+import { describeSlots } from "@sslo/beatmaps/features";
 import { generateNotes, type Model } from "@sslo/beatmaps/generate";
 import modelAddress from "@sslo/beatmaps/model.json?url";
-import { TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
+import { type Places, TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
 import { useMutation } from "@tanstack/react-query";
 import { useBlocker } from "@tanstack/react-router";
 import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from "react";
@@ -55,12 +56,13 @@ type AllNotes = Readonly<Record<Level, ReadonlyArray<Note>>>;
 
 const HEIGHT = { easy: 220, normal: 280, hard: 380 } as const satisfies Record<Level, number>;
 
-const GRIDS = [
-  { perBeat: 1, name: "1 beat" },
-  { perBeat: 2, name: "1/2 beat" },
-  { perBeat: 3, name: "1/3 beat" },
-  { perBeat: 4, name: "1/4 beat" },
-  { perBeat: 8, name: "1/8 beat" },
+const GRIDS: ReadonlyArray<{ readonly name: string; readonly places: Places }> = [
+  { name: "1 beat", places: [0] },
+  { name: "1/2 beat", places: [0, 128] },
+  { name: "1/3 beat", places: PLACES.eighths },
+  { name: "1/4 beat", places: PLACES.none },
+  { name: "1/4 beat, late", places: PLACES.sixteenths },
+  { name: "1/8 beat", places: [0, 32, 64, 96, 128, 160, 192, 224] },
 ];
 
 const ZOOMS = [
@@ -86,13 +88,14 @@ type Drag =
     };
 
 /** The note a drag would leave behind if it ended now. */
-const resultOf = (drag: Drag, perBeat: number, lanes: ReadonlyArray<number>): Note => {
+const resultOf = (drag: Drag, grid: Places, lanes: ReadonlyArray<number>): Note => {
   const { from, to } = drag;
   if (drag.kind === "draw") return drawNote(from, to);
   if (drag.kind === "end") return moveEnd(drag.note, to);
   const steps = lanes.indexOf(to.lane) - lanes.indexOf(from.lane);
-  const places = Math.round(((to.tick - from.tick) / TICKS_PER_BEAT) * perBeat);
-  return moveNote(drag.note, ticksTo(places, drag.note.tick, perBeat), steps, lanes);
+  const { tick } = drag.note;
+  const moved = snap(tick + to.tick - from.tick, grid) - snap(tick, grid);
+  return moveNote(drag.note, moved, steps, lanes);
 };
 
 export function BeatmapEditor({
@@ -159,7 +162,7 @@ function Editor({
   );
   const [selected, setSelected] = useState<Note>();
   const [drag, setDrag] = useState<Drag>();
-  const [perBeat, setPerBeat] = useState(() => slotsPerBeat(isSwung(charts.hard.notes)));
+  const [grid, setGrid] = useState<Places>(() => PLACES[swingOf(charts.hard.notes)]);
   const [zoom, setZoom] = useState(80);
   const [hasClicks, setHasClicks] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -190,7 +193,7 @@ function Editor({
   });
 
   /** What the canvas shows while a note is dragged. */
-  const dragged = drag && resultOf(drag, perBeat, lanes);
+  const dragged = drag && resultOf(drag, grid, lanes);
   const shown =
     drag === undefined || dragged === undefined
       ? notes
@@ -219,7 +222,7 @@ function Editor({
             selected: dragged ?? selected,
             faults,
             peaks: player.peaks,
-            perBeat,
+            grid,
             now,
           },
           viewNow(),
@@ -256,13 +259,13 @@ function Editor({
   };
   const nudge = (places: number, steps: number) => {
     if (selected === undefined) return;
-    const moved = moveNote(selected, ticksTo(places, selected.tick, perBeat), steps, lanes);
+    const moved = moveNote(selected, ticksTo(places, selected.tick, grid), steps, lanes);
     change(replaceNote(notes, selected, moved), moved);
   };
   const stretch = (places: number) => {
     if (selected === undefined) return;
     const last = selected.joints.at(-1) ?? selected;
-    const tick = last.tick + ticksTo(places, last.tick, perBeat);
+    const tick = last.tick + ticksTo(places, last.tick, grid);
     const longer = moveEnd(selected, { tick, lane: last.lane });
     change(replaceNote(notes, selected, longer), longer);
   };
@@ -272,7 +275,7 @@ function Editor({
     const view = viewNow();
     const tick = tickAt(event.clientX - box.left, view);
     return {
-      tick: isSnapped ? snap(tick, perBeat) : tick,
+      tick: isSnapped ? snap(tick, grid) : tick,
       lane: laneAt(event.clientY - box.top, view),
     };
   };
@@ -339,8 +342,12 @@ function Editor({
       const response = await fetch(modelAddress);
       const model: Model = await response.json();
       const beats = Math.floor(lengthOf(tempos) / TICKS_PER_BEAT);
-      const grid = { bpm, offset: 0, beats, isSwung: isSwung(notes) };
-      const slots = describeSlots(await decodeSound(song), grid);
+      const slots = describeSlots(await decodeSound(song), {
+        bpm,
+        offset: 0,
+        beats,
+        swing: swingOf(notes),
+      });
       const seed = Math.floor(Math.random() * 1_000_000);
       const made = generateNotes(model, slots, { amount, seed })[level];
       const view = viewNow();
@@ -461,12 +468,14 @@ function Editor({
           Grid
           <NativeSelect
             id={`${id}-grid`}
-            value={perBeat}
-            onChange={(event) => setPerBeat(Number(event.target.value))}
+            value={GRIDS.find(({ places }) => places === grid)?.name}
+            onChange={(event) =>
+              setGrid(GRIDS.find(({ name }) => name === event.target.value)?.places ?? grid)
+            }
           >
-            {GRIDS.map((grid) => (
-              <NativeSelectOption key={grid.perBeat} value={grid.perBeat}>
-                {grid.name}
+            {GRIDS.map(({ name }) => (
+              <NativeSelectOption key={name} value={name}>
+                {name}
               </NativeSelectOption>
             ))}
           </NativeSelect>

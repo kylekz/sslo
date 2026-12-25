@@ -82,11 +82,9 @@ const makeSong = Command.make(
       Flag.withDefault(1),
       Flag.withDescription("More or fewer notes than an original beatmap would have"),
     ),
-    isSwung: Flag.Boolean("swing").pipe(
-      Flag.withDefault(false),
-      Flag.withDescription(
-        "The off-beats come late, as in a shuffle. Puts notes on thirds of a beat",
-      ),
+    swing: Flag.Literals("swing", ["none", "eighths", "sixteenths"]).pipe(
+      Flag.withDefault("none"),
+      Flag.withDescription("Which off-beats come late, as in a shuffle, so that notes do too"),
     ),
   },
   (options) =>

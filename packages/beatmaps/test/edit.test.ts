@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { BOARDS, type Note } from "../src/chart.ts";
+import { BOARDS, type Note, PLACES } from "../src/chart.ts";
 import {
   addJoint,
   addNote,
@@ -20,17 +20,19 @@ const tap = (tick: number, lane: number): Note => ({ tick, lane, joints: [] });
 const { lanes } = BOARDS.normal;
 
 test("snaps to the grid", () => {
-  expect(snap(130, 4)).toBe(128);
-  expect(snap(161, 4)).toBe(192);
-  expect(snap(160, 3)).toBe(170);
+  expect(snap(130, PLACES.none)).toBe(128);
+  expect(snap(161, PLACES.none)).toBe(192);
+  expect(snap(160, PLACES.eighths)).toBe(170);
+  expect(snap(250, PLACES.sixteenths)).toBe(256);
 });
 
-test("goes on to the next place, also on thirds of a beat", () => {
-  expect(ticksTo(1, 170, 3)).toBe(86);
-  expect(ticksTo(-1, 256, 3)).toBe(-86);
-  expect(ticksTo(3, 85, 3)).toBe(256);
+test("goes on to the next place, also when they are not evenly spread", () => {
+  expect(ticksTo(1, 170, PLACES.eighths)).toBe(86);
+  expect(ticksTo(-1, 256, PLACES.eighths)).toBe(-86);
+  expect(ticksTo(3, 85, PLACES.eighths)).toBe(256);
+  expect(ticksTo(1, 85, PLACES.sixteenths)).toBe(43);
   // A note between two places keeps its distance from them
-  expect(ticksTo(1, 130, 4)).toBe(64);
+  expect(ticksTo(1, 130, PLACES.none)).toBe(64);
 });
 
 test("adding keeps the order, and removing takes only one of two notes at once", () => {

@@ -1,7 +1,7 @@
 /** Checks whether the notes of a song fit its music, and whether its bars begin on the right beat. */
 import type { Sound } from "@sslo/beatmaps/audio";
-import { hasSwing } from "@sslo/beatmaps/beats";
-import { type Chart, fromSeq, isSwung, type Level, LEVELS } from "@sslo/beatmaps/chart";
+import { findSwing } from "@sslo/beatmaps/beats";
+import { type Chart, fromSeq, type Level, LEVELS, type Swing, swingOf } from "@sslo/beatmaps/chart";
 import { findFirstBeat, type FirstBeat } from "@sslo/beatmaps/first-beat";
 import { type Fit, makeFitCheck } from "@sslo/beatmaps/fit";
 import { decodeSeq } from "@sslo/beatmaps/seq";
@@ -13,7 +13,7 @@ import { readSound } from "./read-sound.ts";
 import { shareWork } from "./workers.ts";
 
 /** Nine of ten original songs fit better than this. `sslo song fit --originals` measures it. */
-const USUAL = { easy: 0.75, normal: 0.74, hard: 0.8 } satisfies Record<Level, number>;
+const USUAL = { easy: 0.74, normal: 0.74, hard: 0.8 } satisfies Record<Level, number>;
 /** Original songs are up to this far off, in milliseconds. */
 const LONGEST_DELAY = 30;
 /** With a smaller lead, another beat can be the right one. No original song was wrong with a larger one. */
@@ -22,8 +22,8 @@ const SURE = 0.4;
 export interface Checkup {
   readonly fits: Readonly<Record<Level, Fit>>;
   readonly firstBeat: FirstBeat;
-  /** Whether the music swings and the notes do not. */
-  readonly lacksSwing: boolean;
+  /** How the music swings, if the notes do not. */
+  readonly missingSwing: Swing;
 }
 
 export const checkSong = (sound: Sound, charts: Readonly<Record<Level, Chart>>): Checkup => {
@@ -33,7 +33,7 @@ export const checkSong = (sound: Sound, charts: Readonly<Record<Level, Chart>>):
   return {
     fits: { easy: check(charts.easy), normal: check(charts.normal), hard: check(charts.hard) },
     firstBeat: findFirstBeat(sound, { bpm, offset: 0 }),
-    lacksSwing: !isSwung(charts.hard.notes) && hasSwing(sound, bpm),
+    missingSwing: swingOf(charts.hard.notes) === "none" ? findSwing(sound, bpm) : "none",
   };
 };
 
@@ -42,7 +42,7 @@ export const beatsToMove = ({ firstBeat: { move, lead } }: Checkup): number =>
   lead < SURE ? 0 : move;
 
 export const describeCheckup = (checkup: Checkup): ReadonlyArray<string> => {
-  const { fits, lacksSwing } = checkup;
+  const { fits, missingSwing } = checkup;
   const move = beatsToMove(checkup);
   return [
     `Fit: ${LEVELS.map((level) => `${level} ${fits[level].score.toFixed(2)}`).join(", ")}`,
@@ -56,7 +56,9 @@ export const describeCheckup = (checkup: Checkup): ReadonlyArray<string> => {
     ...(move === 0
       ? []
       : [`  The bars probably begin ${move} ${move === 1 ? "beat" : "beats"} later`]),
-    ...(lacksSwing ? ["  The off-beats of the music come late, and the notes do not"] : []),
+    ...(missingSwing === "none"
+      ? []
+      : [`  The ${missingSwing} of the music come late, and the notes do not`]),
   ];
 };
 
@@ -120,7 +122,7 @@ export const checkOriginals = async (): Promise<string> => {
   const songs = (await readOriginals()).filter((song) => !isFanMade(song));
   const checkups = (await checkAll(songs)).filter((checkup) => checkup !== undefined);
   const wrong = checkups.filter(({ firstBeat }) => firstBeat.move !== 0);
-  const swingless = checkups.filter(({ lacksSwing }) => lacksSwing).length;
+  const swingless = checkups.filter(({ missingSwing }) => missingSwing !== "none").length;
   return [
     ...LEVELS.map((level) => {
       const scores = checkups

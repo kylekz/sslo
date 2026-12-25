@@ -1,6 +1,6 @@
 /** Makes the notes of a chart from what the model heard in the song. */
-import { BOARDS, endOf, type Level, LEVELS, type Note } from "./chart.ts";
-import { FEATURES, type Slots, slotsPerBeat } from "./features.ts";
+import { BOARDS, endOf, type Level, LEVELS, type Note, PLACES, SMALLEST_GAP } from "./chart.ts";
+import { FEATURES, type Slots } from "./features.ts";
 import { type Network, predict, randomFrom } from "./network.ts";
 import { tickOf } from "./seq.ts";
 import {
@@ -30,12 +30,12 @@ const REPEAT_WEIGHT = 0.35;
 /** Shorter holds than this feel like a tap. */
 const SHORTEST_HOLD = 96;
 
-const listen = (network: Network, { count, isSwung, rows }: Slots): Guess => {
+const listen = (network: Network, { count, swing, rows }: Slots): Guess => {
   const answers = predict(network, rows);
   return (question, level, slot) => {
     const column = QUESTIONS.indexOf(question) * LEVELS.length + LEVELS.indexOf(level);
     const at = (place: number) => answers[place * network.outputs + column] ?? 0;
-    const others = REPEATS_IN_BEATS.map((beats) => slot + beats * slotsPerBeat(isSwung)).filter(
+    const others = REPEATS_IN_BEATS.map((beats) => slot + beats * PLACES[swing].length).filter(
       (place) => place >= 0 && place < count,
     );
     if (others.length === 0) return at(slot);
@@ -108,7 +108,7 @@ const chooseGesture = (
   const fitting = (gestures[`${gap}`] ?? []).filter(
     ([gesture]) =>
       lengthOf(gesture) >= SHORTEST_HOLD === wantsHold &&
-      lengthOf(gesture) < ticksLeft &&
+      lengthOf(gesture) + SMALLEST_GAP <= ticksLeft &&
       gesture.every(([, move]) => lanes.has(lane + move)),
   );
   return draw(fitting, random) ?? [];
@@ -139,13 +139,13 @@ const SLOTS_FOR_HOLD = 3;
 const writeNotes = (
   level: Level,
   places: ReadonlyArray<number>,
-  { count, isSwung }: Slots,
+  { count, swing }: Slots,
   guess: Guess,
   style: Style,
   random: () => number,
 ): ReadonlyArray<Note> => {
   const allowed = new Set<number>(BOARDS[level].lanes);
-  const perBeat = slotsPerBeat(isSwung);
+  const inBeat = PLACES[swing];
   /** As many of the places as the model expects, starting with those it is most sure of. */
   const likely = (question: Question, from: ReadonlyArray<number>) =>
     new Set(
@@ -165,8 +165,8 @@ const writeNotes = (
   let beforeLast: number = BOARDS.easy.lanes[1];
   let lastTick = 0;
   for (const [index, slot] of places.entries()) {
-    const tick = tickOf(slot, perBeat);
-    const ticksLeft = tickOf(places[index + 1] ?? count, perBeat) - tick;
+    const tick = tickOf(slot, inBeat);
+    const ticksLeft = tickOf(places[index + 1] ?? count, inBeat) - tick;
     const both = chords.has(slot) ? draw(style.chords, random) : undefined;
     const pair = both !== undefined && random() < 0.5 ? both.toReversed() : both;
     const lane =

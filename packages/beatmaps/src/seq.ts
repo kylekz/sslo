@@ -5,9 +5,22 @@
 
 export const TICKS_PER_BEAT = 256;
 
-/** The tick of a place, counted from the start, if each beat has that many. Thirds are rounded down, as in the original charts. */
-export const tickOf = (place: number, perBeat: number): number =>
-  Math.floor((place * TICKS_PER_BEAT) / perBeat);
+/** The ticks in a beat where notes can be. Thirds of a beat are rounded down, as in the original charts. */
+export type Places = ReadonlyArray<number>;
+
+/** The tick of a place, counted from the start of the song. */
+export const tickOf = (place: number, places: Places): number => {
+  const beat = Math.floor(place / places.length);
+  return beat * TICKS_PER_BEAT + (places[place - beat * places.length] ?? 0);
+};
+
+export const nearestPlace = (tick: number, places: Places): number => {
+  const beat = Math.floor(tick / TICKS_PER_BEAT);
+  const away = [...places, TICKS_PER_BEAT].map((place) =>
+    Math.abs(tick - beat * TICKS_PER_BEAT - place),
+  );
+  return beat * places.length + away.indexOf(Math.min(...away));
+};
 
 const LAYOUT = 102;
 const OBJECTS = 256;

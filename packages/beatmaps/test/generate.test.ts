@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { SAMPLE_RATE, toSound } from "../src/audio.ts";
-import { findBeats, hasSwing } from "../src/beats.ts";
-import { findFaults, isSwung, LEVELS } from "../src/chart.ts";
+import { findBeats, findSwing } from "../src/beats.ts";
+import { findFaults, LEVELS, PLACES, swingOf } from "../src/chart.ts";
 import { describeSlots } from "../src/features.ts";
 import { makeFitCheck } from "../src/fit.ts";
 import { generateNotes, type Model } from "../src/generate.ts";
 import { choosePart, secondsOf } from "../src/part.ts";
-import { TICKS_PER_BEAT } from "../src/seq.ts";
+import { type Places, TICKS_PER_BEAT } from "../src/seq.ts";
 
 const BPM = 120;
 /** Where the first bar begins. */
@@ -15,10 +15,10 @@ const OFFSET = 0.25;
 const SECONDS = 120;
 
 /**
- * A drum computer: a kick on every beat, louder at the start of a bar, a snare on two and four, and a hi-hat. `offBeat`
- * is where the second hi-hat of each beat is, as a part of the beat.
+ * A drum computer: a kick on every beat, louder at the start of a bar, a snare on two and four, and a hi-hat on some
+ * places of each beat.
  */
-const drums = (offBeat = 0.5): Float32Array => {
+const drums = (hats: Places = [0, 128]): Float32Array => {
   const samples = new Float32Array(SECONDS * SAMPLE_RATE);
   const hit = (seconds: number, pitch: number, length: number, loudness: number) => {
     const first = Math.round(seconds * SAMPLE_RATE);
@@ -29,12 +29,11 @@ const drums = (offBeat = 0.5): Float32Array => {
           Math.sin((2 * Math.PI * pitch * index) / SAMPLE_RATE) *
           Math.exp((-6 * index) / (length * SAMPLE_RATE));
   };
-  for (let eighth = 0; OFFSET + eighth * 0.25 < SECONDS; eighth++) {
-    const beat = Math.floor(eighth / 2) + (eighth % 2) * offBeat;
+  for (let beat = 0; OFFSET + (beat * 60) / BPM < SECONDS; beat++) {
     const seconds = OFFSET + (beat * 60) / BPM;
-    hit(seconds, 7_000, 0.03, 0.1);
-    if (eighth % 2 === 0) hit(seconds, 60, 0.15, eighth % 8 === 0 ? 0.6 : 0.3);
-    if (eighth % 8 === 2 || eighth % 8 === 6) hit(seconds, 3_500, 0.08, 0.3);
+    for (const hat of hats) hit(seconds + ((hat / TICKS_PER_BEAT) * 60) / BPM, 7_000, 0.03, 0.1);
+    hit(seconds, 60, 0.15, beat % 4 === 0 ? 0.6 : 0.3);
+    if (beat % 2 === 1) hit(seconds, 3_500, 0.08, 0.3);
   }
   return samples;
 };
@@ -91,13 +90,19 @@ test("uses both sides equally", () => {
   expect(Math.abs(left - right) / lanes.length).toBeLessThan(0.08);
 });
 
-test("puts the notes of a swung song on thirds of a beat", () => {
-  const swung = drums(2 / 3);
-  const shuffle = toSound(swung, swung);
-  expect(hasSwing(shuffle, BPM)).toBe(true);
-  expect(hasSwing(sound, BPM)).toBe(false);
+test("hears no swing in a straight song", () => {
+  expect(findSwing(sound, BPM)).toBe("none");
+});
 
-  const { offset } = findBeats(shuffle, { bpm: BPM, isSwung: true });
+test.each([
+  { swing: "eighths", hats: [0, 170] },
+  { swing: "sixteenths", hats: PLACES.sixteenths },
+] as const)("puts the $swing of a swung song where they are heard", ({ swing, hats }) => {
+  const swung = drums(hats);
+  const shuffle = toSound(swung, swung);
+  expect(findSwing(shuffle, BPM)).toBe(swing);
+
+  const { offset } = findBeats(shuffle, { bpm: BPM, swing });
   expect(Math.abs(offset - OFFSET)).toBeLessThan(0.025);
 
   const model: Model = JSON.parse(
@@ -108,10 +113,10 @@ test("puts the notes of a swung song on thirds of a beat", () => {
   const cut = toSound(song, song);
   const { hard } = generateNotes(
     model,
-    describeSlots(cut, { bpm: BPM, offset: 0, beats: 236, isSwung: true }),
+    describeSlots(cut, { bpm: BPM, offset: 0, beats: 236, swing }),
   );
-  expect(new Set(hard.map(({ tick }) => tick % TICKS_PER_BEAT))).toEqual(new Set([0, 170]));
-  expect(isSwung(hard)).toBe(true);
+  expect(hats).toEqual(expect.arrayContaining(hard.map(({ tick }) => tick % TICKS_PER_BEAT)));
+  expect(swingOf(hard)).toBe(swing);
   const tempos = [{ ticks: 236 * TICKS_PER_BEAT + 1, bpm: BPM, beatsPerBar: 4 }];
   expect(findFaults({ level: "hard", tempos, audioName: "", notes: hard })).toEqual([]);
   expect(makeFitCheck(cut)({ tempos, notes: hard }).score).toBeGreaterThan(0.9);

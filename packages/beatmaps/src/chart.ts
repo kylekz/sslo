@@ -1,5 +1,5 @@
 /** Charts as people think of them: taps and holds on lanes. Turns them into the events of a .seq file and back. */
-import { type Seq, type SeqEvent, type Tempo, TICKS_PER_BEAT } from "./seq.ts";
+import { nearestPlace, type Places, type Seq, type SeqEvent, type Tempo, tickOf } from "./seq.ts";
 
 export const LEVELS = ["easy", "normal", "hard"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -10,6 +10,19 @@ export const BOARDS = {
   normal: { type: 107, lanes: [0, 2, 4, 6, 8, 10, 12] },
   hard: { type: 113, lanes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
 } as const satisfies Record<Level, { type: number; lanes: ReadonlyArray<number> }>;
+
+/** Which off-beats come late, as in a shuffle. */
+export const SWINGS = ["none", "eighths", "sixteenths"] as const;
+export type Swing = (typeof SWINGS)[number];
+
+/** Where notes go in a beat. The original studio did the same, and 95% of its notes are on quarters of a beat. */
+export const PLACES = {
+  none: [0, 64, 128, 192],
+  /** As in "365" and "Valentine Girl". */
+  eighths: [0, 85, 170],
+  /** As in "favOriTe", "WoW" and "D-1". */
+  sixteenths: [0, 85, 128, 213],
+} as const satisfies Record<Swing, Places>;
 
 export interface Point {
   readonly tick: number;
@@ -40,14 +53,15 @@ const HOLD_GROUPS = [
 
 export const endOf = ({ tick, joints }: Note): number => joints.at(-1)?.tick ?? tick;
 
-/** Whether the off-beats of a chart are on thirds of a beat, as in a shuffle, and not on quarters. */
-export const isSwung = (notes: ReadonlyArray<Note>): boolean => {
-  const awayFrom = (tick: number, parts: number) => {
-    const place = (tick / TICKS_PER_BEAT) * parts;
-    return Math.abs(place - Math.round(place)) / parts;
-  };
-  const closer = notes.map(({ tick }) => Math.sign(awayFrom(tick, 4) - awayFrom(tick, 3)));
-  return closer.reduce((sum, side) => sum + side, 0) > 0;
+/** Notes this close to a place are meant to be there. */
+const NEAR = 8;
+
+/** Which off-beats of a chart come late: the ones that leave the fewest notes between the places. */
+export const swingOf = (notes: ReadonlyArray<Note>): Swing => {
+  const strays = (places: Places) =>
+    notes.filter(({ tick }) => Math.abs(tick - tickOf(nearestPlace(tick, places), places)) > NEAR)
+      .length;
+  return SWINGS.reduce((one, other) => (strays(PLACES[other]) < strays(PLACES[one]) ? other : one));
 };
 
 export const lengthOf = (tempos: ReadonlyArray<Tempo>): number =>
@@ -105,7 +119,7 @@ export const fromSeq = ({ type, tempos, audioName, events }: Seq): Chart => {
 };
 
 /** Fewer ticks than this can merge when the game applies the player's sync setting. */
-const SMALLEST_GAP = 8;
+export const SMALLEST_GAP = 8;
 
 export interface Fault {
   readonly tick: number;

@@ -1,6 +1,6 @@
 import { PEAKS_PER_SECOND } from "@/lib/song-player";
 import { endOf, type Fault, type Note, type Point } from "@sslo/beatmaps/chart";
-import { TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
+import { nearestPlace, type Places, tickOf, TICKS_PER_BEAT } from "@sslo/beatmaps/seq";
 
 const BEATS_PER_BAR = 4;
 /** The strip at the top with the numbers of the bars. A click on it jumps there. */
@@ -63,8 +63,8 @@ export interface Scene {
   readonly selected: Note | undefined;
   readonly faults: ReadonlyArray<Fault>;
   readonly peaks: Float32Array;
-  /** How many thin lines there are in a beat. */
-  readonly perBeat: number;
+  /** Where the thin lines in a beat are. */
+  readonly grid: Places;
   /** Where the song is, in ticks. */
   readonly now: number;
 }
@@ -116,12 +116,11 @@ const drawGrid = (pen: CanvasRenderingContext2D, scene: Scene, view: View, colou
       size,
     );
   }
-  const ticksPerLine = TICKS_PER_BEAT / scene.perBeat;
-  const first = Math.max(0, Math.floor(tickAt(0, view) / ticksPerLine));
-  for (let index = first; xOf(index * ticksPerLine, view) < width; index++) {
-    const beat = index / scene.perBeat;
+  const first = Math.max(0, nearestPlace(tickAt(0, view), scene.grid) - 1);
+  for (let index = first; xOf(tickOf(index, scene.grid), view) < width; index++) {
+    const beat = index / scene.grid.length;
     const isBar = beat % BEATS_PER_BAR === 0;
-    const x = xOf(index * ticksPerLine, view);
+    const x = xOf(tickOf(index, scene.grid), view);
     pen.fillStyle = Number.isInteger(beat) ? colours.muted : colours.line;
     pen.globalAlpha = isBar || !Number.isInteger(beat) ? 1 : 0.4;
     pen.fillRect(x, RULER, isBar ? 1.5 : 1, height);

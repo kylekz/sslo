@@ -1,9 +1,8 @@
 /** Checks whether the notes of a chart fit its music: whether something can be heard where they are. */
 import { SAMPLE_RATE, type Sound } from "./audio.ts";
-import { type Chart, isSwung } from "./chart.ts";
-import { slotsPerBeat } from "./features.ts";
+import { type Chart, PLACES, swingOf } from "./chart.ts";
 import { makeEar } from "./pitches.ts";
-import { TICKS_PER_BEAT } from "./seq.ts";
+import { nearestPlace, tickOf, TICKS_PER_BEAT } from "./seq.ts";
 
 const STEP = 0.005;
 
@@ -101,12 +100,14 @@ export const makeFitCheck = ({ middle }: Sound) => {
     const [tempo] = tempos;
     if (tempo === undefined || tempos.length > 1)
       throw new Error("only songs with one tempo can be checked");
-    const perBeat = slotsPerBeat(isSwung(notes));
-    const secondsPerSlot = 60 / tempo.bpm / perBeat;
-    const times = [...new Set(notes.map(({ tick }) => tick))]
-      .map((tick) => ((tick / TICKS_PER_BEAT) * 60) / tempo.bpm)
-      .filter((time) => time < seconds - ENDING_SECONDS);
-    const used = new Set(times.map((time) => Math.round(time / secondsPerSlot)));
+    const places = PLACES[swingOf(notes)];
+    const secondsOf = (tick: number) => ((tick / TICKS_PER_BEAT) * 60) / tempo.bpm;
+    const timeOf = (slot: number) => secondsOf(tickOf(slot, places));
+    const ticks = [...new Set(notes.map(({ tick }) => tick))].filter(
+      (tick) => secondsOf(tick) < seconds - ENDING_SECONDS,
+    );
+    const times = ticks.map(secondsOf);
+    const used = new Set(ticks.map((tick) => nearestPlace(tick, places)));
     const first = Math.min(...used);
     const last = Math.max(...used);
 
@@ -116,8 +117,8 @@ export const makeFitCheck = ({ middle }: Sound) => {
       const without: Array<number> = [];
       for (let slot = Math.max(from, first); slot < Math.min(until, last + 1); slot++)
         (used.has(slot) ? withNote : without).push(
-          loudestNear(hits, slot * secondsPerSlot, HITS.reach) +
-            loudestNear(tones, slot * secondsPerSlot, TONES.reach),
+          loudestNear(hits, timeOf(slot), HITS.reach) +
+            loudestNear(tones, timeOf(slot), TONES.reach),
         );
       return withNote.length < FEWEST_NOTES || without.length < FEWEST_NOTES
         ? undefined
@@ -126,11 +127,11 @@ export const makeFitCheck = ({ middle }: Sound) => {
 
     const score = scoreOf(first, last + 1);
     if (score === undefined) throw new Error("there are too few notes to check");
-    const partSlots = PART_BARS * BEATS_PER_BAR * perBeat;
+    const partSlots = PART_BARS * BEATS_PER_BAR * places.length;
     const parts = Array.from({ length: Math.ceil(last / partSlots) }, (_, part) => ({
       score: scoreOf(part * partSlots, (part + 1) * partSlots) ?? 1,
-      from: part * partSlots * secondsPerSlot,
-      until: Math.min(seconds, (part + 1) * partSlots * secondsPerSlot),
+      from: timeOf(part * partSlots),
+      until: Math.min(seconds, timeOf((part + 1) * partSlots)),
     }));
 
     const heardAfter = (steps: number) =>
