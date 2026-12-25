@@ -94,30 +94,55 @@ Monthly best scores of one song for one year.
 
 ### The "World Record" window
 
-Opens from the window of the record button. It asks for the ranking in `<season>/<musicCode>/latest.json`, where `season` is `-1` while none runs.
+Opens from the window of the record button, and shows one [season](missions.md#world-records) at a time (**seen live**).
 
-- **`latest.json` has to stay a 404 until a season runs.** The window then says "World Record is currently not available." and "Pre-season", and has no arrows (**seen live**).
-- With a JSON array that has any row, it loads forever (**seen live**). For each row, the client reads when the season started, and `wrc` has no season -1.
-- Its arrows offer the seasons that ended within the last 2 years. The last one in `wrc` ended in March 2024, so there have been none since the end of March 2026.
+1. It sends `Game.getMyWorldRecords` for the current season.
+2. Then it loads the ranking, `<season>/<musicCode>/latest.json`.
+3. The arrows lead to the seasons that ended within the last 2 years. For each one it does the same again.
 
-`Game.getMyWorldRecords`, params `[uid, token, musicCode, season]`, is only sent for a real season: when the window opens during one, or when an arrow leads to one. So it is never sent today, and the server does not know it. The client would accept this, where `myRecordList` must not be null:
+Without a season, it only asks for `-1/<musicCode>/latest.json`. **That has to stay a 404.** The window then says "World Record is currently not available." and "Pre-season" (**seen live**). Any other answer loads forever, also `[]`: the client adds the player's own score and looks up when the season started, and `wrc` has no season -1.
+
+### `Game.getMyWorldRecords`, params `[uid, token, musicCode, season]`
 
 ```json
 {
   "code": 1000,
-  "result": { "rank": 0, "musicPlayCount": 0, "myRecordList": [], "achievementCount": 0 },
+  "result": {
+    "rank": 0,
+    "musicPlayCount": 0,
+    "achievementCount": 3,
+    "myRecordList": [
+      {
+        "musicID": 1001,
+        "highscore": 3600000,
+        "easyScoreGrade": null,
+        "normalScoreGrade": null,
+        "hardScoreGrade": 7,
+        "updatedAt": 1797908400000,
+        "yearMonth": "202612",
+        "cards": [{ "c": 1001, "g": 0, "l": 1 }]
+      }
+    ]
+  },
   "invoke": []
 }
 ```
 
+- **`rank` is counted from 0**, and is -1 without a score. The window only shows it if the player is not among the hundred in the list.
+- `achievementCount` is the "Season Progress" on the reward page: for how many songs the player would get diamonds now. The page multiplies it by 30.
+- `myRecordList` has the best result in the season, or is `[]`. **Null loads forever.**
+- `musicPlayCount` is shown nowhere.
+
 ### Ranking JSON
 
-`GET <MusicRankServerUrl><season>/<musicCode>/latest_first.json?t=<ms>`
+`GET <MusicRankServerUrl><season>/<musicCode>/latest_first.json?t=<ms>`, and `latest.json` for the window
 
-- With no active season, `season` is `-1`: `/ranking/-1/1001/latest_first.json`. Only the [window above](#the-world-record-window) asks for `latest.json`, the full list.
-- Fetched when the player taps start, and again on the loading screen. The server therefore keeps each answer for 15 seconds (`songs/RankingRoute.ts`).
-- A 404 counts as an empty ranking and is fine. A 200 reply must be a JSON array, and `[]` is the smallest one. The code sets no timeout, so always answer.
-- The server lists the best 100 players by their best score ever. [missions.md](missions.md#world-records) has the order.
+- `season` is the `seasonCode` of the season in `wrc` that is running, or `-1` if there is none: `/ranking/7/1001/latest_first.json`.
+- `latest_first.json` is fetched when the player taps start, and again on the loading screen. The client keeps nothing, so the server keeps each answer for 15 seconds (`songs/RankingRoute.ts`).
+- A 404 counts as an empty ranking. A 200 reply must be a JSON array, and `[]` is the smallest one. The code sets no timeout, so always answer.
+- Both files are the same here: the best 100 players of the song in the season, or ever for `-1`. [missions.md](missions.md#world-records) has the order.
+- The window drops rows whose `updatedAt` is not in the season.
+- **The window stops at a card in `cards` that the player's game does not know.** So cards appear in a ranking a day after they were published.
 
 ```json
 [
@@ -391,7 +416,7 @@ One entry per song the player has cleared. This is where stars and high scores c
         "normalScoreGrade": null,
         "hardScoreGrade": 7,
         "updatedAt": 1766534400000,
-        "seasonCode": -1,
+        "seasonCode": 7,
         "isForceUnlock": false,
         "easyAllPerfect": null,
         "normalAllPerfect": null,
@@ -405,10 +430,11 @@ One entry per song the player has cleared. This is where stars and high scores c
 }
 ```
 
-- `highscore` is the best score **this month** in Korean time, over all difficulties, or 0. `worldRecordHighscore` is the best one ever.
+- `highscore` is the best score **this month** in Korean time, over all difficulties, or 0.
+- `worldRecordHighscore` is the best score in the current season, or 0, and `worldrecordUpdatedAt` when it was reached, or null. Without a season it is the best one ever.
 - If `yearMonth` is not the current month, the client resets every `highscore` to 0. Stars stay.
 - `worldrecordUpdatedAt` has a lower-case `r`.
-- `seasonCode` -1 matches what the client stores while no season is active.
+- `seasonCode` is the current season, or -1 without one. The client ignores the score if it differs from its own.
 
 **Stars**, from misses as a share of the notes. The best for each difficulty stays:
 

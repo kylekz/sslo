@@ -1,3 +1,4 @@
+import { startOfDay } from "@sslo/content/koreanDays";
 import { Layer } from "effect";
 import { type Achievement, type Card, Catalog } from "../src/catalog/Catalog.ts";
 
@@ -43,6 +44,38 @@ const upgradeOdds = range(70).map((code) => ({
     ),
   ),
 }));
+
+const lastMoment = (nextDay: string): number => startOfDay(nextDay) - 1;
+
+const monthlyReward = (
+  code: number,
+  from: string,
+  to: string,
+  [clearMusicMin, clearMusicMax]: readonly [number, number],
+  diamonds: number,
+) => ({
+  code,
+  startAt: startOfDay(from),
+  endAt: lastMoment(to),
+  clearMusicMin,
+  clearMusicMax,
+  icon1: 210,
+  quantity1: 10,
+  icon2: 202,
+  quantity2: diamonds,
+  icon3: 201,
+  quantity3: 2000,
+});
+
+/** Its number is not its code, as in the game. */
+const season = (seasonCode: number, from: string, to: string) => ({
+  code: seasonCode + 10,
+  seasonCode,
+  startAt: startOfDay(from),
+  endAt: lastMoment(to),
+  quantity1: 30,
+  rewardAchieveCount: 2,
+});
 
 /** The real tables come with the game, so tests use a small set with one song, two themes and round numbers. */
 export const CatalogTest = Layer.succeed(Catalog, {
@@ -129,6 +162,13 @@ export const CatalogTest = Layer.succeed(Catalog, {
     { code: 2, leagueClass: 0, grade: 1, itemType: 2, quantity: 8 },
     { code: 3, leagueClass: 1, grade: 0, itemType: 2, quantity: 12 },
   ]),
+  // Both begin after the time that most tests take place in, so that those have no season
+  monthlyRewards: byCode([
+    monthlyReward(1, "1971-04-01", "1971-05-01", [1, 1], 20),
+    monthlyReward(2, "1971-04-01", "1971-05-01", [2, 9999], 40),
+    monthlyReward(3, "1971-05-01", "1971-06-01", [1, 9999], 20),
+  ]),
+  seasons: byCode([season(1, "1971-04-01", "1971-07-01"), season(2, "1971-07-01", "1971-10-01")]),
   headphoneProducts: byCode([{ code: 3, price: 30, quantity: 60, bonusQuantity: 10 }]),
   rhythmPointProducts: byCode([{ code: 0, price: 10, quantity: 5000, bonusQuantity: 0 }]),
   specialProducts: byCode([

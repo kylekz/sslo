@@ -721,7 +721,7 @@ The calls are in [song-loop.md](song-loop.md). This section covers the rules aro
 - The client resets its own scores when the month changes, and shows how many songs have a monthly `highscore` of at least `myrecordQualifyingScore`. That is 3,000,000 for all songs.
 - `Game.getMyRecords` only uses `yearMonth` and `highscore`. The client offers the last 3 years, but none before 2022 or the year the account was created.
 
-**Monthly reward (`mrc`): not built.** The tiers were the same in every month:
+**Monthly reward (`mrc`).** The tiers were the same in every month:
 
 | Songs reached | Pack            | Diamonds | RP    |
 | ------------- | --------------- | -------- | ----- |
@@ -731,20 +731,35 @@ The calls are in [song-loop.md](song-loop.md). This section covers the rules aro
 | 19 to 24      | premium pack 30 | 120      | 16000 |
 | 25 or more    | premium pack 30 | 160      | 24000 |
 
-- The table ends in April 2024, so the client shows no tiers today.
-- There is no call to claim it, so it was sent by the server, probably to the mailbox (**unconfirmed**).
+- "Monthly Progress Reward" in the "My Record" window shows them, with the player's own tier highlighted (**seen live**). The client picks the rows of the current month each time it opens.
+- The original table ends in April 2024. Ours goes on from December 2026 to the end of 2030, see [asset-tables.md](asset-tables.md#what-the-build-tool-changes). **The row with code 1 must stay**, because the window does not open without it.
+- There is no call to claim the reward, and no text for it. Ours comes [by mail](#rewards-for-records).
 
 ### World records
 
-- A season needs a row in `wrc` that covers today. The six seasons ended in March 2024. Until one is added, the season is -1, "Pre-season".
-- The ranking is a file: `<MusicRankServerUrl><season>/<song>/latest_first.json`. Off season, that is one endless ranking. The "World Record" window asks for `latest.json` instead, which has to [stay a 404](song-loop.md#the-world-record-window) until a season runs.
+Each song has a ranking that starts again every quarter. `songs/WorldRecords.ts` works it out from the best scores of the months.
+
+- **A season is a row in `wrc`** that covers now. The six original ones ended in March 2024. Ours are the quarters from October 2026 to the end of 2030, and follow each other without a gap. The original waited until a Thursday in the first days of a quarter.
+- **The first one holds every score from before 2027.** So the ranking of all time from before there were seasons is still there, as the oldest one.
+- The number of the season is `seasonCode`, not `code`. The game never shows it, only the dates.
+- The client finds the current season again each time it needs it. So seasons change without a login, if the table had both when the game started.
 - The order is higher score, then earlier `updatedAt`, then **lower** `objectID`, with 100 rows at most. This tie-break is the opposite of the weekly league's.
-- Off season, if the player is not in the file, the client adds them with their own `worldRecordHighscore`, as long as `seasonCode` is -1. So `worldRecordHighscore` must be the score the ranking uses: the best of all time.
-- During a season, `seasonCode` in `getStageStatus` must be the current season, or the client ignores the value. `Game.getMyWorldRecords` is then used too.
-- The texts say only scores above `worldrecordQualifyingScore` (3,500,000) are registered, and that places 1 to 100 get a reward by mail after the season. The table says 30 diamonds.
+- **All scores are listed.** A text says that only scores above `worldrecordQualifyingScore` (3,500,000) are registered, but nothing shows that text, and the client only checked it until August 2020. With few players, a minimum would leave most rankings empty.
+- **Between seasons and after the last one**, the season is -1, and the rankings show the best scores ever. Nothing in the game shows them during a season.
+- If a season ends while the game is open, the loading screen can show the player's old best until the next login. The window is always right.
 - The client's sort of a ranking overflows for scores of 10,737,418 and more.
 
-**Seasons and their rewards are not built.** `songs/RankingRoute.ts` only serves season -1, and lists everyone, whatever their score. With few players, a minimum would leave most rankings empty.
+### Rewards for records
+
+`songs/RecordRewards.ts` sends them when the player's game loads the mailbox for the first time after a month or a season (**seen live**). They stay there for 30 days, and somebody who was away gets those of every month and season.
+
+| For      | What                          | Condition                                                                                                   |
+| -------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| A month  | The tier from the table above | Songs with 3,000,000 points or more in that month, on any difficulty                                        |
+| A season | 30 diamonds for each song     | 3,500,000 points or more, and one of the first 100 places or as many points as the first. 100 songs at most |
+
+- The game promises the reward of a season on its reward page, which also has the rule about equal points. The minimum is ours, from the text that is never shown.
+- The table `record_rewards` has the months and seasons that a player was paid for.
 
 ## 6. Profile
 
@@ -802,15 +817,16 @@ Opened by tapping a player in a ranking or in the search. `result` is `{"leagueI
 
 The client sends plain numbers with no signature. Rewards, dates and periods come from the server's tables and clock, and never from the request. Each claim runs in one transaction that locks the player's row, and leaves something behind that cannot exist twice:
 
-| Claim        | Unique for each            |
-| ------------ | -------------------------- |
-| Mission      | `progressId`, claimed once |
-| Attendance   | player and day             |
-| Streak bonus | player, month and streak   |
-| Playtime     | player, day and number     |
-| Calendar     | player, run and day        |
-| Comeback     | player and return, counted |
-| League       | player and week            |
+| Claim        | Unique for each             |
+| ------------ | --------------------------- |
+| Mission      | `progressId`, claimed once  |
+| Attendance   | player and day              |
+| Streak bonus | player, month and streak    |
+| Playtime     | player, day and number      |
+| Calendar     | player, run and day         |
+| Comeback     | player and return, counted  |
+| League       | player and week             |
+| Records      | player, and month or season |
 
 Missions, the league and records all depend on songs. [song-loop.md](song-loop.md#what-the-server-checks) says which results are believed.
 

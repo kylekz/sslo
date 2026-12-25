@@ -12,6 +12,7 @@ import {
 } from "../game/GameCall.ts";
 import { GameCode, refuse } from "../game/GameError.ts";
 import { UntakenRewards } from "../passes/UntakenRewards.ts";
+import { RecordRewards } from "../songs/RecordRewards.ts";
 import { Mailbox } from "./Mailbox.ts";
 
 /** The client throws away rewards from the mailbox that have any other tag. */
@@ -44,6 +45,7 @@ export const mailCalls = [
     Effect.fnUntraced(function* () {
       const { id: playerId } = yield* CurrentPlayer;
       yield* (yield* UntakenRewards).settle(playerId);
+      yield* (yield* RecordRewards).settle(playerId);
       const messages = yield* (yield* Mailbox).list(playerId);
       return reply(
         messages.map(({ id, gift, subject, description, expiresAt }) => {

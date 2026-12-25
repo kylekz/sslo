@@ -356,6 +356,23 @@ export const monthlyScores = snakeCase.table(
   ],
 );
 
+export const recordKind = pgEnum("record_kind", ["month", "season"]);
+
+/** The months and the seasons of world records that a player got the reward for. */
+export const recordRewards = snakeCase.table(
+  "record_rewards",
+  {
+    playerId: integer()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    kind: recordKind().notNull(),
+    /** The month as the number YYYYMM, or the number of the season. */
+    period: integer().notNull(),
+    createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.kind, table.period] })],
+);
+
 /** Cards players own. Several copies of the same card are separate rows with their own grade and level. */
 export const cards = snakeCase.table(
   "cards",

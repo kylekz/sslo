@@ -14,6 +14,7 @@ import {
   encryptTable,
   moveCdn,
   parseRows,
+  type Row,
 } from "../game/tables.ts";
 import { changeZip, readEntry, withZip } from "../game/zip.ts";
 
@@ -66,6 +67,44 @@ describe("tables", () => {
       [1, 2023],
       [2, 2024],
       ...[2025, 2026, 2027, 2028, 2029, 2030].map((year, index) => [index + 3, year]),
+    ]);
+  });
+
+  it("go on with the last month and the last season of the records", () => {
+    const extend = (name: string, rows: ReadonlyArray<Row>) =>
+      CORRECTIONS.find(({ table }) => table === name)
+        ?.correction(rows)
+        .slice(rows.length) ?? [];
+    const korea = (time: number) => new Date(time + 9 * 60 * 60 * 1000).toISOString().slice(0, 23);
+    const datesOf = ({ startAt, endAt }: Row) =>
+      `${korea(Number(startAt))} to ${korea(Number(endAt))}`;
+
+    const months = extend("mrc", [
+      { code: 1, startAt: 1000, quantity2: 5 },
+      { code: 2, startAt: 2000, quantity2: 20 },
+      { code: 3, startAt: 2000, quantity2: 40 },
+    ]);
+    // December 2026 and four years
+    expect(months).toHaveLength(2 * (1 + 4 * 12));
+    expect(months.slice(0, 3).map(({ code, quantity2 }) => [code, quantity2])).toEqual([
+      [4, 20],
+      [5, 40],
+      [6, 20],
+    ]);
+    expect([months.at(0), months.at(2), months.at(-1)].map((row) => row && datesOf(row))).toEqual([
+      "2026-12-01T00:00:00.000 to 2026-12-31T23:59:59.999",
+      "2027-01-01T00:00:00.000 to 2027-01-31T23:59:59.999",
+      "2030-12-01T00:00:00.000 to 2030-12-31T23:59:59.999",
+    ]);
+
+    // The original skipped a code, so it cannot be used as the number of the season
+    const seasons = extend("wrc", [{ code: 7, seasonCode: 6, startAt: 1000 }]);
+    expect(seasons.map(({ code, seasonCode }) => [code, seasonCode])).toEqual(
+      Array.from({ length: 17 }, (_, index) => [8 + index, 7 + index]),
+    );
+    expect(seasons.slice(0, 2).map((row) => datesOf(row))).toEqual([
+      "2026-10-01T00:00:00.000 to 2026-12-31T23:59:59.999",
+      "2027-01-01T00:00:00.000 to 2027-03-31T23:59:59.999",
     ]);
   });
 });

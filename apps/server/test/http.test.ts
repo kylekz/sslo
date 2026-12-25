@@ -2,7 +2,7 @@ import { BunHttpServer } from "@effect/platform-bun";
 import { assert, layer } from "@effect/vitest";
 import { networkOf } from "@sslo/auth/CallerNetwork";
 import { Database } from "@sslo/database/Database";
-import { players } from "@sslo/database/schema";
+import { monthlyScores, players } from "@sslo/database/schema";
 import { eq, sql } from "drizzle-orm";
 import { Context, Effect, Fiber, Layer, Logger, Ref, Schedule, Schema } from "effect";
 import { Cipher } from "effect/crypto";
@@ -107,13 +107,63 @@ layer(HttpTest)("HTTP", (it) => {
         ],
       );
       for (const path of [
-        // Any row would make the window "World Record" load forever
+        // Any answer would make the window "World Record" load forever
         "/ranking/-1/1/latest.json",
         "/ranking/-1/999/latest_first.json",
+        // Has not begun
+        "/ranking/1/1/latest.json",
         "/ranking/6/1/latest_first.json",
         "/ranking/-1/x/latest_first.json",
+        "/ranking/-1/1/other.json",
       ]) {
         assert.strictEqual((yield* HttpClient.get(path)).status, 404, path);
+      }
+    }),
+  );
+
+  it.effect("lists the best players of each season, also when it is over", () =>
+    Effect.gen(function* () {
+      const player = yield* newPlayer("HyeJu");
+      const { db } = yield* Database;
+      const result = { playerId: player.id, songCode: 1, difficulty: 2, stars: 3 } as const;
+      const known = { cardId: 1, cardCode: 1001, grade: 0, level: 1, score: 10 };
+      yield* db.insert(monthlyScores).values([
+        {
+          ...result,
+          month: 197_106,
+          score: 3_600_000,
+          // The game of somebody else can lack a card that just came out, and would stop at it
+          deck: [known, { ...known, cardCode: 99_999 }],
+          updatedAt: new Date("1971-06-10T12:00:00+09:00"),
+        },
+        {
+          ...result,
+          month: 197_107,
+          score: 100,
+          deck: [],
+          updatedAt: new Date("1971-07-10T12:00:00+09:00"),
+        },
+      ]);
+      const rankingIn = (season: number, file: string) =>
+        Effect.flatMap(
+          HttpClient.get(`/ranking/${season}/1/${file}?t=1`),
+          HttpClientResponse.schemaBodyJson(
+            Schema.Array(
+              Schema.Struct({
+                nickname: Schema.String,
+                highscore: Schema.Int,
+                cards: Schema.Array(Schema.Struct({ c: Schema.Int })),
+              }),
+            ),
+          ),
+        );
+      const inJune = [{ nickname: "HyeJu", highscore: 3_600_000, cards: [{ c: 1001 }] }];
+      yield* TestClock.setTime(new Date("1971-07-20T12:00:00+09:00").getTime());
+      for (const file of ["latest.json", "latest_first.json"]) {
+        assert.deepStrictEqual(yield* rankingIn(1, file), inJune);
+        assert.deepStrictEqual(yield* rankingIn(2, file), [
+          { nickname: "HyeJu", highscore: 100, cards: [] },
+        ]);
       }
     }),
   );

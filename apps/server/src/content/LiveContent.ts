@@ -222,6 +222,7 @@ const make = Effect.gen(function* () {
   });
 
   return {
+    at,
     current,
     atLogin,
     original,

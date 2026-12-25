@@ -351,6 +351,8 @@ export const RULES = {
   play_time: "playTime",
   lwi: "leagueClasses",
   lwr: "leagueRewards",
+  mrc: "monthlyRewards",
+  wrc: "seasons",
   hps: "headphoneProducts",
   rps: "rhythmPointProducts",
   dcs: "specialProducts",

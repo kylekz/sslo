@@ -1,0 +1,193 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "714b80e9-1954-4771-b7f8-b3c0c04c9300",
+  "prevIds": [
+    "aa4d920d-6c2a-45f5-902e-4414f891c15d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "record_kind"
+      ],
+      "writes": [
+        "s|enum|public.record_kind",
+        "n|enum|public.record_kind",
+        "e|enum|public.record_kind",
+        "n|type|public.record_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_rewards"
+      ],
+      "writes": [
+        "s|tbl|public.record_rewards",
+        "n|tbl|public.record_rewards",
+        "e|tbl|public.record_rewards",
+        "n|rel|public.record_rewards",
+        "n|type|public.record_rewards",
+        "n|rel|public.record_rewards_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.record_kind"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_rewards"
+      ],
+      "writes": [
+        "s|fk|public.record_rewards.record_rewards_player_id_players_id_fkey",
+        "n|fk|public.record_rewards.record_rewards_player_id_players_id_fkey",
+        "e|fk|public.record_rewards.record_rewards_player_id_players_id_fkey",
+        "n|con|public.record_rewards.record_rewards_player_id_players_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.record_rewards",
+        "n|sch|public",
+        "n|tbl|public.players",
+        "n|sch|public",
+        "n|col|public.record_rewards.player_id",
+        "n|col|public.players.id",
+        "e|uniqueness|public.players.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "record_rewards",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "record_kind",
+        "values": [
+          "month",
+          "season"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_rewards",
+        "name": "player_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_rewards",
+        "name": "kind",
+        "type": "record_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_rewards",
+        "name": "period",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_rewards",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_rewards",
+        "name": "record_rewards_player_id_players_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "player_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "players",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_rewards",
+        "name": "record_rewards_pkey",
+        "columns": [
+          "player_id",
+          "kind",
+          "period"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

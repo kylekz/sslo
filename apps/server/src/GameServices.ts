@@ -29,7 +29,9 @@ import { Statistics } from "./profile/Statistics.ts";
 import { Bundles } from "./shop/Bundles.ts";
 import { Shop } from "./shop/Shop.ts";
 import { Favorites } from "./songs/Favorites.ts";
+import { RecordRewards } from "./songs/RecordRewards.ts";
 import { Songs } from "./songs/Songs.ts";
+import { WorldRecords } from "./songs/WorldRecords.ts";
 
 /** The rules of the game. Each group of services only uses the groups below it. */
 export const GameServicesLive = Layer.mergeAll(
@@ -45,12 +47,13 @@ export const GameServicesLive = Layer.mergeAll(
   Profile.layer,
   Shop.layer,
   SignUp.layer,
+  RecordRewards.layer,
   Songs.layer,
   Statistics.layer,
   UntakenRewards.layer,
   Upgrades.layer,
 ).pipe(
-  Layer.provideMerge(Missions.layer),
+  Layer.provideMerge(Layer.mergeAll(Missions.layer, WorldRecords.layer)),
   Layer.provideMerge(Rewards.layer),
   Layer.provideMerge(CardPacks.layer),
   Layer.provideMerge(Cards.layer),

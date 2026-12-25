@@ -1635,6 +1635,49 @@ exports[`Replies > have everything the client expects, for every call there is >
 }
 `;
 
+exports[`Replies > have everything the client expects, for every call there is > Game.getMyWorldRecords 1`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "achievementCount": 1,
+    "musicPlayCount": 0,
+    "myRecordList": [
+      {
+        "cards": [
+          {
+            "c": 1001,
+            "g": 0,
+            "l": 1,
+          },
+        ],
+        "easyScoreGrade": null,
+        "hardScoreGrade": 8,
+        "highscore": 3500000,
+        "musicID": 1,
+        "normalScoreGrade": null,
+        "updatedAt": 40089600000,
+        "yearMonth": "197104",
+      },
+    ],
+    "rank": 0,
+  },
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > Game.getMyWorldRecords 2`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": {
+    "achievementCount": 1,
+    "musicPlayCount": 0,
+    "myRecordList": [],
+    "rank": -1,
+  },
+}
+`;
+
 exports[`Replies > have everything the client expects, for every call there is > Game.getStageStatus 1`] = `
 {
   "code": 1000,
@@ -2451,6 +2494,54 @@ exports[`Replies > have everything the client expects, for every call there is >
       "sender": null,
       "status": 0,
       "subject": "A gift",
+      "type": 3,
+    },
+  ],
+}
+`;
+
+exports[`Replies > have everything the client expects, for every call there is > PostBox.getMessageList 4`] = `
+{
+  "code": 1000,
+  "invoke": [],
+  "result": [
+    {
+      "description": "You reached 3,000,000 points in 1 song.",
+      "expiredAt": 45273600000,
+      "isLimited": true,
+      "objectID": 15,
+      "provideItem": 10,
+      "provideItemSub": null,
+      "quantity": 2000,
+      "sender": null,
+      "status": 0,
+      "subject": "Monthly record, April 1971",
+      "type": 3,
+    },
+    {
+      "description": "You reached 3,000,000 points in 1 song.",
+      "expiredAt": 45273600000,
+      "isLimited": true,
+      "objectID": 14,
+      "provideItem": 9,
+      "provideItemSub": null,
+      "quantity": 20,
+      "sender": null,
+      "status": 0,
+      "subject": "Monthly record, April 1971",
+      "type": 3,
+    },
+    {
+      "description": "You reached 3,000,000 points in 1 song.",
+      "expiredAt": 45273600000,
+      "isLimited": true,
+      "objectID": 13,
+      "provideItem": 0,
+      "provideItemSub": null,
+      "quantity": 10,
+      "sender": null,
+      "status": 0,
+      "subject": "Monthly record, April 1971",
       "type": 3,
     },
   ],

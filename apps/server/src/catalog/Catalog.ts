@@ -117,6 +117,33 @@ const LeagueReward = Schema.Struct({
   quantity: Schema.Int,
 });
 
+/** What a month pays for songs with a high score. Each row is for some numbers of songs, and names three pictures. */
+const MonthlyReward = Schema.Struct({
+  code: Schema.Int,
+  /** In milliseconds. Both ends belong to the month. */
+  startAt: Schema.Int,
+  endAt: Schema.Int,
+  clearMusicMin: Schema.Int,
+  clearMusicMax: Schema.Int,
+  icon1: Schema.Int,
+  quantity1: Schema.Int,
+  icon2: Schema.Int,
+  quantity2: Schema.Int,
+  icon3: Schema.Int,
+  quantity3: Schema.Int,
+});
+
+/** A season of world records, and the diamonds that each song pays after it. */
+const Season = Schema.Struct({
+  code: Schema.Int,
+  seasonCode: Schema.Int,
+  startAt: Schema.Int,
+  endAt: Schema.Int,
+  quantity1: Schema.Int,
+  /** For how many songs a player can get them at most. */
+  rewardAchieveCount: Schema.Int,
+});
+
 /** Headphones and rhythm points, which are sold for diamonds. */
 const CurrencyProduct = Schema.Struct({
   code: Schema.Int,
@@ -189,6 +216,8 @@ const make = Effect.all(
     playTime: table("play_time", PlayTimeReward),
     leagueClasses: table("lwi", LeagueClass),
     leagueRewards: table("lwr", LeagueReward),
+    monthlyRewards: table("mrc", MonthlyReward),
+    seasons: table("wrc", Season),
     headphoneProducts: table("hps", CurrencyProduct),
     rhythmPointProducts: table("rps", CurrencyProduct),
     specialProducts: table("dcs", SpecialProduct),

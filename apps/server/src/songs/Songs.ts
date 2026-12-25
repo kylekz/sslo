@@ -1,13 +1,7 @@
 import { Database } from "@sslo/database/Database";
-import {
-  cards as cardTable,
-  monthlyScores,
-  players,
-  plays,
-  songStars,
-} from "@sslo/database/schema";
+import { monthlyScores, plays, songStars } from "@sslo/database/schema";
 import type { Difficulty } from "@sslo/database/types";
-import { and, asc, desc, eq, gte, isNull, max, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
 import { Cards } from "../cards/Cards.ts";
 import { Catalog } from "../catalog/Catalog.ts";
@@ -37,9 +31,10 @@ export type PlayResult = Judgements & { readonly score: number; readonly maxComb
 /** Allows for a slow phone clock and the moment before the first note. */
 const LENGTH_TOLERANCE = 0.9;
 
-const RANKING_SIZE = 100;
-
 type Play = typeof plays.$inferSelect;
+
+/** Months in a row, as the numbers YYYYMM. Both ends belong to it. */
+export type Months = { readonly first: number; readonly last: number };
 
 const make = Effect.gen(function* () {
   const { db } = yield* Database;
@@ -238,19 +233,22 @@ const make = Effect.gen(function* () {
     db.select().from(songStars).where(eq(songStars.playerId, playerId)).pipe(Effect.orDie),
   );
 
-  /** The player's best score for each song, ever and in one month. */
-  const bestScores = Effect.fn("Songs.bestScores")((playerId: number, month: number) =>
+  /** The player's best score for each song, in some months or ever. */
+  const bestScores = Effect.fn("Songs.bestScores")((playerId: number, months?: Months) =>
     db
-      .select({
+      .selectDistinctOn([monthlyScores.songCode], {
         songCode: monthlyScores.songCode,
-        ever: max(monthlyScores.score),
-        inMonth: sql<
-          number | null
-        >`max(${monthlyScores.score}) filter (where ${eq(monthlyScores.month, month)})`,
+        score: monthlyScores.score,
+        updatedAt: monthlyScores.updatedAt,
       })
       .from(monthlyScores)
-      .where(eq(monthlyScores.playerId, playerId))
-      .groupBy(monthlyScores.songCode)
+      .where(
+        and(
+          eq(monthlyScores.playerId, playerId),
+          months && between(monthlyScores.month, months.first, months.last),
+        ),
+      )
+      .orderBy(monthlyScores.songCode, desc(monthlyScores.score), asc(monthlyScores.updatedAt))
       .pipe(Effect.orDie),
   );
 
@@ -263,30 +261,7 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orDie),
   );
 
-  /** The hundred best players of a song, by their best score ever. */
-  const ranking = Effect.fn("Songs.ranking")(function* (songCode: number) {
-    const best = db
-      .selectDistinctOn([monthlyScores.playerId])
-      .from(monthlyScores)
-      .where(eq(monthlyScores.songCode, songCode))
-      .orderBy(monthlyScores.playerId, desc(monthlyScores.score), asc(monthlyScores.updatedAt))
-      .as("best");
-    return yield* db
-      .select({
-        player: players,
-        leader: cardTable,
-        score: best.score,
-        updatedAt: best.updatedAt,
-        deck: best.deck,
-      })
-      .from(best)
-      .innerJoin(players, eq(players.id, best.playerId))
-      .leftJoin(cardTable, eq(cardTable.id, players.leaderCardId))
-      .orderBy(desc(best.score), asc(best.updatedAt), asc(best.playerId))
-      .limit(RANKING_SIZE);
-  }, Effect.orDie);
-
-  return { start, complete, stars, bestScores, records, ranking };
+  return { start, complete, stars, bestScores, records };
 });
 
 export class Songs extends Context.Service<Songs, Effect.Success<typeof make>>()(

@@ -3,6 +3,8 @@ import { gameCodeOf } from "@sslo/content/events";
 import { type GameContent, ORIGINAL_CONTENT } from "@sslo/content/GameContent";
 import { packOffers, passOffers } from "@sslo/content/offers";
 import type { Bundle } from "@sslo/content/storeItems";
+import { Database } from "@sslo/database/Database";
+import { monthlyScores } from "@sslo/database/schema";
 import type { Gift } from "@sslo/database/types";
 import { Effect, Ref, Schema } from "effect";
 import { TestClock } from "effect/testing";
@@ -432,6 +434,24 @@ layer(TestApp)("Replies", (it) => {
         "Attendance.newAndComebackAttendance",
         returning.call("Attendance.newAndComebackAttendance", 1, 2, 1),
       );
+
+      // In a season of world records, and after a month with a reward
+      yield* TestClock.setTime(Date.UTC(1971, 4, 10));
+      const singer = yield* newPlayer("Chuu");
+      const { db } = yield* Database;
+      yield* db.insert(monthlyScores).values({
+        playerId: singer.id,
+        songCode: 1,
+        month: 197_104,
+        score: 3_500_000,
+        difficulty: 2,
+        stars: 3,
+        deck: [{ cardId: 1, cardCode: 1001, grade: 0, level: 1, score: 10 }],
+        updatedAt: new Date(Date.UTC(1971, 3, 10)),
+      });
+      for (const song of [1, 2])
+        yield* listen("Game.getMyWorldRecords", singer.call("Game.getMyWorldRecords", song, 1));
+      yield* listen("PostBox.getMessageList", singer.call("PostBox.getMessageList"));
 
       assert.deepStrictEqual(
         gameCalls.map(({ name }) => name).filter((name) => !replies.has(name)),

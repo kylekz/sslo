@@ -1,3 +1,4 @@
+import type { monthlyScores } from "@sslo/database/schema";
 import type { Difficulty } from "@sslo/database/types";
 import { Effect, Schema } from "effect";
 import { RewardItem, rewardView } from "../economy/rewardView.ts";
@@ -9,11 +10,12 @@ import {
   playerTransaction,
   reply,
 } from "../game/GameCall.ts";
-import { GameCode, GameError } from "../game/GameError.ts";
+import { GameCode, GameError, refuse } from "../game/GameError.ts";
 import * as KoreanTime from "../KoreanTime.ts";
 import { Favorites } from "./Favorites.ts";
 import { deckView, starGrade } from "./scoring.ts";
-import { Songs } from "./Songs.ts";
+import { type Months, Songs } from "./Songs.ts";
+import { NO_SEASON, WorldRecords } from "./WorldRecords.ts";
 
 const Difficulty = Schema.Literals([0, 1, 2]);
 const FavoriteCodes = Schema.fromJsonString(
@@ -21,6 +23,18 @@ const FavoriteCodes = Schema.fromJsonString(
 );
 const Count = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 32_767 }));
 const Score = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 2_147_483_647 }));
+
+/** The best result for a song in one month. */
+const recordView = (row: Omit<typeof monthlyScores.$inferSelect, "playerId">) => ({
+  musicID: row.songCode,
+  highscore: row.score,
+  easyScoreGrade: row.difficulty === 0 ? starGrade(0, row.stars) : null,
+  normalScoreGrade: row.difficulty === 1 ? starGrade(1, row.stars) : null,
+  hardScoreGrade: row.difficulty === 2 ? starGrade(2, row.stars) : null,
+  updatedAt: row.updatedAt.getTime(),
+  yearMonth: `${row.month}`,
+  cards: deckView(row.deck),
+});
 
 const start = (isRehearsal: boolean) =>
   Effect.fnUntraced(function* ([songCode, difficulty]: readonly [number, Difficulty]) {
@@ -92,7 +106,7 @@ export const songCalls = [
   playerTransaction("Game.stageComplete", result, complete),
   playerTransaction("Game.rehearsalStageComplete", result, complete),
 
-  /** Stars and this month's best scores for every song the player has finished. */
+  /** Stars, this month's best scores and the best ones of the season for every song the player has finished. */
   playerCall(
     "Game.getStageStatus",
     [],
@@ -100,10 +114,13 @@ export const songCalls = [
       const songs = yield* Songs;
       const { id } = yield* CurrentPlayer;
       const month = KoreanTime.month(yield* KoreanTime.now);
+      const season = yield* (yield* WorldRecords).current;
       const bySong = Map.groupBy(yield* songs.stars(id), (row) => row.songCode);
-      const scores = new Map(
-        (yield* songs.bestScores(id, month)).map((row) => [row.songCode, row]),
-      );
+      const bestIn = Effect.fnUntraced(function* (months?: Months) {
+        return new Map((yield* songs.bestScores(id, months)).map((row) => [row.songCode, row]));
+      });
+      const monthly = yield* bestIn({ first: month, last: month });
+      const records = yield* bestIn(season?.months);
       const musicList = Array.from(bySong, ([songCode, rows]) => {
         const at = (difficulty: Difficulty) => rows.find((row) => row.difficulty === difficulty);
         const grade = (difficulty: Difficulty) => {
@@ -113,14 +130,14 @@ export const songCalls = [
         const updatedAt = Math.max(...rows.map((row) => row.updatedAt.getTime()));
         return {
           musicID: songCode,
-          highscore: scores.get(songCode)?.inMonth ?? 0,
-          worldRecordHighscore: scores.get(songCode)?.ever ?? 0,
-          worldrecordUpdatedAt: updatedAt,
+          highscore: monthly.get(songCode)?.score ?? 0,
+          worldRecordHighscore: records.get(songCode)?.score ?? 0,
+          worldrecordUpdatedAt: records.get(songCode)?.updatedAt.getTime() ?? null,
           easyScoreGrade: grade(0),
           normalScoreGrade: grade(1),
           hardScoreGrade: grade(2),
           updatedAt,
-          seasonCode: -1,
+          seasonCode: season?.code ?? NO_SEASON,
           isForceUnlock: false,
           easyAllPerfect: at(0)?.isAllPerfect ?? null,
           normalAllPerfect: at(1)?.isAllPerfect ?? null,
@@ -139,17 +156,30 @@ export const songCalls = [
       const records = yield* (yield* Songs).records((yield* CurrentPlayer).id, songCode);
       const myRecordList = records
         .filter((row) => Math.floor(row.month / 100) === year)
-        .map((row) => ({
-          musicID: row.songCode,
-          highscore: row.score,
-          easyScoreGrade: row.difficulty === 0 ? starGrade(0, row.stars) : null,
-          normalScoreGrade: row.difficulty === 1 ? starGrade(1, row.stars) : null,
-          hardScoreGrade: row.difficulty === 2 ? starGrade(2, row.stars) : null,
-          updatedAt: row.updatedAt.getTime(),
-          yearMonth: `${row.month}`,
-          cards: deckView(row.deck),
-        }));
+        .map(recordView);
       return reply({ myRecordList });
+    }),
+  ),
+
+  /** The player's place in one season, for the window "World Record". */
+  playerCall(
+    "Game.getMyWorldRecords",
+    [Schema.Int, Schema.Int],
+    Effect.fnUntraced(function* ([songCode, seasonCode]) {
+      const records = yield* WorldRecords;
+      const season = (yield* records.begun).find(({ code }) => code === seasonCode);
+      if (season === undefined) return yield* refuse(`there is no season ${seasonCode}`);
+      const places = yield* records.placesOf((yield* CurrentPlayer).id, season);
+      const own = places.find((place) => place.songCode === songCode);
+      return reply({
+        /** Counted from 0. The client shows it for players who are not in the list of the best. */
+        rank: own === undefined ? -1 : own.place - 1,
+        /** The client reads it, but shows it nowhere. */
+        musicPlayCount: 0,
+        /** Shown as the progress in this season, together with the diamonds for it. */
+        achievementCount: records.rewardedSongs(places, season),
+        myRecordList: own === undefined ? [] : [recordView(own)],
+      });
     }),
   ),
 

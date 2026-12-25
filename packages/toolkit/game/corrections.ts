@@ -15,6 +15,12 @@ const FAR_FUTURE = 4_102_444_800_000;
 const LAST_YEAR = 2024;
 const EXTENDED_TO = 2030;
 
+/** Records pay rewards here from this month on, and the first season of world records is the quarter that it is in. */
+const FIRST_RECORD_MONTH = { year: 2026, month: 12 };
+const MONTHS = 12;
+const QUARTER = 3;
+const KOREAN_OFFSET = 9 * 60 * 60 * 1000;
+
 const MISSING_TEXTS = [
   // The popup for a mission that ended while the list was open: its message and its button
   { code: 200_200_001, text: "This mission has ended. The list will be updated." },
@@ -63,6 +69,31 @@ const extendCalendar =
     return [...rows, ...copies.map((row, index) => ({ ...row, code: next + index }))];
   };
 
+/** Midnight in Korea on the first day of a month, which is counted from January of the year 0. */
+const startOfMonth = (month: number): number =>
+  Date.UTC(Math.floor(month / MONTHS), month % MONTHS) - KOREAN_OFFSET;
+
+/** The tables for records stop in the spring of 2024. Repeats their last month, or their last season, for later ones. */
+const extendRecords =
+  (months: number, change: (row: Row, index: number) => Columns = () => ({})): Correction =>
+  (rows) => {
+    const lastStart = Math.max(...rows.map(({ startAt }) => Number(startAt)));
+    const last = rows.filter(({ startAt }) => startAt === lastStart);
+    const next = Math.max(...rows.map(({ code }) => code)) + 1;
+    const { year, month } = FIRST_RECORD_MONTH;
+    const first = Math.floor((year * MONTHS + month - 1) / months);
+    const copies = Array.from(
+      { length: ((EXTENDED_TO + 1) * MONTHS) / months - first },
+      (_, index) => {
+        const start = (first + index) * months;
+        // The last moment still belongs to it, for the game too
+        const dates = { startAt: startOfMonth(start), endAt: startOfMonth(start + months) - 1 };
+        return last.map((row) => ({ ...row, ...dates, ...change(row, index) }));
+      },
+    ).flat();
+    return [...rows, ...copies.map((row, index) => ({ ...row, code: next + index }))];
+  };
+
 const addTexts: Correction = (rows) => {
   const languages = Object.keys(rows[0] ?? {}).filter((column) => column !== "code");
   return [
@@ -84,6 +115,13 @@ export const CORRECTIONS: ReadonlyArray<{
   },
   { table: "add", correction: extendCalendar("years") },
   { table: "acd", correction: extendCalendar("year") },
+  { table: "mrc", correction: extendRecords(1) },
+  {
+    table: "wrc",
+    correction: extendRecords(QUARTER, ({ seasonCode }, index) => ({
+      seasonCode: Number(seasonCode) + 1 + index,
+    })),
+  },
   // The shop hangs when it is opened on a locked tab, which the + next to diamonds and coins does
   {
     table: "smp",

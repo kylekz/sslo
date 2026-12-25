@@ -5,6 +5,9 @@ const SEOUL = DateTime.zoneMakeNamedUnsafe("Asia/Seoul");
 
 export const now: Effect.Effect<DateTime.Zoned> = Effect.map(DateTime.now, DateTime.setZone(SEOUL));
 
+export const at = (time: number): DateTime.Zoned =>
+  DateTime.makeZonedUnsafe(time, { timeZone: SEOUL });
+
 /** Formatted as YYYY-MM-DD. */
 export const day = (time: DateTime.Zoned): string => DateTime.formatIsoDate(time);
 

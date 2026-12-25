@@ -87,6 +87,8 @@ Numbers keep the way they were written, such as `7.0`, because the client may te
 | Table                                 | Change                                                                               | Why                                                                |
 | ------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | `add`, `acd`                          | Repeats 2024 for every year until the end of 2030                                    | The lobby crashes on a day without a row                           |
+| `mrc`                                 | Repeats the tiers of April 2024 for each month from December 2026 to the end of 2030 | The game shows no reward for a month without rows                  |
+| `wrc`                                 | Adds a season for each quarter from October 2026 to the end of 2030                  | There is no "World Record" window without one                      |
 | `mss` 0 to 5                          | `conditionCode` 108, 106, 107, 102, 103, 105 instead of 210, 200, 256, 320, 210, 210 | The fan build changed them, so the daily missions had wrong links  |
 | `mss` 2                               | `descLocale` 70004107 instead of 70004106                                            | The fan build's text does not name the song                        |
 | `lcd` 200200001, 200200002, 114004403 | Adds texts                                                                           | Popup 6058 for ended missions and the "Disconnect" button had none |

@@ -48,6 +48,7 @@ The original server's values are lost, so these are ours:
 | Power-up cards            | They are C cards of level 1                                                     | `cards/grades.ts`           |
 | A choice between cards    | All limited themes, also the latest                                             | `selectors.ts`, in content  |
 | Diamonds for songs        | None in the original game. Ours: 5 for 10 songs a day, 10 for the first 3 stars | The admin panel             |
+| Seasons of world records  | Whole quarters, and diamonds only from 3,500,000 points on                      | `songs/WorldRecords.ts`     |
 | Premium star pass         | 1,000 diamonds in the shop. The original was sold for real money                | The admin panel             |
 | Wallpapers and offers     | Whatever staff ask for. The original sold profile pictures for real money       | The admin panel             |
 | Duplicates                | 400 diamonds for a wallpaper and 30 for a picture, as the game's texts say      | `storeItems.ts`, in content |
@@ -123,8 +124,7 @@ sslo sandbox <name> --seed custom
 
 - The original recommended offers. Limited packs, star passes and the [offers of the panel](shop.md#recommended-offers) are ours.
 - The superstar league and the arena, ads and their rewards, and gifts to friends.
-- Jump up tickets, headphone gifts in the league, and rewards for monthly and world records.
-- World record seasons. There is one endless ranking for each song, and the "World Record" window says that it is not available, see [song-loop.md](song-loop.md#the-world-record-window).
+- Jump up tickets, and headphone gifts in the league.
 - The lobby tutorial.
 
 ## Configuration
