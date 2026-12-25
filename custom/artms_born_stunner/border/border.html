@@ -4,7 +4,7 @@
 <!--
   The border for cards of the theme "Born Stunner": the fighting game that the members turn into in the video. The frame is the
   metal of an arcade machine with a life bar on each side, one nearly empty, and at the bottom left two katanas meet in a
-  flash.
+  flash. The top right corner of the photo is a little darker, so that the white emblem can be read on the blonde hair.
   One unit is one pixel in the game. The card is the rectangle at x 22, y 21, width 226, height 318, and the space
   around it is for things that stick out. The README next to it explains how to export this page as border.png.
 -->
@@ -223,6 +223,16 @@
 
   const glow = layer({ filter: soft("haze", 3.4), opacity: 0.75 });
   add(glow, "path", { ...ring(4, -8), fill: "#2f6bff" });
+  add(layer({}), "path", {
+    d: rectangle(0),
+    fill: gradient("dusk", "radial", { cx: 248, cy: 28, r: 118, gradientUnits: "userSpaceOnUse" }, [
+      "#050714c8",
+      "#050714b0",
+      "#05071480",
+      "#05071438",
+      "#05071400",
+    ]),
+  });
   const under = layer({ filter: soft("under", 1.8), opacity: 0.85 });
   add(under, "path", { ...ring(3, -11.4), transform: "translate(0.7 1.7)" });
 
