@@ -227,6 +227,18 @@
       "is_released": true,
       "released_at": "2026-12-25T01:22:29.085+00:00",
       "created_at": "2026-12-25T01:22:28.534+00:00"
+    },
+    {
+      "id": 50020,
+      "is_limited": false,
+      "ten_offer": null,
+      "one_offer": null,
+      "ten_picture": null,
+      "one_picture": null,
+      "backdrop": null,
+      "is_released": true,
+      "released_at": "2026-12-25T01:22:36.769+00:00",
+      "created_at": "2026-12-25T01:22:36.433+00:00"
     }
   ],
   "changed": [],

@@ -189,6 +189,16 @@
       "album_picture": "/custom/e3a2f1bb6ce2f801a263f1b6079db9d063223de0a2ce3e1f0a67ba26092ff821.png",
       "album_colour": "#c0131a",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50020,
+      "name": "Sweet Crazy Love (Eng Ver.)",
+      "emblem": "/custom/0345f7789817e9167c0a89ae0e751509d6ded0430748923daf3b13606340c911.png",
+      "cover": "/custom/f072608432f326702b0bb50f4f245dad8b93ac7a3dd213003c4a46bc3df2ce2c.png",
+      "background": "/custom/2d3466118102d8e3553ceb95da08923e3a9b07b4fc7ce29624547a06495d1fdd.png",
+      "album_picture": "/custom/d9059126cb5823233c853e18c103fb27dca396fc6cf3a0e3d48977c331632002.png",
+      "album_colour": "#ed56aa",
+      "album_text_colour": "#ffffff"
     }
   ],
   "changed": [

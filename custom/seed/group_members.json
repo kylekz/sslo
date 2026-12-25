@@ -835,6 +835,39 @@
       "portrait": "/custom/60a1e1d5cb39579a6a9e2d3633e96e68085e647964b6a9e62652acaaf28d7fad.png",
       "small_placeholder": "/custom/2df85d8ec4d0ed698a9756401ded73777b084eeda89e86e7e70f833da673114b.png",
       "large_placeholder": "/custom/73246314db18a75f44c75b75bfc4e89704bb58922ab15c9d2f6926707f999a5e.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), Kim Lip",
+      "code": 50077,
+      "group_code": 50020,
+      "artist_code": 6,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_kim_lip.png",
+      "portrait": "/custom/c217db63d6c4b55c122cd9ea417fa899e0f2bc41df94d2e984693cb7d94ef122.png",
+      "small_placeholder": "/custom/c842375eaab75a7981028ad030e7aed95c7a3f7a0562c681808b4ae23ff931b9.png",
+      "large_placeholder": "/custom/692242b27b36b909b117d53b06b284d5d6a888bd372ba9ddbaa8a26a972d7f77.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), JinSoul",
+      "code": 50078,
+      "group_code": 50020,
+      "artist_code": 7,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_jinsoul.png",
+      "portrait": "/custom/a0b0d8bae108df1eb1c7b6820ce9e8a1ab402f526b168779f7a482bdff5bd6a8.png",
+      "small_placeholder": "/custom/cb221b1bdf9ba779531645ab0edd23555cdab35116bf3a437715d529b9d31bdd.png",
+      "large_placeholder": "/custom/1acbe4e4052d61ab3a181baf4d5fd3e746881de99c940863757b3cf802b921b1.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), Choerry",
+      "code": 50079,
+      "group_code": 50020,
+      "artist_code": 8,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_choerry.png",
+      "portrait": "/custom/705ab306fcca68f4bd21cfbffd6bf1f0cfebc1ad7b0a47fcc857c64a365f3509.png",
+      "small_placeholder": "/custom/384e1fad4f91aeb00f1f508fb97f6f7dd43df93326168d9d92faedd1bb7e43e3.png",
+      "large_placeholder": "/custom/0a889317c46d3b884fcb1f093e2aebde7441b436cbc6c65e124839b10ae599d7.png"
     }
   ],
   "changed": [

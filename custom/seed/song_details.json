@@ -783,6 +783,22 @@
       "easy_notes": 159,
       "normal_notes": 286,
       "hard_notes": 472
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.)",
+      "song_code": 30048,
+      "track_number": 1,
+      "released_on": "2023-11-24",
+      "genre": 0,
+      "audio": "/custom/c04065b98432b6685b350d227051574887fd289b8c218e1163853916b663da52.ogg",
+      "preview": "/custom/35013217e7b03b3b6c2b971c8f3a2f478c56c309df11f34282db09841992c402.ogg",
+      "easy": "/custom/e8a4fc63c6bd50669bcd7ea35f94fac205d6aa6a1ca18590309cda4f4dc82f95.seq",
+      "normal": "/custom/384625448812b94364b6ffdc51f90b9508500e9f5506d3c24893f322b12c2986.seq",
+      "hard": "/custom/28d391eb5cdc1a86e8e639489a8978ba5d141aca96a804c7d3ecbf8eea1c07cc.seq",
+      "seconds": 91.07352120535715,
+      "easy_notes": 149,
+      "normal_notes": 288,
+      "hard_notes": 478
     }
   ],
   "changed": [],

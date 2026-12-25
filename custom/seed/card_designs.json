@@ -1539,6 +1539,66 @@
       "is_own_picture": false,
       "small_picture": "/custom/d035cea67ddf2592755a1f0ecdc2ecb0dd3ed0790d8019886b0ea3e65c129f53.png",
       "large_picture": "/custom/cd1cf693e64df63f9f1775a3cf2b1e6b3a002773bb8040469a55dcd7aaef242b.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), Kim Lip",
+      "code": 50155,
+      "theme_code": 50020,
+      "member_code": 50077,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/d43c0ac32ac6236d7c2668e96a1666802de9712c8d0cd6e0117cd8ef405c9ea8.png",
+      "large_picture": "/custom/7e2000d2548304c934f5a058d1226b3095915ea05f775fc9b328b80aae164c4c.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), Kim Lip",
+      "code": 50156,
+      "theme_code": 50020,
+      "member_code": 50077,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/4151ef08223640614b24c799c8ad5bde459a5cddf439cd1c1b992fd77d13dc6c.png",
+      "large_picture": "/custom/45e72a1c9d3e67dc5efdf71348668fc7aa23771d31f096bf7551d3e641047ae8.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), JinSoul",
+      "code": 50157,
+      "theme_code": 50020,
+      "member_code": 50078,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/e85ef4728685054a24a565b231262b46bd4799dcedce6bcae41bdfa809c80b7d.png",
+      "large_picture": "/custom/a8201f60f85055980f82e82ed948f5ca7ac4d7debd4d0f2895340f892c9b20f2.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), JinSoul",
+      "code": 50158,
+      "theme_code": 50020,
+      "member_code": 50078,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/0e9db6c4596467c1efe5874bc516189c01b0194f5b859bcb4e9f05871274ea26.png",
+      "large_picture": "/custom/ff1731d796bac4b3e91c75a6612330ac1a8133e3f1956a23442874d871d650aa.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), Choerry",
+      "code": 50159,
+      "theme_code": 50020,
+      "member_code": 50079,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/1638ae643c49886ef7e7827db8d6c0bbbc72359a740a4f7268665ad5d13ec022.png",
+      "large_picture": "/custom/980b330209dff9e176a4fd321ccf0932734e75af6fcfacec549ce369170c44dd.png"
+    },
+    {
+      "//": "Sweet Crazy Love (Eng Ver.), Choerry",
+      "code": 50160,
+      "theme_code": 50020,
+      "member_code": 50079,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/fd696115f10becf951b05614d4e7cc22653edf4f81c0713e978f02ff8cd4a2bb.png",
+      "large_picture": "/custom/cbe975b53336839e75775cbd5635cdfd1ab09f5e791085ed63c78031461d0769.png"
     }
   ],
   "changed": [

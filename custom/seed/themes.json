@@ -170,6 +170,15 @@
       "edges_code": 1021,
       "small_name": "/custom/7a0aa47eda2c9d8e1a206ace75ebb1cc4b0265f8d296ca4111a32e6c960051e2.png",
       "large_name": "/custom/99636b2ed4ea4647c3f2c2bd0e17e3307cc767d5332ce03b202435392f717534.png"
+    },
+    {
+      "code": 50020,
+      "release_id": 50020,
+      "name": "Sweet Crazy Love (Eng Ver.)",
+      "group_code": 50020,
+      "edges_code": 1022,
+      "small_name": "/custom/be17b8f70be068f28a97263bd074cf7431d612c4896317005454202d00634fba.png",
+      "large_name": "/custom/2e02e0b99ac79911b47ec234f069abd1a8fa07625d7aa6d39fd8581e112b7889.png"
     }
   ],
   "changed": [

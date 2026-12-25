@@ -281,6 +281,12 @@
       "name": "The Carol 3.0",
       "group_code": 50019,
       "is_hidden": false
+    },
+    {
+      "code": 30048,
+      "name": "Sweet Crazy Love (Eng Ver.)",
+      "group_code": 50020,
+      "is_hidden": false
     }
   ],
   "changed": [
