@@ -79,7 +79,7 @@ Nobody has tried any of this. It was only read from the code, as a place to star
 
 `sslo build iphone --test-tools` puts the same code into the library that the iPhone game [already loads](patches.md#filling-the-iphone-duos-screen). Only the name of the game's code and the way to print differ.
 
-**Seen live in the simulator:** both windows, the calls to the server, scrolling, and five starts in a row. The code is the same as on Android. On a real iPhone it is **unconfirmed**. Nothing in the game's code is changed while it runs, which iOS would not allow there.
+**Seen live in the simulator:** both windows, the calls to the server, scrolling, and five starts in a row. The code is the same as on Android. On a real iPhone, the game starts and signs in with it (**seen live**), but the windows are **unconfirmed** there. Nothing in the game's code is changed while it runs, which iOS would not allow there.
 
 To use it on a phone with [a server of your own](deployment.md#next-to-development-on-the-same-computer), put `TEST_TOOLS=true` into `.env.prod`, then run `sslo --prod up`, `sslo --prod build iphone --test-tools` and `sslo --prod iphone install`. A build with another `IPHONE_BUNDLE_ID` is a second app next to the usual game.
 
