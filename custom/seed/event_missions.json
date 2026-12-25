@@ -1284,7 +1284,7 @@
       }
     },
     {
-      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "//": "Hide & Seek Mission Event",
       "code": 10034,
       "event_code": 23,
       "tab": 2,
@@ -1323,7 +1323,7 @@
       }
     },
     {
-      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "//": "Playback Mission Event",
       "code": 10035,
       "event_code": 22,
       "tab": 2,
@@ -2064,32 +2064,32 @@
       "position": 13
     },
     {
-      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "//": "Playback Mission Event",
       "code": 604,
       "position": 11
     },
     {
-      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "//": "Playback Mission Event",
       "code": 605,
       "position": 12
     },
     {
-      "//": "Playback Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Playback Event Limited Wallpaper as well!",
+      "//": "Playback Mission Event",
       "code": 606,
       "position": 13
     },
     {
-      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "//": "Hide & Seek Mission Event",
       "code": 629,
       "position": 10
     },
     {
-      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "//": "Hide & Seek Mission Event",
       "code": 630,
       "position": 11
     },
     {
-      "//": "Hide & Seek Mission Event\n\nPlay songs for new Limited Theme Card!\nGet Hide & Seek Event Limited Wallpaper as well!",
+      "//": "Hide & Seek Mission Event",
       "code": 631,
       "position": 12
     },

@@ -161,6 +161,15 @@
       "grade_a": "/custom/0f7c1bdbfefac48f036252d2e1ff51b099b7a9e7ad043d87f113f2b1d67fa591.png",
       "grade_s": "/custom/adb8246a5abd95a728aa74c10a0db15590aceb5a12af1b5e427f0bdd1f44e7fe.png",
       "grade_r": "/custom/38e16c5fdd81fd159beafaea20c37f5ed8585315e9b718b980223be1522e89b0.png"
+    },
+    {
+      "code": 1019,
+      "name": "Magic the ARTMS",
+      "grade_c": "/custom/e85ab5305081853523d798b103435a110e65b2bb7a61ad813425b73e2b48ae1b.png",
+      "grade_b": "/custom/295477f6ec902deb411a58ed22ae71b4c6066911b1d2d2aef040793e7a642af0.png",
+      "grade_a": "/custom/5b35aaf4277b77652e4cff71cc8f522df7adc3ea28164a9e9ddb4e7c26093ef3.png",
+      "grade_s": "/custom/63b8ba0d3b4c5ab2c60dd5546d006299723ee38fa5d29a7b7806979e02c0e89e.png",
+      "grade_r": "/custom/90aba25b1d02e744db221eda755ee2b50f28aa2aed9994fbba02aa0396a02232.png"
     }
   ],
   "changed": [],

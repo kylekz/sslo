@@ -2,7 +2,7 @@
 
 ARTMS debuted with the album DALL on May 31, 2024. The pass celebrates three years, with cards, a wallpaper and profile pictures from the first fan club kit, "Magic the ARTMS".
 
-**All of it was made in the panel of a sandbox and tried in the game** on December 25, 2026, with the clock of the server set to May and June 2027. It is not in the seed yet, because the owner sees it in the game first.
+**All of it was made in the panel of a sandbox and tried in the game** on December 25, 2026, with the clock of the server set to May and June 2027. It is in the custom seed, with its real dates: theme 50017, wallpaper 10001, set of profile pictures 50001 and pass 10001.
 
 | What                | Value                                                      |
 | ------------------- | ---------------------------------------------------------- |
@@ -200,10 +200,10 @@ K is the album of HeeJin, Afterglow is by HaSeul, Can You Entertain? by Kim Lip,
 
 - **The theme is limited.** It is on the schedule from May 31 to June 21, and players can only get its cards on these days. The schedule only knows whole days, so it ends at midnight, ten hours after the pass.
 - **The pass ends on June 21 at 14:00,** and the texts are only in English. The owner has seen both and may still change them.
+- **The sign below decks is the white one,** `lettering/below-decks-white.png`, as the owner chose. The game colours that picture dark blue, so of the light `lettering/below-decks.png` only a dark plate would be left there.
 
 ## Open
 
-- **The sign below decks** exists in two versions. The game colours that picture dark blue, so of the light `lettering/below-decks.png` only a dark plate is left there. It keeps its colours in the card book. `below-decks-white.png` can be read in both places.
 - **When to publish it.** The theme, the wallpaper and the profile pictures are in the game from that moment on, long before May 31. [new-content.md](../../docs/new-content.md#a-surprise) says where.
 
 ## In the panel

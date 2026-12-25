@@ -1,0 +1,16 @@
+{
+  "added": [
+    {
+      "code": 10001,
+      "name": "Magic the ARTMS",
+      "group_code": 24001,
+      "small_picture": "/custom/19929b2c39a7be85549085c3244ec10f4b06f01ef83c058650060659d43b3da7.png",
+      "large_picture": "/custom/c5041a6062b3daff78626f7ebf4fb3e37f3403e565b0cc1d57662590624b54ff.png",
+      "access": {
+        "kind": "reward"
+      }
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

@@ -1,0 +1,20 @@
+{
+  "added": [
+    {
+      "code": 1,
+      "position": 0,
+      "name": "ARTMS 3rd Anniversary Star Pass",
+      "picture": "/custom/89831d8b1d08c88199ae4e156a40cfe9613ccf64950ac242a61abfe49f7d2494.png",
+      "language": "all",
+      "link": {
+        "run": 1,
+        "kind": "event"
+      },
+      "starts_at": null,
+      "ends_at": null,
+      "event_picture": "/custom/61030a442841a8791c6024ebc9c31ed37ef4d3969ba4cefe13fbf9dc6746706f.png"
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

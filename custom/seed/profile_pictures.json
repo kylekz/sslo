@@ -1,0 +1,41 @@
+{
+  "added": [
+    {
+      "//": "Magic the ARTMS, DALL, HeeJin",
+      "code": 50001,
+      "set_code": 50001,
+      "member_code": 24001,
+      "picture": "/custom/ae64a86c2de56572faf071597942d4051f85f26c1e9a8fcd98018341f54d6e72.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, HaSeul",
+      "code": 50002,
+      "set_code": 50001,
+      "member_code": 24002,
+      "picture": "/custom/904cb7ad39978107069e3a080319c7bac8488981476fd343338ecda0af33c7ec.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, Kim Lip",
+      "code": 50003,
+      "set_code": 50001,
+      "member_code": 24003,
+      "picture": "/custom/faa9c93d78e32ab4f13739c464652e964a21c46d412a1e53643f87a0fc358fa3.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, JinSoul",
+      "code": 50004,
+      "set_code": 50001,
+      "member_code": 24004,
+      "picture": "/custom/007636a784b9830e68a2a2991f383fa5b83e3c22969cf651256164c655722342.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, Choerry",
+      "code": 50005,
+      "set_code": 50001,
+      "member_code": 24005,
+      "picture": "/custom/3bf30b8bcaf38ba18e846ead8e68b3b19143017e130f498ebb9f903f0e18d63b.png"
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

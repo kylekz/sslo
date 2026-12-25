@@ -1,0 +1,1713 @@
+{
+  "added": [
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10001,
+      "pass_code": 10001,
+      "weekday": 0,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10002,
+      "pass_code": 10001,
+      "weekday": 0,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10003,
+      "pass_code": 10001,
+      "weekday": 0,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10004,
+      "pass_code": 10001,
+      "weekday": 0,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10005,
+      "pass_code": 10001,
+      "weekday": 0,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of Club Icarus 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 50004
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50004
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10006,
+      "pass_code": 10001,
+      "weekday": 1,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10007,
+      "pass_code": 10001,
+      "weekday": 1,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10008,
+      "pass_code": 10001,
+      "weekday": 1,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10009,
+      "pass_code": 10001,
+      "weekday": 1,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10010,
+      "pass_code": 10001,
+      "weekday": 1,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of DALL 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 24001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 24001
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10011,
+      "pass_code": 10001,
+      "weekday": 2,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10012,
+      "pass_code": 10001,
+      "weekday": 2,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10013,
+      "pass_code": 10001,
+      "weekday": 2,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10014,
+      "pass_code": 10001,
+      "weekday": 2,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10015,
+      "pass_code": 10001,
+      "weekday": 2,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of K 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "group",
+          "group": 50006
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50006
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10016,
+      "pass_code": 10001,
+      "weekday": 3,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10017,
+      "pass_code": 10001,
+      "weekday": 3,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10018,
+      "pass_code": 10001,
+      "weekday": 3,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10019,
+      "pass_code": 10001,
+      "weekday": 3,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10020,
+      "pass_code": 10001,
+      "weekday": 3,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Love Poison' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30017
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30017
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10021,
+      "pass_code": 10001,
+      "weekday": 4,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10022,
+      "pass_code": 10001,
+      "weekday": 4,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10023,
+      "pass_code": 10001,
+      "weekday": 4,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10024,
+      "pass_code": 10001,
+      "weekday": 4,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10025,
+      "pass_code": 10001,
+      "weekday": 4,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Can You Entertain?' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30010
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30010
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10026,
+      "pass_code": 10001,
+      "weekday": 5,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10027,
+      "pass_code": 10001,
+      "weekday": 5,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10028,
+      "pass_code": 10001,
+      "weekday": 5,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10029,
+      "pass_code": 10001,
+      "weekday": 5,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10030,
+      "pass_code": 10001,
+      "weekday": 5,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Ring of Chaos' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30011
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30011
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10031,
+      "pass_code": 10001,
+      "weekday": 6,
+      "week": null,
+      "position": 1,
+      "title": "Attendance",
+      "korean_title": null,
+      "text": "Collect the attendance reward on 1 day",
+      "korean_text": null,
+      "goal": {
+        "kind": "attendance",
+        "count": 1
+      },
+      "points": 30,
+      "link": null
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10032,
+      "pass_code": 10001,
+      "weekday": 6,
+      "week": null,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 3 times with 3 stars (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10033,
+      "pass_code": 10001,
+      "weekday": 6,
+      "week": null,
+      "position": 3,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 15 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 15,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 30,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10034,
+      "pass_code": 10001,
+      "weekday": 6,
+      "week": null,
+      "position": 4,
+      "title": "Power Up Attempt",
+      "korean_title": null,
+      "text": "Try to power up cards 10 times (any Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 10,
+        "grade": 0,
+        "group": null,
+        "isSuccess": false
+      },
+      "points": 30,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10035,
+      "pass_code": 10001,
+      "weekday": 6,
+      "week": null,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Pressure' 3 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 3,
+        "songs": {
+          "kind": "song",
+          "song": 30012
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 30,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30012
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10036,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 1,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of DALL 20 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 20,
+        "songs": {
+          "kind": "group",
+          "group": 24001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 100,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 24001
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10037,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 1,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 50 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 50,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 250,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10038,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 1,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of DALL 15 times with 3 stars (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 15,
+        "songs": {
+          "kind": "group",
+          "group": 24001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 150,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 24001
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10039,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 1,
+      "position": 4,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 200 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 200,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 200,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10040,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 1,
+      "position": 5,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 10 cards (S Grade or above / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 10,
+        "grade": 3,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "points": 100,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10041,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 1,
+      "position": 6,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 40 times (B Grade or above)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 40,
+        "grade": 1,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 150,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10042,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 1,
+      "position": 7,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 20 times (R Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 20,
+        "grade": 4,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 300,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10043,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 2,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of Club Icarus 20 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 20,
+        "songs": {
+          "kind": "group",
+          "group": 50004
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 100,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50004
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10044,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 2,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 50 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 50,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 250,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10045,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 2,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of Hyper-Ego 15 times with 3 stars (hard mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 15,
+        "songs": {
+          "kind": "group",
+          "group": 50001
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": 0,
+        "difficulty": 2,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 150,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50001
+        },
+        "difficulty": 2
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10046,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 2,
+      "position": 4,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 200 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 200,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 200,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10047,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 2,
+      "position": 5,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 10 cards (S Grade or above / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 10,
+        "grade": 3,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "points": 100,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10048,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 2,
+      "position": 6,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 40 times (B Grade or above)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 40,
+        "grade": 1,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 150,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10049,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 2,
+      "position": 7,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 20 times (R Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 20,
+        "grade": 4,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 300,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10050,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 1,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song of K 5 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 5,
+        "songs": {
+          "kind": "group",
+          "group": 50006
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 50,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "group",
+          "group": 50006
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10051,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 2,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Afterglow' 5 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 5,
+        "songs": {
+          "kind": "song",
+          "song": 30018
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 50,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30018
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10052,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 3,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Can You Entertain?' 5 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 5,
+        "songs": {
+          "kind": "song",
+          "song": 30010
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 50,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30010
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10053,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 4,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Ring of Chaos' 5 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 5,
+        "songs": {
+          "kind": "song",
+          "song": 30011
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 50,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30011
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10054,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 5,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear 'Pressure' 5 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 5,
+        "songs": {
+          "kind": "song",
+          "song": 30012
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 50,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "song",
+          "song": 30012
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10055,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 6,
+      "title": "Song Clear",
+      "korean_title": null,
+      "text": "Clear any song 50 times (any mode)",
+      "korean_text": null,
+      "goal": {
+        "kind": "songs",
+        "count": 50,
+        "songs": {
+          "kind": "any"
+        },
+        "maxGoods": null,
+        "minScore": null,
+        "maxMisses": null,
+        "difficulty": null,
+        "isDistinct": false,
+        "isFullCombo": false,
+        "minSuperPerfects": null
+      },
+      "points": 250,
+      "link": {
+        "kind": "songs",
+        "songs": {
+          "kind": "any"
+        },
+        "difficulty": null
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10056,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 7,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 200 cards (any Grade / upgrade not included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "any"
+        },
+        "count": 200,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": false
+      },
+      "points": 200,
+      "link": {
+        "tab": "card_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10057,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 8,
+      "title": "Obtain Card",
+      "korean_title": null,
+      "text": "Obtain 5 cards from 'Magic the ARTMS' (any Grade / upgrade included)",
+      "korean_text": null,
+      "goal": {
+        "kind": "cards",
+        "cards": {
+          "kind": "theme",
+          "theme": 50017,
+          "member": null
+        },
+        "count": 5,
+        "grade": 0,
+        "isPrism": false,
+        "isDistinct": false,
+        "includesUpgrades": true
+      },
+      "points": 100,
+      "link": {
+        "tab": "limited_packs",
+        "kind": "shop"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10058,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 9,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 40 times (B Grade or above)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 40,
+        "grade": 1,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 150,
+      "link": {
+        "kind": "cards"
+      }
+    },
+    {
+      "//": "ARTMS 3rd Anniversary Star Pass",
+      "code": 10059,
+      "pass_code": 10001,
+      "weekday": null,
+      "week": 3,
+      "position": 10,
+      "title": "Power Up Success",
+      "korean_title": null,
+      "text": "Successfully power up cards 20 times (R Grade)",
+      "korean_text": null,
+      "goal": {
+        "kind": "power_ups",
+        "count": 20,
+        "grade": 4,
+        "group": null,
+        "isSuccess": true
+      },
+      "points": 300,
+      "link": {
+        "kind": "cards"
+      }
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

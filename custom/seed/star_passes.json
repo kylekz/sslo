@@ -1,0 +1,18 @@
+{
+  "added": [
+    {
+      "code": 10001,
+      "name": "ARTMS 3rd Anniversary Star Pass",
+      "korean_name": null,
+      "help": "Event Period : {period}\n\n※ ARTMS turn three! Clear missions to get points.\nPoints raise your Tier, and each Tier has rewards.\n※ The Premium Pass opens one more reward for each Tier.\n※ Reach the final Tier 50 for a Prism R Grade Card of 'Magic the ARTMS'.\n※ Rewards of Tiers you reached go to your inbox\nif you do not take them before the event ends.",
+      "korean_help": null,
+      "banner": "/custom/aab662a41456ec80c76d74a8812bf2d20a5b045938c6d656372dc44520122c40.png",
+      "preview": "/custom/01861ca99e0c29664491e4cc0c8b88f6007dc9bee666ae6daed49939ef1172f7.png",
+      "shop_picture": "/custom/551a21a36693b3e7a620d04faad722f3256d262494bf7848a3a4d08badb52c90.png",
+      "level_price": 100,
+      "premium_price": 1000
+    }
+  ],
+  "changed": [],
+  "removed": []
+}

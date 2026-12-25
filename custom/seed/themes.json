@@ -143,6 +143,15 @@
       "edges_code": 1018,
       "small_name": "/custom/71de7c6e65b71558920f06d56ee54fd8b84426d2db323c0f31a3afa0f6d4857e.png",
       "large_name": "/custom/7d4a2fec49a19ba30690fad547401d058ad5bd3161a3efcfa0d13805259b3ae9.png"
+    },
+    {
+      "code": 50017,
+      "release_id": 50017,
+      "name": "Magic the ARTMS",
+      "group_code": 24001,
+      "edges_code": 1019,
+      "small_name": "/custom/646be9c3a3bf0218c3320777ba753d7916015b13a196791bfb18dcd396795547.png",
+      "large_name": "/custom/73f593f71793a0b25252274575218ed1a611921091b3fd67262960bee6e409fa.png"
     }
   ],
   "changed": [

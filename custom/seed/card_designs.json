@@ -1259,6 +1259,106 @@
       "is_own_picture": false,
       "small_picture": "/custom/0fce294043c18440a1015385ccfabeac87f3d74c5f0d224de63facbbcf6c315d.png",
       "large_picture": "/custom/e65b9d84901289ccf7430f8ec1c9e9d4ab3ab4d9009b75805ffcf79ee6e5e5a1.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, HeeJin",
+      "code": 50127,
+      "theme_code": 50017,
+      "member_code": 24001,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/d60d795e00d1882e1269d513ee639dd645e8d2c678be1546f253de90e374505b.png",
+      "large_picture": "/custom/c8d6be8a278fee77f21c2aa569239ca0860b408f64c13a1ec8c1576ca53fcd43.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, HeeJin",
+      "code": 50128,
+      "theme_code": 50017,
+      "member_code": 24001,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/da213d1dce28819d0c7a8111094bf5cda676a720b7fd33205ac059dad6c42e46.png",
+      "large_picture": "/custom/65ec6ba96505eb12f4d37e78e7e8fccde67e5b41e6790461349aab9cf9c90a3a.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, HaSeul",
+      "code": 50129,
+      "theme_code": 50017,
+      "member_code": 24002,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/b380f386379a71d6c87e658cf350464878ae30847cef1d7e411bb625ba477639.png",
+      "large_picture": "/custom/d67fb1af0c8de89534e5180149bbef4396b09c313e42645042f01dfd697bfac9.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, HaSeul",
+      "code": 50130,
+      "theme_code": 50017,
+      "member_code": 24002,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/784360e0ac19004f7eb7c1d50c7d4913b4a0e22fec7de6318dbda6af7cbfcaea.png",
+      "large_picture": "/custom/23dbfe5e3c9167b595d0ce933b4964ceabd616c25913c9d8347ce3717e5f3b12.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, Kim Lip",
+      "code": 50131,
+      "theme_code": 50017,
+      "member_code": 24003,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/8cbdb2a3aac1c4cfa65b53663ceb3bed2af8328f6c51be328addc4653511886a.png",
+      "large_picture": "/custom/b3a0df3a27446ff21515f339b91b2e4fa1b7ed7d3d958126087ddffcc50d0eff.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, Kim Lip",
+      "code": 50132,
+      "theme_code": 50017,
+      "member_code": 24003,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/e234d20ca34c43c41c46729cbc553f719c8e0cc0775d908e01e516fff2257597.png",
+      "large_picture": "/custom/21d815e6cea8ade8841ca4313c90982bee7eb1f63110ad2e09b27ae1e3c22c5a.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, JinSoul",
+      "code": 50133,
+      "theme_code": 50017,
+      "member_code": 24004,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/909506bc7ac0d3a23c49a4a0f668b87854548503ef9cb82eb26850a3f20065f2.png",
+      "large_picture": "/custom/a8ae3f58ce879470738356877eb61f3972ba2beac980975640c8736c64693364.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, JinSoul",
+      "code": 50134,
+      "theme_code": 50017,
+      "member_code": 24004,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/5e9dd1cb3d8dbf5f9d6339422ff99765f2af7656789f3129afa7aa24f7446628.png",
+      "large_picture": "/custom/2bb98ce5fe481a64a287621f24983de937d1ac3623f589aed65b86e90e964833.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, Choerry",
+      "code": 50135,
+      "theme_code": 50017,
+      "member_code": 24005,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/cbf65b2318cf88379da344e93e6fb8718191bc04e24df0b31873739b36dea2cd.png",
+      "large_picture": "/custom/1dfd2a61a00f75421f18e0adb19178a7192c6baaec6e2bf447821c870b0c2a78.png"
+    },
+    {
+      "//": "Magic the ARTMS, DALL, Choerry",
+      "code": 50136,
+      "theme_code": 50017,
+      "member_code": 24005,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/4718104b06011d105c6e6b9e4cf469407417c21c802b71d3908683e03328512d.png",
+      "large_picture": "/custom/54999cbb9b61cbba00a5801a60d63f0d951e7c54fcee6313e654c3ca76cb92d8.png"
     }
   ],
   "changed": [
