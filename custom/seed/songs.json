@@ -287,6 +287,42 @@
       "name": "Sweet Crazy Love (Eng Ver.)",
       "group_code": 50020,
       "is_hidden": false
+    },
+    {
+      "code": 30049,
+      "name": "Sensitive",
+      "group_code": 50021,
+      "is_hidden": false
+    },
+    {
+      "code": 30050,
+      "name": "Real world",
+      "group_code": 50021,
+      "is_hidden": false
+    },
+    {
+      "code": 30051,
+      "name": "Colouring",
+      "group_code": 50021,
+      "is_hidden": false
+    },
+    {
+      "code": 30052,
+      "name": "Newtopia",
+      "group_code": 50021,
+      "is_hidden": false
+    },
+    {
+      "code": 30053,
+      "name": "Strawberry soda",
+      "group_code": 50021,
+      "is_hidden": false
+    },
+    {
+      "code": 30054,
+      "name": "Day by day",
+      "group_code": 50021,
+      "is_hidden": false
     }
   ],
   "changed": [

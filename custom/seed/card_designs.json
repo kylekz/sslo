@@ -1699,6 +1699,106 @@
       "is_own_picture": false,
       "small_picture": "/custom/0116e43cc75e48972d3d53975af88c39c6e171ee225f0cfff3f1f0f7dec9455c.png",
       "large_picture": "/custom/9ec89d8d49671a95ef4d962980e8f5cc102e19135ef524adb7ef36d83281fa74.png"
+    },
+    {
+      "//": "Loossemble, HyunJin",
+      "code": 50171,
+      "theme_code": 50022,
+      "member_code": 50080,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/6b80749eaa7dec5972ca87eab86ddd90621459f1972ddf03f6beaaaf7e507628.png",
+      "large_picture": "/custom/2bdca25bcbd6d73f34e0ef8b799d4630b8f374c062faf8dbcbec4187bd3f7635.png"
+    },
+    {
+      "//": "Loossemble, HyunJin",
+      "code": 50172,
+      "theme_code": 50022,
+      "member_code": 50080,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/b9968764ccab82bf3ee13575aa481c124f5a7c1f1e4d007a1a76c583c83c0d3c.png",
+      "large_picture": "/custom/8d6434f91afce761a28e1116c240c86236735945ac229fc579599acb4c5b4821.png"
+    },
+    {
+      "//": "Loossemble, YeoJin",
+      "code": 50173,
+      "theme_code": 50022,
+      "member_code": 50081,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/497286d3af94e23c4a4772036456d4e70da8fcd1e20b57a5a5d11834b3b396fb.png",
+      "large_picture": "/custom/fa9a7d6b0ed0b845913a1f01e50279f2e0430f7856286011915e6b04acb4b97c.png"
+    },
+    {
+      "//": "Loossemble, YeoJin",
+      "code": 50174,
+      "theme_code": 50022,
+      "member_code": 50081,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/98911c7190d61ef0741592e96424e4b91f6b99b06fc80a5cd487a3d250202639.png",
+      "large_picture": "/custom/fa94a40896f6a9b285b08aea0b5028206a2a57483f6983f79a6aa4f95db34d72.png"
+    },
+    {
+      "//": "Loossemble, ViVi",
+      "code": 50175,
+      "theme_code": 50022,
+      "member_code": 50082,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/ff5ce57ebf0bbc1243877d3d649f690d3b69d42a1d14d5e1dca7232fa6ef4777.png",
+      "large_picture": "/custom/675527c3997a981ab9b95e8df80f3c0cdd9f31a14705d9f5eca72b60edf962fb.png"
+    },
+    {
+      "//": "Loossemble, ViVi",
+      "code": 50176,
+      "theme_code": 50022,
+      "member_code": 50082,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/96f72d0c5903bd49f505b90a7e36f653b0deb978d78430d6a466b3033072f4e9.png",
+      "large_picture": "/custom/476339a89c46701a5bdba8c3ffec21fc175591f7ce13909e58eb4ff65d44ffc4.png"
+    },
+    {
+      "//": "Loossemble, Go Won",
+      "code": 50177,
+      "theme_code": 50022,
+      "member_code": 50083,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/8e452f2d0a5962150bbd0b3d327af6f5c6567ffcfec52e48342f6d0840ebee4c.png",
+      "large_picture": "/custom/a66f4e8ba68b4eca3581bcc85c4ecb44cbfca9f019f4820f93426833f97db924.png"
+    },
+    {
+      "//": "Loossemble, Go Won",
+      "code": 50178,
+      "theme_code": 50022,
+      "member_code": 50083,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/905aabd2add34f7979885f5dede22c7ad9317079751925f3182244c726a64ace.png",
+      "large_picture": "/custom/0d4dfb76a000ead82a25e68e81f7a472ed0a55114a8e66f7798d9d3494341941.png"
+    },
+    {
+      "//": "Loossemble, Olivia Hye",
+      "code": 50179,
+      "theme_code": 50022,
+      "member_code": 50084,
+      "is_prism": false,
+      "is_own_picture": false,
+      "small_picture": "/custom/657ce63cf0dc519d582a2312e31f4b10430193503b4ddfbb0fbba3c87002accf.png",
+      "large_picture": "/custom/48b1416f7704eb961326a0c1022dd8f143bb39cc553dad59afeb04a39e8efe58.png"
+    },
+    {
+      "//": "Loossemble, Olivia Hye",
+      "code": 50180,
+      "theme_code": 50022,
+      "member_code": 50084,
+      "is_prism": true,
+      "is_own_picture": false,
+      "small_picture": "/custom/82b27c5a99d1b2b1e0f3385629acc478178ae175565daac54ab88aa52a68fbb6.png",
+      "large_picture": "/custom/ee077711196d3f2806a1bbfe5fbde1f43ceea505c64e044801b4a1f0be2bbe9b.png"
     }
   ],
   "changed": [

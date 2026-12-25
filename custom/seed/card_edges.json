@@ -206,6 +206,15 @@
       "grade_a": "/custom/37447343a9309222a3c881d4ce8f76f78910b2b91583dad3722e71aa8afa1052.png",
       "grade_s": "/custom/2dbb04584bf555212651fa1e4dc7a52107628c8acd66c5c9c6460c9cc7a68d73.png",
       "grade_r": "/custom/94bc9eb6f3d6d9efaabda0551af376ad9d92c060f233206d0e9976df00883fc9.png"
+    },
+    {
+      "code": 1024,
+      "name": "Loossemble",
+      "grade_c": "/custom/52a40199ca0dd744820f9c597549c2678d59c5e08a0df74b6d01c51e93163960.png",
+      "grade_b": "/custom/6c7d03a0d9518026dcb395d93a7e5ca457e0f06c6390ed85999ba032ee9c2338.png",
+      "grade_a": "/custom/faebdb57b838cacc5a47b844477118f2877ac25a3764af75d01ed90158900973.png",
+      "grade_s": "/custom/f2061fe599823b48d5e124adec006693623c62a797204c34aec283135e557d38.png",
+      "grade_r": "/custom/afe03414b522afe52964e09e09694035932fc8e18a8b04bedfbf445b70b5f991.png"
     }
   ],
   "changed": [],

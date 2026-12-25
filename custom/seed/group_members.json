@@ -868,6 +868,61 @@
       "portrait": "/custom/705ab306fcca68f4bd21cfbffd6bf1f0cfebc1ad7b0a47fcc857c64a365f3509.png",
       "small_placeholder": "/custom/384e1fad4f91aeb00f1f508fb97f6f7dd43df93326168d9d92faedd1bb7e43e3.png",
       "large_placeholder": "/custom/0a889317c46d3b884fcb1f093e2aebde7441b436cbc6c65e124839b10ae599d7.png"
+    },
+    {
+      "//": "Loossemble, HyunJin",
+      "code": 50080,
+      "group_code": 50021,
+      "artist_code": 2,
+      "position": 0,
+      "lettering": "/resources/images/artist_name/artistname_hyunjin.png",
+      "portrait": "/custom/b8046435d7bf1b27065e31230a1ec017eac05d3fc4b141239fcd212327df34c3.png",
+      "small_placeholder": "/custom/4f8b6560f572d5465f7a95bca99e200c48e0b94c6da155496d19a686c3e51a22.png",
+      "large_placeholder": "/custom/f02b70ad40b23574611b98d66279f02c49b14105fd9330bda2a30fb08eed855d.png"
+    },
+    {
+      "//": "Loossemble, YeoJin",
+      "code": 50081,
+      "group_code": 50021,
+      "artist_code": 4,
+      "position": 1,
+      "lettering": "/resources/images/artist_name/artistname_yeojin.png",
+      "portrait": "/custom/a2c7801982455a4f3dfdeeb549159eb3a7b08279c8520b5e343ecb5fd3af2d67.png",
+      "small_placeholder": "/custom/e22898b98460f4763e6fb87e121ca96b41b5c0d23df15838c1d594b1237c37f3.png",
+      "large_placeholder": "/custom/3f508c43f955c1fdd66a5c1e76d2959b40adeb6dbca37921451ea99f14247099.png"
+    },
+    {
+      "//": "Loossemble, ViVi",
+      "code": 50082,
+      "group_code": 50021,
+      "artist_code": 5,
+      "position": 2,
+      "lettering": "/resources/images/artist_name/artistname_vivi.png",
+      "portrait": "/custom/6da1526059c6036fe1ee872a053987ccd675c37c36b390ae58ebc8fbc53c8dd2.png",
+      "small_placeholder": "/custom/bc841e1117f6c3b343fe966b21632c8de4a0d3c6ecb9d08e067911394d218c84.png",
+      "large_placeholder": "/custom/590d8c7da6c722eca17481f1dd3cf9b58670b7a972b41a8a06534a0d177ca73b.png"
+    },
+    {
+      "//": "Loossemble, Go Won",
+      "code": 50083,
+      "group_code": 50021,
+      "artist_code": 10,
+      "position": 3,
+      "lettering": "/resources/images/artist_name/artistname_go_won.png",
+      "portrait": "/custom/9f058f6e5f4a62076685265837e24918d1b0f89820d2f771446d646ac3a1990d.png",
+      "small_placeholder": "/custom/21b7b7733abf9f030fec8e8ee6fdebd278a6e788f6db98df85b64c7b2d98c0c5.png",
+      "large_placeholder": "/custom/8f2688e17c69eabc06487eb26858ce049ae14c4411953c9f283459964a55f067.png"
+    },
+    {
+      "//": "Loossemble, Olivia Hye",
+      "code": 50084,
+      "group_code": 50021,
+      "artist_code": 11,
+      "position": 4,
+      "lettering": "/resources/images/artist_name/artistname_olivia_hye.png",
+      "portrait": "/custom/92b3664839ac349e8ae9b74b621b381ea1b410b6ae4c00ae8544506a30465fb9.png",
+      "small_placeholder": "/custom/d1ead34cf2a2027dd338afca2656b07f2ff4646ceedbb8de9876161c2e9972db.png",
+      "large_placeholder": "/custom/d492ae60c2c3c616c05ecee77335fa7ee7579dc6e018c389ccb83602062187fa.png"
     }
   ],
   "changed": [

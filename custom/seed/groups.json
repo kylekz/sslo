@@ -199,6 +199,16 @@
       "album_picture": "/custom/d9059126cb5823233c853e18c103fb27dca396fc6cf3a0e3d48977c331632002.png",
       "album_colour": "#ed56aa",
       "album_text_colour": "#ffffff"
+    },
+    {
+      "code": 50021,
+      "name": "Loossemble",
+      "emblem": "/custom/d2b6fc7645ed3d5ca2ccb5147b029462f60ba26bfbb04f568ea9aa5d3ef4a2b1.png",
+      "cover": "/custom/bb7634ca642f14a553a73d42ac83c886541dd156046d54eae571f7008d67bf17.png",
+      "background": "/custom/bec211daa8e9a007e045cc095626da6e242224214ea088d435db735df1d3b957.png",
+      "album_picture": "/custom/96e315524850d0831e3952085118d7e1a9cb2cdb3eb141dcdc92ff18a0e9f999.png",
+      "album_colour": "#db906b",
+      "album_text_colour": "#222222"
     }
   ],
   "changed": [

@@ -188,6 +188,15 @@
       "edges_code": 1023,
       "small_name": "/custom/cc21f3ee2b6c673d68b51fa69e562395996691f90085345efd3d8eeae60fea70.png",
       "large_name": "/custom/d6318c973e8a0880092d009f30cfe8be101edb254315539aee3d988cf388ec3e.png"
+    },
+    {
+      "code": 50022,
+      "release_id": 50022,
+      "name": "Loossemble",
+      "group_code": 50021,
+      "edges_code": 1024,
+      "small_name": "/custom/0bfdb86ed2360febf0f49cf46fb074bc472b34da53059c927ddac97c6dd7dd42.png",
+      "large_name": "/custom/e1528357a896d5d9291808b1f7d7266644b7c8dcedb64f5d46071a7315819111.png"
     }
   ],
   "changed": [
