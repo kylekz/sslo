@@ -4,7 +4,7 @@ import type { SongScope } from "@sslo/content/missions";
 import { datesOf, linkedRun, type NewsBanner, type NewsLink } from "@sslo/content/news";
 import { isOnSaleAt } from "@sslo/content/storeItems";
 import { Context, DateTime, Effect, Layer } from "effect";
-import { OFFERS_TAB } from "../content/bundleTables.ts";
+import { bundleTab } from "../content/bundleTables.ts";
 import { COLLECTING } from "../content/eventTables.ts";
 import { LiveContent, type Revision } from "../content/LiveContent.ts";
 import { isThemeOn, MISSIONS, SHOP_TABS, songsUri } from "../content/missionTables.ts";
@@ -27,10 +27,10 @@ const shopTabOf = (tab: ShopTab, revision: Revision, time: number): number => {
       return SHOP_TABS.packs;
     case "limited_packs":
       return isThemeOn(revision, time, time + 1) ? SHOP_TABS.limited : SHOP_TABS.packs;
-    case "offers":
-      return revision.catalog.bundles.some((bundle) => isOnSaleAt(bundle, time))
-        ? OFFERS_TAB
-        : SHOP_TABS.packs;
+    case "offers": {
+      const offer = revision.catalog.bundles.find((bundle) => isOnSaleAt(bundle, time));
+      return offer === undefined ? SHOP_TABS.packs : bundleTab(offer);
+    }
     case "artist_packs":
       return ARTIST_PACKS_TAB;
   }

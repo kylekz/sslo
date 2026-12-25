@@ -3,9 +3,10 @@ import { describePeriod, type EventRun, gameCodeOf, isRunOf } from "@sslo/conten
 import { momentOf } from "@sslo/content/koreanDays";
 import { missionsIn } from "@sslo/content/missions";
 import type { Prize } from "@sslo/content/prizes";
-import { FIRST_NEW_WALLPAPER, type Wallpaper } from "@sslo/content/storeItems";
+import { type Bundle, FIRST_NEW_WALLPAPER, type Wallpaper } from "@sslo/content/storeItems";
 import type { EventText } from "@sslo/content/texts";
 import { Equal } from "effect";
+import { bundlePlace, openBundles } from "./bundleTables.ts";
 import type { Publication } from "./missionNumbers.ts";
 import {
   type AddressOf,
@@ -55,11 +56,25 @@ const REWARD_TEXT: NewText = {
     "보상으로 획득할 수 있는 배경입니다.\n\n로비를 꾸며주세요!\n획득 후 '배경 사용하기'를 눌러 자유롭게 장착할 수 있습니다.\n\n*해당 상품은 획득 시 영구적으로 사용할 수 있습니다.",
 };
 
-type Reward = { readonly run: EventRun; readonly name: EventText };
+/** What the button of a wallpaper says that players buy in an offer. */
+const OFFER_NAME: NewText = {
+  code: textCode("wallpaper", SHARED, 2),
+  text: "Part of a Set",
+  korean: "세트 구성품",
+};
 
-/** The events that are not over and give a wallpaper, by its number. The game has a button that leads to them. */
-const rewardsIn = ({ content, catalog, publishedAt }: Publication): ReadonlyMap<number, Reward> => {
-  const found = new Map<number, Reward>();
+/** What gives a wallpaper that is not for sale by itself. */
+type Source =
+  | { readonly kind: "event"; readonly run: EventRun; readonly name: EventText }
+  | { readonly kind: "offer"; readonly bundle: Bundle };
+
+/**
+ * The events and offers that are not over and give a wallpaper, by its number. Events come first, because they are free
+ * and the game has a button that leads to them.
+ */
+const sourcesIn = (publication: Publication): ReadonlyMap<number, Source> => {
+  const { content, catalog, publishedAt } = publication;
+  const found = new Map<number, Source>();
   for (const run of content.events) {
     const event = catalog.events.find((candidate) => isRunOf(run, candidate));
     if (event === undefined || momentOf(run.endsAt) <= publishedAt) continue;
@@ -71,13 +86,25 @@ const rewardsIn = ({ content, catalog, publishedAt }: Publication): ReadonlyMap<
           : [];
     for (const prize of prizes)
       if (prize?.kind === "background" && !found.has(prize.code))
-        found.set(prize.code, { run, name: event.name });
+        found.set(prize.code, { kind: "event", run, name: event.name });
   }
+  for (const bundle of openBundles(publication))
+    for (const { kind, code } of bundle.contents)
+      if (kind === "background" && !found.has(code)) found.set(code, { kind: "offer", bundle });
   return found;
 };
 
-/** Names the event that gives a wallpaper, in the words of the original game. */
-const rewardText = ({ run, name }: Reward): EventText => {
+/** Names what gives a wallpaper, in the words of the original game. */
+const sourceText = (source: Source): EventText => {
+  if (source.kind === "offer") {
+    const { name } = source.bundle;
+    const place = bundlePlace(source.bundle);
+    return {
+      english: `Part of '${name.english}'\n\nIn the Shop : ${place.english}\n\nDecorate your Lobby!\nEquip freely by pressing 'Apply Wallpaper' button after you obtain.\n\n*This item is permanently available for usage\nafter you obtain.`,
+      korean: `'${name.korean ?? name.english}' 구매 시 획득할 수 있습니다.\n\n상점 : ${place.korean}\n\n로비를 꾸며주세요!\n획득 후 '배경 사용하기'를 눌러 자유롭게 장착할 수 있습니다.\n\n*해당 상품은 획득 시 영구적으로 사용할 수 있습니다.`,
+    };
+  }
+  const { run, name } = source;
   const period = describePeriod(run);
   return {
     english: `Reward from '${name.english}'\n\nEvent Period : ${period.english}\n\nDecorate your Lobby!\nEquip freely by pressing 'Apply Wallpaper' button after you obtain.\n\n*This item is permanently available for usage\nafter you obtain.`,
@@ -86,7 +113,7 @@ const rewardText = ({ run, name }: Reward): EventText => {
 };
 
 /** How the shop shows a wallpaper, and whether somebody can buy it there. */
-const accessColumns = ({ code, access }: Wallpaper, reward: Reward | undefined): Columns => {
+const accessColumns = ({ code, access }: Wallpaper, source: Source | undefined): Columns => {
   const notForSale = { paymentCategory: null, bgPrice: 0 };
   const nothing = { sellName: null, isLink: false, eventManagementID: null };
   switch (access.kind) {
@@ -111,19 +138,21 @@ const accessColumns = ({ code, access }: Wallpaper, reward: Reward | undefined):
         sellStartAt: access.startsAt === null ? null : momentOf(access.startsAt),
         sellEndAt: access.endsAt === null ? null : momentOf(access.endsAt),
       };
-    case "reward":
+    case "reward": {
+      const run = source?.kind === "event" ? source.run : undefined;
       return {
         ...notForSale,
-        sellName: REWARD_NAME,
+        sellName: source?.kind === "offer" ? OFFER_NAME.code : REWARD_NAME,
         sellType: SELL_TYPES.reward,
         storeMenuID: TABS.reward,
-        description: reward === undefined ? REWARD_TEXT.code : textCode("wallpaper", code, 1),
-        isLink: reward !== undefined,
-        eventManagementID: reward === undefined ? PAST_EVENT : gameCodeOf(reward.run),
+        description: source === undefined ? REWARD_TEXT.code : textCode("wallpaper", code, 1),
+        isLink: run !== undefined,
+        eventManagementID: run === undefined ? PAST_EVENT : gameCodeOf(run),
         // Never a start in the future, because the game hides those, also from players who have the wallpaper
         sellStartAt: null,
-        sellEndAt: reward === undefined ? null : momentOf(reward.run.endsAt),
+        sellEndAt: run === undefined ? null : momentOf(run.endsAt),
       };
+    }
   }
 };
 
@@ -135,14 +164,14 @@ export const wallpaperEdits = (
 ): EditsAndTexts => {
   const { wallpapers } = publication.catalog;
   const originals = byCode(original.wallpapers);
-  const rewards = rewardsIn(publication);
+  const sources = sourcesIn(publication);
   /** The game's own names begin with "[Event]" or "[Free]", so they only fit as long as players get it the same way. */
   const isRenamed = ({ code, name, access }: Wallpaper) => {
     const before = originals.get(code);
     return before?.name !== name || before.access.kind !== access.kind;
   };
-  const rewardOf = ({ code, access }: Wallpaper) =>
-    access.kind === "reward" ? rewards.get(code) : undefined;
+  const sourceOf = ({ code, access }: Wallpaper) =>
+    access.kind === "reward" ? sources.get(code) : undefined;
 
   const put =
     (wallpaper: Wallpaper): Put =>
@@ -171,9 +200,9 @@ export const wallpaperEdits = (
     (wallpaper: Wallpaper): Put =>
     (row) => {
       const { code, name, access } = wallpaper;
-      const reward = rewardOf(wallpaper);
-      const isSame = reward === undefined && Equal.equals(originals.get(code)?.access, access);
-      const columns = isSame ? {} : accessColumns(wallpaper, reward);
+      const source = sourceOf(wallpaper);
+      const isSame = source === undefined && Equal.equals(originals.get(code)?.access, access);
+      const columns = isSame ? {} : accessColumns(wallpaper, source);
       return row === undefined
         ? {
             ...columns,
@@ -222,12 +251,13 @@ export const wallpaperEdits = (
         .filter(isRenamed)
         .map(({ code, name }) => ({ code: textCode("wallpaper", code), text: name })),
       ...wallpapers.flatMap((wallpaper) => {
-        const reward = rewardOf(wallpaper);
-        return reward === undefined
+        const source = sourceOf(wallpaper);
+        return source === undefined
           ? []
-          : [newText(textCode("wallpaper", wallpaper.code, 1), rewardText(reward))];
+          : [newText(textCode("wallpaper", wallpaper.code, 1), sourceText(source))];
       }),
       ...(wallpapers.some(isChanged) ? [SALE_TEXT, REWARD_TEXT] : []),
+      ...([...sources.values()].some(({ kind }) => kind === "offer") ? [OFFER_NAME] : []),
     ],
   };
 };

@@ -13,8 +13,38 @@ import {
 } from "./tables.ts";
 
 /** A tab of the shop for packages that ended long ago. It gets the game's own text for "Special offer!". */
-export const OFFERS_TAB = 103;
-const TAB_NAME = 64_200_082;
+const OFFERS_TAB = 103;
+const OFFERS_TAB_NAME = 64_200_082;
+
+/**
+ * A tab of our own for offers with nothing but wallpapers, next to the game's tabs for wallpapers. The game shows a tab
+ * in the section of its `tabGroup`, and fills it by its `storeType`, so offers can be in any section.
+ */
+const WALLPAPER_SETS_TAB = 7003;
+const FREE_WALLPAPERS_TAB = 7000;
+const OFFERS_TYPE = 1;
+/** No offer has the number 0. */
+const WALLPAPER_SETS_NAME: NewText = {
+  code: textCode("bundle", 0),
+  text: "Wallpaper Sets",
+  korean: "배경 세트",
+};
+
+/** Behind the picture of an offer. It is the game's own for the "Special" tab, and fills the whole tile: 236 × 478. */
+const BACKDROP = "/resources/images/store/bg/shop_bg_special.png";
+
+const isWallpaperSet = ({ contents }: Bundle): boolean =>
+  contents.every(({ kind }) => kind === "background");
+
+/** The tab of the shop that an offer is in. */
+export const bundleTab = (bundle: Bundle): number =>
+  isWallpaperSet(bundle) ? WALLPAPER_SETS_TAB : OFFERS_TAB;
+
+/** Where players find an offer, in the words of the shop. */
+export const bundlePlace = (bundle: Bundle): EventText =>
+  isWallpaperSet(bundle)
+    ? { english: "Lobby Wallpaper > Wallpaper Sets", korean: "로비 배경 > 배경 세트" }
+    : { english: "Recommended > Special offer!", korean: "추천 상품 > 특별 상품!" };
 
 /** Offers have other numbers for them, and an icon for each. */
 const OFFER_CURRENCIES = {
@@ -84,27 +114,31 @@ const bundleText = ({ name, text, contents }: Bundle, catalog: GameCatalog): Eve
 
 /** What the shop shows for a bundle. All other columns are as in any offer for diamonds. */
 export const bundleColumns = (
-  { code, price, picture, startsAt, endsAt }: Bundle,
+  bundle: Bundle,
   addressOf: AddressOf,
-): Columns & { readonly code: number } => ({
-  code,
-  storeMenuID: OFFERS_TAB,
-  orderIndex: code,
-  price: price.amount,
-  ...OFFER_CURRENCIES[price.currency],
-  // For what players have in the game, and never for real money
-  sellType: 0,
-  sku: null,
-  // Once for each player, and not once a day
-  buyCount: 1,
-  onedaySell: false,
-  sellStartAt: momentOf(startsAt),
-  sellEndAt: momentOf(endsAt),
-  productName: textCode("bundle", code),
-  productDescription: textCode("bundle", code, 1),
-  description: textCode("bundle", code, 2),
-  productImage: addressOf(picture),
-});
+): Columns & { readonly code: number } => {
+  const { code, price, picture, startsAt, endsAt } = bundle;
+  return {
+    code,
+    storeMenuID: bundleTab(bundle),
+    orderIndex: code,
+    price: price.amount,
+    ...OFFER_CURRENCIES[price.currency],
+    // For what players have in the game, and never for real money
+    sellType: 0,
+    sku: null,
+    // Once for each player, and not once a day
+    buyCount: 1,
+    onedaySell: false,
+    sellStartAt: momentOf(startsAt),
+    sellEndAt: momentOf(endsAt),
+    productName: textCode("bundle", code),
+    productDescription: textCode("bundle", code, 1),
+    description: textCode("bundle", code, 2),
+    productImage: addressOf(picture),
+    productBgImage: addressOf(BACKDROP),
+  };
+};
 
 export const openBundles = ({
   catalog: { bundles },
@@ -120,17 +154,34 @@ const bundleTexts = ({ catalog }: Publication): ReadonlyArray<NewText> =>
     newText(textCode("bundle", bundle.code, 2), bundleText(bundle, catalog)),
   ]);
 
-/** Names the tab that offers are in, and makes their texts. Their rows are with all other offers of the shop. */
-export const bundleEdits = (_original: GameCatalog, publication: Publication): EditsAndTexts => ({
-  edits:
-    openBundles(publication).length === 0
-      ? []
-      : [
-          {
-            table: "smp",
-            edit: (rows) =>
-              rows.map((row) => (row.code === OFFERS_TAB ? { ...row, tabName: TAB_NAME } : row)),
-          },
+/** Names the tabs that offers are in, and makes their texts. Their rows are with all other offers of the shop. */
+export const bundleEdits = (_original: GameCatalog, publication: Publication): EditsAndTexts => {
+  const tabs = new Set(openBundles(publication).map(bundleTab));
+  return {
+    edits: [
+      {
+        table: "smp",
+        edit: (rows) => [
+          ...rows.map((row) =>
+            row.code === OFFERS_TAB && tabs.has(OFFERS_TAB)
+              ? { ...row, tabName: OFFERS_TAB_NAME }
+              : row,
+          ),
+          ...rows
+            .filter(({ code }) => code === FREE_WALLPAPERS_TAB && tabs.has(WALLPAPER_SETS_TAB))
+            .map((example) => ({
+              ...example,
+              code: WALLPAPER_SETS_TAB,
+              tabName: WALLPAPER_SETS_NAME.code,
+              storeType: OFFERS_TYPE,
+              orderIndex: WALLPAPER_SETS_TAB - FREE_WALLPAPERS_TAB,
+            })),
         ],
-  texts: bundleTexts(publication),
-});
+      },
+    ],
+    texts: [
+      ...bundleTexts(publication),
+      ...(publication.catalog.bundles.some(isWallpaperSet) ? [WALLPAPER_SETS_NAME] : []),
+    ],
+  };
+};

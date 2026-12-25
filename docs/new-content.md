@@ -395,7 +395,7 @@ Keep the photos in `custom/<folder>/`, and add their source to [custom/README.md
 ```
 
 - **A wallpaper that is only in an offer** is a `reward`. One with `"kind": "sale"` has a price of its own, and `free` cannot be taken back once it is published.
-- **An offer** holds up to 10, and the shop shows the first one of its list. Times are Korean.
+- **An offer** holds up to 10, and the shop shows the first one of its list, under "Lobby Wallpaper" > "Wallpaper Sets". Times are Korean.
 - **The order is that of the numbers,** so add new ones at the end, or in another folder.
 
 Stop the sandbox, because the command starts a panel of its own. With the `export` line set:

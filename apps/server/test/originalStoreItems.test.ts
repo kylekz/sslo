@@ -186,4 +186,47 @@ layer(RetailApp)("The original wallpapers, profile pictures and artist packs", (
       assert.strictEqual(new Set(texts.map(({ code }) => code)).size, texts.length);
     }),
   );
+
+  it.effect.skipIf(!hasGameFiles)("have a tab for offers with only wallpapers", () =>
+    Effect.gen(function* () {
+      const { catalog } = yield* readCatalog();
+      const offer = {
+        name: { english: "Trains", korean: null },
+        text: { english: "Two trains", korean: null },
+        picture: "/offer.png",
+        price: { currency: "rhythm_point", amount: 5_000 },
+        startsAt: "2026-12-25T00:00",
+        endsAt: "2027-12-25T00:00",
+      } as const;
+      const wallpapers = [
+        { kind: "background", code: 1012 },
+        { kind: "background", code: 1013 },
+      ] as const;
+      const pictures = { kind: "profile_set", code: 25_005 } as const;
+      const withOffers = (bundles: GameCatalog["bundles"]) =>
+        publishedTables(catalog, { ...catalog, bundles });
+      const tabsOf = ({ rowsOf }: ReturnType<typeof publishedTables>) =>
+        rowsOf("smp").after.filter(({ tabGroup }) => tabGroup === 7);
+
+      const set = withOffers([{ ...offer, code: FIRST_BUNDLE, contents: wallpapers }]);
+      const [tab] = tabsOf(set).slice(2);
+      // The section comes from its group, and what the game puts into it from its type
+      assert.deepInclude(tab, { code: 7003, storeType: 1, unLock: true });
+      const texts = new Map(set.texts.map(({ code, text }) => [code, text]));
+      assert.strictEqual(texts.get(Number(tab?.tabName)), "Wallpaper Sets");
+      assert.strictEqual(set.rowsOf("rcs").after.at(-1)?.storeMenuID, 7003);
+      const listed = set.rowsOf("lbs").after.filter(({ code }) => code === 1012 || code === 1014);
+      assert.deepStrictEqual(
+        listed.map(({ sellName }) => texts.get(Number(sellName))),
+        ["Part of a Set", undefined],
+      );
+      assert.include(texts.get(Number(listed[0]?.description)), "Part of 'Trains'");
+
+      const contents = [...wallpapers, pictures];
+      const mixed = withOffers([{ ...offer, code: FIRST_BUNDLE, contents }]);
+      assert.strictEqual(tabsOf(mixed).length, 2);
+      assert.strictEqual(mixed.rowsOf("rcs").after.at(-1)?.storeMenuID, 103);
+      assert.strictEqual(tabsOf(withOffers([])).length, 2);
+    }),
+  );
 });

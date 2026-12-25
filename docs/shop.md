@@ -224,6 +224,8 @@ Opening sends `Store.getStoreCardPackPoint` with `false`, and `Account.getMyLobb
 
 ### Which tabs show
 
+A tab is in the section of its `tabGroup`, and its `storeType`, the kind, says what the client fills it with: everything of that kind that has the tab's number as its `storeMenuID`. The two do not depend on each other, and no number is fixed in the code. So we can add tabs to any section, with a name of ours, and one kind can be in several sections (**seen live** with [7003](#recommended-offers)).
+
 The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), which only affect banners. A tab shows if `smp.unLock` is true. Tabs of kinds 1, 3, 7 and 9 also need something on sale (`StoreMenuControl.HasChildStoreItem`).
 
 | Tab                                 | Kind | Today                                                                                                 |
@@ -239,6 +241,7 @@ The client **ignores the dates of a tab** (`displayStartAt`, `displayEndAt`), wh
 | 7000 Free wallpaper                 | 9    | Those that everyone has                                                                               |
 | 7001 Event wallpaper                | 9    | Those that are only rewards                                                                           |
 | 7002 Normal wallpaper               | 9    | Ours, while a [wallpaper](#lobby-wallpapers) is for sale                                              |
+| 7003 Wallpaper Sets                 | 1    | Ours, while there is an [offer](#recommended-offers) with only wallpapers                             |
 | 8000 Artist pack                    | 10   | All packs. One that is off sale is locked, unless the player has it                                   |
 | 9000 Inventory                      | 6    | See [cards.md](cards.md#7-inventory-space)                                                            |
 | 10000 Pop-up shop                   | 11   | Locked. It showed, but tapping it did nothing                                                         |
@@ -414,7 +417,7 @@ Before buying, the client calls `Store.checkDuplicateItem` `[uid, token, 6, code
 
 Then `Store.buyRecommendItem` `[uid, token, code, stock]`. `stock` is the number the client last saw, and 0 for offers without one. The server ignores it.
 
-**Offers of the panel** hold up to 10 wallpapers and sets of profile pictures, for diamonds or RP (`content/bundleTables.ts`, `shop/Bundles.ts`). They have codes from 20,001 on, in tab 103, which is called "Special offer!" while there is one. Each player can buy one once, and then it says "SOLD OUT!", also after a restart. A second try gets -6018, "The purchase could not be completed". Buying them works in the game, **seen live** on 2026-12-25: for diamonds and RP, with nothing, some and all of it already there, and without enough diamonds. One with seven wallpapers shows them one after the other, **seen live** on 2026-12-26.
+**Offers of the panel** hold up to 10 wallpapers and sets of profile pictures, for diamonds or RP (`content/bundleTables.ts`, `shop/Bundles.ts`). They have codes from 20,001 on. One with only wallpapers is in tab 7003, "Wallpaper Sets", in the section of the wallpapers (**seen live** on 2026-12-26, also buying one). Any other is in tab 103, which is called "Special offer!" while there is one. Each player can buy one once, and then it says "SOLD OUT!", also after a restart. A second try gets -6018, "The purchase could not be completed". Buying them works in the game, **seen live** on 2026-12-25: for diamonds and RP, with nothing, some and all of it already there, and without enough diamonds. One with seven wallpapers shows them one after the other, **seen live** on 2026-12-26.
 
 After the player confirms, the client asks `checkDuplicateItem`. If they have some of it already, it says what:
 
@@ -514,11 +517,11 @@ A stock would come from a push, sent with the reply to `Store.getLimitedBuyCount
 
 - `code` and `lobbyBgID` have to be the same, because the game finds each by the other's number. Both have 16 bits. Ours start at 10,001.
 - `paymentCategory` uses reward numbers: 9 for diamonds, 10 for RP. **`bgSku` has to be null.** A row with one is for real money.
-- **Type 2 needs an `eventManagementID` that exists,** or the game stops. Ours lead to the event or star pass that gives the wallpaper while it is on or planned, with its dates and a button (`isLink`). This also goes for original wallpapers. Otherwise the row names event 122, which ended long ago, without a button. Both kinds of windows and the button are **seen live**. The button still works if staff ended the event meanwhile, and does nothing before the event begins.
+- **Type 2 needs an `eventManagementID` that exists,** or the game stops. Ours lead to the event or star pass that gives the wallpaper while it is on or planned, with its dates and a button (`isLink`). This also goes for original wallpapers. Otherwise the row names event 122, which ended long ago, without a button. If a wallpaper is in an offer that is on or planned, its button says "Part of a Set", and its window which set and where that is in the shop (**seen live**). The "EVENT" sign stays, because it comes with type 2. Both kinds of windows and the button are **seen live**. The button still works if staff ended the event meanwhile, and does nothing before the event begins.
 - **The game's own names** begin with "[Event]" or "[Free]". If players get an original wallpaper in another way now, it has our name.
 - A row that starts in the future is hidden, also from players who own the wallpaper. One that has ended gets a lock at once, with "Limited Offer" in the list and "Expired" in its window (**seen live**). Somebody who has the purchase window open at that moment gets -6007.
 - The newest one is first. `orderIndex` can be negative.
-- Tab 7002 is a copy of 7001 with the game's own name for it. It is only there while something is for sale. No tab number is fixed in the code of the client.
+- Tab 7002 is a copy of 7001 with the game's own name for it. It is only there while something is for sale.
 
 ### My Store
 

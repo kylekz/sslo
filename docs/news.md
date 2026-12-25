@@ -68,6 +68,7 @@ All of them were **seen live** while their target was there, except for limited 
 
 - An event that has not started yet or is over becomes `ss://none`, so a banner can also announce one (**seen live**).
 - Without a limited theme or an offer on sale, these two tabs become the card packs.
+- There are [two tabs for offers](shop.md#recommended-offers). A banner leads to the one with the first offer that is on sale.
 - If the player's game does not know the event, the album or the song yet, the banner is missing until their next login.
 
 **Only `https://` is allowed,** and only with characters that the game leaves alone. It takes spaces out of an address and decodes `%20` and the like. A name and password in front of the host are refused, because they hide where a link leads.
