@@ -2,7 +2,7 @@
 
 How we add windows, buttons and other things that the original game does not have. So far these are the [test tools](#the-test-tools). [patches.md](patches.md) is about changing what is there.
 
-**Seen live** in the Android emulator on December 26, 2026. The iPhone game builds with it, but [nobody has run that yet](#the-iphone).
+**Seen live** on December 26, 2026, in the Android emulator and [in the iPhone simulator](#the-iphone). A real iPhone has not been tried.
 
 ## How it works
 
@@ -62,6 +62,14 @@ They are a section at the top of the game's settings:
 
 `sslo build iphone --test-tools` puts the same code into the library that the iPhone game [already loads](patches.md#filling-the-iphone-duos-screen). Only the name of the game's code and the way to print differ.
 
-**It should work (unconfirmed).** All methods that it uses exist there with the same names and parameters, and callbacks have the same form in memory. Nothing in the game's code is changed while it runs, which iOS would not allow.
+**Seen live in the simulator:** both windows, the calls to the server, scrolling, and five starts in a row. The code is the same as on Android. On a real iPhone it is **unconfirmed**. Nothing in the game's code is changed while it runs, which iOS would not allow there.
 
 To try it on a phone, the server has to run with `TEST_TOOLS=true`, so it cannot be [the one for playing](deployment.md#next-to-development-on-the-same-computer). A build with another `IPHONE_BUNDLE_ID` is a second app next to the usual game.
+
+### The simulator
+
+The game is made for real iPhones, but a changed copy runs in the simulator of a Mac with Apple silicon (**seen live** with iOS 27.0). There is no command for it yet. What it took:
+
+- **Every program in the app says that it is for the simulator:** `vtool -set-build-version iossim 14.0 14.0 -replace`, and for the main one `14.0 27.1`. With a new SDK version everywhere, iOS refuses the frameworks because they list a folder twice. In `Info.plist`, `CFBundleSupportedPlatforms` is `iPhoneSimulator`. Then everything is signed again with `codesign --sign -`.
+- **`SceneAdapter.dylib` is compiled for the simulator,** with two additions for its graphics driver. `newTextureWithDescriptor:` has to use private memory instead of memoryless, for depth and for more than one sample. `presentDrawable:afterMinimumDuration:` is missing, and `presentDrawable:` does the same.
+- **The server is at `http://127.0.0.1:8080`,** for the game and for the tables. `sslo sandbox` only gives out the address for the Android emulator.
