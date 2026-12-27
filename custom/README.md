@@ -5,7 +5,7 @@ Pictures for cards the original game never had, one folder for each album or the
 These folders are not albums:
 
 - **`seed`** describes everything we changed and added, with its fixed numbers. A new database starts with it if it is made with `--seed custom`. `sslo seed save` writes it, so do not edit it by hand. [server.md](../docs/server.md#the-seeds) explains it.
-- **`songs`** has the beatmaps that `sslo song make` wrote, with a folder for each song.
+- **`songs`** has the beatmaps that `sslo song make` wrote, with a folder for each song. The music is not in git. [Your own copy of a song](../docs/songs.md#your-own-copy-of-a-song) explains how to get it to fit.
 - **`artms_secret_santa`** has the limited theme of The Carol 3.0 for each December, with its lettering and a banner for the lobby. `sslo theme add` brings it into the panel.
 - **`yves_emotional_latency`** has the limited theme of Soft Error for March 2027, and the event in which players collect rolls of film for its cards. `sslo theme add` and `sslo event add` bring them into the panel.
 - **`artms_burning_heart`** has the limited theme of BURN for April 2027, and the missions for the second anniversary of the song. `sslo theme add` and `sslo event add` bring them into the panel.

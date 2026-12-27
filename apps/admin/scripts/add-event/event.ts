@@ -31,7 +31,7 @@ const Count = Schema.Int.check(Schema.isGreaterThan(0));
 
 /** What to do for a mission. Songs, albums and themes have their names here, because only the panel knows their numbers. */
 const NAMED_DEEDS = [
-  /** Any song, unless there is one, or the album it has to be from. */
+  /** Any song, unless there is one, or the album it has to be from. Both are for a title that two albums have. */
   Schema.Struct({
     kind: Schema.Literal("songs"),
     song: Schema.optionalKey(Schema.String),

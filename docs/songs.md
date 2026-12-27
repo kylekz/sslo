@@ -59,6 +59,14 @@ sndfile-convert -vorbis song.wav song.ogg
 
 An `ffmpeg` that was built with libvorbis can write the file directly, with `-c:a libvorbis -q:a 4`.
 
+### Your own copy of a song
+
+The music of our songs is not in git, but `song.json` in `custom/songs/<name>` says which part of the full song its beatmaps are for. `sslo song cut <name> <file>` cuts that part out of any copy, and makes the preview as well. The [README](../README.md#our-albums-with-your-music) has the steps.
+
+- **Any format works** that `ffmpeg` can read. An MP3 and an M4A made from the same FLAC gave exactly the same start.
+- **It has to be the same recording,** from the same start. A copy without its first quarter of a second no longer fitted. `sslo song fit <name>` notices that, and also a different song.
+- **The result is never the same file twice,** so it cannot take the place of the one that the custom seed refers to. It gets into a database with `sslo album add`.
+
 ## Can we write charts the game accepts?
 
 Yes: it played [all of ours](#tried-in-the-game). [charts.md](charts.md) describes the format, and `sslo song check` proves that we understand it. It takes only the tempo and the notes of each chart, works out everything else again, and compares the bytes:

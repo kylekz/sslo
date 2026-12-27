@@ -39,7 +39,7 @@ docker compose stop caddy
 sslo sandbox <name> --seed custom
 ```
 
-This starts a server and a panel of your own. [emulator.md](emulator.md#1-start-a-sandbox) explains it. Run the `export` line it prints in every terminal you use. You need the sandbox from step 6 on.
+This starts a server and a panel of your own. [emulator.md](emulator.md#1-start-a-sandbox) explains it. Without the files in `content/seed`, use `--seed retail`. Then you have only the original game, until you [add our albums](../README.md#our-albums-with-your-music), and cannot [save the seed](#8-into-the-seed). Run the `export` line it prints in every terminal you use. You need the sandbox from step 6 on.
 
 **Done when** it prints "is running".
 
@@ -323,7 +323,7 @@ sslo event add <folder> --publish
 ```
 
 - **The boxes** are those of the original events. Where those give limited cards or single A cards, these give cards of the theme.
-- **Missions** only have a goal and a reward in `event.json`, with the names of songs, albums and themes. `apps/admin/scripts/add-event/event.ts` lists what there is. Their titles, texts and buttons are the ones that the panel suggests.
+- **Missions** only have a goal and a reward in `event.json`, with the names of songs, albums and themes. `apps/admin/scripts/add-event/event.ts` lists what there is. A `song` whose title is on two albums needs its `album` as well. Their titles, texts and buttons are the ones that the panel suggests.
 - **A star pass** is described as `like` another one, by its name. It takes the prices, the points and all plain rewards from there, and `levels` has those that are different. The command refuses to leave a special reward of the other pass in it, such as cards of its theme. `daily` takes the place of the last mission of each weekday, and `weekly` has all missions of each week.
 - It gets a banner in the lobby, which the panel draws from the one in the list of events.
 - Run it again after a change. **Another end** moves it. **Another start** is one more run, in which players begin with nothing. A mission that says the same at the same place keeps what players have done.

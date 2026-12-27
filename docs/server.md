@@ -89,7 +89,7 @@ A database without content is filled once, from one seed or both:
 | `retail` | The original game as it was. It becomes the first publication | The game's files, which the kinds of content in `seed` read, such as `seed/collectibles.ts` |
 | `custom` | Everything we changed and added. It becomes the second one    | `custom/seed`, and pictures and music in `content/seed`                                     |
 
-**Choose once, when the database is new.** `custom` needs the files in `content/seed`:
+**Choose once, when the database is new.** `custom` needs the files in `content/seed`, which are not in git. Whoever does not have them starts with `retail` and [adds our albums with their own music](../README.md#our-albums-with-your-music):
 
 ```bash
 sslo up --seed custom                # or retail

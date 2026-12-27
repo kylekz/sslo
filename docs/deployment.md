@@ -17,7 +17,7 @@ All of this was tried on December 24, 2026 on a Mac, with a made-up domain and a
 | `backup`           | Writes a dump of the database to a folder in `backups/` every day, and keeps 14 of them                      |
 | `floci`, `mailpit` | A stand-in for Amazon SES and its inbox. **Only with `AWS_ENDPOINT_URL_SESV2`**, so not in production        |
 
-**The original game's files** are neither in the repository nor in the database: about 1.4 GB in `work/cdn`, `work/catalog` and `content/dump/files`. They are mounted, read-only, and only change when you run `sslo build tables`. The same goes for our own pictures and music in `content/seed`, about 80 MB, which only a new database needs.
+**The original game's files** are neither in the repository nor in the database: about 1.4 GB in `work/cdn`, `work/catalog` and `content/dump/files`. They are mounted, read-only, and only change when you run `sslo build tables`. The same goes for our own pictures and music in `content/seed`, about 350 MB, which only a new database needs.
 
 ## Before you start
 
@@ -54,6 +54,8 @@ All of this was tried on December 24, 2026 on a Mac, with a made-up domain and a
    | `HOST`                                  | `0.0.0.0`, so that everyone can connect                                    |
    | `EMAIL_FROM`, `AWS_REGION`, `AWS_…KEY…` | From Amazon SES                                                            |
    | `AWS_ENDPOINT_URL_SESV2`                | Remove the line. Then emails go to Amazon, and the stand-in does not start |
+
+   If you do not have `content/seed`, leave it out here, and choose `retail` below. The README has [the way to add our albums](../README.md#our-albums-with-your-music) then.
 
 4. Choose what the new database starts with, once. `custom` is the original game with everything we made, and `retail` only the original one. [server.md](server.md#the-seeds) explains the seeds:
 

@@ -23,8 +23,12 @@ const songsOf = (
   { song, album }: Extract<NamedDeed, { kind: "songs" }>,
   { songs, groups }: MissionOptions,
 ): SongScope => {
-  if (song !== undefined) return { kind: "song", song: numberOf(songs, song) };
-  return album === undefined ? { kind: "any" } : { kind: "group", group: numberOf(groups, album) };
+  const group = album === undefined ? undefined : numberOf(groups, album);
+  if (song !== undefined) {
+    const choice = songs.filter((one) => group === undefined || one.group === group);
+    return { kind: "song", song: numberOf(choice, song) };
+  }
+  return group === undefined ? { kind: "any" } : { kind: "group", group };
 };
 
 export const deedOf = (deed: NamedDeed, options: MissionOptions): PassGoal => {
