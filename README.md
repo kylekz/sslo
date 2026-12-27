@@ -2,6 +2,8 @@
 
 A replacement server for SuperStar LOONA 3.12.4, plus the tools to point the original game at it.
 
+This is an unofficial fan project, and has nothing to do with Dalcomsoft or the companies of the artists. **It contains no files of the game**, so you need your own copy.
+
 It works with the Android and iPhone versions. A new player can install the patched game, play the tutorial, sign up with a username and password or play as a guest, and play the 97 songs of the original and the ones we added. Scores, currency, cards, card packs, upgrades, the shop, missions, attendance rewards and the weekly league all work and are saved. The admin panel adds new songs, cards and albums, and puts limited cards on sale.
 
 ## Layout
@@ -28,11 +30,11 @@ You need Bun 1.5 or later, Docker, and for the Android game a JDK and an Android
 
 1. **Put the original game into `content/`.** The files can have any name, because the setup looks inside:
 
-   | What                          | Needed for           | Where to get it                                                                                                                                                        |
-   | ----------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | The Android game, 3.12.4      | Everything           | An `.apk`, `.apks`, `.apkm` or `.xapk` for arm64-v8a                                                                                                                   |
-   | `dump/`, the game's downloads | Everything           | Tables, pictures and songs, as [asset-tables.md](docs/asset-tables.md#the-dump) describes.                                                                             |
-   | The iPhone game, 3.12.4       | Playing on an iPhone | A decrypted `.ipa`, [see below](#iphone)                                                                                                                               |
+   | What                          | Needed for           | Where to get it                                                                           |
+   | ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------- |
+   | The Android game, 3.12.4      | Everything           | An `.apk`, `.apks`, `.apkm` or `.xapk` for arm64-v8a                                      |
+   | `dump/`, the game's downloads | Everything           | Tables, pictures and songs, as [asset-tables.md](docs/asset-tables.md#the-dump) describes |
+   | The iPhone game, 3.12.4       | Playing on an iPhone | A decrypted `.ipa`, [see below](#iphone)                                                  |
 
    They belong to their owners. Git ignores the folder, so do not add them by force.
 
@@ -81,7 +83,7 @@ Only this computer can connect. [A server of your own](docs/deployment.md) is fo
 
 This needs a Mac with Apple silicon and Xcode, an Apple account that has owned the game, and an iPhone that can reach the server. [Tailscale](https://tailscale.com) works well for that.
 
-1. Get the game from your own purchases. [ipatool](https://github.com/majd/ipatool) downloads it from your own purchases with `ipatool download -i 1639298401`, even though it is no longer in the App Store. The build needs a decrypted copy without your Apple account details, which the download contains.
+1. Download your own purchase of the game, for example with [ipatool](https://github.com/majd/ipatool): `ipatool download -i 1639298401`. This works even though the game is no longer in the App Store. The build needs a decrypted copy. Take your Apple account details out of it, because the download contains them.
 2. Put it into `content/`. Any name will do.
 3. In Xcode, add your Apple account under **Settings > Accounts**, then create an **Apple Development** certificate under **Manage Certificates**. `security find-identity -v -p codesigning` should list it. If it does not, install the WWDR G3 certificate from [Apple](https://www.apple.com/certificateauthority/).
 4. Connect the iPhone and turn on **Settings > Privacy & Security > Developer Mode** on it.
@@ -147,4 +149,8 @@ The patched game has no ads or trackers any more, and talks to nothing but our s
 
 Before opening the server to other people, read [deployment.md](docs/deployment.md) and the [known limits](docs/server.md#known-limits). Running the game for the public also needs permission from the owners of its music and artwork.
 
-The music, artwork and code of the game belong to their owners. This repository contains none of them.
+## Licence
+
+Our code is under the [MIT License](LICENSE). The components in `apps/admin/src/components/ui` come from shadcn/ui and have [their own copy of it](apps/admin/src/components/ui/LICENSE).
+
+The licence does not cover the photos, album covers and logos in `custom`, which belong to their owners. So do the music, artwork and code of the game, and this repository contains none of them.
